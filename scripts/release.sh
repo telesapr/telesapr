@@ -64,7 +64,8 @@ notes() {
 
 The Release workflow attaches them a few minutes after this page appears, with their checksums
 in \`SHA256SUMS\`. How to install each is in the [README]($repo/blob/$tag/README.md#download).
-The Windows and macOS builds are compiled by the workflow and not tested by it.
+Before building the Windows and macOS packages the workflow runs the quick tests on those systems,
+without the ones [scripts/os-skip]($repo/tree/$tag/scripts/os-skip) lists as failing there.
 EOF
 }
 
