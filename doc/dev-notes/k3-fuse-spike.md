@@ -1,5 +1,9 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-11-29 (helix-self-overlap): a helix whose own turns overlap or lie on each other is
+refused (`ErrHelixTurnsOverlap`); see "A helix meeting its own turns" under "Loops turned onto
+each other".
+
 Refreshed 2026-11-29 (solid-silent-wrong): loops on opposite sides of a lathe's axis whose turned
 shapes overlap or touch are united, not appended; where the union fails (a revolve past half a
 turn, helices) they are refused by name; a fitted sweep whose profile reaches past the centre of
@@ -1074,10 +1078,40 @@ whose extents meet but whose loops don't (an L beside a notch) costs a union and
 same. Touching is united where it works (the lathe) and refused where it doesn't (the helices,
 whose union takes 25 s to fail).
 
-Left: a helix whose own turns overlap, one loop taller along the axis than the pitch, is still
-made wrong with no problem (a rectangle 6 high at a pitch of 4: 452 mm³ where the oracle's is 303,
-failing Check Solid). A refusal by extents would refuse threads, whose profile spans exactly a
-pitch and touches the next turn; it needs the loops themselves compared. `ROADMAP.md` has the row.
+### A helix meeting its own turns (helix-self-overlap, 2026-11-29)
+
+A helix whose turns overlap one another is refused (`ErrHelixTurnsOverlap`,
+`pkg/sketch/helix_self_overlap.go`), checked after `refuseTurned` and before the sweep. Extents
+alone would refuse threads, whose ridges span exactly a pitch at their feet, and a profile on a
+plane leaning to the axis, whose extent along it is more than its turns' sections are tall; so
+the loops are compared. Each set is folded into the half-plane at its own reference direction: a
+point goes to its distance from the axis and its height less the advance its turn from that
+direction carries it (z − kθ). Every section of the helix is then the folded sets moved along the
+axis, a copy for each whole turn past them, the lead apart. Copies a whole turn apart within the
+helix's turn (one set against itself, two sets on one side of the axis either way; opposite sides
+are `turnedMeeting`'s) are compared: between heights where a chord of either ends, every section's
+spans move linearly, so their overlap is sought at a quarter, half and three quarters of each such
+slab and refused past the pad `turnedMeeting` uses. Turns lying on each other over a face (a
+rectangle exactly a pitch high) leave faces on faces that Check Solid fails, so boundaries lying
+on each other over more than the pad are refused too (`boundariesLie`); a thread's ridges touch
+only at a point of each section, along a curve, and are made.
+
+Two turns about y, pitch 4, rectangles x 2 to 4 (mesh before, oracle's measure at 1e-3):
+
+| Case | Before (mesh, oracle) | Check Solid before | Now |
+|---|---|---|---|
+| 6 high | 452, 379 (true 377) | fails | refused |
+| 4 high (turns lie on each other) | 302, 303 | fails | refused |
+| two 2 high, 0.5 apart | 302, 284 | fails | refused |
+| 4.2 high, leaning plane x = 5, z 1..3 | 211, 210 | fails | refused |
+| 3.9 high | 294, 296 | passes | as before, rays agree |
+| 3.9 high leaning (extent along the axis 4.12) | 196, 199 | passes | as before, rays agree |
+| trapezoid, foot exactly the pitch, on a tube | | | made, sound, rays agree |
+
+Uniting turn by turn was not tried: the copies' overlap is helical patches lying on each other,
+which the Boolean refuses for the mirrored helices above. The fold takes the turn as right-handed
+about the axis (`RotatedAbout`); a leaning profile's folded shape is the same either way for the
+rectangles here, so a sign mistake there would show only on profiles not parallel in the fold.
 
 ## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
 

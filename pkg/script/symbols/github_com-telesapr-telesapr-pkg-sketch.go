@@ -48,6 +48,7 @@ func init() {
 		"ErrEqualSelection":            reflect.ValueOf(&sketch.ErrEqualSelection).Elem(),
 		"ErrFittedSweep":               reflect.ValueOf(&sketch.ErrFittedSweep).Elem(),
 		"ErrGroupNotMissing":           reflect.ValueOf(&sketch.ErrGroupNotMissing).Elem(),
+		"ErrHelixTurnsOverlap":         reflect.ValueOf(&sketch.ErrHelixTurnsOverlap).Elem(),
 		"ErrLoadFlanksSameWay":         reflect.ValueOf(&sketch.ErrLoadFlanksSameWay).Elem(),
 		"ErrMendKind":                  reflect.ValueOf(&sketch.ErrMendKind).Elem(),
 		"ErrMeshNotSound":              reflect.ValueOf(&sketch.ErrMeshNotSound).Elem(),

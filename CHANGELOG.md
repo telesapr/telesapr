@@ -12,6 +12,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Fixed
 
 - A lathe of loops on both sides of its axis whose turned shapes overlap or touch, as a rectangle and its mirror image, is made as one solid. It was made as two solids lying in each other, with no message: the mirrored rectangles twice the ring's volume, failing Check Solid, and a ring inside another's turned shape the sum of both, passing it. A revolve of more than half a turn of such loops, or a helix whose pitch brings one loop onto the other, is refused with a problem that marks where they meet.
+- A helix whose turns overlap one another, as a profile taller along the axis than the pitch, or lie on each other, as a rectangle exactly a pitch high, is refused with a problem that marks where they meet. It was made wrong with no message: a rectangle 6 high at a pitch of 4 had a mesh 20% too large that failed Check Solid. Turns that touch along a curve, as a thread's ridges do at their feet, are made as before.
 - A sweep along a cubic, or a twisted or held path, whose profile reaches past the centre of the path's bend is refused with a problem that marks where the profile's motion runs along its plane, as one round an arc was. It was made wrong with no message: a rectangle beside an S-shaped cubic had a mesh 1.5% too small that failed Check Solid.
 
 ## [0.6.12] - 2026-11-27

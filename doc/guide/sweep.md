@@ -198,6 +198,10 @@ Repeating a solid along a path, instead of sweeping a profile, is
   a rectangle and its mirror image lathed give the one ring. A revolve of more than half a turn,
   or a helix whose pitch brings one loop onto the other, is refused where they meet; draw the
   loops on one side of the axis.
+- A helix whose turns run into one another is refused where they meet: a profile taller along
+  the axis than the pitch, or exactly as tall with flat ends, so that each turn lies on the next.
+  Make the pitch larger or the profile shorter. A profile whose turns touch only along a line, as
+  a thread's ridges a pitch wide at their feet, is made.
 - A path that comes back over itself is refused about half the time round lines and arcs, and
   more often along a twisted, held or cubic path: a round profile held to a direction, a twisted
   closed path, a sharp corner beside an arc or a cubic.

@@ -11116,6 +11116,10 @@
 				"decl": "var ErrGroupNotMissing",
 				"text": "ErrGroupNotMissing is MendLeftOutGroup's error when nothing left out uses the group it is to replace."
 			},
+			"ErrHelixTurnsOverlap": {
+				"decl": "var ErrHelixTurnsOverlap",
+				"text": "ErrHelixTurnsOverlap is the problem of a helix whose turns sweep through the same space: a loop whose extent along the axis is more than the helix's advance over a turn meets its own next turn, or another loop's on the same side of the axis."
+			},
 			"ErrLoadFlanksSameWay": {
 				"decl": "var ErrLoadFlanksSameWay",
 				"text": "ErrLoadFlanksSameWay is ThreadFitMove's error for two buttress threads whose load flanks face the same way along their axis, which no move fits: one of them must be made with its load flank turned (ThreadOptions.LoadFlankBack)."

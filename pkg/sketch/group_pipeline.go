@@ -739,7 +739,9 @@ func (g *Group) generateHelixShell(sk *Sketch) {
 	}
 	pt, axis := g.revolveAxis(sk)
 	angles, anglef, dists, distf := g.helixRange(sk)
-	if g.refuseTurned(sk.Group(g.OpA).BezierLoops.Sets, pt, axis, anglef-angles, distf-dists) {
+	sets := sk.Group(g.OpA).BezierLoops.Sets
+	if g.refuseTurned(sets, pt, axis, anglef-angles, distf-dists) ||
+		g.refuseHelixTurns(sets, pt, axis, anglef-angles, distf-dists) {
 		return
 	}
 	g.sweepHelix(sk)
