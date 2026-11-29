@@ -730,6 +730,9 @@ func (g *Group) generateSweepShell(sk *Sketch) {
 			// start where the profile is: no caps.
 			start, end = 0, 0
 		}
+		if g.refuseStraddlingFitted(prof, g.sweepRuns.runs, g.sweepRuns.starts()) {
+			return
+		}
 		g.generateRunsSweepShell(sk, src, uint32(start), uint32(end))
 		return
 	}
@@ -737,6 +740,9 @@ func (g *Group) generateSweepShell(sk *Sketch) {
 		return
 	}
 	if g.fittedPath != nil {
+		if g.refuseStraddlingFitted(prof, []*topo.SweepPath{g.fittedPath}, nil) {
+			return
+		}
 		g.generateFittedSweepShell(sk, src, uint32(start), uint32(end))
 		g.refuseCrossing(sk, func() bool { return curvesComeBack(prof, g.fittedPath.Pieces()) },
 			func() *srf.SShell { return g.fittedInStretches(sk, src, uint32(start), uint32(end)) })

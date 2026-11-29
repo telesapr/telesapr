@@ -2,7 +2,9 @@
 
 Refreshed 2026-11-29 (solid-silent-wrong): loops on opposite sides of a lathe's axis whose turned
 shapes overlap or touch are united, not appended; where the union fails (a revolve past half a
-turn, helices) they are refused by name. See "Loops turned onto each other" at the end.
+turn, helices) they are refused by name; a fitted sweep whose profile reaches past the centre of
+its path's bend is refused as a straddle. See "Loops turned onto each other" and "Fitted sweeps
+straddling" at the end.
 
 Refreshed 2026-11-27 (k3-exact-touch): two circles touching exactly are sound by every Boolean,
 the touching point found where an exact curve touches the other surface tangent
@@ -1076,3 +1078,36 @@ Left: a helix whose own turns overlap, one loop taller along the axis than the p
 made wrong with no problem (a rectangle 6 high at a pitch of 4: 452 mm³ where the oracle's is 303,
 failing Check Solid). A refusal by extents would refuse threads, whose profile spans exactly a
 pitch and touches the next turn; it needs the loops themselves compared. `ROADMAP.md` has the row.
+
+## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
+
+Since 2026-11-27 a lathe, revolve, helix or a rigid sweep's arc refuses a profile that moves forward
+through its own plane in one part and back in another (`ErrProfileStraddles`, `straddle.go`). A
+fitted sweep (along a cubic, twisted, held to a direction, or in runs joined at a corner beside a
+cubic) was not checked. Its arcs were, before fitting: the path refuses a profile reaching an arc's
+axis as a bend too tight, and so refused every bend tried, twisted or held, with the profile past the
+arc's centre. Along a cubic nothing did. The S-shaped cubic (0,0,0), (0,0,20), (30,0,20),
+(30,0,45), its tightest bend of radius 16.27 near the start, centre on +x, a rectangle on XY with
+y from -3 to 3, measured with the oracle (a union of the profile placed along the path, so right by
+construction):
+
+| Profile x | Before | Now |
+|---|---|---|
+| -3..3 | 2036 mm³, oracle 2034, sound | as before |
+| 5..15 (short of the centre) | made, sound, rays agree | as before |
+| 5..25 | 6787, oracle 6893, 64 rays disagree, fails Check Solid, no problem | refused, straddles |
+| -20..20 | 13575, oracle 13590, fails Check Solid (edges through triangles), no problem | refused, straddles |
+| -25..-5 | refused, passes through itself | refused, straddles (checked first) |
+
+So it is the same fault as the arc's, not a bend too tight in the fitting's sense (the sections stay
+within the tolerance; `topo.SweepPath` only refuses for more than its most sections). The check,
+`fittedStraddle`: at 128 places inside each piece of the path (inside, so a mitred corner between
+pieces, which turns the profile at once, is the corner's joint to judge), the motion `Motion(s)` is
+rigid, so the velocity of the profile's points, taken between `Motion(s ± h)` for a quarter of the
+places' spacing, is affine over the profile's plane, and so is its part along the moved normal.
+Scaled by its gradient in the plane it is a signed distance from the line where the motion runs
+along the plane, and `loopSetReaches` seeks it past `straddleEps` both ways over the profile's
+curves, as `turnStraddle` does. A twist turns the profile about its path, a velocity square to the
+normal for a profile square to the path, so it barely moves the line; held frames likewise. Joined
+runs are checked run by run, the profile moved to each run's start (`sweepRuns.starts`). The oracle
+builds no runs; the refused run case is the same cubic followed by a line at 30°.

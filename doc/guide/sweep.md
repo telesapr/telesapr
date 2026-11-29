@@ -188,7 +188,9 @@ Repeating a solid along a path, instead of sweeping a profile, is
 - A profile tilted far from square to an arc in the path is refused when one part of it goes
   forward through its own plane and another part back. The group's problem says so and marks
   the line between the two parts. Tilt the profile less, or keep it to one side of that line.
-  A lathe, revolve or helix of such a profile is refused the same way.
+  A lathe, revolve or helix of such a profile is refused the same way. So is a sweep along a
+  cubic, or a twisted or held path, where the profile reaches past the centre of the path's
+  bend: bend the path more gently or make the profile smaller.
 - A lathe, revolve or helix refuses a profile that crosses its axis. The profile may touch the
   axis but must stay on one side of it: draw half a cross-section, not the whole. The problem
   marks the axis where the profile crosses it.
