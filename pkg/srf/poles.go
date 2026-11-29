@@ -2,6 +2,7 @@ package srf
 
 import (
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/geom"
 )
@@ -126,4 +127,82 @@ func (s *SSurface) uvOffPoles(pts []geom.Vector) []geom.Vector {
 		out = append(out, out[0])
 	}
 	return out
+}
+
+// mend sets the parameter along a pole's side of a, an end of a piece
+// of a curve in the patch's parameters, to b's, where a lies at the
+// pole and b does not, and b's from a's the other way round; and
+// reports whether it moved either. The closest point to a pole is a
+// corner of the folded side, whichever way the curve comes in: a line
+// up a cone's generator to its apex, its pwl the two ends alone, then
+// crossed the uv square on a diagonal, and its middle there, by which
+// the Boolean classifies it, lay off the line on the cone.
+func (ps *poleSides) mend(a, b *geom.Vector) bool {
+	ka, kb := ps.side(*a), ps.side(*b)
+	if ka >= 0 && kb >= 0 || ka < 0 && kb < 0 {
+		return false
+	}
+	p, q, k := a, *b, ka
+	if kb >= 0 {
+		p, q, k = b, *a, kb
+	}
+	was := *p
+	alongSide(p, q, k)
+	return !p.Equals(was)
+}
+
+// splitAt splits the edges of orig along a pole's side where an edge of
+// inter ends on it between their ends: the curve reached the pole there
+// (mend), and the outline's pieces either side of the point are kept or
+// dropped apart.
+func (ps *poleSides) splitAt(orig, inter *SEdgeList) {
+	for _, ie := range inter.Edges {
+		for _, p := range [2]geom.Vector{ie.A, ie.B} {
+			k := ps.side(p)
+			if k < 0 {
+				continue
+			}
+			along := func(q geom.Vector) float64 {
+				if k < 2 {
+					return q.Y
+				}
+				return q.X
+			}
+			for i := 0; i < len(orig.Edges); i++ {
+				e := orig.Edges[i]
+				if ps.side(e.A) != k || ps.side(e.B) != k || e.A.Equals(p) || e.B.Equals(p) {
+					continue
+				}
+				a, b, t := along(e.A), along(e.B), along(p)
+				if (t-a)*(t-b) >= 0 {
+					continue
+				}
+				orig.Edges[i].B = p
+				second := e
+				second.A = p
+				orig.Edges = slices.Insert(orig.Edges, i+1, second)
+				break
+			}
+		}
+	}
+}
+
+// middleOffPoles is the edge of chain to classify it by: its middle,
+// or the nearest to it that has a length on the surface. An edge along
+// a pole is a point there, and the Boolean can't tell which side of the
+// other shell it lies on.
+func (s *SSurface) middleOffPoles(chain *SEdgeList) *SEdge {
+	n := len(chain.Edges)
+	for d := range n {
+		for _, i := range [2]int{n/2 - d, n/2 + d} {
+			if i < 0 || i >= n {
+				continue
+			}
+			e := &chain.Edges[i]
+			if !s.PointAt(e.A.X, e.A.Y).Equals(s.PointAt(e.B.X, e.B.Y)) {
+				return e
+			}
+		}
+	}
+	return &chain.Edges[n/2]
 }

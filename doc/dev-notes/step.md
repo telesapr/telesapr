@@ -1,5 +1,8 @@
 # STEP exchange
 
+Refreshed 2026-11-29 on branch `step-cone-half-tip`, from devel 5a72ef88, after a plane through
+a cone's axis came to meet the cone in exact lines in the kernel's Boolean, so the half tip reads
+back as a mesh (see "A cone less half its tip" below).
 Refreshed 2026-11-29 on branch `step-sphere-seam`, from devel fd0da0f9, after the reader came to
 read a sphere's patch holed across its middle and the writer to write a sphere's sheet that holds a
 pole with a seam out to it (see "A sphere holed across its middle" and "A sphere's sheet holding a
@@ -272,8 +275,8 @@ The reader was made to read such files too, and faces of a sphere through or rou
 tip, each cut by a block whose side runs down the axis, and a ball with a square hole through
 it, written one surface per face: analytic faces, no B-spline, every edge once each way, read back
 as solids within 0.1% of the same written a patch at a time. The kernel's own Booleans of such
-blocks with a raw lathe's ball or cone are unsound at several turns of the block (300°, 120° for
-the cone), and at 10° and 75° the ball's sheet was written a patch at a time (see "A sphere's sheet holding a pole" below).
+blocks with a raw lathe's ball or cone are unsound at several turns of the block (300°, and for
+the cone 275° to 355° since 2026-11-29, 120° among others before), and at 10° and 75° the ball's sheet was written a patch at a time (see "A sphere's sheet holding a pole" below).
 
 ## A sphere holed across its middle, 2026-11-29
 
@@ -346,6 +349,44 @@ one `Sphere` face. A sweep of the block's side at 5° to 270° and its foot at z
 OpenCASCADE at 3736.4009 to 3736.4012 and 2684.4908 to 2684.4909 (exact 2684.4908), and back in
 ours as solids and as meshes with nothing said, but at 90°, 180° and 270°, where the kernel's own
 Boolean is unsound (the block's side on the lathe's quarter lines), as it is at 300°.
+
+## A cone less half its tip, 2026-11-29
+
+A cone of radius 10 and height 12 less half its tip, cut by a block above z = 4 whose side runs
+down its axis (`TestStepSheetReachingPole`'s half tip), has the cut's side meeting the cone along
+two generators through the apex. The kernel marched them, a cubic 0.7 mm off the line at its
+middle, both ends right. Read back as a mesh the cone's face had 2.1% more area than the kernel's
+own (834.38 mm² for 816.89), and OpenCASCADE's volumes of the file written one surface per face
+and a patch at a time were 1072.27 and 1068.77 mm³ (exact 1070.47), 0.33% apart.
+
+A plane holding a cone's axis now meets each patch of the cone in the generators where the patch's
+lines cross it (`intersectPlaneThroughConeAxis`, `pkg/srf/surfinter_cone_axis.go`), points on the
+cone's own line from its apex, as a plane meets a sphere in an exact circle. Each line's pwl is its
+two ends, and the end at the apex was laid out in the patch's parameters at a corner of the folded
+side, which the closest point there always gives: the line crossed the patch on a diagonal, its
+middle there off the line on the cone, and the Boolean dropped the line's chain as lying outside
+the other solid (the cut's side 5° and 10° past a quarter line unsound). An exact line's end at a
+pole now takes the other end's parameter along the folded side, as a trim's does when the patch is
+meshed (`poleSides.mend`); the outline along the pole is split there (`splitAt`), its chains are
+classified by an edge with a length on the surface (`middleOffPoles`), and its pieces along the
+pole are left out of the trims, which the mesh joins at the pole again. Lines alone: a sphere's
+meridian circle to its pole keeps its old layout, and the files of the half-capped balls are what
+they were.
+
+The half tip reads back as a mesh with the declared area, volume and centre, and the test now
+checks it. By its files, OpenCASCADE (`occ-read.tcl`) and FreeCAD (`freecad-read.py`), before and
+after:
+
+| File | before: faces, OpenCASCADE mm³ | after: faces, OpenCASCADE mm³ |
+|---|---|---|
+| half tip, one surface per face | 5, 1072.265628 | 5, 1070.668712 |
+| half tip, a patch at a time | 10, 1068.771772 | 11, 1070.622959 |
+
+Valid in both, closed and one solid in FreeCAD. The kernel's Boolean of the lathed cone and the
+block, the block's side turned in steps of 5°, was unsound at 29 of 71 turns (25° to 40°, 90°,
+120° to 130°, 180°, 215° to 220°, 270° and on), and at 17 now (275° to 355°, the removed half over
+the lathe's start: the patch from 0° to 90° loses its outline, ROADMAP). `scripts/step-exchange.sh`
+before and after: 22 of 22 models within the thresholds, the same numbers.
 
 ## Traps
 

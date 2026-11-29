@@ -225,6 +225,9 @@ func (s *SSurface) intersectAgainst(b *SSurface, agnstA, agnstB *SShell, into *c
 			if s.intersectPlaneAndSphere(b, agnstA, agnstB, into) {
 				return
 			}
+			if s.intersectPlaneThroughConeAxis(b, agnstA, agnstB, into) {
+				return
+			}
 		}
 		if isExtdt && isExtdb && s.intersectEqualCylinders(b, agnstA, agnstB, into) {
 			return

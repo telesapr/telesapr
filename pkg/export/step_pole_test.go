@@ -219,11 +219,12 @@ func TestStepSheetReachingPole(t *testing.T) {
 					t.Fatalf("one surface per face %v: read back: %v", one, err)
 				}
 				// As a mesh, the way a link reads it: closed, and its
-				// volume, area and centre those the file declares. Not the
-				// half tip: the kernel's trim along the cut's generator
-				// through the apex bulges off the line, and the mesh read
-				// has 2% more area than the kernel's own (ROADMAP).
-				if c.surface == "SPHERICAL_SURFACE" {
+				// volume, area and centre those the file declares. The
+				// half tip's until 2026-11-29 had 2% more area than the
+				// kernel's own: the trim along the cut's generator through
+				// the apex was marched, a cubic 0.7 mm off the line at its
+				// middle (intersectPlaneThroughConeAxis).
+				{
 					res, err := step.Read(buf.Bytes(), step.Options{ChordTol: 0.01})
 					if err != nil {
 						t.Fatal(err)

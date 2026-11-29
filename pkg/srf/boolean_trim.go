@@ -410,6 +410,8 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 	// Step 4: build the inter edge list from the intersection curves in
 	// `into`.
 	inter := &SEdgeList{}
+	poles := newPoleSides(ret)
+	mendedPoles := false
 	for i := range into.Curve {
 		ic := &into.Curve[i]
 		if ic.Source != CurveSourceIntersection {
@@ -458,6 +460,15 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			ret.ClosestPointTo(b, &tbp, true)
 			ta := geom.Vector{X: tap.U, Y: tap.V}
 			tb := geom.Vector{X: tbp.U, Y: tbp.V}
+			// An end at a pole takes the other's parameter along it,
+			// as a trim's does when the patch is meshed (openPoles):
+			// a generator up to a cone's apex (a plane through its
+			// axis) has no points between to hold it to its line.
+			// Lines alone: the outline's other curves through a pole
+			// keep the points the goldens record.
+			if ic.IsExact && ic.Exact.Degree == 1 && poles.mend(&ta, &tb) {
+				mendedPoles = true
+			}
 
 			// The normals are taken at the chord's middle, where the
 			// curve runs nearly along it: at its end the chord can be
@@ -511,6 +522,12 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		}
 	}
 
+	// The outline along a pole is split where a curve reached it, and
+	// its chains are classified by an edge with a length on the surface.
+	if mendedPoles {
+		poles.splitAt(orig, inter)
+	}
+
 	// Step 5: the points where other than two edges meet, which chains
 	// mustn't run through.
 	var choosing SPointList
@@ -532,6 +549,9 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		findChainAvoiding(orig, chain, &choosing)
 
 		se := &chain.Edges[len(chain.Edges)/2]
+		if mendedPoles {
+			se = ret.middleOffPoles(chain)
+		}
 		auv := geom.Point2d{U: se.A.X, V: se.A.Y}
 		buv := geom.Point2d{U: se.B.X, V: se.B.Y}
 		var surfN, pt, enin, enout geom.Vector
@@ -639,7 +659,16 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 
 	// Step 9: assemble the trim polygon from the kept edges; if it
 	// fails to close, the caller marks booleanFailed in `into`.
-	ret.trimFromEdgeList(final, true)
+	if mendedPoles {
+		// The outline's pieces along a pole are points on the surface,
+		// no trim's: the patch's mesh joins its trims there again.
+		trims := SEdgeList{Edges: slices.DeleteFunc(slices.Clone(final.Edges), func(e SEdge) bool {
+			return ret.PointAt(e.A.X, e.A.Y).Equals(ret.PointAt(e.B.X, e.B.Y))
+		})}
+		ret.trimFromEdgeList(&trims, true)
+	} else {
+		ret.trimFromEdgeList(final, true)
+	}
 	var poly SPolygon
 	final.lClearTags()
 	failed = !final.AssemblePolygon(&poly, nil, true)
