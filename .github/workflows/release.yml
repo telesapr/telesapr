@@ -104,6 +104,12 @@ jobs:
           cache-dependency-path: go.sum
       - name: Quick tests
         run: scripts/test-os.sh
+      - name: OpenGL tests, run or skipped
+        # go test without -v doesn't say whether a test skipped: the
+        # offscreen CGL context was written without a Mac, and this
+        # shows whether the GL tests ran on one (ROADMAP "Offscreen
+        # contexts").
+        run: go test -count=1 -v ./pkg/render/gl/... 2>&1 | grep -E -- '^--- |^    .*(no GL|software renderer)|^(ok|FAIL)'
       - name: Package
         run: make dist-macos
       - uses: actions/upload-artifact@v7
