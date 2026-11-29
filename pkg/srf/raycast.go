@@ -148,7 +148,7 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 			*indir, *outdir = c, c
 			// One of them on own's very cylinder or cone, the other a face
 			// tangent to it along the edge, leaving it.
-			if exact0, exact1 := sameRoundSurface(own, interSrf[0]), sameRoundSurface(own, interSrf[1]); exact0 != exact1 {
+			if exact0, exact1 := sameExactSurface(own, interSrf[0]), sameExactSurface(own, interSrf[1]); exact0 != exact1 {
 				i := 0
 				if exact1 {
 					i = 1
@@ -163,13 +163,21 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		// runs onto that face is coincident with it, and the other is
 		// classified against the other face. Taken as the tangent case
 		// below, the edge's normal dips off a sphere by its curvature, past
-		// the tangency test, and both sides read as outside.
+		// the tangency test, and both sides read as outside. A face on
+		// own's very cylinder, cone or surface turned about its axis
+		// (sameExactSurface) lies on it however far it runs, and is not
+		// probed a step along: the end cap of a loop revolved past half a
+		// turn meets the other's patch across its middle, and a step of a
+		// quarter of the edge ran off the patch, its closest point held at
+		// the patch's side, and the face was taken for one that only
+		// touches (roadmap K3, 2026-11-29).
 		if !smooth {
 			for i := range 2 {
-				if !isSpherePatch(interSrf[i]) && !sameRoundSurface(own, interSrf[i]) {
+				same := sameExactSurface(own, interSrf[i])
+				if !isSpherePatch(interSrf[i]) && !same {
 					continue
 				}
-				if !coincidesWith(own, interSrf[i], p, step(i)) {
+				if !same && !coincidesWith(own, interSrf[i], p, step(i)) {
 					continue
 				}
 				en := [2]geom.Vector{edgeNIn, edgeNOut}
@@ -424,7 +432,7 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		// taken along chords, dip off a sphere by its curvature, past the
 		// coincidence test of ClassifyRegion. A side that runs onto the
 		// face, within its trim, is coincident with it.
-		if own != nil && (isSpherePatch(own) && isSpherePatch(srf) || sameRoundSurface(own, srf)) {
+		if own != nil && (isSpherePatch(own) && isSpherePatch(srf) || sameExactSurface(own, srf)) {
 			en := [2]geom.Vector{edgeNIn, edgeNOut}
 			ns := [2]geom.Vector{surfNIn, surfNOut}
 			uvs := [2]geom.Point2d{pin, pout}

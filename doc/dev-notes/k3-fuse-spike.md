@@ -1,5 +1,10 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-11-29 (k3-turned-overlap-spike): loops on opposite sides of a revolve's axis
+revolved past half a turn are united (three causes in `pkg/srf`); the overlapping helices stay
+refused, diagnosed. See "Revolves past half a turn, helices diagnosed" under "Loops turned onto
+each other".
+
 Refreshed 2026-11-29 (helix-self-overlap): a helix whose own turns overlap or lie on each other is
 refused (`ErrHelixTurnsOverlap`); see "A helix meeting its own turns" under "Loops turned onto
 each other".
@@ -1112,6 +1117,73 @@ Uniting turn by turn was not tried: the copies' overlap is helical patches lying
 which the Boolean refuses for the mirrored helices above. The fold takes the turn as right-handed
 about the axis (`RotatedAbout`); a leaning profile's folded shape is the same either way for the
 rectangles here, so a sign mistake there would show only on profiles not parallel in the fold.
+
+### Revolves past half a turn, helices diagnosed (k3-turned-overlap-spike, 2026-11-29)
+
+A two-day spike on the refused rows. Reproduced in `pkg/srf` alone first: two rectangles x 2..4
+and -4..-2, z 0..6, each revolved about z by the same angle (`MakeFromHelicalRevolutionOf` with no
+rise), united. Half a turn is sound; 200° and 270° failed, the volume right but the trims of
+four patches open. Each revolve is cut into wedges of less than a quarter turn from its own start,
+so A's patches end at 0°, 66.7°, ... and B's at 180°, 246.7°, ...: the two lie on one cylinder,
+plane or torus with seams at other angles, and each one's end cap stands inside the other.
+
+Three causes, each needed, none moving a golden:
+
+1. **The other's end cap across a patch's middle.** B's end cap at 20° meets A's inner cylinder
+   patch (0° to 66.7°) in a line, an intersection curve, which bounds the part of A's patch lying
+   on B's (dropped, B keeping it) from the part outside B. The line lies on B's edge where its cap
+   meets its cylinder, a corner, so `classifyEdgeOn` takes the edge-on-edge case with one face on
+   A's very cylinder (`sameRoundSurface`); but `coincidesWith` probed that face a quarter of the
+   edge along (1.5 mm on a cylinder of radius 2), past A's patch, whose closest point is held at
+   its side, and the face was taken for one only touching it: both sides read outside, the line
+   was dropped and the trim stayed open. A face on own's very surface is now not probed: it lies on
+   it however far it runs.
+2. **A torus's patches.** Circles revolved make torus patches; `sameRoundSurface` knows only
+   cylinders and cones, so the same edges fell to the chord-dip trap the cylinders had before
+   2026-11-18. `sameRevolvedSurface` (`raycast_revolved.go`) finds a patch's axis where every row
+   across n is a circular arc square to one axis, as `FromRevolutionOf` makes it with no rise
+   (`revolvedOf`), and takes two patches for one surface where their axes are one line and the
+   profile (the curve at v = 0, in the half plane) of one lies along the other's within LengthEps;
+   two quarters of one torus's tube are not taken for it. `sameExactSurface` (either) replaces
+   `sameRoundSurface` in the three rules of `classifyEdgeOn` that use it.
+3. **A chord on the other's cylinder split a hair from its end.** Revolved 350°, B's outer bottom
+   arc runs along A's outer cylinder; fused, it took A's chord point 0.0026 from its own end at
+   180°, and the chord between, shorter than its sag can tell from the cylinder, was hit by the ray
+   cast against A's cylinder halfway, and split there. A's arc was not, and the trims did not meet.
+   A hit on a cylinder or cone an exact curve's stretch lies on (both ends and its middle, by
+   `RoundFace.offset`, not a projection: a projection reads and writes the patch's guess, shared
+   by the splits made at once), its chord's sag under LengthEps, is no crossing (`lyingOn`,
+   `boolean_csg.go`). Curved curves only: lines along a thread's blank, their hits skipped, ended
+   their trims a few bits off and moved nine thread goldens.
+
+Through the sketch (axis y, `pkg/check` oracle, chord 0.01): rectangles mirrored, overlapping in
+part, touching, and circles r 1.5 at x ±3, revolved 190°, 200°, 270°, 300°, 350°, 355°: 24 of
+24 made, sound, every ray agreeing with the oracle (were all refused); the leaning pair (plane
+x = 5) revolved 200° and 270° made, 30° and 90° still refused (their flat ends' trims open where
+the leaning caps cross; not followed). `TestRevolvedPastHalfTurnSweep` (`pkg/srf`, 18 Booleans),
+`TestRevolvedSurfaceOf`, and four cases added to `TestOracleMirroredLoopsUnited`.
+
+Left in `pkg/srf`: the rectangles revolved 355° about z (not the sketch's, which is cut at other
+angles) still fail. A's and B's arcs along the outer cylinder are fused to the same points, but
+each is thinned (`RemoveShortSegments`) on its own two faces, whose parameters run otherwise
+along it, and A's dropped a point B's kept. Marking the points two operands' curves share as
+vertices for the thinning made it; kept as vertices it moved seven solid goldens (the saved
+points read `vertex`) and the thread interference test; unmarked after the thinning, the same
+fixtures came out otherwise with one goroutine than with several. Not kept, not followed.
+
+**The helices, diagnosed.** Two rectangles 6 high either side of z swept a turn at a pitch of 10
+(B half a turn on, so 5 below A): A's outer cylinder patch keeps only two of its edges. The band of
+it lying on B's cylinder (1 high) is dropped rightly, but its far side, where B's top helicoid
+meets A's cylinder, has no curve: the helicoid meets the coaxial cylinder along its own edge, a
+helix, and marching does not seed on a patch's side; the two caps' lines are the only curves A's
+patch gets. At a pitch of 12 the turns touch: B's top helicoid lies on A's bottom one, face to
+face, and they are marched against each other: of the Boolean's 42 s of processor, 19 s are
+`intersectByMarching` (closest points with restarts) and 14 s the thinning of what it made, and
+the union fails. Making them needs (a) the exact curve where a helical patch meets a coaxial
+cylinder patch, the patch's own row at that radius, an edge of it where the radius is its side's
+(about a day), and (b) a rule for two patches of one helicoid lying on each other, as
+`sameRevolvedSurface` with a rise (one to two days), then the same classification as here. A
+helix whose own turns overlap is the same pair of problems turn by turn, and stays refused.
 
 ## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
 

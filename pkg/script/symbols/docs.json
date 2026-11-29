@@ -11250,7 +11250,7 @@
 			},
 			"ErrTurnedProfilesOverlap": {
 				"decl": "var ErrTurnedProfilesOverlap",
-				"text": "ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a helix of loops on opposite sides of the axis whose turned shapes overlap, or touch, and could not be united into one solid: a revolve of more than half a turn, a helix whose pitch brings one loop's turn onto the other's."
+				"text": "ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a helix of loops on opposite sides of the axis whose turned shapes overlap, or touch, and could not be united into one solid: a helix whose pitch brings one loop's turn into or onto the other's, a pair on a plane leaning to the axis revolved a little way."
 			},
 			"FreedomFixed": {
 				"decl": "const FreedomFixed"

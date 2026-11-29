@@ -62,11 +62,14 @@ func (c mirroredCase) build(d *api.Doc) {
 // lathed make the one ring, not two coincident ones; rectangles whose
 // rings touch along a cylinder, or overlap in part; two circles making
 // one torus; mirrored rectangles on a plane leaning to the axis; a
-// revolve of half a turn, whose halves meet at their ends; and, apart,
-// rings and helices as before. Each is sound, agrees with the oracle ray
-// by ray and has the ring's volume. Before, they were made as solids
-// appended: the mirrored rectangles 452 mm³ where the ring is 226,
-// failing Check Solid.
+// revolve of half a turn, whose halves meet at their ends; revolves past
+// half a turn, each loop's solid running into the other's (since
+// 2026-11-29: the ring, the rings touching, the torus, the leaning pair);
+// and, apart, rings and helices as before. Each is sound, agrees with
+// the oracle ray by ray and has the ring's volume. Before, they were
+// made as solids appended: the mirrored rectangles 452 mm³ where the
+// ring is 226, failing Check Solid; and the revolves past half a turn
+// were refused.
 func TestOracleMirroredLoopsUnited(t *testing.T) {
 	t.Parallel()
 	ring := func(r0, r1 float64) float64 { return math.Pi * (r1*r1 - r0*r0) * 6 }
@@ -75,14 +78,18 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 		want      float64
 		onlyShort bool
 	}{
-		"mirrored":    {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
-		"touching":    {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6), false},
-		"overlap":     {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -5, b1: -3}, ring(2, 5), false},
-		"circles":     {mirroredCase{kind: "lathe", a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
-		"lean":        {mirroredCase{kind: "lathe", a0: 1, a1: 3, lean: true}, math.Pi * (34 - 26) * 6, true},
-		"half turn":   {mirroredCase{kind: "revolve", degrees: 180, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), false},
-		"apart":       {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -8, b1: -6}, ring(2, 4) + ring(6, 8), false},
-		"helix apart": {mirroredCase{kind: "helix", degrees: 360, pitch: 20, a0: 2, a1: 4, b0: -4, b1: -2}, 2 * ring(2, 4), false},
+		"mirrored":             {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
+		"touching":             {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6), false},
+		"overlap":              {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -5, b1: -3}, ring(2, 5), false},
+		"circles":              {mirroredCase{kind: "lathe", a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
+		"lean":                 {mirroredCase{kind: "lathe", a0: 1, a1: 3, lean: true}, math.Pi * (34 - 26) * 6, true},
+		"half turn":            {mirroredCase{kind: "revolve", degrees: 180, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), false},
+		"apart":                {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -8, b1: -6}, ring(2, 4) + ring(6, 8), false},
+		"helix apart":          {mirroredCase{kind: "helix", degrees: 360, pitch: 20, a0: 2, a1: 4, b0: -4, b1: -2}, 2 * ring(2, 4), false},
+		"revolve 270":          {mirroredCase{kind: "revolve", degrees: 270, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
+		"revolve 200 touching": {mirroredCase{kind: "revolve", degrees: 200, a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6) * 200 / 360, false},
+		"revolve 300 torus":    {mirroredCase{kind: "revolve", degrees: 300, a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
+		"lean revolve 200":     {mirroredCase{kind: "revolve", degrees: 200, a0: 1, a1: 3, lean: true}, leanRevolved(200), false},
 	} {
 		if testing.Short() && !c.onlyShort {
 			continue
@@ -106,6 +113,27 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 			}
 		})
 	}
+}
+
+// leanRevolved is the volume of the mirrored rectangles on the plane
+// x = 5, z 1 to 3 and -3 to -1, y 0 to 6, revolved about y by degrees,
+// more than the angle between them: at a distance rho from the axis
+// they lie at angles of plus and minus a = atan(sqrt(rho² - 25) / 5)
+// from the plane through x, and the union spans degrees plus 2a there.
+func leanRevolved(degrees float64) float64 {
+	turn := degrees * math.Pi / 180
+	f := func(rho float64) float64 { return 6 * (turn + 2*math.Atan(math.Sqrt(rho*rho-25)/5)) * rho }
+	lo, hi, n := math.Sqrt(26), math.Sqrt(34), 1000
+	h := (hi - lo) / float64(n)
+	sum := f(lo) + f(hi)
+	for i := 1; i < n; i++ {
+		w := 2.0
+		if i%2 == 1 {
+			w = 4
+		}
+		sum += w * f(lo+float64(i)*h)
+	}
+	return sum * h / 3
 }
 
 // A ring inside another's turned shape, from loops on opposite sides of
@@ -135,21 +163,19 @@ func TestOracleMirroredLoopInside(t *testing.T) {
 
 // Loops on opposite sides of the axis whose turned shapes overlap where
 // the Boolean can't unite them are refused by name, the problem marked
-// where they meet: a revolve of more than half a turn, whose ends
-// overlap on coinciding surfaces of revolution; a helix whose pitch
-// brings one loop's turn into the other's, or onto it, touching; a
-// leaning pair revolved a quarter turn. Before, each was made as two
-// solids appended, which Check Solid failed: the revolve of 270° 339
-// mm³ where the solid is 227.
+// where they meet: a helix whose pitch brings one loop's turn into the
+// other's, or onto it, touching; a leaning pair revolved a quarter turn.
+// Before, each was made as two solids appended, which Check Solid
+// failed: the revolve of 270° 339 mm³ where the solid is 227 (united
+// since 2026-11-29).
 func TestOracleMirroredLoopsRefused(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]mirroredCase{
-		"revolve":       {kind: "revolve", degrees: 270, a0: 2, a1: 4, b0: -4, b1: -2},
 		"helix":         {kind: "helix", degrees: 360, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2},
 		"helix touches": {kind: "helix", degrees: 720, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2},
 		"lean revolve":  {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
 	} {
-		if testing.Short() && name != "revolve" || name == "helix touches" && !sweep.Full() {
+		if testing.Short() && name != "lean revolve" || name == "helix touches" && !sweep.Full() {
 			// The touching helices' union, tried before the refusal,
 			// takes 25 s: in a full sweep only.
 			continue

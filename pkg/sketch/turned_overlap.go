@@ -11,11 +11,11 @@ import (
 
 // ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a
 // helix of loops on opposite sides of the axis whose turned shapes
-// overlap, or touch, and could not be united into one solid: a revolve
-// of more than half a turn, a helix whose pitch brings one loop's turn
-// onto the other's. Each loop's solid alone is sound, but the two
-// together, appended, are not one solid, and their overlap would be
-// counted twice.
+// overlap, or touch, and could not be united into one solid: a helix
+// whose pitch brings one loop's turn into or onto the other's, a pair on
+// a plane leaning to the axis revolved a little way. Each loop's solid
+// alone is sound, but the two together, appended, are not one solid,
+// and their overlap would be counted twice.
 var ErrTurnedProfilesOverlap = errors.New("loops on opposite sides of the axis sweep through the same space")
 
 // overlapAdvice is what that problem tells the user to do about it.

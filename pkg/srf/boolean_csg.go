@@ -280,6 +280,37 @@ func onSurface(s *SSurface, p geom.Vector) bool {
 	return s.PointAt(u, v).EqualsTol(p, splitEndTol)
 }
 
+// lyingOn tells whether the stretch of c's exact curve from a to b, two
+// of its points, lies on sf, a cylinder or a cone, within LengthEps (at
+// both ends and in the middle), and so short that its chord does too,
+// its sag under LengthEps. Such a chord grazes sf along its length, and
+// a ray cast along it finds a hit anywhere: an arc of one operand on the
+// other's cylinder of the same axis and radius, chorded at other points,
+// was split a hair from its end (a revolve of loops either side of the
+// axis past half a turn, roadmap K3), and its faces' trims no longer met
+// the other operand's. Lines are split as before: a line along a
+// thread's blank, its hits skipped, ended its trims a few bits off,
+// which moved nine thread goldens. The surface is taken as RoundFaceOf
+// finds it, not projected on: a projection reads and writes the patch's
+// guess, which the splits of other curves, made at once, share.
+func lyingOn(c *SCurve, sf *SSurface, a, b geom.Vector) bool {
+	if c.Exact.Degree < 2 || sf.DegM < 2 && sf.DegN < 2 {
+		return false
+	}
+	f, ok := RoundFaceOf(sf)
+	if !ok {
+		return false
+	}
+	on := func(p geom.Vector) bool { return math.Abs(f.offset(p)) <= geom.LengthEps }
+	if !on(a) || !on(b) {
+		return false
+	}
+	ta, _ := c.Exact.ClosestPointTo(a, true)
+	tb, _ := c.Exact.ClosestPointTo(b, true)
+	mid := c.Exact.PointAt((ta + tb) / 2)
+	return on(mid) && mid.Minus(a.Plus(b).ScaledBy(0.5)).Magnitude() < geom.LengthEps
+}
+
 // MakeCopySplitAgainst returns a copy of c whose pwl is split wherever
 // it crosses a (trimmed, or nearly trimmed) surface of agnstA or
 // agnstB, and at any trim vertex of those shells lying on the curve.
@@ -356,6 +387,9 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 					// and they will cause numerical problems (since two
 					// of the three surfaces they're refined to lie on will
 					// be identical, so the matrix will be singular).
+					continue
+				}
+				if c.IsExact && lyingOn(c, pi.Srf, prev.P, p.P) {
 					continue
 				}
 

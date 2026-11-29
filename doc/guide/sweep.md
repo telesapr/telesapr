@@ -195,8 +195,9 @@ Repeating a solid along a path, instead of sweeping a profile, is
   axis but must stay on one side of it: draw half a cross-section, not the whole. The problem
   marks the axis where the profile crosses it.
 - Loops on both sides of the axis are made into one solid where they turn into the same space:
-  a rectangle and its mirror image lathed give the one ring. A revolve of more than half a turn,
-  or a helix whose pitch brings one loop onto the other, is refused where they meet; draw the
+  a rectangle and its mirror image lathed give the one ring, and revolved more than half a turn
+  they give the ring too. A helix whose pitch brings one loop onto the other is refused where
+  they meet, and so are loops on a plane leaning to the axis revolved a little way; draw the
   loops on one side of the axis.
 - A helix whose turns run into one another is refused where they meet: a profile taller along
   the axis than the pitch, or exactly as tall with flat ends, so that each turn lies on the next.
