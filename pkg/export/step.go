@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"slices"
 	"time"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -920,9 +919,26 @@ func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float
 			}
 		}
 	}
+	// The patches lie on one surface: a plane, cylinder, cone, sphere or
+	// torus is written as itself, its parameter starting where the
+	// sheet's does.
+	patches := make([]*srf.SSurface, len(sh.patches))
+	for i, h := range sh.patches {
+		patches[i] = shell.FindSurface(h)
+	}
+	first := patches[0]
+	a, isAnalytic := analyticOf(first)
+	isAnalytic = isAnalytic && a.holdsAll(patches)
+	// Where the surface's seam is to run, when not where the sheet's
+	// does (poleSeams).
+	var seamAt geom.Vector
 	loops, ok := chainLoops(pieces, cols)
 	if ok && sh.grid.ClosedU {
-		loops, ok = sh.seamLoops(loops)
+		chained := loops
+		loops, ok = sh.seamLoops(chained)
+		if isAnalytic && a.kind == analyticSphere {
+			loops, seamAt, ok = sh.poleSeams(shell, a, chained, loops, ok)
+		}
 	}
 	if !ok {
 		var jobs []stepFaceJob
@@ -953,16 +969,12 @@ func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float
 		ls = append(ls, &r)
 	}
 	job := stepFaceJob{color: color, faces: [][]*srf.SBezierLoop{ls}, firstOuter: len(ls) == 1}
-	// The patches lie on one surface: a plane, cylinder, cone, sphere or
-	// torus is written as itself, its parameter starting where the
-	// sheet's does.
-	patches := make([]*srf.SSurface, len(sh.patches))
-	for i, h := range sh.patches {
-		patches[i] = shell.FindSurface(h)
-	}
-	first := patches[0]
-	if a, ok := analyticOf(first); ok && a.holdsAll(patches) {
-		seam, sense := seamOf(a, first).ScaledBy(scale), a.sameSense(first)
+	if isAnalytic {
+		seam := seamOf(a, first)
+		if seamAt != (geom.Vector{}) {
+			seam = seamAt
+		}
+		seam, sense := seam.ScaledBy(scale), a.sameSense(first)
 		job.surface = func() (int, bool) {
 			return w.writeAnalytic(a.scaled(scale), seam), sense
 		}
@@ -1028,26 +1040,15 @@ func chainLoops(cs []srf.SBezier, cols []int) ([]stepLoop, bool) {
 // column of patches to the first, and meets the seam where it does.
 // Loops that don't go round, as a hole's, stay as they are.
 func (sh *stepSheet) seamLoops(loops []stepLoop) ([]stepLoop, bool) {
-	ni := 0
-	for _, c := range sh.grid.Cells {
-		ni = max(ni, c.I+1)
-	}
-	if ni < 3 {
-		// Which way a loop passes between two columns is not clear.
-		return nil, false
-	}
 	type crossing struct {
 		l, k int // the loop, and its curve that starts on the seam
 	}
 	var round []crossing
 	var others []stepLoop
 	for li, l := range loops {
-		var at []int
-		for k := range l.cols {
-			prev := l.cols[(k+len(l.cols)-1)%len(l.cols)]
-			if d := l.cols[k] - prev; d == ni-1 || d == 1-ni {
-				at = append(at, k)
-			}
+		at, ok := sh.crossings(l)
+		if !ok {
+			return nil, false
 		}
 		switch len(at) {
 		case 0:
@@ -1064,68 +1065,25 @@ func (sh *stepSheet) seamLoops(loops []stepLoop) ([]stepLoop, bool) {
 	if len(round) != 2 {
 		return nil, false
 	}
-	// The seam: the sides at u = 0 of the first column's patches, from
-	// v = 0 up.
-	ps, err := sh.grid.Surface.Patches()
-	if err != nil {
+	seam, ok := sh.seam()
+	if !ok {
 		return nil, false
-	}
-	var seam []srf.SBezier
-	for j := range ps[0] {
-		seam = append(seam, ps[0][j].EdgeCurve(3))
-	}
-	// Where along the seam a point is: its piece and parameter, as one
-	// number, piece plus parameter.
-	along := func(p geom.Vector) (float64, bool) {
-		for j := range seam {
-			t, _ := seam[j].ClosestPointTo(p, true)
-			if t >= -1e-9 && t <= 1+1e-9 && seam[j].PointAt(t).EqualsTol(p, 100*geom.LengthEps) {
-				return float64(j) + max(0, min(1, t)), true
-			}
-		}
-		return 0, false
 	}
 	pa := loops[round[0].l].curves[round[0].k].Start()
 	pb := loops[round[1].l].curves[round[1].k].Start()
-	ta, okA := along(pa)
-	tb, okB := along(pb)
+	ta, okA := seamAlong(seam, pa)
+	tb, okB := seamAlong(seam, pb)
 	if !okA || !okB || ta == tb {
 		return nil, false
 	}
 	if ta > tb {
 		round[0], round[1], pa, pb, ta, tb = round[1], round[0], pb, pa, tb, ta
 	}
-	// The seam from ta to tb, piece by piece.
-	var up []srf.SBezier
-	for j := int(ta); j < len(seam) && float64(j) < tb; j++ {
-		c := seam[j]
-		lo, hi := max(0, ta-float64(j)), min(1, tb-float64(j))
-		if hi-lo < 1e-12 {
-			continue
-		}
-		if hi < 1 {
-			var bef, aft srf.SBezier
-			c.SplitAt(hi, &bef, &aft)
-			c = bef
-			lo /= hi
-		}
-		if lo > 0 {
-			var bef, aft srf.SBezier
-			c.SplitAt(lo, &bef, &aft)
-			c = aft
-		}
-		up = append(up, c)
-	}
+	up := seamRun(seam, ta, tb, pa, pb)
 	if len(up) == 0 {
 		return nil, false
 	}
-	up[0].Ctrl[0], up[len(up)-1].Ctrl[up[len(up)-1].Degree] = pa, pb
-	var down []srf.SBezier
-	for _, c := range slices.Backward(up) {
-
-		c.Reverse()
-		down = append(down, c)
-	}
+	down := reversedRun(up)
 	rot := func(c crossing) []srf.SBezier {
 		l := loops[c.l].curves
 		return append(append([]srf.SBezier(nil), l[c.k:]...), l[:c.k]...)

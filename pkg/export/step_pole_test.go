@@ -67,6 +67,31 @@ func stepEdgeUses(t *testing.T, data []byte) map[*step.Edge]int {
 	return uses
 }
 
+// stepSeamEdges counts the edges of the file's one shape that a face's
+// bounds run along twice, once each way: a closed surface's seam.
+func stepSeamEdges(t *testing.T, data []byte) int {
+	t.Helper()
+	f, err := step.Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, fc := range step.ReadModel(f).Shapes[0].Faces {
+		uses := map[*step.Edge]int{}
+		for _, b := range fc.Bounds {
+			for _, oe := range b.Edges {
+				uses[oe.E]++
+			}
+		}
+		for _, u := range uses {
+			if u == 2 {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 // TestStepSheetReachingPole writes solids of a lathe's sphere or cone
 // cut so that a face of several patches reaches the pole or apex or
 // holds both poles, one surface per face: each such face as one
@@ -85,7 +110,15 @@ func stepEdgeUses(t *testing.T, data []byte) map[*step.Edge]int {
 // the holes. A ball holed across its middle, the hole's corners at 45°
 // from the lathe's start, read back open written a patch at a time
 // until 2026-11-29: the reader's grid put a line through the corners.
-// TELESAPR_STEP_OUT=dir keeps the files, written both ways.
+// A ball less half its cap, the cut's side through the axis at 10° or
+// 75°, was written a patch at a time until 2026-11-29: the cut's circle
+// crossed the lathe's start once, its way back hidden in the jump
+// along the pole. Read as a mesh, the half cap written as one face had
+// a fin of two flat sheets from the cut's circle to the other pole,
+// where the tessellator closed it along the seam from the seam's two
+// ends alone (8% too much area). TELESAPR_STEP_OUT=dir keeps the files,
+// written both ways. OpenCASCADE read such a face, written one surface
+// with no seam, as the cap that was cut off, until 2026-11-29.
 func TestStepSheetReachingPole(t *testing.T) {
 	t.Parallel()
 	tol := srf.Tol(0.05, 64)
@@ -102,6 +135,17 @@ func TestStepSheetReachingPole(t *testing.T) {
 		{"half cap", "SPHERICAL_SURFACE",
 			func() *srf.SShell { return ballShell(t, geom.Vector{}, 10, tol) },
 			func() *srf.SShell { return halfPlaneBlock(200, 4, 20, tol) },
+			4000*math.Pi/3 - capCut},
+		// The cut's circle crosses the lathe's start, its way back
+		// hidden in the jump along the pole: the sphere's seam is moved
+		// clear of it (seamClearOf).
+		{"half cap at 10°", "SPHERICAL_SURFACE",
+			func() *srf.SShell { return ballShell(t, geom.Vector{}, 10, tol) },
+			func() *srf.SShell { return halfPlaneBlock(10, 4, 20, tol) },
+			4000*math.Pi/3 - capCut},
+		{"half cap at 75°", "SPHERICAL_SURFACE",
+			func() *srf.SShell { return ballShell(t, geom.Vector{}, 10, tol) },
+			func() *srf.SShell { return halfPlaneBlock(75, 4, 20, tol) },
 			4000*math.Pi/3 - capCut},
 		{"half tip", "CONICAL_SURFACE",
 			func() *srf.SShell { return coneShell(10, 12, tol) },
@@ -174,15 +218,38 @@ func TestStepSheetReachingPole(t *testing.T) {
 				if err != nil {
 					t.Fatalf("one surface per face %v: read back: %v", one, err)
 				}
+				// As a mesh, the way a link reads it: closed, and its
+				// volume, area and centre those the file declares. Not the
+				// half tip: the kernel's trim along the cut's generator
+				// through the apex bulges off the line, and the mesh read
+				// has 2% more area than the kernel's own (ROADMAP).
+				if c.surface == "SPHERICAL_SURFACE" {
+					res, err := step.Read(buf.Bytes(), step.Options{ChordTol: 0.01})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if p := res.Report.Problem(); p != "" {
+						t.Errorf("one surface per face %v: read as a mesh: %s", one, p)
+					}
+				}
 				return buf.String(), solidVolume(t, sh)
 			}
 			out, got := read(true)
 			_, want := read(false)
-			if n := strings.Count(out, "="+c.surface+"("); n == 0 {
-				t.Errorf("no %s", c.surface)
+			if n := strings.Count(out, "="+c.surface+"("); n == 0 || (c.surface == "SPHERICAL_SURFACE" && n != 1) {
+				t.Errorf("%d %s, want one", n, c.surface)
 			}
 			if strings.Contains(out, "B_SPLINE_SURFACE") {
 				t.Error("a face written as a B-spline")
+			}
+			// A ball less half its cap holds the pole its bound doesn't
+			// jump along, and is written with a run along the seam out to
+			// that pole and back, as OpenCASCADE writes it: without, it
+			// read the face as the cap cut off (poleSeams).
+			if strings.HasPrefix(c.name, "half cap") {
+				if n := stepSeamEdges(t, []byte(out)); n == 0 {
+					t.Error("no seam out to the pole the face holds")
+				}
 			}
 			// The two files are meshed apart, each within the chord
 			// tolerance, and on arm64, which fuses multiply-adds, not as

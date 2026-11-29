@@ -18,7 +18,7 @@ item is sized only after a two-day spike on its hardest fixture.
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Twisted profiles where a cubic beside a sharp corner comes back over the line; fitted and closed paths crossing themselves; drafted shells' corners |
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve crosses (tube against tube), known only where a feature says; the chamfer at exactly 0.500 beside a ledge; one fitted-tube cross's difference |
-| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | The writer is AP242 since 2026-11-23, faces through a pole since 2026-11-27; left: a sphere's sheet through a pole and across its seam; `scripts/step-exchange.sh` checks each against OpenCASCADE, FreeCAD and NIST's SFA |
+| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | The writer is AP242 since 2026-11-23, faces through a pole since 2026-11-27, a sphere's sheet holding a pole since 2026-11-29; left: a cone less half its tip, read as a mesh; `scripts/step-exchange.sh` checks each against OpenCASCADE, FreeCAD and NIST's SFA |
 | 5 | [F9 Mechanisms](#f9-mechanisms) | feature | M | Built 2026-11-06, freedom per part 2026-11-09, incremental assembly 2026-11-22, drags by the plan 2026-11-27; a 3D sketch as a member if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
 | 7 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
@@ -253,7 +253,7 @@ since 2026-11-23, a cavity as a void of its body (BREP_WITH_VOIDS) since 2026-11
 
 | Item | State |
 |---|---|
-| A sphere's sheet through a pole and across its seam | Written a patch at a time: `seamLoops` sees a loop that crosses the grid's seam once, the jump along the pole hiding its way back (a ball less half its cap, the block's side through the axis at 10° or 75°; at 200° and 250° it is one SPHERICAL_SURFACE face). The patches read back |
+| A cone less half its tip, read as a mesh | The cut's side through the axis meets the cone along a line, but the kernel's trim there is a cubic 0.7 mm off it at its middle: read as a mesh (`TestStepSheetReachingPole`'s half tip) its area is 2% over the kernel's, and OpenCASCADE's volumes of the file written one surface per face and a patch at a time differ by 0.3% (1072.27, 1068.77; 1070.47 exact). A kernel item: the Boolean's curve along a cone's generator through its apex |
 | PCURVE, PMI, layers, ed. 4's tessellated B-rep and UUIDs | Not read or written; PCURVE only if a receiver is seen to rebuild our trims badly |
 
 ### F5 Small UI and CLI conveniences

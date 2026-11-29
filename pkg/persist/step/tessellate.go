@@ -925,7 +925,40 @@ func (s *faceSurface) closeAtPole(c contour, sense bool) (contour, error) {
 		c.wrap = [2]int{}
 		return c, nil
 	}
-	// Along the pole, which is one point, back over the start.
+	// To the pole along the seam, along the pole, which is one point,
+	// back over the start, and up the seam again to the start. The seam
+	// is sampled as the no-pole close is: from its two ends alone, the
+	// triangles either side of it were flat from the loop to the pole,
+	// a fin of two sheets in place of the sphere along the seam (a ball
+	// with half its cap cut off by a plane through its axis, one face:
+	// its mesh 8% too much area).
+	const n = 32
+	along := func(from uvPoint, last bool) {
+		pole := uvPoint{u: from.u, v: at}
+		mid := uvPoint{u: from.u, v: (from.v + at) / 2}
+		if dir == 1 {
+			pole, mid = uvPoint{u: at, v: from.v}, uvPoint{u: (from.u + at) / 2, v: from.v}
+		}
+		// A cone's seam is a line: its ends are enough, and points on it
+		// may lie on an edge of the face that runs along it.
+		a, z, m := s.Eval(from.u, from.v), s.Eval(pole.u, pole.v), s.Eval(mid.u, mid.v)
+		if d := z.Minus(a); m.Minus(a).Minus(d.ScaledBy(m.Minus(a).Dot(d)/math.Max(d.Dot(d), 1e-300))).Magnitude() < 1e-9*s.scale {
+			return
+		}
+		for i := 1; i < n; i++ {
+			f := float64(i) / n
+			if last {
+				f = 1 - f
+			}
+			q := uvPoint{u: from.u, v: from.v + (at-from.v)*f}
+			if dir == 1 {
+				q = uvPoint{u: from.u + (at-from.u)*f, v: from.v}
+			}
+			q.p = s.Eval(q.u, q.v)
+			c.pts = append(c.pts, q)
+		}
+	}
+	along(endPt, false)
 	for _, t := range []float64{endPt.u, a0.u} {
 		q := uvPoint{u: t, v: at, singU: true}
 		if dir == 1 {
@@ -938,6 +971,7 @@ func (s *faceSurface) closeAtPole(c contour, sense bool) (contour, error) {
 		c.pts = append(c.pts, q)
 	}
 	c.pts[len(c.pts)-1].p = c.pts[len(c.pts)-2].p
+	along(a0, true)
 	c.wrap = [2]int{}
 	return c, nil
 }

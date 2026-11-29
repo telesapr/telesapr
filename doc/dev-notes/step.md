@@ -1,7 +1,9 @@
 # STEP exchange
 
 Refreshed 2026-11-29 on branch `step-sphere-seam`, from devel fd0da0f9, after the reader came to
-read a sphere's patch holed across its middle (see "A sphere holed across its middle" below).
+read a sphere's patch holed across its middle and the writer to write a sphere's sheet that holds a
+pole with a seam out to it (see "A sphere holed across its middle" and "A sphere's sheet holding a
+pole" below).
 Refreshed 2026-11-27 on branch `step-apex-faces`, from devel 97f62b67, after a face of several
 patches came to run its bounds the STEP way and the reader to read faces through a pole (first
 written 2026-11-23, after the writer was moved to AP242; refreshed on `step-edge-merge` when the
@@ -9,7 +11,7 @@ writer joined an edge's pieces, on `step-link-checks` when the reader came to re
 properties and check each solid's mesh, and on `step-voids` when the writer came to write a
 cavity as a void). How TeleSAPR's STEP
 reader (`pkg/persist/step`, `pkg/persist/link`) and writer (`pkg/export/step.go`,
-`step_analytic.go`, `step_analytic_curve.go`, `step_bodies.go`, `step_edge_merge.go`,
+`step_analytic.go`, `step_analytic_curve.go`, `step_bodies.go`, `step_edge_merge.go`, `step_pole_seam.go`,
 `step_validation.go`) stand against the
 current standard and its Recommended Practices, how an exchange with other programs is checked,
 and what that check found.
@@ -271,7 +273,7 @@ tip, each cut by a block whose side runs down the axis, and a ball with a square
 it, written one surface per face: analytic faces, no B-spline, every edge once each way, read back
 as solids within 0.1% of the same written a patch at a time. The kernel's own Booleans of such
 blocks with a raw lathe's ball or cone are unsound at several turns of the block (300°, 120° for
-the cone), and at 10° and 75° the ball's sheet is written a patch at a time (ROADMAP).
+the cone), and at 10° and 75° the ball's sheet was written a patch at a time (see "A sphere's sheet holding a pole" below).
 
 ## A sphere holed across its middle, 2026-11-29
 
@@ -298,6 +300,52 @@ Both files are `testdata/step/telesapr`, written by `TestStepSheetReachingPole` 
 `TELESAPR_STEP_OUT` set and read by `TestSolidOwnFiles` as solids and meshes: OpenCASCADE reads
 them valid, 3900.692575 and 3900.692498 mm³ (exact 3900.692486, by `vprops` at 1e-9); ours,
 as solids at 0.005 mm, 3898.26 and 3898.10; as meshes at the link's tolerance, 3876.23 and 3883.96.
+
+## A sphere's sheet holding a pole, 2026-11-29
+
+A ball less half its cap, cut by a block above z = 4 whose side runs through the axis, has one face
+on the sphere: its bound runs round the cut's half circle, up one meridian to the pole, jumps along
+it, and down the other, and the face holds the other pole. Where the half circle crossed the lathe's
+start (the block's side at 10° or 75°), `seamLoops` saw a loop crossing the sheet's seam once, its
+way back hidden in the jump, and the face was written a patch at a time. At 200° and 250° the loop
+crossed no seam and the face was written as one SPHERICAL_SURFACE, which our reader read right as
+a solid; but OpenCASCADE read it as the cap cut off, 452.39 mm³ for 3736.40, valid, and the
+exchange's models had no such face.
+
+OpenCASCADE writes such a face with its seam as an edge, from the bound down to the pole the face
+holds and back up, used once each way. The writer now does the same (`poleSeams`,
+`step_pole_seam.go`): for a pole of the sphere that no loop reaches and the face's patches mesh to
+(`meshReaches`), a run out to the pole and back is put into the loop at the nearest point off a
+pole where a loop meets the sheet's seam; where none does but at the pole the loop jumps along (the
+200° case), the surface's reference direction is put through the loops' corner nearest the held
+pole and the run goes along that meridian (`meridianArc`). A corner, not a curve's middle: a curve
+the face shares with a plane, cut, left the plane's edge whole and the file open. Where `seamLoops`
+failed, the face is written as one when a single loop crosses the seam, once, and a run meets it
+there. A face that holds a pole but whose loops reach none, as the holed balls', is left with no
+seam: OpenCASCADE reads it right.
+
+Read as a mesh, the half-capped ball written as one face had 8% too much area: the tessellator
+closes a loop that goes round once at the pole its inside reaches (`closeAtPole`), with a straight
+run in the parameters along the seam to the pole and back, sampled at its ends alone, and the
+triangles either side were flat from the cut's circle to the pole, a fin of two sheets. The run is
+now sampled as the closing across a domain with no pole is, 32 points, but where it is a line in
+space, as a cone's: points there may lie on an edge of the face along the seam.
+
+By `TestStepSheetReachingPole`, whose files `TELESAPR_STEP_OUT` keeps, OpenCASCADE (`occ-read.tcl`)
+and FreeCAD (`freecad-read.py`) before and after:
+
+| Model | before: faces, OpenCASCADE mm³ | after: faces, OpenCASCADE mm³ |
+|---|---|---|
+| half cap at 10° | 10 (8 sphere patches), 3736.400914 | 3 (1 sphere), 3736.400868 |
+| half cap at 75° | 10, 3736.400974 | 3, 3736.401156 |
+| half cap at 200° | 3, 452.389467 | 3, 3736.401160 |
+| holed ball, holed across the middle | 5, 3993.721157, 3900.692575 | the same |
+
+The exact volume is 3736.401; every file valid in both, closed and one solid in FreeCAD, its sphere
+one `Sphere` face. A sweep of the block's side at 5° to 270° and its foot at z = 4 and −3 read in
+OpenCASCADE at 3736.4009 to 3736.4012 and 2684.4908 to 2684.4909 (exact 2684.4908), and back in
+ours as solids and as meshes with nothing said, but at 90°, 180° and 270°, where the kernel's own
+Boolean is unsound (the block's side on the lathe's quarter lines), as it is at 300°.
 
 ## Traps
 
