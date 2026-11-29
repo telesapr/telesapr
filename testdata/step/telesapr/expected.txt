@@ -1,0 +1,4 @@
+# name volume area (mm3, mm2): TeleSAPR's own STEP files, written by pkg/export's
+# TestStepSheetReachingPole with TELESAPR_STEP_OUT set; volumes and areas in closed form.
+holed_across_the_middle 3900.69249 1503.78539
+holed_across_the_middle_patches 3900.69249 1503.78539

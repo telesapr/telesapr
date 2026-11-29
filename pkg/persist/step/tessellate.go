@@ -272,7 +272,7 @@ func tessellateFace(f *Face, tol float64) ([]meshTri, error) {
 		}
 	}
 	if len(contours) == 0 {
-		c, err := s.whole()
+		c, err := s.whole(s.u0, s.v0)
 		if err != nil {
 			return nil, err
 		}
@@ -282,7 +282,61 @@ func tessellateFace(f *Face, tol float64) ([]meshTri, error) {
 	if err != nil {
 		return nil, err
 	}
+	if s.onlyHoles(contours, f.Sense) {
+		// The sphere from a seam that crosses no hole.
+		u0, v0 := s.u0, s.v0
+		var us, vs []float64
+		for _, c := range contours {
+			for _, q := range c.pts {
+				us, vs = append(us, q.u), append(vs, q.v)
+			}
+		}
+		if s.pu > 0 {
+			u0, _ = widestGap(us, s.pu, s.u0)
+		} else {
+			v0, _ = widestGap(vs, s.pv, s.v0)
+		}
+		c, err := s.whole(u0, v0)
+		if err != nil {
+			return nil, err
+		}
+		contours = append([]contour{c}, contours...)
+		s.align(contours)
+	}
 	return s.triangulate(contours, tol, f.Sense)
+}
+
+// onlyHoles reports whether the loops of a face on a sphere, a surface
+// closed one way round and ending in a pole at both ends of the other
+// parameter, are all holes: laid out, the face on their left, they
+// enclose less than nothing, and the face is the rest of the sphere,
+// poles and all. A ball with a square hole through it off its axis is
+// one such face, bounded by the hole's two rims; triangulated within
+// its rims alone it came in as the hole's two caps, the ball open.
+func (s *faceSurface) onlyHoles(cs []contour, sense bool) bool {
+	if len(cs) == 0 || (s.pu == 0 && s.pv == 0) || onePole(s.Surface) {
+		return false
+	}
+	total := 0.0
+	for _, c := range cs {
+		if c.wrap != [2]int{} {
+			return false
+		}
+		poly := make([]geom.Vector, len(c.pts))
+		for i, q := range c.pts {
+			if q.singU || q.singV {
+				// A bound through a pole, as a whole sphere's along its
+				// seam, has the domain's edge for its own.
+				return false
+			}
+			poly[i] = geom.Vector{X: q.u, Y: q.v}
+		}
+		total += polyArea(poly)
+	}
+	if !sense {
+		total = -total
+	}
+	return total < 0
 }
 
 // polygonFace is a face bounded only by polygons, as a faceted solid's
@@ -622,12 +676,14 @@ func (s *faceSurface) unwrapPiece(pc *piece) {
 	}
 }
 
-// whole is the edge of the whole domain, for a face with no bounds on
-// a closed surface such as a sphere.
-func (s *faceSurface) whole() (contour, error) {
+// whole is the edge of the whole domain from (u0, v0), for a face with
+// no bounds on a closed surface such as a sphere, or round the holes of
+// one with no outer bound, from a seam that crosses none of them.
+func (s *faceSurface) whole(u0, v0 float64) (contour, error) {
 	if math.IsInf(s.u0, 0) || math.IsInf(s.u1, 0) || math.IsInf(s.v0, 0) || math.IsInf(s.v1, 0) {
 		return contour{}, fmt.Errorf("it has no bounds on an unbounded surface")
 	}
+	u1, v1 := u0+s.u1-s.u0, v0+s.v1-s.v0
 	var c contour
 	side := func(ua, va, ub, vb float64) {
 		const n = 16
@@ -644,19 +700,19 @@ func (s *faceSurface) whole() (contour, error) {
 			c.pts = append(c.pts, uvPoint{p: s.Eval(u, v), u: u, v: v})
 		}
 	}
-	side(s.u0, s.v0, s.u1, s.v0)
-	side(s.u1, s.v0, s.u1, s.v1)
-	side(s.u1, s.v1, s.u0, s.v1)
-	side(s.u0, s.v1, s.u0, s.v0)
+	side(u0, v0, u1, v0)
+	side(u1, v0, u1, v1)
+	side(u1, v1, u0, v1)
+	side(u0, v1, u0, v0)
 	// Where the surface closes, the far side is the near side.
 	for i := range c.pts {
 		q := &c.pts[i]
 		u, v := q.u, q.v
-		if s.pu > 0 && u == s.u1 {
-			u = s.u0
+		if s.pu > 0 && u == u1 {
+			u = u0
 		}
-		if s.pv > 0 && v == s.v1 {
-			v = s.v0
+		if s.pv > 0 && v == v1 {
+			v = v0
 		}
 		if u != q.u || v != q.v {
 			q.p = s.Eval(u, v)

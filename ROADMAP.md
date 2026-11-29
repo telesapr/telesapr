@@ -18,7 +18,7 @@ item is sized only after a two-day spike on its hardest fixture.
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Twisted profiles where a cubic beside a sharp corner comes back over the line; fitted and closed paths crossing themselves; drafted shells' corners |
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve crosses (tube against tube), known only where a feature says; the chamfer at exactly 0.500 beside a ledge; one fitted-tube cross's difference |
-| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | The writer is AP242 since 2026-11-23, faces through a pole since 2026-11-27; left: a sphere's sheet through a pole and across its seam, a sphere's patch holed across its middle; `scripts/step-exchange.sh` checks each against OpenCASCADE, FreeCAD and NIST's SFA |
+| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | The writer is AP242 since 2026-11-23, faces through a pole since 2026-11-27; left: a sphere's sheet through a pole and across its seam; `scripts/step-exchange.sh` checks each against OpenCASCADE, FreeCAD and NIST's SFA |
 | 5 | [F9 Mechanisms](#f9-mechanisms) | feature | M | Built 2026-11-06, freedom per part 2026-11-09, incremental assembly 2026-11-22, drags by the plan 2026-11-27; a 3D sketch as a member if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
 | 7 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
@@ -254,7 +254,6 @@ since 2026-11-23, a cavity as a void of its body (BREP_WITH_VOIDS) since 2026-11
 | Item | State |
 |---|---|
 | A sphere's sheet through a pole and across its seam | Written a patch at a time: `seamLoops` sees a loop that crosses the grid's seam once, the jump along the pole hiding its way back (a ball less half its cap, the block's side through the axis at 10° or 75°; at 200° and 250° it is one SPHERICAL_SURFACE face). The patches read back |
-| Our reader on a sphere's patch holed across its middle | A ball with a square hole through it, x 2 to 6 and y ±2, written a patch at a time, reads back open: the hole's corners, the patch's sides at ±45° and the poles each used by one co-edge; OpenCASCADE reads it valid, 3900.69 mm³, and ours reads it written one surface per face. Seen 2026-11-27, also before that day's changes; a hole at x 3 to 7, y 1 to 4 reads |
 | PCURVE, PMI, layers, ed. 4's tessellated B-rep and UUIDs | Not read or written; PCURVE only if a receiver is seen to rebuild our trims badly |
 
 ### F5 Small UI and CLI conveniences

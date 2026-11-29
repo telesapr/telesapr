@@ -531,12 +531,16 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 	var lo, hi geom.Vector
 	first := true
 	var loopSmps [][]uvSample
+	// starts are, by loop, where in loopSmps each Bezier starts.
+	var starts [][]int
 	for _, l := range loopsOf(f) {
 		var prev *uvSample
 		loopSmps = append(loopSmps, nil)
+		starts = append(starts, nil)
 		for _, u := range l {
 			bz := b.beziersOf(u, false)
 			for i, sb := range bz {
+				starts[len(starts)-1] = append(starts[len(starts)-1], len(loopSmps[len(loopSmps)-1]))
 				smps := g.sampleUV(sb, prev, samplesPerBezier)
 				prev = &smps[len(smps)-1]
 				idx := i
@@ -575,11 +579,11 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 	// and the face run along that line to its corner, past the face
 	// beyond.
 	lines := func(period, dlo, dhi float64, smpLo, smpHi float64, breaks func(lo, hi float64) []float64,
-		vals func() []float64, isBspline, wholeSpan bool, poleLo, poleHi float64, atLo, atHi bool) ([]float64, float64, error) {
+		vals, corners func() []float64, isBspline, wholeSpan bool, poleLo, poleHi float64, atLo, atHi bool) ([]float64, float64, error) {
 		if period > 0 {
 			c := dlo
 			if !isBspline {
-				c = widestGap(vals(), period, dlo)
+				c = clearStart(vals(), corners(), period, dlo, breaks)
 			}
 			out := append([]float64{c}, breaks(c, c+period)...)
 			return append(out, c+period), period, nil
@@ -639,10 +643,59 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 			return out
 		}
 	}
-	if g.us, g.pu, err = lines(s.pu, s.u0, s.u1, lo.X, hi.X, cells.breaksU, vals(false), isB, held && s.pv > 0, qu0, qu1, pu0, pu1); err != nil {
+	// The bounds' corners that touch a line of the parameter through
+	// them without crossing it, where one Bezier of a bound meets the
+	// next and both lie on one side of the corner; not at a pole, which
+	// every line of u reaches. A corner the bound crosses through, or
+	// runs on from along the line, as a patch's side along a meridian,
+	// is no trouble on a line, and a dish's cone with a pocket at its
+	// seam reads only with the grid's lines through such corners.
+	corners := func(v bool) func() []float64 {
+		return func() []float64 {
+			param, period := func(q uvSample) float64 { return q.u }, s.pu
+			if v {
+				param, period = func(q uvSample) float64 { return q.v }, s.pv
+			}
+			side := func(x, from float64) float64 {
+				d := x - from
+				if period > 0 {
+					d -= math.Round(d/period) * period
+				}
+				if math.Abs(d) <= 1e-9*(1+math.Abs(from)) {
+					return 0
+				}
+				return math.Copysign(1, d)
+			}
+			var out []float64
+			for li, l := range loopSmps {
+				n := len(l)
+				if n < 3 {
+					continue
+				}
+				for _, k := range starts[li] {
+					q := l[k]
+					// The samples either side, past the corner's copy at
+					// the end of the Bezier before.
+					before, after := l[(k-2+n)%n], l[(k+1)%n]
+					if k == 0 {
+						before = l[n-2]
+					}
+					if atPole(q) {
+						continue
+					}
+					x := param(q)
+					if a, z := side(param(before), x), side(param(after), x); a != 0 && a == z {
+						out = append(out, x)
+					}
+				}
+			}
+			return out
+		}
+	}
+	if g.us, g.pu, err = lines(s.pu, s.u0, s.u1, lo.X, hi.X, cells.breaksU, vals(false), corners(false), isB, held && s.pv > 0, qu0, qu1, pu0, pu1); err != nil {
 		return nil, err
 	}
-	if g.vs, g.pv, err = lines(s.pv, s.v0, s.v1, lo.Y, hi.Y, cells.breaksV, vals(true), isB, held && s.pu > 0, qv0, qv1, pv0, pv1); err != nil {
+	if g.vs, g.pv, err = lines(s.pv, s.v0, s.v1, lo.Y, hi.Y, cells.breaksV, vals(true), corners(true), isB, held && s.pu > 0, qv0, qv1, pv0, pv1); err != nil {
 		return nil, err
 	}
 	g.epsU = 1e-9 * (1 + math.Abs(g.us[0]) + math.Abs(g.us[len(g.us)-1]-g.us[0]))
@@ -831,11 +884,59 @@ func onePole(s Surface) bool {
 	return n <= 1
 }
 
+// clearStart is where the grid of a surface closed on itself starts,
+// along a parameter of the given period: in the widest gap between the
+// bounds' samples vals, so that the seam crosses no bound, and where no
+// line of the grid (the start and the breaks after it) passes through
+// corners, those where a bound touches a line through them without
+// crossing it. A corner on a line, as a square hole's through
+// a ball whose corner lies at 45° from the sphere's reference direction
+// where the gap's middle put a line, has the bound touch the line
+// there without crossing it: the cells either side then closed a loop
+// of no area up the line to the corner and back, its sides each used
+// once. The middle of the gap is taken where it is clear, else the
+// first of the points either side of it, an eighth of the half gap
+// apart, that is.
+func clearStart(vals, corners []float64, period, start float64, breaks func(lo, hi float64) []float64) float64 {
+	c, gap := widestGap(vals, period, start)
+	if len(corners) == 0 {
+		return c
+	}
+	margin := 5e-3 * period
+	clearance := func(c float64) float64 {
+		ls := append([]float64{c}, breaks(c, c+period)...)
+		d := math.Inf(1)
+		for _, x := range corners {
+			for _, l := range ls {
+				m := math.Mod(x-l, period)
+				m = math.Min(math.Abs(m), period-math.Abs(m))
+				d = math.Min(d, m)
+			}
+		}
+		return d
+	}
+	best, bestD := c, clearance(c)
+	if bestD >= margin {
+		return c
+	}
+	for k := 1; k < 8; k++ {
+		for _, sign := range []float64{1, -1} {
+			at := c + sign*float64(k)*gap/16
+			if d := clearance(at); d >= margin {
+				return at
+			} else if d > bestD {
+				best, bestD = at, d
+			}
+		}
+	}
+	return best
+}
+
 // widestGap is the middle of the widest gap, a period round, between
-// the values, or start when there are none.
-func widestGap(vals []float64, period, start float64) float64 {
+// the values, or start when there are none, and the gap's width.
+func widestGap(vals []float64, period, start float64) (float64, float64) {
 	if len(vals) == 0 {
-		return start
+		return start, period
 	}
 	m := make([]float64, len(vals))
 	for i, x := range vals {
@@ -852,7 +953,7 @@ func widestGap(vals []float64, period, start float64) float64 {
 			best, at = gap, m[i]+gap/2
 		}
 	}
-	return at
+	return at, best
 }
 
 // alongLine reports whether a piece of a bound, laid out in samples,

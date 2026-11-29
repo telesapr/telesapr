@@ -1,5 +1,7 @@
 # STEP exchange
 
+Refreshed 2026-11-29 on branch `step-sphere-seam`, from devel fd0da0f9, after the reader came to
+read a sphere's patch holed across its middle (see "A sphere holed across its middle" below).
 Refreshed 2026-11-27 on branch `step-apex-faces`, from devel 97f62b67, after a face of several
 patches came to run its bounds the STEP way and the reader to read faces through a pole (first
 written 2026-11-23, after the writer was moved to AP242; refreshed on `step-edge-merge` when the
@@ -270,6 +272,32 @@ it, written one surface per face: analytic faces, no B-spline, every edge once e
 as solids within 0.1% of the same written a patch at a time. The kernel's own Booleans of such
 blocks with a raw lathe's ball or cone are unsound at several turns of the block (300°, 120° for
 the cone), and at 10° and 75° the ball's sheet is written a patch at a time (ROADMAP).
+
+## A sphere holed across its middle, 2026-11-29
+
+A ball of radius 10 with a square hole through it, x 2 to 6 and y ±2, written a patch at a time
+(eight SPHERICAL_SURFACE faces, the lathe's quarters), read back as a solid open: the hole's
+corners, the patches' sides at ±45° and the poles each used by one co-edge. The reader lays each
+face out on a grid of its surface's parameters, a quarter turn a cell, the grid's start in the
+middle of the widest gap the bounds leave round the axis. A patch's bounds spanning 0° to 90°,
+the start fell at 225° and a line at 45°, through the hole's corners (2, ±2), which lie at 45°:
+the bound touched the line at the corner without crossing it, and the cells either side closed a
+loop of no area up the line to the corner and back. The start is now taken where every line
+keeps clear by 0.5% of the period of the corners where a bound touches a line through them, both
+its Beziers there on one side, in the widest gap still (`clearStart`). Corners the bound crosses
+through, or runs on from along the line, may stay on a line: kept clear of every corner, a dish's
+cone with a pocket at its seam reaching the apex (`TestFilletPivotSeamStep`) read back open.
+
+Written one surface per face, the ball read as a solid but not as a mesh, the way a link is read:
+its one face is bounded by the hole's two rims alone, which the tessellator took for the face's
+outline, and the ball came in as the hole's walls and two caps, 128 naked edges. A face of a
+sphere whose bounds, none reaching a pole, enclose less than nothing is now tessellated as the
+whole sphere from a seam that crosses none of them, less the holes (`onlyHoles`).
+
+Both files are `testdata/step/telesapr`, written by `TestStepSheetReachingPole` with
+`TELESAPR_STEP_OUT` set and read by `TestSolidOwnFiles` as solids and meshes: OpenCASCADE reads
+them valid, 3900.692575 and 3900.692498 mm³ (exact 3900.692486, by `vprops` at 1e-9); ours,
+as solids at 0.005 mm, 3898.26 and 3898.10; as meshes at the link's tolerance, 3876.23 and 3883.96.
 
 ## Traps
 

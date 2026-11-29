@@ -100,6 +100,46 @@ func TestSolidHighDegree(t *testing.T) {
 	}
 }
 
+// TestSolidOwnFiles reads STEP files of TeleSAPR's own as solids and
+// as meshes (testdata/step/telesapr): each is sound and its volume the
+// exact one within the mesh's tolerance. A ball with a square hole
+// through it off its axis, its corners at 45° from the sphere's
+// reference direction: written a patch at a time, it read back as a
+// solid open at the hole's corners and the poles, the grid of a patch
+// putting a line through the corners (clearStart); written as one face
+// bounded by the hole's two rims alone, it read back as a mesh of the
+// hole's walls and two caps (onlyHoles).
+func TestSolidOwnFiles(t *testing.T) {
+	t.Parallel()
+	const tol = 0.005
+	fine := fineMesh(tol)
+	dir := filepath.Join("..", "..", "..", "testdata", "step", "telesapr")
+	for _, e := range readExpected(t, dir) {
+		t.Run(e.name, func(t *testing.T) {
+			t.Parallel()
+			path := filepath.Join(dir, e.name+".step")
+			m := readModel(t, path)
+			allow := e.area*tol + 1e-9*e.volume
+			sh, err := m.ShellOf(0, srf.OriginFor(9, 0), fine)
+			if err != nil {
+				t.Errorf("as a solid: %v", err)
+			} else if r := solidReport(sh); !r.Sound() || math.Abs(r.Volume-e.volume) > allow {
+				t.Errorf("as a solid: %s, want volume %.6g within %.3g", r.String(), e.volume, allow)
+			}
+			res, err := ReadFile(path, Options{ChordTol: tol})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p := res.Report.Problem(); p != "" {
+				t.Errorf("as a mesh: %s", p)
+			}
+			if mr := check.Solid(nil, &res.Mesh); !mr.Sound() || math.Abs(mr.Volume-e.volume) > allow {
+				t.Errorf("as a mesh: %s, want volume %.6g within %.3g", mr.String(), e.volume, allow)
+			}
+		})
+	}
+}
+
 // TestSolidOffsetsConics reads shapes with offset surfaces, and with
 // edges and extrusions of parabolas and hyperbolas, as solids (package
 // 27.5): offsets of a cylinder and a sphere, read as the cylinder and

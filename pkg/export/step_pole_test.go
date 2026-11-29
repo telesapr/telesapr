@@ -3,6 +3,8 @@ package export
 import (
 	"bytes"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -80,7 +82,10 @@ func stepEdgeUses(t *testing.T, data []byte) map[*step.Edge]int {
 // (reachesPole). A face of a sphere holding a pole its bounds don't
 // reach was read as the bounds' outline alone (a ball with half of its
 // cap cut off read back 448 of 3736 mm³), and one bounded by holes as
-// the holes.
+// the holes. A ball holed across its middle, the hole's corners at 45°
+// from the lathe's start, read back open written a patch at a time
+// until 2026-11-29: the reader's grid put a line through the corners.
+// TELESAPR_STEP_OUT=dir keeps the files, written both ways.
 func TestStepSheetReachingPole(t *testing.T) {
 	t.Parallel()
 	tol := srf.Tol(0.05, 64)
@@ -110,6 +115,16 @@ func TestStepSheetReachingPole(t *testing.T) {
 					geom.Vector{Z: -20}, geom.Vector{Z: 20}, core.NewRGBA(100, 100, 100, 255))
 				return sh
 			}, 0},
+		// The hole's corners at ±45° from the lathe's start, where our
+		// reader's grid on a patch put a line (testdata/step/telesapr).
+		{"holed across the middle", "SPHERICAL_SURFACE",
+			func() *srf.SShell { return ballShell(t, geom.Vector{}, 10, tol) },
+			func() *srf.SShell {
+				sh := &srf.SShell{Tol: tol}
+				sh.MakePrism([]geom.Vector{{X: 2, Y: -2}, {X: 6, Y: -2}, {X: 6, Y: 2}, {X: 2, Y: 2}},
+					geom.Vector{Z: -20}, geom.Vector{Z: 20}, core.NewRGBA(100, 100, 100, 255))
+				return sh
+			}, 3900.6925},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
@@ -140,6 +155,15 @@ func TestStepSheetReachingPole(t *testing.T) {
 				for e, n := range stepEdgeUses(t, buf.Bytes()) {
 					if n != 0 {
 						t.Errorf("one surface per face %v: edge #%d run %+d times more forwards than back", one, e.ID, n)
+					}
+				}
+				if d := os.Getenv("TELESAPR_STEP_OUT"); d != "" {
+					name := strings.ReplaceAll(c.name, " ", "_")
+					if !one {
+						name += "_patches"
+					}
+					if err := os.WriteFile(filepath.Join(d, name+".step"), buf.Bytes(), 0o644); err != nil {
+						t.Fatal(err)
 					}
 				}
 				f, err := step.Parse(buf.Bytes())
