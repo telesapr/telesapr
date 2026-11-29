@@ -699,15 +699,19 @@ func (g *Group) generateRevolveShell(sk *Sketch) {
 	if g.refuseTurned(src.BezierLoops.Sets, pt, axis, anglef-angles, 0) {
 		return
 	}
-	for i := range src.BezierLoops.Sets {
-		sbls := &src.BezierLoops.Sets[i]
+	build := func(sh *srf.SShell, sbls *srf.SBezierLoopSet) {
 		if whole {
-			g.ThisShell.MakeFromRevolutionOf(sbls, pt, axis, g.Color, sg)
+			sh.MakeFromRevolutionOf(sbls, pt, axis, g.Color, sg)
 		} else {
-			g.ThisShell.MakeFromHelicalRevolutionOf(sbls, pt, axis, g.Color, sg,
+			sh.MakeFromHelicalRevolutionOf(sbls, pt, axis, g.Color, sg,
 				angles, anglef, 0, 0)
 		}
 	}
+	turn := anglef - angles
+	if whole {
+		turn = 2 * math.Pi
+	}
+	g.turnSets(sk, src.BezierLoops.Sets, pt, axis, turn, 0, build)
 }
 
 // revolveAngles are the angles a lathe or a revolve turns its profile
@@ -739,6 +743,9 @@ func (g *Group) generateHelixShell(sk *Sketch) {
 		return
 	}
 	g.sweepHelix(sk)
+	if g.Problem.Msg != "" {
+		return
+	}
 	if fine, ok := g.ridgeRetol(sk); ok {
 		g.ThisShell.Clear()
 		g.ThisShell.Tol = fine
@@ -752,10 +759,11 @@ func (g *Group) sweepHelix(sk *Sketch) {
 	src := sk.Group(g.OpA)
 	pt, axis := g.revolveAxis(sk)
 	angles, anglef, dists, distf := g.helixRange(sk)
-	for i := range src.BezierLoops.Sets {
-		g.ThisShell.MakeFromHelicalRevolutionOf(&src.BezierLoops.Sets[i], pt, axis, g.Color,
+	build := func(sh *srf.SShell, sbls *srf.SBezierLoopSet) {
+		sh.MakeFromHelicalRevolutionOf(sbls, pt, axis, g.Color,
 			shellGroup{g: g, sk: sk}, angles, anglef, dists, distf)
 	}
+	g.turnSets(sk, src.BezierLoops.Sets, pt, axis, anglef-angles, distf-dists, build)
 }
 
 // helixRange is the angles, in radians, and the distances along its

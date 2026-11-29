@@ -1,0 +1,175 @@
+package check_test
+
+import (
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/telesapr/telesapr/pkg/check"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
+	"github.com/telesapr/telesapr/pkg/script/api"
+	"github.com/telesapr/telesapr/pkg/sketch"
+)
+
+// mirroredCase is two loops turned about the y axis: rectangles 6 high
+// on XY from x a0 to a1 and b0 to b1, or with r > 0 circles of radius r
+// about (a0, 3) and (b0, 3); with lean, rectangles on the plane x = 5
+// from z a0 to a1 and its mirror image, z -a0 to -a1, which turn about y
+// onto each other's circles though the plane does not hold the axis.
+type mirroredCase struct {
+	kind           string // lathe, revolve or helix
+	degrees, pitch float64
+	a0, a1, b0, b1 float64
+	r              float64
+	lean           bool
+}
+
+func (c mirroredCase) build(d *api.Doc) {
+	d.Edit.SetChordTolerance(0.01)
+	var axis api.Entity
+	if c.lean {
+		d.Features.Sketch3D("")
+		axis = d.Sketch.Line(api.V(0, 0, 0), api.V(0, 10, 0))
+		axis.SetConstruction(true)
+		at := d.Sketch.Point(api.V(5, 0, 0))
+		d.Features.SketchAt(at, api.V(0, 0, 1), api.V(0, 1, 0), "")
+		d.Sketch.Rect(api.V(5, 0, c.a0), api.V(5, 6, c.a1))
+		d.Sketch.Rect(api.V(5, 0, -c.a0), api.V(5, 6, -c.a1))
+	} else {
+		d.Features.SketchIn(d.Workplane("XY"), "")
+		axis = d.Sketch.Line(api.V(0, -8, 0), api.V(0, 10, 0))
+		axis.SetConstruction(true)
+		if c.r > 0 {
+			d.Sketch.Circle(api.V(c.a0, 3, 0), c.r)
+			d.Sketch.Circle(api.V(c.b0, 3, 0), c.r)
+		} else {
+			d.Sketch.Rect(api.V(c.a0, 0, 0), api.V(c.a1, 6, 0))
+			d.Sketch.Rect(api.V(c.b0, 0, 0), api.V(c.b1, 6, 0))
+		}
+	}
+	switch c.kind {
+	case "lathe":
+		d.Features.Lathe(axis, "")
+	case "revolve":
+		d.Features.Revolve(axis, c.degrees, "")
+	case "helix":
+		d.Features.Helix(axis, c.degrees, c.pitch*c.degrees/360, "")
+	}
+}
+
+// Loops on opposite sides of the axis whose turned shapes overlap or
+// touch are united into one solid: a rectangle and its mirror image
+// lathed make the one ring, not two coincident ones; rectangles whose
+// rings touch along a cylinder, or overlap in part; two circles making
+// one torus; mirrored rectangles on a plane leaning to the axis; a
+// revolve of half a turn, whose halves meet at their ends; and, apart,
+// rings and helices as before. Each is sound, agrees with the oracle ray
+// by ray and has the ring's volume. Before, they were made as solids
+// appended: the mirrored rectangles 452 mm³ where the ring is 226,
+// failing Check Solid.
+func TestOracleMirroredLoopsUnited(t *testing.T) {
+	t.Parallel()
+	ring := func(r0, r1 float64) float64 { return math.Pi * (r1*r1 - r0*r0) * 6 }
+	for name, c := range map[string]struct {
+		mirroredCase
+		want      float64
+		onlyShort bool
+	}{
+		"mirrored":    {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
+		"touching":    {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6), false},
+		"overlap":     {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -5, b1: -3}, ring(2, 5), false},
+		"circles":     {mirroredCase{kind: "lathe", a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
+		"lean":        {mirroredCase{kind: "lathe", a0: 1, a1: 3, lean: true}, math.Pi * (34 - 26) * 6, true},
+		"half turn":   {mirroredCase{kind: "revolve", degrees: 180, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), false},
+		"apart":       {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -8, b1: -6}, ring(2, 4) + ring(6, 8), false},
+		"helix apart": {mirroredCase{kind: "helix", degrees: 360, pitch: 20, a0: 2, a1: 4, b0: -4, b1: -2}, 2 * ring(2, 4), false},
+	} {
+		if testing.Short() && !c.onlyShort {
+			continue
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			d := api.New()
+			c.build(d)
+			if p := d.Active().Problem(); p != "" {
+				t.Fatalf("the kernel refused it: %s", p)
+			}
+			sk := d.Host().Sketch()
+			if r := check.Group(sk, sk.Group(sk.ActiveGroup())); !r.Sound() {
+				t.Errorf("not sound: %s", r.Summary())
+			}
+			if v := meshVolume(d); !near(v, c.want, 3e-3) {
+				t.Errorf("the mesh's volume %g, want %g", v, c.want)
+			}
+			if diffs := oracleOf(t, d).Diff(meshOf(d), 24, 0.03); len(diffs) != 0 {
+				t.Errorf("%d rays disagree with the mesh, as %+v", len(diffs), diffs[0])
+			}
+		})
+	}
+}
+
+// A ring inside another's turned shape, from loops on opposite sides of
+// the axis, is the larger ring: x 2 to 4 and y 1 to 5 inside x -5 to -1
+// and y 0 to 6. Before, it was made of both appended, 603 mm³ where the
+// ring is 452, and passed Check Solid: no surface crossed another.
+func TestOracleMirroredLoopInside(t *testing.T) {
+	t.Parallel()
+	d := api.New()
+	d.Edit.SetChordTolerance(0.01)
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	axis := d.Sketch.Line(api.V(0, -8, 0), api.V(0, 10, 0))
+	axis.SetConstruction(true)
+	d.Sketch.Rect(api.V(2, 1, 0), api.V(4, 5, 0))
+	d.Sketch.Rect(api.V(-5, 0, 0), api.V(-1, 6, 0))
+	d.Features.Lathe(axis, "")
+	if p := d.Active().Problem(); p != "" {
+		t.Fatalf("the kernel refused it: %s", p)
+	}
+	if v, want := meshVolume(d), math.Pi*24*6; !near(v, want, 3e-3) {
+		t.Errorf("the mesh's volume %g, want %g", v, want)
+	}
+	if diffs := oracleOf(t, d).Diff(meshOf(d), 24, 0.03); len(diffs) != 0 {
+		t.Errorf("%d rays disagree with the mesh, as %+v", len(diffs), diffs[0])
+	}
+}
+
+// Loops on opposite sides of the axis whose turned shapes overlap where
+// the Boolean can't unite them are refused by name, the problem marked
+// where they meet: a revolve of more than half a turn, whose ends
+// overlap on coinciding surfaces of revolution; a helix whose pitch
+// brings one loop's turn into the other's, or onto it, touching; a
+// leaning pair revolved a quarter turn. Before, each was made as two
+// solids appended, which Check Solid failed: the revolve of 270° 339
+// mm³ where the solid is 227.
+func TestOracleMirroredLoopsRefused(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]mirroredCase{
+		"revolve":       {kind: "revolve", degrees: 270, a0: 2, a1: 4, b0: -4, b1: -2},
+		"helix":         {kind: "helix", degrees: 360, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2},
+		"helix touches": {kind: "helix", degrees: 720, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2},
+		"lean revolve":  {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
+	} {
+		if testing.Short() && name != "revolve" || name == "helix touches" && !sweep.Full() {
+			// The touching helices' union, tried before the refusal,
+			// takes 25 s: in a full sweep only.
+			continue
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			d := api.New()
+			c.build(d)
+			sk := d.Host().Sketch()
+			sk.GenerateAll()
+			g := sk.Group(sk.ActiveGroup())
+			if !strings.HasPrefix(g.Problem.Msg, sketch.ErrTurnedProfilesOverlap.Error()) {
+				t.Fatalf("problem %q, want that the loops overlap", g.Problem.Msg)
+			}
+			if !g.Problem.HasPoint {
+				t.Error("the problem marks no point")
+			}
+			if n := len(g.ThisShell.Surface); n != 0 {
+				t.Errorf("a refused group made %d surfaces", n)
+			}
+		})
+	}
+}

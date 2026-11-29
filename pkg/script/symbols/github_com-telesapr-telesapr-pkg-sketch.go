@@ -80,6 +80,7 @@ func init() {
 		"ErrThreadNoPart":              reflect.ValueOf(&sketch.ErrThreadNoPart).Elem(),
 		"ErrThreadPastPart":            reflect.ValueOf(&sketch.ErrThreadPastPart).Elem(),
 		"ErrThreadThinPart":            reflect.ValueOf(&sketch.ErrThreadThinPart).Elem(),
+		"ErrTurnedProfilesOverlap":     reflect.ValueOf(&sketch.ErrTurnedProfilesOverlap).Elem(),
 		"ExportMeshAs3mfTo":            reflect.ValueOf(sketch.ExportMeshAs3mfTo),
 		"ExportMeshAsGlbTo":            reflect.ValueOf(sketch.ExportMeshAsGlbTo),
 		"ExportMeshAsStlTo":            reflect.ValueOf(sketch.ExportMeshAsStlTo),

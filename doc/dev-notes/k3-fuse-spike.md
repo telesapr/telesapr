@@ -1,5 +1,9 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-11-29 (solid-silent-wrong): loops on opposite sides of a lathe's axis whose turned
+shapes overlap or touch are united, not appended; where the union fails (a revolve past half a
+turn, helices) they are refused by name. See "Loops turned onto each other" at the end.
+
 Refreshed 2026-11-27 (k3-exact-touch): two circles touching exactly are sound by every Boolean,
 the touching point found where an exact curve touches the other surface tangent
 (`srf.exactTouch`, `TestBooleanTouchingRingExact`); the chamfer beside the ledge at 0.500 still
@@ -1020,3 +1024,55 @@ the union leaves an edge of the cap through the tube there (not followed further
 kept: holding the twist only where the path comes back (nowhere left to twist), holds four times
 a mitre's reach (nothing more made). No golden moved; `pkg/srf` untouched.
 
+## Loops turned onto each other (solid-silent-wrong, 2026-11-29)
+
+A lathe, revolve or helix turned each of its source's loop sets into the group's shell, appended
+(`MakeFromRevolutionOf`, `MakeFromHelicalRevolutionOf`). Loops on one side of the axis, apart in
+their plane, stay apart: every point of the side turns through a circle no other point of it does.
+Loops on opposite sides do not: half a turn carries one onto the other's half-plane, so a lathe of
+a rectangle and its mirror image made two coincident rings. Measured first, with the ray-cast
+oracle (a union of the loops' solids, so right by construction), rectangles 6 high about y:
+
+| Case | Before (mesh, oracle) | Check Solid before | Now |
+|---|---|---|---|
+| lathe x 2..4 and -4..-2 | 452, 227 | fails | 226, sound, rays agree |
+| lathe 2..4 and -6..-4 (touch on r = 4) | 603, 604 | fails | 603, sound |
+| lathe 2..4 and -5..-3 | 528, 396 | fails | 396, sound |
+| lathe 2..4 (y 1..5) and -5..-1 (y 0..6) | 603, 453 | **passes** | 452, sound |
+| lathe circles r 1.5 at x ±3 | 266, 133 | fails | 133, sound |
+| lathe, plane x = 5, z 1..3 and -3..-1 | 301, 154 | fails | 151, sound |
+| lathe 2..4 and -8..-6 (apart) | 754, 753 | passes | as before |
+| revolve 90° | 113, 114 | passes | as before |
+| revolve 180° (halves meet at their ends) | 226, 227 | fails (topology) | 226, sound |
+| revolve 200°, 270° | 251, 339; oracle 227 | fails | refused |
+| helix 360°, pitch 20 (apart) | 452, 455 | passes | as before |
+| helix 360°, pitch 10; 720°, pitch 10 | 452, 416; 904, 512 | fails | refused |
+| helix 720°, pitch 12 (turns touching) | 905, 909 | fails | refused |
+| leaning pair revolved 30°, 90°, 200°; helix | all too large | fails | refused |
+| leaning pair revolved 10°, 20° (apart) | right | passes | as before |
+
+Uniting is preferred to refusing, and the Boolean does it for every lathe tried, coincident rings
+included (K3's turned copies made that work), and for the revolve of exactly half a turn. It fails
+for every revolve past half a turn and every overlapping helix: the overlap there is surfaces of
+revolution, or helical patches, lying on each other over part of their extent, cut where the
+other's end caps cross them; those are refused. Folding the loops onto one side and uniting them
+in the plane was the other way: exact for a lathe, but there is no Boolean of Bézier loops in the
+plane, and a revolve or a helix carries the halves apart anyway.
+
+`turnedMeeting` decides which way: each set's extent along and out from the axis (its curves
+sampled at 64 points, widened by a thousandth of the reach, so a meeting pair is never taken for
+apart), its side of the line where the motion runs along its plane, and whether that plane holds
+the axis. Sets on opposite sides meet where their extents meet after the turn that carries one onto
+the other: half a turn and whole turns more within the motion's turn for a plane through the axis,
+any turn for one leaning to it (conservative), moved along the axis by the helix's advance over
+that turn. Only then is each set turned alone and the solids united with `joinStretches`, the
+check a sweep's stretches get (coincident surfaces merged, passed through a union with nothing,
+no edge through a triangle). Otherwise the sets are appended as before, so no golden moved. A pair
+whose extents meet but whose loops don't (an L beside a notch) costs a union and comes out the
+same. Touching is united where it works (the lathe) and refused where it doesn't (the helices,
+whose union takes 25 s to fail).
+
+Left: a helix whose own turns overlap, one loop taller along the axis than the pitch, is still
+made wrong with no problem (a rectangle 6 high at a pitch of 4: 452 mm³ where the oracle's is 303,
+failing Check Solid). A refusal by extents would refuse threads, whose profile spans exactly a
+pitch and touches the next turn; it needs the loops themselves compared. `ROADMAP.md` has the row.

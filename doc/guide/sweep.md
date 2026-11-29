@@ -192,6 +192,10 @@ Repeating a solid along a path, instead of sweeping a profile, is
 - A lathe, revolve or helix refuses a profile that crosses its axis. The profile may touch the
   axis but must stay on one side of it: draw half a cross-section, not the whole. The problem
   marks the axis where the profile crosses it.
+- Loops on both sides of the axis are made into one solid where they turn into the same space:
+  a rectangle and its mirror image lathed give the one ring. A revolve of more than half a turn,
+  or a helix whose pitch brings one loop onto the other, is refused where they meet; draw the
+  loops on one side of the axis.
 - A path that comes back over itself is refused about half the time round lines and arcs, and
   more often along a twisted, held or cubic path: a round profile held to a direction, a twisted
   closed path, a sharp corner beside an arc or a cubic.

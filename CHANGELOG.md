@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- A lathe of loops on both sides of its axis whose turned shapes overlap or touch, as a rectangle and its mirror image, is made as one solid. It was made as two solids lying in each other, with no message: the mirrored rectangles twice the ring's volume, failing Check Solid, and a ring inside another's turned shape the sum of both, passing it. A revolve of more than half a turn of such loops, or a helix whose pitch brings one loop onto the other, is refused with a problem that marks where they meet.
+
 ## [0.6.12] - 2026-11-27
 
 ### Added

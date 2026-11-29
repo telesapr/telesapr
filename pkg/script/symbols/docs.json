@@ -11244,6 +11244,10 @@
 				"decl": "var ErrThreadThinPart",
 				"text": "ErrThreadThinPart is returned for a screw's thread on a part thinner than its root, where its ridges would stand on nothing."
 			},
+			"ErrTurnedProfilesOverlap": {
+				"decl": "var ErrTurnedProfilesOverlap",
+				"text": "ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a helix of loops on opposite sides of the axis whose turned shapes overlap, or touch, and could not be united into one solid: a revolve of more than half a turn, a helix whose pitch brings one loop's turn onto the other's."
+			},
 			"FreedomFixed": {
 				"decl": "const FreedomFixed"
 			},
