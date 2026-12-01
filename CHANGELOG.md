@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.6.13] - 2026-12-01
+
 ### Added
 
 - Hovering a part's name in Assembly > Parts, or the name at the top of its link group's screen, lights the part up in the view, as hovering an entity's row lights the entity. A part linked from a mesh (an STL) is lit, and hidden or isolated from the list of parts, as any other.
@@ -34,7 +36,6 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - The bill of materials counts one file reached by two paths, as through a symbolic link or by `sub/../parts/bolt.tlspr`, as one part. It was two lines.
 - The bill of materials has a line for each size one file is linked at: at another scale, in another configuration, or with other parameter values passed. Each line says what sets it apart (`scale 2`, `configuration long`, `L = 60`) and has its own mass. They were one line, with the mass of the first link that had a density. The CSV export has a `variant` column for it, and a script reads it as `BOMItem.Variant`.
 - A part placed only inside a linked model, as a bolt inside a linked bracket, has a mass in the bill of materials, at the density set on its link in that model. It had none.
-
 - A cone cut by a plane through its axis, as one with half of its tip taken away by a block whose side runs down the axis, is cut along straight lines from the apex. The cut was a curve up to 0.7 mm off the line: read back from a STEP file as a mesh the cone's face had 2% too much area, other programs' volumes of the file differed by 0.3% between the two ways of writing it, and at 12 of the 71 turns of the block tried, a quarter turn from the cone's start among them, the solid came out unsound.
 - STEP export writes a ball with half of its cap cut off by a plane through its axis as one spherical face at any turn of the plane, with a seam out to the pole the face holds, as other programs write it. At some turns it was written as eight patches, and where it was one face other programs read that face as the cap that was cut off (452 of 3736 mm³). Read back as a mesh, such a face also came in with a fin of two flat sheets along its seam, 8% too much area.
 - A STEP file of a ball with a square hole through it, read as a solid, came in open when the ball was written as eight patches and a corner of the hole lay at 45° from the patches' start; read as a mesh, the way a link is read, the same ball written as one face came in as the hole's walls and two caps. Both read whole now.
