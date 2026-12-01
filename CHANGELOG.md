@@ -9,6 +9,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.6.14] - 2026-12-01
+
+### Fixed
+
+- The packages of 0.6.13. Its release was made without them, as a test of the program failed on Windows; the program is the same as 0.6.13's, so what changed is in the notes of 0.6.13 (https://github.com/telesapr/telesapr/releases/tag/v0.6.13).
+
 ## [0.6.13] - 2026-12-01
 
 ### Added
