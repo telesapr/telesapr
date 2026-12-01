@@ -68,11 +68,11 @@ func TestBillOfMaterials(t *testing.T) {
 	}
 	csv, _ := os.ReadFile(out)
 	lines := strings.Split(strings.TrimSpace(string(csv)), "\n")
-	if len(lines) != 4 || lines[0] != "part,count,file,groups,mass_g" || !strings.HasPrefix(lines[2], "bolt,3,"+bolt+",") {
+	if len(lines) != 4 || lines[0] != "part,count,file,groups,mass_g,variant" || !strings.HasPrefix(lines[2], "bolt,3,"+bolt+",") {
 		t.Errorf("CSV:\n%s", csv)
 	}
 	var b bytes.Buffer
-	if err := sketch.WriteBOMCSV(&b, nil); err != nil || b.String() != "part,count,file,groups,mass_g\n" {
+	if err := sketch.WriteBOMCSV(&b, nil); err != nil || b.String() != "part,count,file,groups,mass_g,variant\n" {
 		t.Errorf("an empty bill: %q, %v", b.String(), err)
 	}
 }
@@ -241,7 +241,7 @@ func TestBillOfMaterialsMass(t *testing.T) {
 	if err := sketch.WriteBOMCSV(&b, d.Assembly.BillOfMaterials()); err != nil {
 		t.Fatal(err)
 	}
-	if lines := strings.Split(b.String(), "\n"); !strings.HasSuffix(lines[1], ",7.850") || !strings.HasSuffix(lines[2], ",") {
+	if lines := strings.Split(b.String(), "\n"); !strings.HasSuffix(lines[1], ",7.850,") || !strings.HasSuffix(lines[2], ",,") {
 		t.Errorf("CSV:\n%s", b.String())
 	}
 }

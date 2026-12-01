@@ -1,6 +1,9 @@
 package sketch
 
 import (
+	"slices"
+
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/srf"
 )
@@ -39,13 +42,15 @@ type partDisplay struct {
 
 // partDisplayKey is what a part's display depends on but its place:
 // the linked shell (a reload makes a new one), the scale, the
-// tolerance it is meshed at, and whether outlines are drawn.
+// tolerance it is meshed at, whether outlines are drawn, and the colour
+// the link gives it, the zero colour for the part's own.
 type partDisplayKey struct {
 	surface  *srf.SSurface
 	surfaces int
 	scale    float64
 	tol      srf.Tolerance
 	outlines bool
+	color    core.RGBA
 }
 
 // movedDisplayParts are the link groups whose parts make up group g's
@@ -90,6 +95,9 @@ func (sk *Sketch) partDisplayOf(g *Group) *partDisplay {
 	show := sk.visibility()
 	key := partDisplayKey{surface: &g.ImpShell.Surface[0], surfaces: len(g.ImpShell.Surface), scale: g.Scale,
 		tol: sk.tol, outlines: show.Edges || show.Outlines}
+	if g.PartColored {
+		key.color = g.Color
+	}
 	if g.partDisplay != nil && g.partDisplay.key == key {
 		return g.partDisplay
 	}
@@ -98,6 +106,7 @@ func (sk *Sketch) partDisplayOf(g *Group) *partDisplay {
 	sh.Tol = sk.tol
 	sh.MakeFromTransformationOf(&g.ImpShell, geom.Vector{}, geom.QuaternionIdentity, g.Scale)
 	sh.RemapFaces(shellGroup{g: g, sk: sk}, 0)
+	g.recolorPart(&sh, nil)
 	giveBack := sk.lendPace(&sh)
 	sh.TriangulateInto(&pd.mesh)
 	giveBack()
@@ -122,7 +131,13 @@ func (g *Group) generateMovedDisplayItems(sk *Sketch) bool {
 	}
 	g.DisplayMesh.Clear()
 	g.DisplayOutlines.Clear()
+	// A hidden part is left out here, during the drag, rather than by
+	// ShownDisplay finding its outlines again at every step.
+	hidden := sk.HiddenParts()
 	for _, p := range parts {
+		if slices.Contains(hidden, p.H) {
+			continue
+		}
 		pd := sk.partDisplayOf(p)
 		t, q := p.placement(sk)
 		for _, tr := range pd.mesh.Triangles {

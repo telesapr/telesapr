@@ -46,9 +46,9 @@ func names(gs []api.Group) []string {
 	return s
 }
 
-// A mechanism is the flagged links in a row: an unflagged link, a
-// group of another kind or a link suppressed whole ends it, and a part
-// that doesn't move is a mechanism of one.
+// A mechanism is the flagged links in a row, past the groups that
+// stand between them, as an unflagged link: a link suppressed whole
+// ends it, and a part that doesn't move is a mechanism of one.
 func TestMechanism(t *testing.T) {
 	t.Parallel()
 	d, l := mechanismLinks(t, 4)
@@ -66,9 +66,14 @@ func TestMechanism(t *testing.T) {
 			t.Errorf("mechanism of %s: %v, want %v", tc.g.Name(), got, tc.want)
 		}
 	}
+	// An unflagged link between is the ground, not a part: the
+	// mechanism goes on past it.
 	l[2].AsLink().SetMoves(false)
-	if got := names(l[1].AsLink().Mechanism()); !slices.Equal(got, []string{"b"}) {
+	if got := names(l[1].AsLink().Mechanism()); !slices.Equal(got, []string{"b", "d"}) {
 		t.Errorf("c unflagged: mechanism of b %v", got)
+	}
+	if got := names(l[2].AsLink().Mechanism()); !slices.Equal(got, []string{"c"}) {
+		t.Errorf("c unflagged: mechanism of c %v", got)
 	}
 	l[2].AsLink().SetMoves(true)
 	l[2].SetSuppress(api.SuppressWhole)
@@ -77,7 +82,8 @@ func TestMechanism(t *testing.T) {
 	}
 	l[2].SetSuppress(api.Unsuppressed)
 
-	// A 3D sketch after d, and a flagged link after it: two mechanisms.
+	// A 3D sketch after d that refers to no part, and a flagged link
+	// after it: one mechanism, the sketch not a part of it.
 	d.Features.Sketch3D("datum")
 	e, err := d.Assembly.Link(l[0].AsLink().File(), "e")
 	if err != nil {
@@ -85,8 +91,8 @@ func TestMechanism(t *testing.T) {
 	}
 	step(d)
 	e.AsLink().SetMoves(true)
-	if got, other := names(e.AsLink().Mechanism()), names(l[1].AsLink().Mechanism()); !slices.Equal(got, []string{"e"}) || len(other) != 3 {
-		t.Errorf("after a sketch: mechanism of e %v, of b %v", got, other)
+	if got, other := names(e.AsLink().Mechanism()), names(l[1].AsLink().Mechanism()); !slices.Equal(got, []string{"b", "c", "d", "e"}) || !slices.Equal(other, got) {
+		t.Errorf("past a sketch: mechanism of e %v, of b %v", got, other)
 	}
 
 	// One step of undo takes the flag back, and redo brings it again.
@@ -185,6 +191,10 @@ func makeFourBar(t testing.TB, moving, driven bool) (d *api.Doc, ground, crank, 
 type fourBarOpts struct {
 	moving, driven, closeByHinge bool
 	ground                       float64
+	// datum puts a 3D sketch between the crank and the coupler, a line
+	// in it on the ground's first upright, and hinges the crank on that
+	// line in its place: a datum between two parts of the mechanism.
+	datum bool
 }
 
 // buildFourBar is fourBar as o says.
@@ -200,13 +210,26 @@ func buildFourBar(t testing.TB, o fourBarOpts) (d *api.Doc, ground, crank, coupl
 		}
 		return g
 	}
-	ground, crank, coupler, rocker = link(o.ground, "ground"), link(20, "crank"), link(60, "coupler"), link(50, "rocker")
+	ground, crank = link(o.ground, "ground"), link(20, "crank")
+	var datum api.Entity
+	if o.datum {
+		up := uprights(t, ground)[0]
+		d.Features.Sketch3D("datum")
+		datum = d.Sketch.Line(up.Start().Pos(), up.End().Pos())
+		d.Constrain.Coincident(datum.Start(), up.Start())
+		d.Constrain.Coincident(datum.End(), up.End())
+	}
+	coupler, rocker = link(60, "coupler"), link(50, "rocker")
 	if moving {
 		for _, g := range []api.Group{crank, coupler, rocker} {
 			g.AsLink().SetMoves(true)
 		}
 	}
 	ug, ucr, uco, ur := uprights(t, ground), uprights(t, crank), uprights(t, coupler), uprights(t, rocker)
+	pivot := ug[0]
+	if o.datum {
+		pivot = datum
+	}
 	// The bars turned roughly as they will be: in a straight line the
 	// chain is at full stretch, where its end can't move along it to
 	// first order, and the loop would not close from there.
@@ -219,9 +242,9 @@ func buildFourBar(t testing.TB, o fourBarOpts) (d *api.Doc, ground, crank, coupl
 	turn(rocker, -100)
 	if driven {
 		d.Sketch.Anywhere3D()
-		d.Assembly.HingeDriven(ug[0], ucr[0])
+		d.Assembly.HingeDriven(pivot, ucr[0])
 	} else {
-		d.Assembly.Hinge(ug[0], ucr[0])
+		d.Assembly.Hinge(pivot, ucr[0])
 	}
 	d.Assembly.Hinge(ucr[20], uco[0])
 	d.Assembly.Hinge(uco[60], ur[0])
@@ -252,6 +275,71 @@ func TestFourBarSolves(t *testing.T) {
 	}
 	if off := closeAt(); off > 1e-6 {
 		t.Errorf("the loop is open by %g", off)
+	}
+}
+
+// A 3D sketch with a datum line between the crank and the coupler, the
+// crank hinged on it: the three bars are one mechanism still, solved as
+// one with the four-bar's one freedom and the loop closed, as when they
+// stand in a row; the sketch, solved before them, keeps its own result.
+func TestFourBarPastDatum(t *testing.T) {
+	t.Parallel()
+	d, _, crank, coupler, rocker, closeAt := buildFourBar(t, fourBarOpts{moving: true, ground: 60, datum: true})
+	if got := names(coupler.AsLink().Mechanism()); !slices.Equal(got, []string{"crank", "coupler", "rocker"}) {
+		t.Fatalf("mechanism of the coupler %v, want the three bars", got)
+	}
+	for _, g := range []api.Group{crank, coupler, rocker} {
+		if !g.Solved() || g.Dof() != 1 {
+			t.Errorf("%s: solved %v, %d DOF; want solved, 1", g.Name(), g.Solved(), g.Dof())
+		}
+	}
+	if off := closeAt(); off > 1e-6 {
+		t.Errorf("the loop is open by %g", off)
+	}
+	datum := d.Groups()[slices.IndexFunc(d.Groups(), func(g api.Group) bool { return g.Name() == "datum" })]
+	if !datum.Solved() || datum.Dof() != 0 {
+		t.Errorf("datum: solved %v, %d DOF; want solved, 0", datum.Solved(), datum.Dof())
+	}
+
+	// A change in the sketch between solves the mechanism again.
+	before, _ := coupler.AsLink().Orientation()
+	c, s := math.Cos(110*math.Pi/180), math.Sin(110*math.Pi/180)
+	crank.AsLink().SetOrientation(api.V(c, s, 0), api.V(-s, c, 0))
+	if after, _ := coupler.AsLink().Orientation(); near3(before, after) || closeAt() > 1e-6 {
+		t.Errorf("crank turned: the coupler stayed at %v, the loop open by %g", after, closeAt())
+	}
+}
+
+// A sketch between two flagged links that refers to the first doesn't
+// end the mechanism, as one that refers only to the ground doesn't: it
+// is solved after the parts, holding them (TestSketchReadingPartSolvedAfter).
+func TestSketchOnPartStandsBetween(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	for _, onPart := range []bool{true, false} {
+		d := api.New()
+		link := func(name string) api.Group {
+			g, err := d.Assembly.Link(barFile(t, dir, 60), name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return g
+		}
+		ground, a := link("ground"), link("a")
+		a.AsLink().SetMoves(true)
+		on := ground
+		if onPart {
+			on = a
+		}
+		up := uprights(t, on)[0]
+		d.Features.Sketch3D("datum")
+		l := d.Sketch.Line(up.Start().Pos(), up.End().Pos())
+		d.Constrain.Coincident(l.Start(), up.Start())
+		b := link("b")
+		b.AsLink().SetMoves(true)
+		if got := names(b.AsLink().Mechanism()); !slices.Equal(got, []string{"a", "b"}) {
+			t.Errorf("datum on the part %v: mechanism of b %v, want a and b", onPart, got)
+		}
 	}
 }
 

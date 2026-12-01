@@ -2,7 +2,6 @@ package sketch
 
 import (
 	"math"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -76,7 +75,7 @@ func (sk *Sketch) blockKey(hgs []core.HGroup) string {
 	}
 	for i := range sk.Constraints {
 		c := &sk.Constraints[i]
-		if slices.Contains(hgs, c.Group) {
+		if sk.solvedIn(hgs, c) {
 			b.WriteString(strconv.FormatUint(uint64(c.H.V), 16))
 			b.WriteByte(':')
 			b.WriteString(strconv.Itoa(int(c.Type)))

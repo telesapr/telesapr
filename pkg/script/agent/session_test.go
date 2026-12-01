@@ -500,6 +500,10 @@ func TestRenderCaption(t *testing.T) {
 	if got != want {
 		t.Errorf("the caption is\n%q\nwant\n%q", got, want)
 	}
+	got = caption(doc, Picture{View: "top", Width: 80, Height: 60, Explode: "1"})
+	if want := "top view, 80 by 60 pixels, up to g003-plate, its parts drawn apart by 1; solid bounds"; !strings.HasPrefix(got, want) {
+		t.Errorf("the caption is\n%q\nwant it to start\n%q", got, want)
+	}
 }
 
 // A script that changes a group before others leaves the groups after

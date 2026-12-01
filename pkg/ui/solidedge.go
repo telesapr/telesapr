@@ -2,6 +2,7 @@ package ui
 
 import (
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -79,6 +80,11 @@ func (gw *graphicsWindow) hoverSolidEdge(mp geom.Point2d) (topo.Name, geom.Vecto
 	if err != nil || gw.hiddenBySolid(bestP) {
 		return topo.Name{}, geom.Vector{}, false
 	}
+	// An edge of a part hidden is not drawn, and is not picked.
+	if hidden := gw.sk().HiddenParts(); slices.Contains(hidden, core.HEntity{V: uint32(n.A)}.Group()) ||
+		slices.Contains(hidden, core.HEntity{V: uint32(n.B)}.Group()) {
+		return topo.Name{}, geom.Vector{}, false
+	}
 	return n, bestP, true
 }
 
@@ -113,7 +119,8 @@ func (gw *graphicsWindow) hiddenBySolid(p geom.Vector) bool {
 	}
 	// From just in front of the point.
 	start := p.Plus(towards.ScaledBy(10 * scale))
-	tris := g.DisplayMesh.Triangles
+	shown, _ := gw.sk().ShownDisplay(g)
+	tris := shown.Triangles
 	h := gw.hoverGridFor(tris)
 	for _, list := range [][]int32{h.at(gw.view.ProjectPoint(p)), h.behind} {
 		for _, i := range list {
@@ -265,6 +272,11 @@ func rayHit(o, d geom.Vector, t *srf.STriangle) (float64, bool) {
 // drawSolidEdge draws an edge of the solid hovered or selected, all of
 // it: every piece its seams cut it into.
 func (gw *graphicsWindow) drawSolidEdge(n topo.Name, solid core.HGroup, hovered bool, canvas render.Canvas) {
+	if gw.exploded() {
+		// The edge is where the model has it, not where its part is
+		// drawn.
+		return
+	}
 	tp := gw.topologyOf(solid)
 	if tp == nil {
 		return

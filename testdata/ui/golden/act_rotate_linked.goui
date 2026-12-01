@@ -113,6 +113,7 @@ group 0x3 link "rect-v20" {
   combine assemble
   visible
   link "testdata/tlspr/golden/group/link/rect_v20.tlspr"
+  link-source 87b03f9c530ed968229e08aeeea35edc
   remap {
     map 1 0x10000 0
     map 2 0x10001 0

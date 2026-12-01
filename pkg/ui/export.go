@@ -750,7 +750,10 @@ func (ss *Application) ExportMeshTo(filename string) error {
 	case hasExtension(filename, "3mf"):
 		_ = sketch.ExportMeshAs3mfTo(&out, m)
 	case hasExtension(filename, "glb"):
-		_ = sketch.ExportMeshAsGlbTo(&out, m)
+		if err := sk.ExportGroupAsGlbTo(&out, g); err != nil {
+			_ = f.Close()
+			return fmt.Errorf("writing '%s': %w", filename, err)
+		}
 	case hasExtension(filename, "obj"):
 		mtlFilename := withExtension(filename, "mtl")
 		fMtl, err := os.Create(mtlFilename)

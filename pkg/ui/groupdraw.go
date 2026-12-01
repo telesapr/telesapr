@@ -35,13 +35,16 @@ func (ss *Application) groupActivate(g *sketch.Group) {
 	ss.ScheduleShowTW()
 }
 
-// drawMesh is Group::DrawMesh.
+// drawMesh draws group g's solid, or its hovered or selected faces,
+// without the parts hidden.
 func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas render.Canvas) {
 	ss := gw.ss
 	sk := gw.sk()
 	if !gw.showShaded && gw.drawOccludedAs == occludedVisible {
 		return
 	}
+	// The exploded view draws the parts apart (explode.go).
+	mesh, _ := gw.shownDisplay(g)
 
 	switch how {
 	case drawMeshDefault:
@@ -59,7 +62,7 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 		// The back faces are drawn in red; should never see them, since
 		// we draw closed shells, so that's a debugging aid.
 		var hcfBack render.HFill
-		if ss.DrawBackFaces && !g.DisplayMesh.IsTransparent {
+		if ss.DrawBackFaces && !mesh.IsTransparent {
 			hcfBack = canvas.InternFill(render.Fill{
 				Layer: fillFront.Layer,
 				Color: core.RGBAFromFloat(1.0, 0.1, 0.1, 1.0),
@@ -74,7 +77,7 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 		if mc, ok := canvas.(render.MaterialCanvas); ok && ss.Shaded {
 			mc.SetMaterials(ss.materialOf())
 		}
-		canvas.DrawMesh(&g.DisplayMesh, hcfFront, hcfBack)
+		canvas.DrawMesh(mesh, hcfFront, hcfBack)
 
 		// Draw mesh edges, for debugging.
 		if gw.showMesh {
@@ -85,7 +88,7 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 				Unit:   render.UnitPX,
 			})
 			var edges srf.SEdgeList
-			for _, t := range g.DisplayMesh.Triangles {
+			for _, t := range mesh.Triangles {
 				edges.AddEdge(t.A, t.B, 0, 0, 0)
 				edges.AddEdge(t.B, t.C, 0, 0, 0)
 				edges.AddEdge(t.C, t.A, 0, 0, 0)
@@ -108,7 +111,12 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 			faces = append(faces, uint32(gw.hover.Face))
 		}
 		unclip := gw.clipToSection(canvas)
-		canvas.DrawFaces(&g.DisplayMesh, faces, hcf)
+		canvas.DrawFaces(mesh, faces, hcf)
+		if part := gw.hover.Part; part.V != 0 {
+			if pm := sk.PartMesh(g, mesh, part); pm != nil {
+				canvas.DrawFaces(pm, []uint32{uint32(pm.Triangles[0].Meta.Face)}, hcf)
+			}
+		}
 		unclip()
 
 	case drawMeshSelected:
@@ -126,7 +134,7 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 			faces = append(faces, uint32(fc))
 		}
 		unclip := gw.clipToSection(canvas)
-		canvas.DrawFaces(&g.DisplayMesh, faces, hcf)
+		canvas.DrawFaces(mesh, faces, hcf)
 		unclip()
 	}
 }
@@ -155,6 +163,7 @@ func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 	}
 	unclip := gw.clipToSection(canvas)
 	gw.drawMesh(g, drawMeshDefault, canvas)
+	_, outlines := gw.shownDisplay(g)
 
 	if gw.show.Edges {
 		strokeEdge := ss.styleStroke(hstyle(core.StyleSolidEdge))
@@ -165,7 +174,8 @@ func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 		if gw.show.Outlines {
 			drawAs = render.EmphasizedWithoutContour
 		}
-		canvas.DrawOutlines(&g.DisplayOutlines, hcsEdge, drawAs)
+		canvas.DrawOutlines(outlines, hcsEdge, drawAs)
+		// With the parts exploded, each moved with its part.
 		gw.drawCosmeticThreads(g, canvas)
 
 		if gw.drawOccludedAs != occludedInvisible {
@@ -175,7 +185,7 @@ func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 			}
 			strokeHidden.Layer = render.LayerOccluded
 			hcsHidden := canvas.InternStroke(strokeHidden)
-			canvas.DrawOutlines(&g.DisplayOutlines, hcsHidden, render.EmphasizedAndContour)
+			canvas.DrawOutlines(outlines, hcsHidden, render.EmphasizedAndContour)
 		}
 	}
 
@@ -183,7 +193,7 @@ func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 		strokeOutline := ss.styleStroke(hstyle(core.StyleOutline))
 		strokeOutline.ZIndex = 1
 		hcsOutline := canvas.InternStroke(strokeOutline)
-		canvas.DrawOutlines(&g.DisplayOutlines, hcsOutline, render.ContourOnly)
+		canvas.DrawOutlines(outlines, hcsOutline, render.ContourOnly)
 	}
 	unclip()
 	gw.drawSectionCap(g, canvas)

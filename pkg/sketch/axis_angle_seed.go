@@ -30,7 +30,7 @@ func (sk *Sketch) seedAxisAngles(hgs []core.HGroup) {
 		// A bound is no turn to start from: it holds only where the
 		// turn would cross it, and seeded there it would put the part
 		// a bound's width from the turn its dimension holds.
-		if !slices.Contains(hgs, c.Group) || c.Type != core.ConstraintAxisAngle || c.Reference || c.Limit != core.LimitNone {
+		if !sk.solvedIn(hgs, c) || c.Type != core.ConstraintAxisAngle || c.Reference || c.Limit != core.LimitNone {
 			continue
 		}
 		p, o, n := sk.Entity(c.PtB), sk.Entity(c.PtA), sk.Entity(c.EntityA)

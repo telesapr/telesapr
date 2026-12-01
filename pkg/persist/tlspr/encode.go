@@ -482,9 +482,18 @@ func encodeGroup(g *sketch.Group, mmPer float64) *Node {
 	n.str("link", g.LinkFile)
 	n.flag("link-as-solid", g.LinkAsSolid)
 	n.flag("link-moves", g.LinkMoves)
+	n.flag("part-colored", g.PartColored)
 	n.str("link-configuration", g.LinkConfiguration)
 	for _, lp := range g.LinkParams {
 		n.add(&Node{Name: "link-param", Args: []Value{Word(lp.Name)}, HasExpr: true, Expr: lp.Expr})
+	}
+	n.flag("link-regenerate", g.LinkRegenerate)
+	for _, src := range g.LinkSources {
+		if src.File == "" {
+			n.add(field("link-source", Word(src.Hash)))
+		} else {
+			n.add(field("link-source", Word(src.Hash), String(src.File)))
+		}
 	}
 
 	if len(g.Remap) > 0 {

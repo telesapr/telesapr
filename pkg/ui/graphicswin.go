@@ -163,6 +163,9 @@ func (gw *graphicsWindow) PopulateMainMenu() {
 				gw.perspectiveProjMenuItem = item
 			case cmdExplodeSketch:
 				gw.explodeMenuItem = item
+			case cmdExplodeParts:
+				gw.explodeMenuItemParts = item
+				gw.explodeMenuOn = false
 			case cmdShowToolbar:
 				gw.showToolbarMenuItem = item
 			case cmdShowTextWnd:

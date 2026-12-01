@@ -204,6 +204,7 @@ var windowActions = map[string]string{
 	"ScreenHoverEntity":         "- hover highlight, changes nothing",
 	"ScreenHoverSolidEdge":      "- hover highlight, changes nothing",
 	"ScreenHoverSolidFace":      "- hover highlight, changes nothing",
+	"ScreenHoverPart":           "- hover highlight, changes nothing",
 	"ScreenSelectSolidEdge":     "Edit.Select",
 	"ScreenSelectSolidFace":     "Edit.Select",
 	"ScreenHoverRequest":        "- hover highlight, changes nothing",
@@ -240,9 +241,16 @@ var windowActions = map[string]string{
 	"ScreenChangeHelixPitch":          "Group.SetExpr FilletGroup.SetRadius ChamferGroup.SetDistance ShellGroup.SetThickness SweepGroup.SetCornerRadius ExtrudeGroup.SetDraftNeutral",
 	"ScreenChangeLinkAsSolid":         "LinkGroup.SetAsSolid",
 	"ScreenChangeLinkMoves":           "LinkGroup.SetMoves",
+	"ScreenPartColors":                "LinkGroup.ClearColor",
 	"ScreenRelink":                    "LinkGroup.SetFile",
+	"ScreenDuplicateLink":             "LinkGroup.Duplicate",
 	"ScreenChangeLinkConfiguration":   "LinkGroup.SetConfiguration",
 	"ScreenChangeLinkParam":           "LinkGroup.SetParam",
+	"ScreenChangeLinkRegenerate":      "LinkGroup.SetRegenerate",
+	"ScreenChangeLinkPlacement/l":     "LinkGroup.SetOffset",
+	"ScreenChangeLinkPlacement/o":     "LinkGroup.PlaceAtOrigin",
+	"ScreenChangeLinkPlacement/x":     "LinkGroup.Fix",
+	"ScreenChangeLinkPlacement/f":     "LinkGroup.Free",
 	"ScreenChangeSweepUp/x":           "SweepGroup.SetSweepUp",
 	"ScreenChangeSweepUp/y":           "SweepGroup.SetSweepUp",
 	"ScreenChangeSweepUp/z":           "SweepGroup.SetSweepUp",
@@ -284,6 +292,16 @@ var windowActions = map[string]string{
 	"ScreenMendLeftOutGroup":          "Features.MendLeftOutGroup",
 	"ScreenChooseMendGroup":           "- navigation; Features.LeftOutMissingGroups lists them",
 	"ScreenExportBOM":                 "Assembly.ExportBOM",
+	"ScreenReloadChangedLinks":        "Assembly.ReloadChanged",
+	"ScreenReloadLink":                "LinkGroup.Reload",
+	"ScreenOpenPart":                  "- starts a window of its own on the part; LinkGroup.Path names its file",
+	"ScreenShowParts":                 "- navigation",
+	"ScreenPartShown/s":               "LinkGroup.SetShown",
+	"ScreenPartShown/h":               "LinkGroup.SetShown",
+	"ScreenPartShown/i":               "LinkGroup.Isolate",
+	"ScreenPartShown/a":               "Assembly.ShowAllParts",
+	"ScreenPartFix":                   "LinkGroup.Fix LinkGroup.Free",
+	"ScreenPartDuplicate":             "LinkGroup.Duplicate",
 	"ScreenChangeCommandQuery":        "- the search box of Edit > Find Command; the script names the command",
 	"ScreenRunCommand":                "Edit.RunCommand",
 	"ScreenChangeThread/d":            "Features.Thread ThreadGroup.Edit",
@@ -374,6 +392,12 @@ var windowActions = map[string]string{
 	"ScreenChangeSectionOffset": "View.SetSection",
 	"ScreenChangeSectionFlip":   "View.SetSection",
 	"ScreenSectionOff":          "View.ClearSection",
+
+	// The exploded view.
+	"ScreenChangeExplodeFactor": "View.SetExplode",
+	"ScreenExplodeMore":         "View.SetExplode",
+	"ScreenExplodeLess":         "View.SetExplode",
+	"ScreenExplodeOff":          "View.ClearExplode",
 
 	// The drawing.
 	"ScreenChangeDrawing/w": "Drawing.Show",
@@ -498,6 +522,7 @@ var windowActions = map[string]string{
 	"editGroupName":                "Group.SetName",
 	"editGroupScale":               "Group.SetExpr",
 	"editLinkParam":                "LinkGroup.SetParam",
+	"editLinkPlacement":            "LinkGroup.SetOffset",
 	"editGroupColor":               "Group.SetColor",
 	"editGroupOpacity":             "Group.SetOpacity",
 	"editGroupDensity":             "Group.SetDensity",
@@ -580,6 +605,7 @@ var windowActions = map[string]string{
 	"editDrawingPlace":             "Drawing.Set",
 	"editCommandQuery":             "- the search box of Edit > Find Command",
 	"editSectionOffset":            "View.SetSection",
+	"editExplodeFactor":            "View.SetExplode",
 
 	// The context menu: most entries run the menu entry of the same name.
 	"ctx:Assign to Style":                    "Request.SetStyle Constraint.SetStyle",
@@ -1064,9 +1090,12 @@ AsSolid         -q
 SetAsSolid      ScreenChangeLinkAsSolid
 Moves           -q
 SetMoves        ScreenChangeLinkMoves
+Colored         -q
+ClearColor      ScreenPartColors
 Mechanism       -q
 Freedom         -q
 File            -q
+Path            -q
 SetFile         ScreenRelink
 Configuration   -q
 SetConfiguration  ScreenChangeLinkConfiguration
@@ -1076,12 +1105,27 @@ ModelParams     -q
 ModelConfigurations  -q
 Info            -q
 Problem         -q
+ChangedOnDisk   -q
+Reload          ScreenReloadLink
+OutOfDate       -q
+Regenerates     -q
+SetRegenerate   ScreenChangeLinkRegenerate
 Offset          -q
+SetOffset       ScreenChangeLinkPlacement/l; editLinkPlacement
+PlaceAtOrigin   ScreenChangeLinkPlacement/o; menu:Assembly/Link at Origin...
+Fix             ScreenChangeLinkPlacement/x; menu:Assembly/Fix Part Where It Is
+Free            ScreenChangeLinkPlacement/f; menu:Assembly/Free Part
+Fixed           -q
 Move            menu:Edit/Rotate Imported 90°; dragPoints
 Orientation     -q
 SetOrientation  dragNormal
 Rotate          menu:Edit/Rotate Imported 90°
 Rotate90        menu:Edit/Rotate Imported 90°
+Duplicate       ScreenDuplicateLink; menu:Assembly/Duplicate Part
+Isolate         ScreenPartShown/i
+Shown           -q
+SetShown        ScreenPartShown/s; ScreenPartShown/h
+Extent          -q
 `,
 	"Solid": `
 Faces          -q

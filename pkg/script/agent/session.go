@@ -149,6 +149,10 @@ type Picture struct {
 	Section       string `json:"section,omitempty"`
 	SectionOffset string `json:"sectionOffset,omitempty"`
 	SectionFlip   bool   `json:"sectionFlip,omitempty"`
+	// Explode, if not "", draws the parts of the assembly apart by
+	// that factor, a number or an expression, as View > Explode Parts
+	// does, for this picture only.
+	Explode string `json:"explode,omitempty"`
 }
 
 // Rendered is a picture and what it shows.
@@ -506,6 +510,18 @@ func (s *Session) Render(ctx context.Context, p Picture) (out Rendered, err erro
 				}
 			}()
 		}
+		if p.Explode != "" {
+			// The user's own exploded view, if any, comes back after.
+			was := doc.View.Explode()
+			doc.View.SetExplode(p.Explode)
+			defer func() {
+				if was.On {
+					doc.View.SetExplode(was.Factor)
+				} else {
+					doc.View.ClearExplode()
+				}
+			}()
+		}
 		rerr = doc.File.Render(file, p.Width, p.Height, p.View)
 		out.Caption = caption(doc, p)
 	}); err != nil {
@@ -533,6 +549,9 @@ func caption(doc *api.Doc, p Picture) string {
 		if p.SectionFlip {
 			b.WriteString(" with the other side kept")
 		}
+	}
+	if p.Explode != "" {
+		fmt.Fprintf(&b, ", its parts drawn apart by %s", p.Explode)
 	}
 	if a := g.Analyze(); a.Triangles() > 0 {
 		lo, hi := a.Bounds()

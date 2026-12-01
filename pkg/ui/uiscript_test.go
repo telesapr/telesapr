@@ -136,6 +136,12 @@ func newUIScriptRunner(t testing.TB) *uiScriptRunner {
 	// user's own TeleSAPR does.
 	r.ss.AgentSocketDir = filepath.Join(saveDir, "agent")
 	t.Cleanup(func() { _ = r.ss.AllowAgent(false) })
+	// Open Part starts no process here: the script shows the file the
+	// window would be started on.
+	r.ss.StartWindow = func(path string) error {
+		fmt.Fprintf(&r.b, "start window %s\n", r.unexpand(path))
+		return nil
+	}
 	// Animations jump to their end, so they don't depend on the clock.
 	r.ss.AnimationSpeed = 0
 	// Nor does a failed solve's list of the constraints to remove.
@@ -253,6 +259,18 @@ func (r *uiScriptRunner) dumpHover() {
 	}
 	if h.Solid.V != 0 {
 		fmt.Fprintf(&r.b, " of g%03x", h.Solid.V)
+	}
+	if h.Part.V != 0 {
+		// The triangles the part lights up in the active group's
+		// solid, as drawMesh draws them hovered.
+		n := 0
+		if g := r.ss.SK.Group(r.ss.GW.activeGroupH()); g != nil {
+			mesh, _ := r.ss.GW.shownDisplay(g)
+			if pm := r.ss.SK.PartMesh(g, mesh, h.Part); pm != nil {
+				n = len(pm.Triangles)
+			}
+		}
+		fmt.Fprintf(&r.b, " part g%03x %d triangles", h.Part.V, n)
 	}
 	fmt.Fprintf(&r.b, "\n")
 }
@@ -580,6 +598,26 @@ func (r *uiScriptRunner) step(line string) (ok bool) {
 			fmt.Fprintf(&r.b, "console %d %s\n", text.Kind, escLine(r.unexpand(text.Text)))
 		}
 		r.consoleShown = len(c.Texts)
+	case "copy":
+		// copy from to: a file written behind the window's back, as a
+		// part saved again from another window.
+		data, err := os.ReadFile(r.expand(t[1]))
+		if err != nil {
+			r.t.Fatal(err)
+		}
+		if err := os.WriteFile(r.expand(t[2]), data, 0o644); err != nil {
+			r.t.Fatal(err)
+		}
+	case "remove":
+		// remove file: a file taken away behind the window's back.
+		if err := os.Remove(r.expand(t[1])); err != nil {
+			r.t.Fatal(err)
+		}
+	case "check-links":
+		// What the window's timer does every few seconds: look for
+		// linked files changed on disk.
+		r.ss.checkLinksOnDisk()
+		r.settle()
 	case "tw":
 		var rows strings.Builder
 		r.ss.TW.dumpRows(&rows)

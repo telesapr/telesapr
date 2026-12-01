@@ -26,6 +26,7 @@ group 0x3 link "link-idf" {
   combine assemble
   visible
   link "board.emn"
+  link-source 031e051f5201cad120c0ba520073c7bc
   remap {
     map 1 0x18f0021 0
     map 2 0x1ce001f 0

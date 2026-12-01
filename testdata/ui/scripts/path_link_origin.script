@@ -1,0 +1,10 @@
+# A plate linked at its origin, placed at 10, 20, 30 from its group
+# screen and fixed there by Assembly > Fix Part Where It Is; the same as
+# path_link_origin.go makes (TestPathEquivalence/link_origin).
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link at Origin...
+click-tw [place]
+edit 10, 20, 30
+menu Assembly|Fix Part Where It Is

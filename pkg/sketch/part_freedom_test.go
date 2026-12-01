@@ -23,7 +23,9 @@ func onAxis(f api.PartFreedom, p api.Vec) bool {
 // driven by its crank: the crank turns about the ground's first pin and
 // the rocker about its second, each a fixed axis; the coupler turns
 // too, about a point that moves as the linkage does, which is no
-// invariant. Driven, the counts are the same, the drive named.
+// invariant. Driven, the counts are the same, the drive named. With the
+// crank hinged on a datum in a sketch between the crank and the coupler,
+// the counts are the same too.
 func TestPartFreedomFourBar(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -33,6 +35,8 @@ func TestPartFreedomFourBar(t *testing.T) {
 		{"on a line", fourBarOpts{moving: true, ground: 60}},
 		{"by a hinge", fourBarOpts{moving: true, ground: 60, closeByHinge: true}},
 		{"driven", fourBarOpts{moving: true, driven: true, ground: 60}},
+		{"past a datum", fourBarOpts{moving: true, ground: 60, datum: true}},
+		{"driven past a datum", fourBarOpts{moving: true, driven: true, ground: 60, datum: true}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

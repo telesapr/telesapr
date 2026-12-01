@@ -529,7 +529,10 @@ func (gw *graphicsWindow) HitTestMakeSelection(mp geom.Point2d) {
 	})
 	sel = gw.ChooseFromHoverToSelect()
 
-	if gw.pending.operation == pendingNone && sel.IsEmpty() && gw.showShaded {
+	// With the parts exploded the solid is drawn where the model is
+	// not, so its faces and edges are not picked (explode.go).
+	pickSolid := !gw.exploded()
+	if gw.pending.operation == pendingNone && sel.IsEmpty() && gw.showShaded && pickSolid {
 		// Edges of the solid that no entity draws, as a Boolean makes:
 		// below entities and constraints, above faces.
 		if n, at, ok := gw.hoverSolidEdge(mp); ok {
@@ -540,9 +543,9 @@ func (gw *graphicsWindow) HitTestMakeSelection(mp geom.Point2d) {
 
 	if gw.pending.operation == pendingNone {
 		// Faces, from the triangle mesh; these are lowest priority
-		if sel.IsEmpty() && gw.showShaded && gw.showFaces {
+		if sel.IsEmpty() && gw.showShaded && gw.showFaces && pickSolid {
 			g := sk.Group(gw.activeGroupH())
-			m := &g.DisplayMesh
+			m, _ := sk.ShownDisplay(g)
 			rayPoint := gw.view.UnProjectPoint3(geom.Vector{X: mp.U, Y: mp.V, Z: 0.0})
 			rayDir := gw.view.UnProjectPoint3(geom.Vector{X: mp.U, Y: mp.V, Z: 1.0}).Minus(rayPoint)
 			var keep *srf.HalfSpace
@@ -867,6 +870,7 @@ func (gw *graphicsWindow) Paint() {
 
 	gw.havePainted = true
 	gw.syncSectionMenu()
+	gw.syncExplodeMenu()
 
 	camera := gw.Camera()
 	lighting := gw.Lighting()

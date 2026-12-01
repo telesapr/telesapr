@@ -258,6 +258,10 @@ func TestDescribeHelpRender(t *testing.T) {
 	if backend.asked != (agent.Picture{Section: "YZ", SectionOffset: "1.5", SectionFlip: true}) {
 		t.Errorf("the section asked for was %+v", backend.asked)
 	}
+	call(t, cs, ToolRender, map[string]any{"explode": "1.5"})
+	if backend.asked != (agent.Picture{Explode: "1.5"}) {
+		t.Errorf("the exploded view asked for was %+v", backend.asked)
+	}
 	if call(t, cs, ToolRender, nil); backend.asked != (agent.Picture{}) {
 		t.Errorf("a picture with nothing said was asked for as %+v, want the backend's defaults", backend.asked)
 	}

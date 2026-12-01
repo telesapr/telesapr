@@ -3,6 +3,7 @@ package ui
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/internal/fixtures"
@@ -12,6 +13,11 @@ import (
 // TestMain gives TrueType text the font the models and scenarios use,
 // once for every test, so that the tests can run side by side.
 func TestMain(m *testing.M) {
+	// TestPartWindowsStart starts this binary as a window on a part:
+	// it ends at once, saying nothing.
+	if n := len(os.Args); n > 1 && filepath.Base(os.Args[n-1]) == partWindowTestFile {
+		os.Exit(0)
+	}
 	ttf.DefaultFonts = ttf.NewFontList([]string{fixtures.Path("Gentium-R.ttf")})
 	os.Exit(m.Run())
 }

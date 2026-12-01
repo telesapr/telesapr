@@ -56,9 +56,15 @@ func (sk *Sketch) AssemblyParts(upTo core.HGroup) []AssemblyPart {
 					offset, q, scale := g.linkPlacement(sk)
 					local := &srf.SShell{}
 					local.MakeFromTransformationOf(&g.ImpShell, geom.Vector{}, geom.QuaternionIdentity, scale)
+					g.recolorPart(local, nil)
 					base := filepath.Base(g.LinkFile)
+					key := "file " + g.LinkFile + " " + strconv.FormatFloat(scale, 'g', -1, 64)
+					if g.PartColored {
+						// A file linked in two colours is two products.
+						key += " " + strconv.FormatUint(uint64(g.Color.ToPackedInt()), 16)
+					}
 					parts = append(parts, AssemblyPart{Group: hg, Name: strings.TrimSuffix(base, filepath.Ext(base)),
-						Key: "file " + g.LinkFile + " " + strconv.FormatFloat(scale, 'g', -1, 64), Shell: local, Q: q, Offset: offset})
+						Key: key, Shell: local, Q: q, Offset: offset})
 					break
 				}
 				parts = append(parts, AssemblyPart{Group: hg, Name: g.Name, Key: "group " + g.Name,

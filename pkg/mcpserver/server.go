@@ -57,7 +57,7 @@ The view is "isometric" (the default), "front" (the XY plane, where a new drawin
 
 To see the drawing sheet, run doc.Drawing.Show(true) with run_script, then render with view "window"; doc.Drawing.Show(false) brings the model back.
 
-With section ("XY", "YZ" or "ZX"), the solid is drawn cut by a plane parallel to that workplane, to see inside it: section_offset moves the plane along the workplane's normal (a number or an expression, in the drawing's unit), and the side the normal points to is taken away, or the other side with section_flip. The user's own section view is left as it was. A line of text beside the picture says what it shows, with the solid's bounds in mm.`
+With section ("XY", "YZ" or "ZX"), the solid is drawn cut by a plane parallel to that workplane, to see inside it: section_offset moves the plane along the workplane's normal (a number or an expression, in the drawing's unit), and the side the normal points to is taken away, or the other side with section_flip. The user's own section view is left as it was. With explode (a factor, as "1"), the parts of an assembly are drawn apart, each moved away from the first part by the factor times the distance between their centres, to see parts inside others; the model does not move. A line of text beside the picture says what it shows, with the solid's bounds in mm.`
 
 	measureDescription = `Measures the drawing that is open in TeleSAPR, as Analyze > Check Solid does: the volume, the centre of mass and the bounding box of the solid, in mm, and whether it is sound (closed, not crossing itself, its Boolean worked), with the faces and edges in trouble if not. With group, the model as it is up to that group; the active group's if left out.
 
@@ -100,6 +100,7 @@ type RenderInput struct {
 	Section       string `json:"section,omitempty" jsonschema:"XY, YZ or ZX: draw the solid cut by a plane parallel to that workplane; no cut if left out"`
 	SectionOffset string `json:"section_offset,omitempty" jsonschema:"the cutting plane's distance from the workplane along its normal, a number or an expression in the drawing's unit; 0 if left out"`
 	SectionFlip   bool   `json:"section_flip,omitempty" jsonschema:"take away the side the normal points away from, instead of the side it points to"`
+	Explode       string `json:"explode,omitempty" jsonschema:"draw the parts of an assembly apart by this factor (a number, 1 doubles each part's distance from the first part); not apart if left out"`
 }
 
 // MeasureInput is what measure takes.
@@ -244,7 +245,7 @@ func New(b agent.Backend, version string) *mcp.Server {
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in RenderInput) (*mcp.CallToolResult, any, error) {
 		ctx, watch := agent.WatchRevision(ctx)
 		pic, err := b.Render(ctx, agent.Picture{View: in.View, Group: in.Group, Width: in.Width, Height: in.Height,
-			Section: in.Section, SectionOffset: in.SectionOffset, SectionFlip: in.SectionFlip})
+			Section: in.Section, SectionOffset: in.SectionOffset, SectionFlip: in.SectionFlip, Explode: in.Explode})
 		if err != nil {
 			return nil, nil, err
 		}

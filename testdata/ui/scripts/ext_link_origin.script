@@ -1,0 +1,29 @@
+# Placing a linked part (an extension): a plate is linked at its origin
+# into an empty model, where its file drew it. Its group screen shows
+# where it is placed; [fix where it is] holds it there by a lock on its
+# origin and a same orientation, [free] takes them away. [place] puts
+# it at 10, 20, 30, and Assembly > Fix Part Where It Is holds it there.
+# [at origin] puts it back, held; Free Part frees it, a second Free
+# Part says there is nothing to free, and undo holds it again.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link at Origin...
+tw
+click-tw [fix where it is]
+tw
+click-tw [free]
+tw
+click-tw [place]
+edit 10, 20, 30
+tw
+menu Assembly|Fix Part Where It Is
+tw
+click-tw [at origin]
+tw
+menu Assembly|Free Part
+tw
+answer ok
+menu Assembly|Free Part
+menu Edit|Undo
+save

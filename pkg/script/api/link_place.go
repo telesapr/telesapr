@@ -36,6 +36,82 @@ func (v LinkGroup) Offset() (offset Vec) {
 	return offset
 }
 
+// SetOffset puts the part offset by t, in mm, from where its file drew
+// it, keeping its turn, and regenerates it: a placement, where Move is
+// a move from where the part is. SetOffset(V(0, 0, 0)) with
+// SetOrientation(V(1, 0, 0), V(0, 1, 0)) is PlaceAtOrigin. A part held
+// by Fix stays held, at its new place.
+func (v LinkGroup) SetOffset(t Vec) {
+	checkFinite("an offset", t)
+	g := v.g
+	g.d.change(func(sk *sketch.Sketch) {
+		v.placed(sk, "SetOffset")
+		if err := sk.SetLinkOffset(g.H, t); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
+// PlaceAtOrigin puts the part where its file drew it, in the
+// assembly's coordinates: no move and no turn, as Assembly > Link at
+// Origin brings a part in.
+func (v LinkGroup) PlaceAtOrigin() {
+	g := v.g
+	g.d.change(func(sk *sketch.Sketch) {
+		v.placed(sk, "PlaceAtOrigin")
+		if err := sk.PlaceLinkAtOrigin(g.H); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
+// Fix holds the part where it is now, as Assembly > Fix Part Where It
+// Is does: a lock on the part's origin and a same orientation of its
+// normal with the reference plane it lies along, constraints of the
+// link group, which it returns. It is one step of undo. A model, a
+// STEP file and a mesh each have an origin to hold. A part turned by
+// other than quarter turns about the axes is refused, as is one
+// already held.
+func (v LinkGroup) Fix() (cs []Constraint) {
+	g := v.g
+	g.d.moving(func(sk *sketch.Sketch) {
+		v.placed(sk, "Fix")
+		hs, err := sk.FixLink(g.H)
+		if err != nil {
+			fail("%v", err)
+		}
+		for _, h := range hs {
+			cs = append(cs, Constraint{g.d, h})
+		}
+	})
+	return cs
+}
+
+// Free takes away what holds the part where it is, as Assembly > Free
+// Part does: every lock on its origin and same orientation of its
+// normal, whether Fix added them or they were added by hand. A part
+// nothing holds is refused.
+func (v LinkGroup) Free() {
+	g := v.g
+	g.d.change(func(sk *sketch.Sketch) {
+		v.placed(sk, "Free")
+		if _, err := sk.FreeLink(g.H); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
+// Fixed reports whether the part is held where it is: its origin
+// locked and its normal held in orientation, by Fix or by hand.
+func (v LinkGroup) Fixed() (fixed bool) {
+	g := v.g
+	g.d.read(func(sk *sketch.Sketch) {
+		v.placed(sk, "Fixed")
+		fixed = sk.LinkFixed(g.H)
+	})
+	return fixed
+}
+
 // Move moves the part by t, in mm, and regenerates it.
 func (v LinkGroup) Move(t Vec) {
 	checkFinite("a move", t)

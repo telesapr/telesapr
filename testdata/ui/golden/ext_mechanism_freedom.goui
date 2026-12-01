@@ -11,7 +11,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g004-crank [rename/del] [activate/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 4 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 4 1 0
  25-25 64 64 0
  26-28 6c 64 108 4 1 0
@@ -28,10 +29,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'bar20.tlspr' [relink]
+row 12    'bar20.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 4 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 4 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -54,24 +57,48 @@ row 20    freedom: turns about the axis through (28.28, 28.28, 0.00) along (0, 0
  0-2 64 64 0
  3-10 74 64 0
  11-99 64 64 0
-row 22 
+row 22    placed at (28.28, 28.28, -0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-34 64 64 0
+ 35-41 6c 64 108 4 1 0
+ 42-42 64 64 0
+ 43-53 6c 64 111 4 1 0
+ 54-99 64 64 0
+row 24    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 4 1 0
+ 29-99 64 61 0
+row 26    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 4 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 4 1 0
+ 34-99 64 64 0
+row 28    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 4 1 0
+ 14-99 64 61 0
+row 30 
  0-99 64 64 0
-row 24  solid model as
+row 32  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 34     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 36     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 38    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -87,53 +114,59 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 40    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 28 1 0
+ 38-99 64 64 0
+row 42      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 44 
  0-99 64 64 0
-row 36    show entities from this group
+row 46    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 48    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 50    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 53    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 55    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 57    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 59    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 61 
  0-99 64 64 0
-row 53  requests in group
+row 63  requests in group
  0-99 74 64 0
-row 55    (none)
+row 65    (none)
  0-99 64 61 0
-row 57 
+row 67 
  0-99 64 64 0
-row 59  constraints in group (1 DOF)
+row 69  constraints in group (1 DOF)
  0-99 74 64 0
-row 61    (none)
+row 71    (none)
  0-99 64 61 0
-row 63 
+row 73 
  0-99 64 64 0
 row 0  home › g005-coupler   drawing / constraining in 3d
  0-0 64 64 0
@@ -147,7 +180,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g005-coupler [rename/del] [activate/hide/↑/↓]
  0-6 74 64 0
- 7-20 64 64 0
+ 7-18 64 64 108 5 0 1
+ 19-20 64 64 0
  21-26 6c 64 108 5 1 0
  27-27 64 64 0
  28-30 6c 64 108 5 1 0
@@ -164,10 +198,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'bar60.tlspr' [relink]
+row 12    'bar60.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 5 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 5 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -190,24 +226,48 @@ row 20    freedom: turns about an axis that moves with the mechanism
  0-2 64 64 0
  3-10 74 64 0
  11-99 64 64 0
-row 22 
+row 22    placed at (24.40, 47.90, -0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-34 64 64 0
+ 35-41 6c 64 108 5 1 0
+ 42-42 64 64 0
+ 43-53 6c 64 111 5 1 0
+ 54-99 64 64 0
+row 24    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 5 1 0
+ 29-99 64 61 0
+row 26    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 5 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 5 1 0
+ 34-99 64 64 0
+row 28    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 5 1 0
+ 14-99 64 61 0
+row 30 
  0-99 64 64 0
-row 24  solid model as
+row 32  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 34     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 36     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 38    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -223,53 +283,59 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 40    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 28 1 0
+ 38-99 64 64 0
+row 42      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 44 
  0-99 64 64 0
-row 36    show entities from this group
+row 46    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 48    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 50    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 53    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 55    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 57    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 59    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 61 
  0-99 64 64 0
-row 53  requests in group
+row 63  requests in group
  0-99 74 64 0
-row 55    (none)
+row 65    (none)
  0-99 64 61 0
-row 57 
+row 67 
  0-99 64 64 0
-row 59  constraints in group (1 DOF)
+row 69  constraints in group (1 DOF)
  0-99 74 64 0
-row 61    (none)
+row 71    (none)
  0-99 64 61 0
-row 63 
+row 73 
  0-99 64 64 0
 row 0  home › g006-rocker   drawing / constraining in 3d
  0-0 64 64 0
@@ -283,7 +349,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g006-rocker [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-19 64 64 0
+ 7-17 64 64 108 6 0 1
+ 18-19 64 64 0
  20-25 6c 64 108 6 1 0
  26-26 64 64 0
  27-29 6c 64 108 6 1 0
@@ -300,10 +367,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'bar50.tlspr' [relink]
+row 12    'bar50.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 6 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 6 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -326,24 +395,48 @@ row 20    freedom: turns about the axis through (88.28, 28.28, 0.00) along (0, 0
  0-2 64 64 0
  3-10 74 64 0
  11-99 64 64 0
-row 22 
+row 22    placed at (76.89, 76.97, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 6 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 6 1 0
+ 53-99 64 64 0
+row 24    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 6 1 0
+ 29-99 64 61 0
+row 26    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 6 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 6 1 0
+ 34-99 64 64 0
+row 28    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 6 1 0
+ 14-99 64 61 0
+row 30 
  0-99 64 64 0
-row 24  solid model as
+row 32  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 34     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 36     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 38    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -359,79 +452,85 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 40    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 28 1 0
+ 38-99 64 64 0
+row 42      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 44 
  0-99 64 64 0
-row 36    show entities from this group
+row 46    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 48    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 50    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 53    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 55    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 57    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 59    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 61 
  0-99 64 64 0
-row 53  requests in group
+row 63  requests in group
  0-99 74 64 0
-row 55    (none)
+row 65    (none)
  0-99 64 61 0
-row 57 
+row 67 
  0-99 64 64 0
-row 59  constraints in group (1 DOF)
+row 69  constraints in group (1 DOF)
  0-99 74 64 0
-row 61    c001-pts-coincident
+row 71    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 63    c002-pt-on-line
+row 73    c002-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 2 1 1
  18-99 64 64 0
-row 65    c003-pts-coincident
+row 75    c003-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 3 1 1
  22-99 64 61 0
-row 67    c004-pt-on-line
+row 77    c004-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 4 1 1
  18-99 64 64 0
-row 69    c005-pts-coincident
+row 79    c005-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 5 1 1
  22-99 64 61 0
-row 71    c006-pt-on-line
+row 81    c006-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 6 1 1
  18-99 64 64 0
-row 73    c007-pt-on-line
+row 83    c007-pt-on-line
  0-2 64 61 0
  3-17 6c 61 108 7 1 1
  18-99 64 61 0
-row 75 
+row 85 
  0-99 64 64 0
 filedialog open
 row 0  home › g006-rocker   drawing / constraining in 3d
@@ -446,7 +545,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g006-rocker [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-19 64 64 0
+ 7-17 64 64 108 6 0 1
+ 18-19 64 64 0
  20-25 6c 64 108 6 1 0
  26-26 64 64 0
  27-29 6c 64 108 6 1 0
@@ -463,10 +563,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'bar50.tlspr' [relink]
+row 12    'bar50.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 6 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 6 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -489,24 +591,48 @@ row 20    freedom: turns about the axis through (88.28, 28.28, 0.00) along (0, 0
  0-2 64 64 0
  3-10 74 64 0
  11-99 64 64 0
-row 22 
+row 22    placed at (76.89, 76.97, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 6 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 6 1 0
+ 53-99 64 64 0
+row 24    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 6 1 0
+ 29-99 64 61 0
+row 26    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 6 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 6 1 0
+ 34-99 64 64 0
+row 28    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 6 1 0
+ 14-99 64 61 0
+row 30 
  0-99 64 64 0
-row 24  solid model as
+row 32  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 34     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 36     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 38    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -522,81 +648,87 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 40    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 28 1 0
+ 38-99 64 64 0
+row 42      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 44 
  0-99 64 64 0
-row 36    show entities from this group
+row 46    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 48    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 50    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 53    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 55    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 57    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 59    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 61 
  0-99 64 64 0
-row 53  requests in group
+row 63  requests in group
  0-99 74 64 0
-row 55    (none)
+row 65    (none)
  0-99 64 61 0
-row 57 
+row 67 
  0-99 64 64 0
-row 59  constraints in group (1 DOF)
+row 69  constraints in group (1 DOF)
  0-99 74 64 0
-row 61    c001-pts-coincident (implied)
+row 71    c001-pts-coincident (implied)
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 63    c002-pt-on-line (implied)
+row 73    c002-pt-on-line (implied)
  0-2 64 64 0
  3-17 6c 64 108 2 1 1
  18-99 64 64 0
-row 65    c003-pts-coincident (implied)
+row 75    c003-pts-coincident (implied)
  0-2 64 61 0
  3-21 6c 61 108 3 1 1
  22-99 64 61 0
-row 67    c004-pt-on-line (implied)
+row 77    c004-pt-on-line (implied)
  0-2 64 64 0
  3-17 6c 64 108 4 1 1
  18-99 64 64 0
-row 69    c005-pts-coincident (implied)
+row 79    c005-pts-coincident (implied)
  0-2 64 61 0
  3-21 6c 61 108 5 1 1
  22-99 64 61 0
-row 71    c006-pt-on-line (implied)
+row 81    c006-pt-on-line (implied)
  0-2 64 64 0
  3-17 6c 64 108 6 1 1
  18-99 64 64 0
-row 73    c007-pts-coincident (implied)
+row 83    c007-pts-coincident (implied)
  0-2 64 61 0
  3-21 6c 61 108 7 1 1
  22-99 64 61 0
-row 75    c008-pt-on-line (implied)
+row 85    c008-pt-on-line (implied)
  0-2 64 64 0
  3-17 6c 64 108 8 1 1
  18-99 64 64 0
-row 77 
+row 87 
  0-99 64 64 0

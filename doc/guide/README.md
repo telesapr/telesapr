@@ -74,6 +74,7 @@ reordered still work.
 | [History](history.md) | Moving a group, suppressing a group with what uses it, broken references, damaged files | `history`, `damaged` |
 | [Appearance and shading](appearance.md) | Matte, plastic, glossy and metal faces, lit by a shader; glTF with the colours | `appearance`, `gltf` |
 | [Section view](section-view.md) | Cutting the model open to look inside | `section` |
+| [Exploded view](exploded-view.md) | The parts of an assembly drawn apart | `explode` |
 | [Check Solid](check-solid.md) | Whether a solid is sound, and its volume | every example |
 | [Density and mass](mass.md) | A density for each part; the mass, centre of mass and inertia of each and of the whole | `mass` |
 | [Clearance and walls](clearance.md) | Gaps between parts and walls thinner than a limit, before printing or machining | `clearance` |

@@ -247,8 +247,32 @@ type Group struct {
 	// LinkThreads are the screw threads of the linked model, by the
 	// model's handles, which a screw mate fits (thread_fit.go).
 	LinkThreads []LinkedThread
+	// LinkStamps are the files what the link read came from, as they
+	// were when it read them: its own file and those a model regenerated
+	// with passed values links in turn (link_fresh.go). Not saved;
+	// reloading the links fills them.
+	LinkStamps []LinkStamp
+	// LinkSources are the files what the link read was made from, each
+	// with a hash of its contents as it was then: the linked file
+	// itself, and for a model the files its saved solid was made from in
+	// turn, as its own file records them (link_stale.go). They are saved,
+	// so that a model linking this one can tell when its solid is out
+	// of date; reloading the links fills them.
+	LinkSources []LinkSource
+	// LinkOutOfDate are the files, absolute, that a linked model's saved
+	// solid was made from and that have changed since it was saved: the
+	// solid the link read is older than its parts. Not saved; reloading
+	// the links fills it.
+	LinkOutOfDate []string
+	// LinkRegenerate has the link regenerate the model it links, its own
+	// links read afresh, rather than read the solid it was saved with,
+	// as a link passing it values does.
+	LinkRegenerate bool
 
 	Color core.RGBA
+	// PartColored has a link draw and export every face of its part in
+	// Color, opacity and all; unset, the part keeps its own colours.
+	PartColored bool
 
 	Predef struct {
 		Q      geom.Quaternion
@@ -289,6 +313,13 @@ type Group struct {
 	// group's own display in its part's frame for that.
 	displayMoved bool
 	partDisplay  *partDisplay
+	// exploded is the display with the assembly's parts moved apart,
+	// for the exploded view (explode.go).
+	exploded *explodedDisplay
+	// displayStamp counts the times the display was made, and shown is
+	// the display with the hidden parts left out (display_shown.go).
+	displayStamp uint64
+	shown        *shownDisplay
 
 	ImpMesh   srf.SMesh
 	ImpShell  srf.SShell

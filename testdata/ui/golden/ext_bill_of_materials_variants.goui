@@ -1,0 +1,58 @@
+filedialog open
+filedialog open
+filedialog open
+filedialog open
+filedialog open
+row 0  home › bill of materials   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-27 64 64 0
+ 28-55 74 64 0
+ 56-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 BILL OF MATERIALS
+ 0-16 74 64 0
+ 17-99 64 64 0
+row 9    count  part
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 11        2  plate
+ 0-99 64 61 0
+row 13           plate.tlspr
+ 0-99 64 61 0
+row 15           by g003-plate, g006-plate
+ 0-99 64 61 0
+row 17        1  plate
+ 0-99 64 64 0
+row 19           configuration long
+ 0-99 64 64 0
+row 21           plate.tlspr
+ 0-99 64 64 0
+row 23           by g004-plate
+ 0-99 64 64 0
+row 25        1  plate
+ 0-99 64 61 0
+row 27           L = 60
+ 0-99 64 61 0
+row 29           plate.tlspr
+ 0-99 64 61 0
+row 31           by g005-plate
+ 0-99 64 61 0
+row 34 [export to a CSV file...]
+ 0-24 6c 64 99 0 1 0
+ 25-99 64 64 0
+row 37 (back to the groups)
+ 0-0 64 64 0
+ 1-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 39 
+ 0-99 64 64 0
+filedialog save
+cat $tmp/bom.csv
+part,count,file,groups,mass_g,variant
+plate,2,plate.tlspr,g003-plate; g006-plate,,
+plate,1,plate.tlspr,g004-plate,,configuration long
+plate,1,plate.tlspr,g005-plate,,L = 60

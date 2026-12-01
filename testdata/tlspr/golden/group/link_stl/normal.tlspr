@@ -27,6 +27,7 @@ group 0x3 link "link-stl" {
   force-to-mesh
   visible
   link "box.stl"
+  link-source 1c18d1918808d2d97455c68e251687dc
   remap {
     map 1 0x1ce0001 0
     map 2 0x1ce0005 0

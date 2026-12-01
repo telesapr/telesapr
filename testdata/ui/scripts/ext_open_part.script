@@ -1,0 +1,27 @@
+# Open Part: a model links a part, the block. The link's screen has
+# [open part], which starts a window on the part's file; that window's
+# save is a copy of the plate over the part, and the check reads the
+# part again with no question, since this window opened it: the volume
+# is the plate's and nothing is left to reload. Assembly > Open Part
+# does the same for the active link group. With the part's file gone,
+# it is not read again: the screen says the file is missing, and the
+# menu entry says why it starts nothing.
+copy $testdata/linkparams/host.tlspr $tmp/host.tlspr
+copy $testdata/linkparams/block.tlspr $tmp/part.tlspr
+file $tmp/host.tlspr
+menu File|Open...
+file $tmp/part.tlspr
+menu Assembly|Link / Assemble...
+tw
+click-tw [open part]
+copy $testdata/linkparams/plate.tlspr $tmp/part.tlspr
+check-links
+tw
+answer ok
+menu Analyze|Measure Volume
+menu Assembly|Open Part
+remove $tmp/part.tlspr
+check-links
+tw
+answer ok
+menu Assembly|Open Part

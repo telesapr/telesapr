@@ -73,6 +73,7 @@ nav:
   - Looking and checking:
       - Appearance: appearance.md
       - Section view: section-view.md
+      - Exploded view: exploded-view.md
       - Check solid: check-solid.md
       - Mass: mass.md
       - Clearance: clearance.md

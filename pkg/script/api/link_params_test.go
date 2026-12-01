@@ -318,3 +318,31 @@ func TestParametricLinkNested(t *testing.T) {
 		t.Errorf("self link: %v", got)
 	}
 }
+
+// Path is the linked file as an absolute path, File relative to the
+// drawing's file once that is saved; it is a link group's only.
+func TestLinkPath(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	plate := savePlate(t, dir)
+	d := New()
+	a, err := d.Assembly.Link(plate, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.File.Save(filepath.Join(dir, "host.tlspr")); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.AsLink().Path(); got != plate || a.AsLink().File() == plate {
+		t.Errorf("path %q, file %q; want path %q and a relative file", got, a.AsLink().File(), plate)
+	}
+	other := d.Groups()[0]
+	func() {
+		defer func() {
+			if _, ok := recover().(error); !ok {
+				t.Error("Path of a group that is no link did not fail")
+			}
+		}()
+		other.AsLink().Path()
+	}()
+}

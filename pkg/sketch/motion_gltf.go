@@ -106,7 +106,7 @@ func (sk *Sketch) ExportMotionTo(filename string, mt *MotionTrack, es ExportSett
 		sk.partMeshInto(g, &meshes[i])
 	}
 	var buf bytes.Buffer
-	if err := writeMotionGltf(&buf, mt, meshes, glb, sk.GroupName); err != nil {
+	if err := writeMotionGltf(&buf, mt, meshes, glb, sk.gltfNodeName); err != nil {
 		return err
 	}
 	return os.WriteFile(filename, buf.Bytes(), 0o644)
@@ -119,6 +119,7 @@ func (sk *Sketch) partMeshInto(g *Group, m *srf.SMesh) {
 	sh.Tol = sk.tol
 	sh.MakeFromTransformationOf(&g.ImpShell, geom.Vector{}, geom.QuaternionIdentity, g.Scale)
 	sh.RemapFaces(shellGroup{g: g, sk: sk}, 0)
+	g.recolorPart(&sh, nil)
 	giveBack := sk.lendPace(&sh)
 	sh.TriangulateInto(m)
 	giveBack()

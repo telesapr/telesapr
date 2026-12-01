@@ -2,6 +2,7 @@ package link
 
 import (
 	"fmt"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -102,6 +103,7 @@ func regenerate(part *sketch.Sketch, path string, sk *sketch.Sketch, cfg string,
 	if !reloadAll(part, path, Options{}, ctx) {
 		return nil, nil, false
 	}
+	rep.Sources = SourcesOf(part, path)
 	defer func() {
 		// A model that breaks regeneration is not a model this link can
 		// use.
@@ -127,4 +129,54 @@ func joinProblems(a, b string) string {
 		return b
 	}
 	return a + "; " + b
+}
+
+// ReadLinkedModel is the model that link group g of sk places, read
+// from its file, found from saveFile, the file holding sk ("" for
+// none), and regenerated with what g passes into it, as a glTF export
+// of a linked sub-assembly takes its parts (Sketch.ReadLinkedModel);
+// nil where the file is not a model or can't be read. The model reads
+// the models it links the same way, so that their parts come apart too.
+func ReadLinkedModel(sk *sketch.Sketch, saveFile string, g *sketch.Group) *sketch.Sketch {
+	return linkedModel(sk, saveFile, g, nil)
+}
+
+// linkedModel is ReadLinkedModel, nil also where the file is one of
+// above, the files whose reading led here, or links too deep.
+func linkedModel(sk *sketch.Sketch, saveFile string, g *sketch.Group, above map[string]bool) *sketch.Sketch {
+	if g.Type != sketch.GroupLinked || g.LinkFile == "" {
+		return nil
+	}
+	path := Path(saveFile, g.LinkFile)
+	read := readerFor(path)
+	if read == nil {
+		return nil
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		abs = path
+	}
+	open := map[string]bool{}
+	maps.Copy(open, above)
+	if saveFile != "" {
+		if s, err := filepath.Abs(saveFile); err == nil {
+			open[s] = true
+		}
+	}
+	if open[abs] || len(open) >= maxPartsDepth {
+		return nil
+	}
+	part, err := read(path)
+	if err != nil || part == nil {
+		return nil
+	}
+	var rep Report
+	if _, _, ok := regenerate(part, path, sk, g.LinkConfiguration, g.LinkParams, &rep, &loadCtx{open: open}, abs); !ok {
+		return nil
+	}
+	open[abs] = true
+	part.ReadLinkedModel = func(sk *sketch.Sketch, g *sketch.Group) *sketch.Sketch {
+		return linkedModel(sk, path, g, open)
+	}
+	return part
 }

@@ -621,6 +621,9 @@ func (w *scriptWriter) writeKindOptions(g *sketch.Group, v string) {
 		for _, lp := range g.LinkParams {
 			w.line("%s.AsLink().SetParam(%q, %q)", v, lp.Name, lp.Expr)
 		}
+		if g.LinkRegenerate {
+			w.line("%s.AsLink().SetRegenerate(true)", v)
+		}
 	}
 }
 

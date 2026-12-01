@@ -12,7 +12,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-plate [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 3 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 3 1 0
  25-25 64 64 0
  26-28 6c 64 108 3 1 0
@@ -29,10 +30,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'plate.tlspr' [relink]
+row 12    'plate.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 3 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 3 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -47,7 +50,27 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18    configuration  as saved   short   long
+row 18    placed at (28.28, 28.28, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 3 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 3 1 0
+ 34-99 64 64 0
+row 24    configuration  as saved   short   long
  0-2 64 61 0
  3-15 74 61 0
  16-16 64 61 0
@@ -57,30 +80,34 @@ row 18    configuration  as saved   short   long
  36-37 64 61 0
  38-43 64 61 108 2 1 0
  44-99 64 61 0
-row 20    L = 40 in the model [pass a value]
+row 26    L = 40 in the model [pass a value]
  0-2 64 64 0
  3-3 74 64 0
  4-22 64 64 0
  23-36 6c 64 99 0 1 0
  37-99 64 64 0
-row 22 
+row 28    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 30 
  0-99 64 64 0
-row 24  solid model as
+row 32  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 34     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 36     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 38    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -96,53 +123,59 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 40    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 28 1 0
+ 38-99 64 64 0
+row 42      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 44 
  0-99 64 64 0
-row 36    show entities from this group
+row 46    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 48    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 50    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 53    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 55    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 57    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 59    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 61 
  0-99 64 64 0
-row 53  requests in group
+row 63  requests in group
  0-99 74 64 0
-row 55    (none)
+row 65    (none)
  0-99 64 61 0
-row 57 
+row 67 
  0-99 64 64 0
-row 59  constraints in group (6 DOF)
+row 69  constraints in group (6 DOF)
  0-99 74 64 0
-row 61    (none)
+row 71    (none)
  0-99 64 61 0
-row 63 
+row 73 
  0-99 64 64 0
 row 0  home › g003-plate   drawing / constraining in 3d
  0-0 64 64 0
@@ -156,7 +189,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-plate [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 3 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 3 1 0
  25-25 64 64 0
  26-28 6c 64 108 3 1 0
@@ -173,10 +207,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'plate.tlspr' [relink]
+row 12    'plate.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 3 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 3 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -191,7 +227,19 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18    configuration  as saved   short   long
+row 18    placed at (28.28, 28.28, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    configuration  as saved   short   long
  0-2 64 61 0
  3-15 74 61 0
  16-16 64 61 0
@@ -201,30 +249,34 @@ row 18    configuration  as saved   short   long
  36-37 64 61 0
  38-43 64 61 108 2 1 0
  44-99 64 61 0
-row 20    L = 80 in the model [pass a value]
+row 24    L = 80 in the model [pass a value]
  0-2 64 64 0
  3-3 74 64 0
  4-22 64 64 0
  23-36 6c 64 99 0 1 0
  37-99 64 64 0
-row 22 
+row 26    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 28 
  0-99 64 64 0
-row 24  solid model as
+row 30  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 32     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 34     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 36    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -240,53 +292,59 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 38    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 26 1 0
+ 38-99 64 64 0
+row 40      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 42 
  0-99 64 64 0
-row 36    show entities from this group
+row 44    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 48    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 51    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 53    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 55    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 57    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 59 
  0-99 64 64 0
-row 53  requests in group
+row 61  requests in group
  0-99 74 64 0
-row 55    (none)
+row 63    (none)
  0-99 64 61 0
-row 57 
+row 65 
  0-99 64 64 0
-row 59  constraints in group (6 DOF)
+row 67  constraints in group (6 DOF)
  0-99 74 64 0
-row 61    (none)
+row 69    (none)
  0-99 64 61 0
-row 63 
+row 71 
  0-99 64 64 0
 row 0  home › g003-plate   drawing / constraining in 3d
  0-0 64 64 0
@@ -300,7 +358,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-plate [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 3 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 3 1 0
  25-25 64 64 0
  26-28 6c 64 108 3 1 0
@@ -317,10 +376,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'plate.tlspr' [relink]
+row 12    'plate.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 3 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 3 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -335,7 +396,19 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18    configuration  as saved   short   long
+row 18    placed at (28.28, 28.28, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    configuration  as saved   short   long
  0-2 64 61 0
  3-15 74 61 0
  16-16 64 61 0
@@ -345,7 +418,7 @@ row 18    configuration  as saved   short   long
  36-37 64 61 0
  38-43 64 61 108 2 1 0
  44-99 64 61 0
-row 20    L = 60 [change] [model's]
+row 24    L = 60 [change] [model's]
  0-2 64 64 0
  3-3 74 64 0
  4-9 64 64 0
@@ -353,24 +426,28 @@ row 20    L = 60 [change] [model's]
  18-18 64 64 0
  19-27 6c 64 120 0 1 0
  28-99 64 64 0
-row 22 
+row 26    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 28 
  0-99 64 64 0
-row 24  solid model as
+row 30  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 26     union   assemble
+row 32     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 28     difference   intersection
+row 34     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
+row 36    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -386,53 +463,59 @@ row 30    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 32      suppress this group's solid model
+row 38    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 26 1 0
+ 38-99 64 64 0
+row 40      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 34 
+row 42 
  0-99 64 64 0
-row 36    show entities from this group
+row 44    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 48    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 43    relax constraints and dimensions
+row 51    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 45    allow redundant constraints
+row 53    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
+row 55    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 49    treat all dimensions as reference
+row 57    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 51 
+row 59 
  0-99 64 64 0
-row 53  requests in group
+row 61  requests in group
  0-99 74 64 0
-row 55    (none)
+row 63    (none)
  0-99 64 61 0
-row 57 
+row 65 
  0-99 64 64 0
-row 59  constraints in group (6 DOF)
+row 67  constraints in group (6 DOF)
  0-99 74 64 0
-row 61    (none)
+row 69    (none)
  0-99 64 61 0
-row 63 
+row 71 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|18 cm³\nThe volume of current group mesh is:\n\n    18 cm³\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 filedialog open
@@ -448,7 +531,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-plate [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 3 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 3 1 0
  25-25 64 64 0
  26-28 6c 64 108 3 1 0
@@ -465,10 +549,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'block.tlspr' [relink]
+row 12    'block.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 3 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 3 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -483,28 +569,44 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18    Not all is well with the file: no configuration "long"; the model has no parameter "L".
+row 18    placed at (28.28, 28.28, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 24    Not all is well with the file: no configuration "long"; the model has no parameter "L".
  0-2 64 64 0
  3-89 78 64 0
  90-99 64 64 0
-row 20 
+row 26 
  0-99 64 64 0
-row 22  solid model as
+row 28  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 24     union   assemble
+row 30     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 26     difference   intersection
+row 32     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 28    appearance   matte   plastic   glossy   metal   density not set [change]
+row 34    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -520,53 +622,59 @@ row 28    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 30      suppress this group's solid model
+row 36    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 24 1 0
+ 38-99 64 64 0
+row 38      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 32 
+row 40 
  0-99 64 64 0
-row 34    show entities from this group
+row 42    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 44    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38    force NURBS surfaces to triangle mesh
+row 46    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 41    relax constraints and dimensions
+row 49    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 43    allow redundant constraints
+row 51    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 45    suppress dof calculation (improves solver performance)
+row 53    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 47    treat all dimensions as reference
+row 55    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 49 
+row 57 
  0-99 64 64 0
-row 51  requests in group
+row 59  requests in group
  0-99 74 64 0
-row 53    (none)
+row 61    (none)
  0-99 64 61 0
-row 55 
+row 63 
  0-99 64 64 0
-row 57  constraints in group (6 DOF)
+row 65  constraints in group (6 DOF)
  0-99 74 64 0
-row 59    (none)
+row 67    (none)
  0-99 64 61 0
-row 61 
+row 69 
  0-99 64 64 0
 save
 telesapr 2
@@ -598,6 +706,7 @@ group 0x3 link "plate" {
   link "testdata/linkparams/block.tlspr"
   link-configuration "long"
   link-param L = 60
+  link-source b36b4350fe57926063cf41420ee985fe
   remap {
     map 1 0x10000 0
     map 2 0x10001 0

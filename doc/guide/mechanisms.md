@@ -66,11 +66,25 @@ These pictures are made by [`scenarios/mechanisms.scenario`](scenarios/mechanism
 
 A link group's **part** row is `fixed` by default. Set it to `moves in a mechanism`:
 
-- Flagged link groups that stand next to each other in the list of groups make one mechanism.
+- Flagged link groups that follow each other in the list of groups make one mechanism.
   Their constraints, mates included, are solved together.
+- Other groups may stand between them, and the mechanism goes on past them. Each is solved as
+  if it stood before the mechanism or after it:
+  - A sketch or an unflagged link that refers to none of the moving parts is solved first, on
+    its own, as the ground is. A mate of a part may use its lines and points: a 3D sketch with
+    a datum line the crank turns on, say, or a fixed bracket linked between two moving parts.
+  - A sketch that refers to a moving part, as a line drawn on a part's pin, is solved after
+    the parts and follows them. So is a sketch on a face or a datum on the solid, and every
+    group that makes a solid: an extrusion between the parts, or one on a sketch on a part.
+    The solids still join in the order of the list of groups.
+  - A mate made while a sketch between the parts is active, one that names parts and nothing
+    of the sketch, is solved with the parts, as if a part's group held it.
 - Unflagged links, and every group before the mechanism, are the ground and stay still.
-- A group of another kind between two flagged links (a 3D sketch with a datum, say) ends the
-  mechanism there. Put such groups before or after it.
+- A group between two flagged links still ends the mechanism there when it can't be solved
+  before the parts or after them: a sketch that both refers to a part and holds one (a line on
+  one part's pin and a hinge between two others), or a group that refers to a group after it.
+  A flagged link that refers to a group solved after the parts ends it too. The flagged links
+  after it make a mechanism of their own.
 
 Every group of a mechanism reports the same result: solved or not, and the degrees of freedom
 of the whole mechanism. A hinged lid keeps one; an engine's crank, rod and piston keep one, the
@@ -392,7 +406,9 @@ prints what it leaves the part.
 ## Not yet
 
 - A motion study's glTF animation needs an assembly of linked parts only, each read as a solid.
-- A 3D sketch can't be part of a mechanism.
+- A 3D sketch can't be part of a mechanism. A sketch between moving parts that refers to one
+  and also holds one (a hinge made in it) ends the mechanism: put the hinge in a sketch of its
+  own, or in a part's group.
 - Dragging an assembly with a Boolean among its groups (a cut through two parts) is slower: the
   assembly is meshed again at every step.
 - Edges that lie on each other, as a closed lid's on its box's, can't both be picked: you get the

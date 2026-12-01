@@ -102,6 +102,8 @@ func TestMisuse(t *testing.T) {
 		"radius of a line":   func() { line.Radius() },
 		"diameter of a line": func() { d.Constrain.Diameter(line, 3) },
 		"no workplane":       func() { d.Workplane("AB") },
+		"negative explode":   func() { d.View.SetExplode("-1") },
+		"explode too far":    func() { d.View.SetExplode("21") },
 		"deleted entity":     func() { line.Delete(); line.Length() },
 		"check of a deleted group": func() {
 			g := d.Features.Sketch3D("gone")

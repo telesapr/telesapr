@@ -1,0 +1,23 @@
+# Bill of Materials of one file at three sizes (an extension): a plate
+# with a parameter L and the configurations short and long is linked as
+# saved twice, once in "long" and once with L passed the value 60. The
+# bill has a line for each size, the configuration or the value under
+# the part's name, and the CSV a variant column.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+click-tw long
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+click-tw [pass a value]
+edit 60
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+menu Assembly|Bill of Materials
+tw
+file $tmp/bom.csv
+click-tw [export to a CSV file...]
+cat $tmp/bom.csv

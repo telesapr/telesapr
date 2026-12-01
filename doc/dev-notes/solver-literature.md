@@ -95,7 +95,7 @@ current position (`TestRank`); which parameters are free comes from `FreeParams`
 uses an orthonormal null space (`nullspace.go`). All of it is first order at the current
 configuration.
 
-Mechanisms (F9) are the same Newton on a block of consecutive linked groups
+Mechanisms (F9) are the same Newton on a block of flagged linked groups
 (`pkg/sketch/mechanism.go`); the pull (`mechanism_pull.go`) takes up to 32 null-space steps and
 re-solves after each. `f9-mechanism-plan.md` ("Degrees of freedom analysis") proposes Kramer's
 counting for mechanisms and names its weakness, the hand-written plan-fragment table.

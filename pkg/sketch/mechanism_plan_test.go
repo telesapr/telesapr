@@ -200,7 +200,7 @@ func fourBarAt(t *testing.T, start string, driven, off bool) (d *api.Doc, parts 
 		rocker.AsLink().Move(api.V(80, 0, 0))
 	case "origin":
 		for _, g := range parts {
-			g.AsLink().Move(g.AsLink().Offset().ScaledBy(-1))
+			g.AsLink().PlaceAtOrigin()
 		}
 	}
 	if driven {

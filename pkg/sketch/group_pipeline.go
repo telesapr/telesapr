@@ -556,6 +556,26 @@ func (g *Group) generateLinkedShell(sk *Sketch) {
 
 	g.ThisShell.MakeFromTransformationOf(&g.ImpShell, offset, q, scale)
 	g.ThisShell.RemapFaces(shellGroup{g: g, sk: sk}, 0)
+	g.recolorPart(&g.ThisShell, &g.ThisMesh)
+}
+
+// recolorPart gives every face of a link's part, in shell sh and mesh
+// m (either nil), the colour the link has, where it has one
+// (Group.PartColored); otherwise the part keeps its own colours.
+func (g *Group) recolorPart(sh *srf.SShell, m *srf.SMesh) {
+	if !g.PartColored {
+		return
+	}
+	if sh != nil {
+		for i := range sh.Surface {
+			sh.Surface[i].Color = g.Color
+		}
+	}
+	if m != nil {
+		for i := range m.Triangles {
+			m.Triangles[i].Meta.RGBA = g.Color
+		}
+	}
 }
 
 // shellGroup is the group as the shell constructors see it: its
@@ -874,6 +894,7 @@ func (g *Group) GenerateDisplayItems(sk *Sketch) {
 		return
 	}
 	defer func() { g.DisplayDirty = false }()
+	g.displayStamp++
 	pg := g.RunningMeshGroup(sk)
 	if pg != nil && len(g.ThisMesh.Triangles) == 0 && len(g.ThisShell.Surface) == 0 {
 		// We don't contribute any new solid model in this group, so our

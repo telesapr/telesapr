@@ -73,11 +73,10 @@ func main() {
 	doc := api.Current()
 	b, err := doc.Assembly.Link(boltPath, "bolt")
 	must(err)
-	n, err := doc.Assembly.Link(nutPath, "nut")
+	n, err := doc.Assembly.LinkAt(nutPath, "nut")
 	must(err)
 	// Onto the threaded end of the bolt, which the mate keeps it along.
-	o := n.AsLink().Offset()
-	n.AsLink().Move(api.V(-o.X, -o.Y, 28-o.Z))
+	n.AsLink().SetOffset(api.V(0, 0, 28))
 	doc.Sketch.Anywhere3D()
 	mate := doc.Assembly.Screw(top(b), top(n), 0)
 	lead, _ := doc.Params.Get(mate.Lead)

@@ -35,7 +35,13 @@ func (gw *graphicsWindow) hiddenByFace(picker *render.ObjectPicker) bool {
 		return false
 	}
 	g := gw.sk().Group(gw.activeGroupH())
-	if g == nil || len(g.DisplayMesh.Triangles) == 0 {
+	if g == nil {
+		return false
+	}
+	// What hides it is the solid as drawn: its hidden parts left out,
+	// the others exploded.
+	mesh, _ := gw.shownDisplay(g)
+	if len(mesh.Triangles) == 0 {
 		return false
 	}
 	var keep *srf.HalfSpace
@@ -50,7 +56,7 @@ func (gw *graphicsWindow) hiddenByFace(picker *render.ObjectPicker) bool {
 		x, y := at.X+d.U, at.Y+d.V
 		rayPoint := gw.view.UnProjectPoint3(geom.Vector{X: x, Y: y, Z: 0.0})
 		rayDir := gw.view.UnProjectPoint3(geom.Vector{X: x, Y: y, Z: 1.0}).Minus(rayPoint)
-		face, hit := g.DisplayMesh.FirstHitIn(rayPoint, rayDir, keep)
+		face, hit := mesh.FirstHitIn(rayPoint, rayDir, keep)
 		// Depth grows away from the viewer.
 		if face == 0 || gw.view.ProjectPoint3(hit).Z >= at.Z-hiddenDepth {
 			return false

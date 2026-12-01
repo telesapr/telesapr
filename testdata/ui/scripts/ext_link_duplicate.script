@@ -1,0 +1,21 @@
+# Assembly > Duplicate Part: a plate linked in its configuration "long"
+# is duplicated from the menu, a link group of the same file with the
+# same configuration, moved along the screen's right by the plate's
+# width, 80 mm, right after it; the group's [duplicate] makes a third
+# from the second, another 80 mm on. The params show the three
+# placements and Undo takes the last one back whole.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+click-tw long
+tw
+menu Assembly|Duplicate Part
+tw
+params
+click-tw [duplicate]
+tw
+params
+key z ctrl
+tw
+save

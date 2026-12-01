@@ -51,13 +51,20 @@ func (gw *graphicsWindow) sectionKeep() (keep srf.HalfSpace, ok bool) {
 // capFor is the cap of g's display mesh by keep's plane.
 func (gw *graphicsWindow) capFor(g *sketch.Group, keep srf.HalfSpace) *sectionCap {
 	c := &gw.sectionCap
-	m := &g.DisplayMesh
+	m, _ := gw.shownDisplay(g)
 	if c.mesh == m && c.triangles == len(m.Triangles) && c.generation == gw.sk().Generation && c.keep == keep {
 		return c
 	}
 	c.mesh, c.triangles, c.generation, c.keep = m, len(m.Triangles), gw.sk().Generation, keep
 	c.closed = m.MakeSectionPolygonInto(keep, &c.poly)
 	return c
+}
+
+// sectionCapOf reports whether the cap last computed is of g's solid
+// as drawn.
+func (gw *graphicsWindow) sectionCapOf(g *sketch.Group) bool {
+	m, _ := gw.shownDisplay(g)
+	return gw.sectionCap.mesh == m
 }
 
 // clipToSection makes canvas keep only what the section view keeps,
@@ -81,7 +88,7 @@ func (gw *graphicsWindow) drawSectionCap(g *sketch.Group, canvas render.Canvas) 
 		return
 	}
 	keep, ok := gw.sectionKeep()
-	if !ok || g.DisplayMesh.IsEmpty() {
+	if m, _ := gw.shownDisplay(g); !ok || m.IsEmpty() {
 		return
 	}
 	c := gw.capFor(g, keep)
@@ -184,7 +191,7 @@ func (tw *textWindow) ShowSection() {
 	tw.Printf(false, "%Ba   %Fd%f%Ll%s  keep the other side%E", lf(tw.ScreenChangeSectionFlip), checkMark(s.Flip))
 	if _, _, ok, err := sk.SectionCut(); !ok && err != nil {
 		tw.Printf(true, "%FxThe section can't cut: %s.%E", err.Error())
-	} else if g := sk.Group(ss.GW.activeGroupH()); g != nil && ss.GW.sectionCap.mesh == &g.DisplayMesh &&
+	} else if g := sk.Group(ss.GW.activeGroupH()); g != nil && ss.GW.sectionCapOf(g) &&
 		len(ss.GW.sectionCap.poly.Contours) > 0 && !ss.GW.sectionCap.closed {
 		tw.Printf(true, "%FxThe solid is not closed where it is cut, so the cap may be partial.%E")
 	}

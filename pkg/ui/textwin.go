@@ -69,6 +69,8 @@ const (
 	screenDrawing
 	screenClearance
 	screenDatums
+	screenExplode
+	screenParts
 )
 
 // Edit is what the edit control is editing.
@@ -179,11 +181,15 @@ const (
 	editCommandQuery Edit = 920
 	// For the section view (an extension)
 	editSectionOffset Edit = 930
+	// For the exploded view (an extension)
+	editExplodeFactor Edit = 936
 	// For the clearance and wall check (an extension)
 	editClearanceGap  Edit = 940
 	editClearanceWall Edit = 941
 	// For a value a link passes its model (an extension)
 	editLinkParam Edit = 931
+	// For where a link places its part (an extension)
+	editLinkPlacement Edit = 935
 	// For the datums (an extension)
 	editDatumAdd   Edit = 932
 	editDatumName  Edit = 933
@@ -844,6 +850,8 @@ func (tw *textWindow) Show() {
 			tw.ShowBrokenReferences()
 		case screenSection:
 			tw.ShowSection()
+		case screenExplode:
+			tw.ShowExplode()
 		case screenBillOfMaterials:
 			tw.ShowBillOfMaterials()
 		case screenMotionStudy:
@@ -852,6 +860,8 @@ func (tw *textWindow) Show() {
 			tw.ShowDrawing()
 		case screenClearance:
 			tw.ShowClearance()
+		case screenParts:
+			tw.ShowParts()
 		}
 	}
 	tw.Printf(false, "")
@@ -1436,7 +1446,11 @@ func (tw *textWindow) MouseEvent(leftClick, leftDown bool, x, y float64) {
 			}
 		} else {
 			if item.link != 0 {
-				tw.window.SetCursor(platform.CursorHand)
+				// A link that only lights something up, as a part's
+				// name on its link group's screen, is no click.
+				if item.f != nil {
+					tw.window.SetCursor(platform.CursorHand)
+				}
 				if item.h != nil {
 					item.h(item.link, item.data)
 				}

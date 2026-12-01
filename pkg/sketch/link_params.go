@@ -42,10 +42,14 @@ func (g *Group) IsParametricLink() bool {
 }
 
 // LinkOverridesKey names what the group passes into the model it links,
-// "" for nothing: the same key for the same configuration and values.
+// "regenerate" for nothing but a regeneration (LinkRegenerate), "" for
+// nothing: the same key for the same configuration and values.
 // Whoever loads the links records it in LinkLoaded.
 func (g *Group) LinkOverridesKey() string {
 	if !g.IsParametricLink() {
+		if g.Type == GroupLinked && g.LinkRegenerate {
+			return "regenerate"
+		}
 		return ""
 	}
 	var b strings.Builder

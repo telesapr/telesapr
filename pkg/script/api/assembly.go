@@ -9,6 +9,7 @@ import (
 	"unicode"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
@@ -18,7 +19,9 @@ import (
 type AssemblyMenu struct{ d *Doc }
 
 // BillOfMaterials is the parts the model places by linking files, one
-// item a file: each link group places one, and a step and repeat, a
+// item a file, or one for each scale, configuration and set of passed
+// values it is linked with (BOMItem.Variant); a file two paths reach,
+// as through a symbolic link, is one: each link group places one, and a step and repeat, a
 // mirror or a pattern of a link group its copies, but for one where the
 // part already is. Groups left out of the model place none. The parts a
 // linked model links in turn count too, once for each place the model
@@ -36,7 +39,8 @@ func (m AssemblyMenu) BillOfMaterials() (items []sketch.BOMItem) {
 }
 
 // ExportBOM writes the bill of materials to a CSV file: part, count,
-// file and the groups that place them, the files named as
+// file, the groups that place them, one part's mass and the variant
+// (BOMItem.Variant), the files named as
 // BillOfMaterials names them.
 func (m AssemblyMenu) ExportBOM(path string) error {
 	d := m.d
@@ -53,11 +57,29 @@ func (m AssemblyMenu) ExportBOM(path string) error {
 // Link brings in another sketch file, a STEP file, or a mesh file (STL
 // or OBJ), as
 // a group, named after the file if name is empty. The new group becomes
-// active. A STEP file comes in as a reference mesh, its faces
+// active. A model (.tlspr) comes in moved off the middle of the view, so
+// as not to cover what is drawn; LinkAt brings it in where its file drew
+// it. A STEP file or a mesh comes in where it was drawn. A STEP file
+// comes in as a reference mesh, its faces
 // tessellated, with a point at each vertex and at the centre of each
 // circular edge for constraints to use; g.AsLink().Info() and Problem() say
-// what was read.
+// what was read. The group names the file relative to the drawing's
+// file when the drawing has one, as a saved file does, else absolute.
 func (m AssemblyMenu) Link(path, name string) (g Group, err error) {
+	return m.link(path, name, nil)
+}
+
+// LinkAt is Link with the part placed where its file drew it, in the
+// assembly's coordinates: no move and no turn (Assembly > Link at
+// Origin). It stays there as the model is regenerated, saved and
+// opened again, until it is moved; g.AsLink().Fix() then holds it.
+func (m AssemblyMenu) LinkAt(path, name string) (g Group, err error) {
+	return m.link(path, name, func(sk *sketch.Sketch, hg core.HGroup) { sk.SeedLinkAtOrigin(hg) })
+}
+
+// link is Link with the seed the new group's params start from, nil for
+// the view's.
+func (m AssemblyMenu) link(path, name string, seed func(sk *sketch.Sketch, hg core.HGroup)) (g Group, err error) {
 	d := m.d
 	defer func() {
 		if r := recover(); r != nil {
@@ -71,14 +93,17 @@ func (m AssemblyMenu) Link(path, name string) (g Group, err error) {
 	if err := d.checkFile(path, false); err != nil {
 		return Group{}, err
 	}
+	saveFile := ""
+	if fn, ok := d.h.(FileNamer); ok {
+		saveFile = fn.FileName()
+	}
 	return d.add(func(sk *sketch.Sketch) sketch.Group {
 		g := newGroup(sketch.GroupLinked, name, "")
 		g.MeshCombine = sketch.CombineAssemble
-		abs, err := filepath.Abs(path)
-		if err != nil {
+		if _, err := filepath.Abs(path); err != nil {
 			fail("%v", err)
 		}
-		g.LinkFile = abs
+		g.LinkFile = link.RelativeLink(saveFile, path)
 		if name == "" {
 			stem := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 			g.Name = strings.Map(func(r rune) rune {
@@ -89,7 +114,7 @@ func (m AssemblyMenu) Link(path, name string) (g Group, err error) {
 			}, stem)
 		}
 		return g
-	}, nil), nil
+	}, seed), nil
 }
 
 // LinkStep links a STEP file as Link does, as a solid when asSolid is

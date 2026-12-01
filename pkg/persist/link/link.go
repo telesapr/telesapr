@@ -40,6 +40,9 @@ type Report struct {
 	Configurations []string
 	Datums         []sketch.Datum
 	Threads        []sketch.LinkedThread
+	// Sources are the files a model's solid was made from, as its file
+	// records them, or as its regeneration read them (SourcesOf).
+	Sources []Source
 }
 
 // clone is a copy of r that shares nothing with it.
@@ -49,6 +52,7 @@ func (r Report) clone() Report {
 	r.Configurations = slices.Clone(r.Configurations)
 	r.Datums = slices.Clone(r.Datums)
 	r.Threads = slices.Clone(r.Threads)
+	r.Sources = slices.Clone(r.Sources)
 	return r
 }
 
@@ -172,6 +176,9 @@ type Options struct {
 	// Fallback loads a link whose extension has no registered loader;
 	// without one such a link counts as unreadable.
 	Fallback Loader
+	// Only, when set, are the link groups to read; the others keep what
+	// they read before.
+	Only []core.HGroup
 }
 
 // ReloadAll loads the entities, mesh and shell of every file the sketch
@@ -201,7 +208,7 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 
 	for i := range sk.Groups {
 		g := &sk.Groups[i]
-		if g.Type != sketch.GroupLinked {
+		if g.Type != sketch.GroupLinked || (o.Only != nil && !slices.Contains(o.Only, g.H)) {
 			continue
 		}
 
@@ -210,7 +217,8 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 		g.ImpShell.Clear()
 		g.LinkInfo, g.LinkProblem, g.LinkParts = nil, "", nil
 		g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations, g.LinkDatums = false, nil, nil, nil
-		g.LinkThreads = nil
+		g.LinkThreads, g.LinkStamps = nil, nil
+		g.LinkSources, g.LinkOutOfDate = nil, nil
 		g.LinkLoaded = g.LinkOverridesKey()
 
 		if found, ok := linkMap[g.LinkFile]; ok {
@@ -230,20 +238,32 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 			var rep Report
 			loaded := false
 			overrides := g.LinkOverridesKey()
+			// The files this group's reading stands on, for the group
+			// and for whatever reads the sketch holding it.
+			var deps []stamp
+			gctx := &loadCtx{open: ctx.open, deps: &deps}
 			switch {
 			case overrides != "" && readerFor(linkFile) != nil:
-				g.ImpEntity, loaded = cachedLoadAs(regenerating(g, ctx), linkFile, solid, overrides, sk, &g.ImpMesh, &g.ImpShell, &rep, ctx)
+				g.ImpEntity, loaded = cachedLoadAs(regenerating(g, ctx), linkFile, solid, overrides, sk, &g.ImpMesh, &g.ImpShell, &rep, gctx)
 			case load != nil:
-				g.ImpEntity, loaded = cachedLoadAs(plain(load), linkFile, solid, "", sk, &g.ImpMesh, &g.ImpShell, &rep, ctx)
-				if loaded && overrides != "" {
+				g.ImpEntity, loaded = cachedLoadAs(plain(load), linkFile, solid, "", sk, &g.ImpMesh, &g.ImpShell, &rep, gctx)
+				switch {
+				case loaded && g.IsParametricLink():
 					rep.Problem = joinProblems(rep.Problem, "the file is not a model, so it takes no configuration or parameter values")
+				case loaded && overrides != "":
+					rep.Problem = joinProblems(rep.Problem, "the file is not a model, so it is read as it is, not regenerated")
 				}
+			}
+			g.LinkStamps = linkStamps(linkFile, deps)
+			if ctx.deps != nil {
+				*ctx.deps = append(*ctx.deps, deps...)
 			}
 			if loaded {
 				g.LinkInfo, g.LinkProblem = rep.Info, rep.Problem
 				g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations = rep.Model, rep.Parameters, rep.Configurations
 				g.LinkDatums = rep.Datums
 				g.LinkThreads = rep.Threads
+				noteSources(g, linkFile, rep.Sources)
 				g.LinkParts = LinkedParts(saveFile, linkFile)
 				// We loaded the data, good. Now import its dependencies
 				// as well.

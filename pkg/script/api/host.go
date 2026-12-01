@@ -170,6 +170,12 @@ func (h *SketchHost) adopt(sk *sketch.Sketch) {
 	}
 	h.sk = sk
 	sk.ReloadAllLinked = func(sk *sketch.Sketch) { link.ReloadAllLinked(sk, h.saveFile) }
+	sk.ReloadLinked = func(sk *sketch.Sketch, hgs []core.HGroup) {
+		link.ReloadAll(sk, h.saveFile, link.Options{Only: hgs})
+	}
+	sk.ReadLinkedModel = func(sk *sketch.Sketch, g *sketch.Group) *sketch.Sketch {
+		return link.ReadLinkedModel(sk, h.saveFile, g)
+	}
 	sk.GenerateAll()
 	sk.Active = sk.ActiveGroup()
 	if g := sk.Group(sk.Active); g != nil && g.Type == sketch.GroupDrawingWorkplane &&

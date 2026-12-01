@@ -61,7 +61,7 @@ func (sk *Sketch) redundantAsDimension(hc core.HConstraint) bool {
 	}
 	ref, limit := c.Reference, c.Limit
 	c.Reference, c.Limit = false, core.LimitNone
-	how, _ := sk.TestRankForGroup(c.Group)
+	how, _ := sk.TestRankForGroup(sk.refreshLent(c))
 	c = sk.Constraint(hc)
 	c.Reference, c.Limit = ref, limit
 	return how == core.SolveRedundantOkay

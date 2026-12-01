@@ -85,7 +85,7 @@ func (sk *Sketch) takeMotion(hgs []core.HGroup) *motion {
 	m := &motion{}
 	sk.edits = slices.DeleteFunc(sk.edits, func(e dimEdit) bool {
 		c := sk.Constraint(e.c)
-		if c == nil || !slices.Contains(hgs, c.Group) {
+		if c == nil || !sk.solvedIn(hgs, c) {
 			return c == nil
 		}
 		m.edits = append(m.edits, e)

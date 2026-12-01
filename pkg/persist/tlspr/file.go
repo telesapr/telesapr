@@ -83,6 +83,14 @@ func load(data []byte, path string, o link.Options) (doc *Document, err error) {
 	again := o
 	again.CanCancel = false
 	sk.ReloadAllLinked = func(sk *sketch.Sketch) { link.ReloadAll(sk, path, again) }
+	sk.ReloadLinked = func(sk *sketch.Sketch, hgs []core.HGroup) {
+		some := again
+		some.Only = hgs
+		link.ReloadAll(sk, path, some)
+	}
+	sk.ReadLinkedModel = func(sk *sketch.Sketch, g *sketch.Group) *sketch.Sketch {
+		return link.ReadLinkedModel(sk, path, g)
+	}
 	defer func() {
 		// What a damaged file lacks is put back or left out
 		// (Sketch.Mended, BrokenReferences); a regeneration that still
@@ -119,6 +127,7 @@ func loadLinked(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, re
 	rep.Parameters = doc.Sketch.Parameters
 	rep.Datums = doc.Sketch.Datums
 	rep.Threads = doc.Sketch.LinkThreads()
+	rep.Sources = link.SourcesOf(doc.Sketch, path)
 	for _, c := range doc.Sketch.Configurations {
 		rep.Configurations = append(rep.Configurations, c.Name)
 	}

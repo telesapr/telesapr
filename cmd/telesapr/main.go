@@ -57,6 +57,14 @@ func run(cfg options, logger *slog.Logger) error {
 	// TELESAPR_BACKGROUND is off (roadmap 17.3).
 	ss.BackgroundShells = os.Getenv("TELESAPR_BACKGROUND") != "off"
 	ss.ScriptHistory = script.DefaultHistory()
+	// Assembly > Open Part starts this program again on the part.
+	if exe, err := os.Executable(); err == nil {
+		windows := &ui.PartWindows{Exe: exe}
+		if cfg.renderer != "" {
+			windows.Args = []string{"--renderer", cfg.renderer}
+		}
+		ss.StartWindow = windows.Start
+	}
 	ss.Init()
 
 	if len(cfg.files) >= 1 {

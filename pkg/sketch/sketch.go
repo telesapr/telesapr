@@ -70,6 +70,17 @@ type Sketch struct {
 	// the sketch was loaded; undo calls it. Nil for a sketch that
 	// wasn't loaded from a file.
 	ReloadAllLinked func(sk *Sketch)
+	// ReloadLinked reloads the files of the link groups hgs only, as
+	// ReloadAllLinked reloads them all (ReloadLinks). Nil where only
+	// ReloadAllLinked is set, which ReloadLinks then calls.
+	ReloadLinked func(sk *Sketch, hgs []core.HGroup)
+	// ReadLinkedModel reads the model that link group g of sk places,
+	// its own links read and regenerated with what g passes into it, as
+	// a glTF export of a linked sub-assembly needs its parts apart; nil
+	// where g's file is not a model or can't be read. Nil for a sketch
+	// whose links nothing read, which exports a linked sub-assembly as
+	// one node.
+	ReadLinkedModel func(sk *Sketch, g *Group) *Sketch
 
 	// Active is the group the user works in; if unset or gone,
 	// ActiveGroup picks one on load.
@@ -80,6 +91,12 @@ type Sketch struct {
 
 	// Section is the section view, nil when it is off; see SetSection.
 	Section *Section
+	// partsHidden are the linked parts left out of the view (HidePart),
+	// a state of the view as Section is: not saved, no step of undo.
+	partsHidden map[core.HGroup]bool
+
+	// Explode is the exploded view, nil when it is off; see SetExplode.
+	Explode *Explode
 
 	// Show holds the view's show flags Entity::IsVisible reads; nil is
 	// DefaultVisibility.
@@ -144,6 +161,11 @@ type Sketch struct {
 	freedom []freedomCache
 	// partFreedom caches PartFreedoms.
 	partFreedom *partFreedomCache
+	// lent are the mates of groups between a mechanism's parts that its
+	// system solves, each with the mechanism's first part
+	// (mechanismLayout), as the last regeneration found them; a map
+	// made new each time, never written into.
+	lent map[core.HConstraint]core.HGroup
 
 	// Deleted counts what regeneration pruned because it depended on
 	// something deleted, until GenerateAll reports it.
@@ -477,6 +499,7 @@ func (s *Sketch) Clear() {
 	s.ClearBrokenReferences()
 	s.LeftOut = nil
 	s.Section = nil
+	s.Explode = nil
 	s.names = knownNames{}
 	s.Units = core.UnitMM
 }

@@ -19,6 +19,7 @@ import (
 //	click-entity NAME [shift] [ctrl] [right]   the entity, by handle (hex) or name
 //	move-entity NAME                   the pointer over it, no click
 //	click-tw [#N] TEXT                 the text window's link showing TEXT
+//	move-tw [#N] TEXT                  the pointer over that link, no click
 
 // clickStep runs a click-by-name command; false when t is not one.
 func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
@@ -39,7 +40,7 @@ func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
 			r.replay(false, append([]string{"down", button, xs, ys}, mods...))
 			r.replay(false, append([]string{"up", button, xs, ys}, mods...))
 		}
-	case "click-tw":
+	case "click-tw", "move-tw":
 		nth, text := 1, strings.TrimSpace(rest)
 		if strings.HasPrefix(text, "#") {
 			n, after, _ := strings.Cut(text[1:], " ")
@@ -49,11 +50,14 @@ func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
 		}
 		x, y, ok := r.twLinkPoint(text, nth)
 		if !ok {
-			fmt.Fprintf(&r.b, "click-tw missing %s\n", text)
+			fmt.Fprintf(&r.b, "%s missing %s\n", t[0], text)
 			return true
 		}
 		xs, ys := strconv.FormatFloat(x, 'f', 2, 64), strconv.FormatFloat(y, 'f', 2, 64)
 		r.replay(true, []string{"twmove", xs, ys})
+		if t[0] == "move-tw" {
+			return true
+		}
 		r.replay(true, []string{"twdown", "L", xs, ys})
 		r.replay(true, []string{"twup", "L", xs, ys})
 	default:

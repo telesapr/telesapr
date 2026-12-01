@@ -220,6 +220,9 @@ Besides the view moves above, the View menu has:
 - **Show Snap Grid** (>), **Darken Inactive Solids**, **Use Perspective Projection** (`` ` ``),
   and **Show Exploded View** (\\).
 - **Section View** (Ctrl+Shift+X): cut the model open ([Section view](section-view.md)).
+- **Explode Parts** (Ctrl+Shift+B): draw the parts of an assembly apart
+  ([Exploded view](exploded-view.md)). Show Exploded View, above, draws the active sketch's
+  lines apart instead.
 - **Show Drawing Sheet** and **Drawing Sheet...** ([Drawings](drawings.md)).
 - **Dimension Units**: millimetres, metres, inches, or feet and inches.
 - **Show Toolbar** (Ctrl+Tab), **Show Property Browser** (Tab), and **Full Screen** (Ctrl+F11).

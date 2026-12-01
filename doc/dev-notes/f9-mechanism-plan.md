@@ -1,5 +1,9 @@
 # F9 Mechanisms: the plan (2026-11-05)
 
+Refreshed 2026-12-01: any group that can be solved before the parts or after them may stand
+between the parts of a mechanism: a sketch that reads a part, a mate made in a sketch, a solid,
+an unflagged link ("Groups between parts" under "Design"). Earlier the same day: a sketch that
+refers to no moving part ("Sketches between parts").
 Refreshed 2026-11-27: the drag and the turn run by the plan, and a part held by points alone
 turned by it ("Built 2026-11-27").
 Refreshed 2026-11-23: a loop closed by Concentric, a hinge made before the flag and a driven
@@ -72,6 +76,87 @@ that are linked, flagged and not suppressed, containing `hg`, and `[hg]` for any
 every caller treats a single group as a block of one. Any other group, a 3D sketch included, ends
 a block (documented: datum sketches go before the mechanism or after it). No ground is required:
 an ungrounded part keeps six degrees of freedom and the minimum-norm step leaves it where it is.
+(Changed 2026-12-01, "Sketches between parts" and "Groups between parts" below: a group that
+can be solved before the parts or after them no longer ends the block.)
+
+**Sketches between parts (built 2026-12-01).** Users had to keep the moving links next to each
+other, a datum sketch the crank hinges on before all of them. Now `Sketch.Mechanism` is the
+flagged links of a *span* of the group order (`mechanismSpan`, `pkg/sketch/mechanism.go`): from
+a flagged link outward, over flagged links and over groups for which `standsBetweenParts`
+holds, ending at any other group; the span runs from its first part to its last. A group stands
+between parts when it is a 3D sketch or a sketch in a workplane (not by face or datum, which
+read the solid so far and so the parts before), not suppressed, and none of its dependencies
+(`DependenciesOf`: operands, workplane, requests' and constraints' entities, copied entities) is
+a flagged link, earlier or later. The rule is the safe subset of the general one:
+
+- Such a sketch needs nothing the mechanism solves and makes no solid, so solving it before the
+  parts is sound. `blockFrom` gives the whole span; the loop makes its groups in order and
+  prunes after the last, as before; `solveSpan` solves each sketch alone first and then the
+  parts as one system, which holds the sketches' params where they were solved; loops and
+  solids are made in order after, so the solid chain is that of the group order. A part's mate
+  may name the sketch's datum, earlier part or later.
+- `widenToMechanism` widens to the span, so a change in a sketch between solves the parts too.
+- A sketch referring to a later flagged link must still end the span: inside it, its reference
+  would not be pruned (the later part's entities exist when the span is pruned) and it would be
+  solved holding that part where it was.
+- Not done then, done by "Groups between parts" below: a sketch between that refers to a part,
+  a group that makes a solid between parts, an unflagged link between. Tests:
+  `TestMechanism`, `TestFourBarPastDatum`, `TestPartFreedomFourBar` ("past a datum"),
+  `TestDragByPlanAgrees` ("fourbar past a datum").
+
+**Groups between parts (built 2026-12-01).** The rule now is that each group between parts
+is solved as it would be with the group order changed, so nothing new is asked of the solver:
+moved before the mechanism, moved after it, or, for a mate, moved into a part's group. The
+order of the solids is the group order as it stands. `mechanismLayout` (`pkg/sketch/mechanism.go`)
+scans the group order once from each flagged link and gives each group of a span a role:
+
+- `rolePart`, a flagged link; it ends the span instead when it refers to a `roleAfter` group
+  of the span, which is solved after it.
+- `roleBefore`, a group that refers to no part and no `roleAfter` group (a sketch in 3D or in a
+  workplane not on a face or datum, an unflagged link): made, pruned and solved in its place,
+  before the parts, as the ground is. An unflagged link, its Lock included, is thus the ground
+  placed earlier (`TestFixedLinkBetweenParts`).
+- `roleAfter`, a group that refers to a part or a `roleAfter` group, or reads the solid so far
+  (a sketch on a face or datum) or makes a solid (any other group type): made and solved after
+  the parts' solve, in its place, holding them (`TestSketchReadingPartSolvedAfter`,
+  `TestSolidOnPartBetweenParts`). A workplane copies its origin as a number when it is made,
+  so such a group must be *made* after the solve, not only solved: making every group in order
+  first, as the block did, would place it where the parts were.
+- Any group that refers to a group after it ends the span: it would otherwise not be pruned,
+  as the later group exists when the span is pruned.
+- A mate: a constraint of a non-part group that names a part of the span and nothing of its
+  own group, the rest only parts, groups before the span and `roleBefore` groups. It is lent to
+  the parts' system (`Sketch.lent`, the first part's handle, made new at each `generateAll`;
+  `solverGroupOf`, `solvedIn`): `WriteEquationsExceptFor`, `groupParams`, `writeEqSystem`,
+  `solveHoldingBounds`, the plan, the follow, the freedom count and the axis seed all choose
+  constraints by it, and the mate's own param (a point on a line's) moves from its group's
+  params to the parts' (`lentParams`). Its group's own solve leaves it out, so the group keeps
+  its own freedom (`TestSketchMateSolvedInMechanism`). A mate is lent only from a
+  `roleBefore` group; a `roleAfter` group with one ends the span, as its params would be made
+  after the solve that needs them (`TestSketchReadingAndHoldingPartEndsMechanism`). A
+  constraint naming a part and nothing of its own that can't be lent (it names a `roleAfter`
+  group or one after) ends the span too. `SettleConstraint` and `redundantAsDimension` find
+  the lent mates afresh (`refreshLent`), as a constraint just added is in no layout yet.
+
+The regeneration of a span is `regenRun.span` (`pkg/sketch/generate_span.go`, with the
+single group's path, `regenRun.group`, split from the loop the same way): in the group order,
+generate each part and each `roleBefore` group, pruning and solving the latter at once; prune
+the parts together and solve them with the lent mates as one system; then in the group order
+again make and solve each `roleAfter` group and make every group's solid (`finish`). Solids are
+made only after the parts' solve, and in the group order, so the chain of solids is that of
+the same model solved part by part with the parts where the mechanism put them
+(`sameChain` in `TestSolidBetweenParts` and `TestSolidOnPartBetweenParts`: volume equal to
+1e-9 with the parts unflagged).
+
+The layout is computed afresh by `Mechanism` (it is asked before and after `SetLinkMoves`
+changes a flag) and twice per pass of `generateAll`: for widening the range, and after
+`markSuppressed`, whose suppression it reads, for the loop. It costs a `DependenciesOf` per
+group between parts (and per part, once a `roleAfter` group stands in the span), nothing for
+a model with no flagged link.
+
+Left: a sketch that both reads a part and lends a mate still ends the mechanism; it could be
+split, its mates lent and the rest solved after, but its params would then be made after the
+solve that needs the mate's own param. Not asked for.
 
 **The solve** (`pkg/sketch/generate_all.go`). The per-group functions take `[]core.HGroup`,
 with the exported single-group names kept as wrappers:

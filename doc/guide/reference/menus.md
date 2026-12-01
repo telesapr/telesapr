@@ -80,6 +80,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Use Perspective Projection *(on/off)* | <kbd>`</kbd> | none: the window's view |
 | Show Exploded View *(on/off)* | <kbd>\</kbd> | none: what the window shows |
 | Section View *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> | `View.SetSection`, `View.ClearSection` |
+| Explode Parts *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | `View.SetExplode`, `View.ClearExplode` |
 | Show Drawing Sheet *(on/off)* |  | `Drawing.Show` |
 | Drawing Sheet... |  | `Drawing.Set`, `Drawing.Get`, `Drawing.AddSection`, `Drawing.AddDetail`, `Drawing.RemoveSection`, `Drawing.RemoveDetail` |
 | Dimension Units > Dimensions in Millimeters *(choice)* |  | `View.SetUnits` |
@@ -171,6 +172,11 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Entry | Keys | In a script |
 |---|---|---|
 | Link / Assemble... | <kbd>Shift</kbd>+<kbd>I</kbd> | `Assembly.Link` |
+| Link at Origin... |  | `Assembly.LinkAt`, `LinkGroup.PlaceAtOrigin`, `LinkGroup.SetOffset` |
+| Fix Part Where It Is |  | `LinkGroup.Fix`, `LinkGroup.Fixed` |
+| Free Part |  | `LinkGroup.Free` |
+| Duplicate Part |  | `LinkGroup.Duplicate`, `LinkGroup.Extent` |
+| Open Part |  | none: starts a window of its own on the part; LinkGroup.Path names its file |
 | Mate Concentric |  | `Assembly.Concentric` |
 | Mate Flush |  | `Assembly.Flush` |
 | Mate Hinge |  | `Assembly.Hinge` |
@@ -183,6 +189,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Mate Concentric, Driven |  | `Assembly.ConcentricDriven` |
 | Show Interfering Parts | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | `Assembly.Interferences` |
 | Bill of Materials |  | `Assembly.BillOfMaterials`, `Assembly.ExportBOM` |
+| Parts |  | `Assembly.Parts`, `Assembly.ShowAllParts`, `LinkGroup.Isolate`, `LinkGroup.SetShown`, `LinkGroup.Shown` |
 | Motion Study... |  | `Assembly.MotionStudy`, `Assembly.MotionStudyOf` |
 
 ## Analyze

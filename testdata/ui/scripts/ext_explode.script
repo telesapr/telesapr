@@ -1,0 +1,40 @@
+# The exploded view of an assembly (an extension): with one part there
+# is nothing to explode, and View > Explode Parts says so. The example
+# examples/scripts/explode turns the view on for its plate, posts and
+# pin; the menu turns it off and on again, the screen's [more] and
+# [change] set the factor, a negative one is refused, and its link
+# turns the view off. Nothing of it is an undo step or a change to
+# save.
+answer ok
+menu View|Explode Parts
+file $repo/examples/scripts/explode/explode.go
+menu Script|Run File...
+menus
+dump
+menu View|Explode Parts
+menus
+dump
+menu View|Explode Parts
+tw
+twmove 222 110
+twdown L 222 110
+twup L 222 110
+tw
+twmove 150 110
+twdown L 150 110
+twup L 150 110
+edit 3
+tw
+answer ok
+twmove 150 110
+twdown L 150 110
+twup L 150 110
+edit -1
+tw
+dump
+twmove 30 330
+twdown L 30 330
+twup L 30 330
+menus
+tw
+dump

@@ -19,6 +19,10 @@ back; what the evaluation found.
   guard on files, and the socket protocol.
 - `pkg/ui/agent.go`: the window's end of the socket.
 
+`render` takes `explode`, a factor, as it takes `section`: `Session.Render` turns the exploded
+view (View > Explode Parts, `View.SetExplode`) on for the one picture and puts the user's own
+back after; the `Picture` that carries it is `agent.Protocol` 8 (refreshed 2026-12-01).
+
 ## The example scripts
 
 `api_help` with `examples` lists the scripts of `examples/scripts`, a line each with the first

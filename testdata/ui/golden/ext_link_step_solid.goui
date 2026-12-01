@@ -12,7 +12,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-box-hole [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-21 64 64 0
+ 7-19 64 64 108 3 0 1
+ 20-21 64 64 0
  22-27 6c 64 108 3 1 0
  28-28 64 64 0
  29-31 6c 64 108 3 1 0
@@ -55,30 +56,46 @@ row 18    part  fixed   moves in a mechanism
  15-16 64 64 0
  17-38 64 64 109 0 1 0
  39-99 64 64 0
-row 20    STEP AP214, in millimetres
+row 20    placed at (0.00, 0.00, 0.00) [place] [at origin]
+ 0-2 64 61 0
+ 3-11 74 61 0
+ 12-31 64 61 0
+ 32-38 6c 61 108 3 1 0
+ 39-39 64 61 0
+ 40-50 6c 61 111 3 1 0
+ 51-99 64 61 0
+row 22    not held [fix where it is]
+ 0-11 64 64 0
+ 12-28 6c 64 120 3 1 0
+ 29-99 64 64 0
+row 24    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 26    STEP AP214, in millimetres
  0-99 64 64 0
-row 22    1 shape, 7 faces, 360 triangles
+row 28    1 shape, 7 faces, 360 triangles
  0-99 64 64 0
-row 24    chord tolerance 0.0412 mm
+row 30    chord tolerance 0.0412 mm
  0-99 64 64 0
-row 26 
+row 32 
  0-99 64 64 0
-row 28  solid model as
+row 34  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 30     union   assemble
+row 36     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 32     difference   intersection
+row 38     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 34    appearance   matte   plastic   glossy   metal   density not set [change]
+row 40    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -94,51 +111,57 @@ row 34    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 36      suppress this group's solid model
+row 42    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 2a 1 0
+ 38-99 64 64 0
+row 44      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 38 
+row 46 
  0-99 64 64 0
-row 40    show entities from this group
+row 48    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 42    suppress this group and the groups that use it
+row 50    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 44  (model already forced to triangle mesh)
+row 52  (model already forced to triangle mesh)
  0-99 64 64 0
-row 47    relax constraints and dimensions
+row 55    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 49    allow redundant constraints
+row 57    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 51    suppress dof calculation (improves solver performance)
+row 59    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 53    treat all dimensions as reference
+row 61    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 55 
+row 63 
  0-99 64 64 0
-row 57  requests in group
+row 65  requests in group
  0-99 74 64 0
-row 59    (none)
+row 67    (none)
  0-99 64 61 0
-row 61 
+row 69 
  0-99 64 64 0
-row 63  constraints in group (6 DOF)
+row 71  constraints in group (6 DOF)
  0-99 74 64 0
-row 65    (none)
+row 73    (none)
  0-99 64 61 0
-row 67 
+row 75 
  0-99 64 64 0
 row 0  home › g003-box-hole   drawing / constraining in 3d
  0-0 64 64 0
@@ -152,7 +175,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-box-hole [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-21 64 64 0
+ 7-19 64 64 108 3 0 1
+ 20-21 64 64 0
  22-27 6c 64 108 3 1 0
  28-28 64 64 0
  29-31 6c 64 108 3 1 0
@@ -195,32 +219,48 @@ row 18    part  fixed   moves in a mechanism
  15-16 64 64 0
  17-38 64 64 109 0 1 0
  39-99 64 64 0
-row 20    STEP AP214, in millimetres
+row 20    placed at (0.00, 0.00, 0.00) [place] [at origin]
+ 0-2 64 61 0
+ 3-11 74 61 0
+ 12-31 64 61 0
+ 32-38 6c 61 108 3 1 0
+ 39-39 64 61 0
+ 40-50 6c 61 111 3 1 0
+ 51-99 64 61 0
+row 22    not held [fix where it is]
+ 0-11 64 64 0
+ 12-28 6c 64 120 3 1 0
+ 29-99 64 64 0
+row 24    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 26    STEP AP214, in millimetres
  0-99 64 64 0
-row 22    1 shape, 7 faces, 360 triangles
+row 28    1 shape, 7 faces, 360 triangles
  0-99 64 64 0
-row 24    chord tolerance 0.0412 mm
+row 30    chord tolerance 0.0412 mm
  0-99 64 64 0
-row 26    read as a solid, 7 faces exact
+row 32    read as a solid, 7 faces exact
  0-99 64 64 0
-row 28 
+row 34 
  0-99 64 64 0
-row 30  solid model as
+row 36  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 32     union   assemble
+row 38     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 34     difference   intersection
+row 40     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 36    appearance   matte   plastic   glossy   metal   density not set [change]
+row 42    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -236,53 +276,59 @@ row 36    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 38      suppress this group's solid model
+row 44    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 2c 1 0
+ 38-99 64 64 0
+row 46      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 40 
+row 48 
  0-99 64 64 0
-row 42    show entities from this group
+row 50    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 44    suppress this group and the groups that use it
+row 52    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 46    force NURBS surfaces to triangle mesh
+row 54    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 49    relax constraints and dimensions
+row 57    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 51    allow redundant constraints
+row 59    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 53    suppress dof calculation (improves solver performance)
+row 61    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 55    treat all dimensions as reference
+row 63    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 57 
+row 65 
  0-99 64 64 0
-row 59  requests in group
+row 67  requests in group
  0-99 74 64 0
-row 61    (none)
+row 69    (none)
  0-99 64 61 0
-row 63 
+row 71 
  0-99 64 64 0
-row 65  constraints in group (6 DOF)
+row 73  constraints in group (6 DOF)
  0-99 74 64 0
-row 67    (none)
+row 75    (none)
  0-99 64 61 0
-row 69 
+row 77 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 7, of 11 patches\nTriangles: 372\nVolume: 10.5 cm³\nCenter of mass: (10.00, 10.00, 15.00)\nExtent: 20.00 x 20.00 x 30.00
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 0\nTriangles: 360\nVolume: 10.51 cm³\nCenter of mass: (10.00, 10.00, 15.00)\nExtent: 20.00 x 20.00 x 30.00
@@ -299,7 +345,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g004-ap203e2-csg [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-24 64 64 0
+ 7-22 64 64 108 4 0 1
+ 23-24 64 64 0
  25-30 6c 64 108 4 1 0
  31-31 64 64 0
  32-34 6c 64 108 4 1 0
@@ -342,50 +389,66 @@ row 18    part  fixed   moves in a mechanism
  15-16 64 64 0
  17-38 64 64 109 0 1 0
  39-99 64 64 0
-row 20    STEP AP203 edition 2, in millimetres
+row 20    placed at (0.00, 0.00, 0.00) [place] [at origin]
+ 0-2 64 61 0
+ 3-11 74 61 0
+ 12-31 64 61 0
+ 32-38 6c 61 108 4 1 0
+ 39-39 64 61 0
+ 40-50 6c 61 111 4 1 0
+ 51-99 64 61 0
+row 22    not held [fix where it is]
+ 0-11 64 64 0
+ 12-28 6c 64 120 4 1 0
+ 29-99 64 64 0
+row 24    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 4 1 0
+ 14-99 64 61 0
+row 26    STEP AP203 edition 2, in millimetres
  0-99 64 64 0
-row 22    0 shapes, 0 faces, 0 triangles
+row 28    0 shapes, 0 faces, 0 triangles
  0-99 64 64 0
-row 24    chord tolerance 0.1 mm
+row 30    chord tolerance 0.1 mm
  0-99 64 64 0
-row 26    Not all is well with the file: the file holds no solid or shell that can be read; it holds
+row 32    Not all is well with the file: the file holds no solid or shell that can be read; it holds
  0-2 64 64 0
  3-92 78 64 0
  93-99 64 64 0
-row 28      BLOCK (1), BOOLEAN_RESULT (6), CSG_SOLID (1), HALF_SPACE_SOLID (1), RIGHT_ANGULAR_WEDGE (1),
+row 34      BLOCK (1), BOOLEAN_RESULT (6), CSG_SOLID (1), HALF_SPACE_SOLID (1), RIGHT_ANGULAR_WEDGE (1),
  0-4 64 64 0
  5-96 78 64 0
  97-99 64 64 0
-row 30      RIGHT_CIRCULAR_CONE (1), RIGHT_CIRCULAR_CYLINDER (1), SPHERE (1), TORUS (1), which this reader
+row 36      RIGHT_CIRCULAR_CONE (1), RIGHT_CIRCULAR_CYLINDER (1), SPHERE (1), TORUS (1), which this reader
  0-4 64 64 0
  5-98 78 64 0
  99-99 64 64 0
-row 32      does not support; read as a mesh, not a solid: the file holds no solid or shell that can be
+row 38      does not support; read as a mesh, not a solid: the file holds no solid or shell that can be
  0-4 64 64 0
  5-95 78 64 0
  96-99 64 64 0
-row 34      read.
+row 40      read.
  0-4 64 64 0
  5-9 78 64 0
  10-99 64 64 0
-row 36 
+row 42 
  0-99 64 64 0
-row 38  solid model as
+row 44  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 40     union   assemble
+row 46     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 42     difference   intersection
+row 48     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 44    appearance   matte   plastic   glossy   metal   density not set [change]
+row 50    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -401,49 +464,55 @@ row 44    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 46      suppress this group's solid model
+row 52    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 34 1 0
+ 38-99 64 64 0
+row 54      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 48 
+row 56 
  0-99 64 64 0
-row 50    show entities from this group
+row 58    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 52    suppress this group and the groups that use it
+row 60    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 54  (model already forced to triangle mesh)
+row 62  (model already forced to triangle mesh)
  0-99 64 64 0
-row 57    relax constraints and dimensions
+row 65    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 59    allow redundant constraints
+row 67    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 61    suppress dof calculation (improves solver performance)
+row 69    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 63    treat all dimensions as reference
+row 71    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 65 
+row 73 
  0-99 64 64 0
-row 67  requests in group
+row 75  requests in group
  0-99 74 64 0
-row 69    (none)
+row 77    (none)
  0-99 64 61 0
-row 71 
+row 79 
  0-99 64 64 0
-row 73  constraints in group (6 DOF)
+row 81  constraints in group (6 DOF)
  0-99 74 64 0
-row 75    (none)
+row 83    (none)
  0-99 64 61 0
-row 77 
+row 85 
  0-99 64 64 0

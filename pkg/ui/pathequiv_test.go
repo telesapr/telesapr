@@ -435,6 +435,52 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the link: configuration %q, params %v, file %q", g.LinkConfiguration, g.LinkParams, g.LinkFile)
 		}
 	},
+	// A part linked and given a colour and an opacity of its own on its
+	// group screen, and the same by a script: every face of the part in
+	// the colour.
+	"link_color": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		want := core.NewRGBA(204, 51, 51, 127)
+		if !g.PartColored || g.Color != want || len(g.ThisShell.Surface) == 0 {
+			t.Fatalf("the link: colored %v, colour %v, %d faces", g.PartColored, g.Color, len(g.ThisShell.Surface))
+		}
+		for _, s := range g.ThisShell.Surface {
+			if s.Color != want {
+				t.Fatalf("a face of the part in %v, want %v", s.Color, want)
+			}
+		}
+	},
+	// A part linked at its origin, placed from its group screen and fixed
+	// by the Assembly menu, and the same by a script.
+	"link_origin": func(t *testing.T, ui, _ *sketch.Sketch) {
+		off, err := ui.LinkOffset(ui.Active)
+		if err != nil || off != (geom.Vector{X: 10, Y: 20, Z: 30}) || !ui.LinkFixed(ui.Active) {
+			t.Errorf("the link: offset %v (%v), fixed %v", off, err, ui.LinkFixed(ui.Active))
+		}
+	},
+	// Two parts, each fixed from Assembly > Parts, and the same by a
+	// script.
+	"parts": func(t *testing.T, ui, _ *sketch.Sketch) {
+		parts := ui.Parts("")
+		if len(parts) != 2 || parts[0].State != sketch.PartFixed || parts[1].State != sketch.PartFixed {
+			t.Errorf("the parts: %+v, want both fixed", parts)
+		}
+	},
+	// A part linked and duplicated from the Assembly menu, and the same by
+	// a script that gives the offset: the copy is right after the part,
+	// with its configuration, one plate width along.
+	"link_duplicate": func(t *testing.T, ui, _ *sketch.Sketch) {
+		if len(ui.GroupOrder) != 4 {
+			t.Fatalf("%d groups, want the references, the host's, the part and its copy", len(ui.GroupOrder))
+		}
+		a, b := ui.Group(ui.GroupOrder[2]), ui.Group(ui.GroupOrder[3])
+		if b.LinkFile != a.LinkFile || b.LinkConfiguration != "long" || ui.Active != b.H {
+			t.Errorf("the copy: file %q, configuration %q, active %v", b.LinkFile, b.LinkConfiguration, ui.Active)
+		}
+		if dx := ui.MustParam(b.H.Param(0)).Val - ui.MustParam(a.H.Param(0)).Val; dx != 80 {
+			t.Errorf("the copy is %g mm along, want the plate's 80", dx)
+		}
+	},
 	// An edge of the solid picked on the model and chamfered, and the same
 	// edge chamfered by its name in a script.
 	"chamfer_solid_edge": func(t *testing.T, ui, _ *sketch.Sketch) {

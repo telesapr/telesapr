@@ -436,7 +436,8 @@ func (g Group) SetCombine(how sketch.CombineAs) {
 }
 
 // Color is the colour of the group's solid, each of red, green and blue
-// 0 to 255.
+// 0 to 255. A link that keeps its part's own colours
+// (LinkGroup.Colored false) has the default grey, which it doesn't draw.
 func (g Group) Color() (red, green, blue int) {
 	g.d.read(func(sk *sketch.Sketch) {
 		c := g.get(sk).Color
@@ -446,17 +447,19 @@ func (g Group) Color() (red, green, blue int) {
 }
 
 // SetColor colours the group's solid; each of red, green and blue is
-// 0 to 255. Its opacity stays. Only an extrusion, lathe, revolve,
-// helix, sweep or loft makes faces of its own colour; a link brings its
-// own, and a step and repeat, mirror, pattern, chamfer, fillet or shell
-// keeps the colours of the solid it works on, so those fail.
+// 0 to 255. Its opacity stays. An extrusion, lathe, revolve, helix,
+// sweep or loft makes faces of its own colour. A link draws and exports
+// every face of its part in the colour, opaque at first, over the
+// part's own colours, which LinkGroup.ClearColor gives back. A step and
+// repeat, mirror, pattern, chamfer, fillet or shell keeps the colours
+// of the solid it works on, so those fail.
 func (g Group) SetColor(red, green, blue int) {
 	if red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255 {
 		fail("a colour is 0 to 255 for each of red, green and blue, not %d, %d, %d", red, green, blue)
 	}
 	g.d.changeOf(g.H, func(sk *sketch.Sketch) {
 		group := g.get(sk)
-		if !group.HasColor() {
+		if !group.Colorable() {
 			fail("%s has no colour of its own: a %s doesn't colour its solid", groupDescription(group), kindName(group.Type))
 		}
 		if err := sk.SetGroupColor(g.H, core.NewRGBA(uint8(red), uint8(green), uint8(blue), 255)); err != nil {
@@ -473,12 +476,13 @@ func (g Group) Opacity() (alpha float64) {
 
 // SetOpacity sets how opaque the group's solid is, from 0 (clear) to 1,
 // as the group screen's opacity does. Its colour stays. It fails for a
-// value out of range and for a group with no colour of its own, which
-// SetColor says.
+// value out of range, for a group with no colour of its own, which
+// SetColor says, and for a link that keeps its part's own colours: its
+// opacity is that of the colour SetColor gives it.
 func (g Group) SetOpacity(alpha float64) {
 	g.d.change(func(sk *sketch.Sketch) {
 		group := g.get(sk)
-		if !group.HasColor() {
+		if !group.Colorable() {
 			fail("%s has no colour of its own: a %s doesn't colour its solid", groupDescription(group), kindName(group.Type))
 		}
 		if err := sk.SetGroupOpacity(g.H, alpha); err != nil {

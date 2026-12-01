@@ -4513,7 +4513,11 @@
 					},
 					"BillOfMaterials": {
 						"decl": "func (m AssemblyMenu) BillOfMaterials() (items []sketch.BOMItem)",
-						"text": "BillOfMaterials is the parts the model places by linking files, one\nitem a file: each link group places one, and a step and repeat, a\nmirror or a pattern of a link group its copies, but for one where the\npart already is. Groups left out of the model place none. The parts a\nlinked model links in turn count too, once for each place the model\nis, their groups named \"here \u003e there\". Each file is named relative to\nthe model's file, as the model's file stores a link, or absolute while\nthe model is unsaved."
+						"text": "BillOfMaterials is the parts the model places by linking files, one\nitem a file, or one for each scale, configuration and set of passed\nvalues it is linked with (BOMItem.Variant); a file two paths reach,\nas through a symbolic link, is one: each link group places one, and a step and repeat, a\nmirror or a pattern of a link group its copies, but for one where the\npart already is. Groups left out of the model place none. The parts a\nlinked model links in turn count too, once for each place the model\nis, their groups named \"here \u003e there\". Each file is named relative to\nthe model's file, as the model's file stores a link, or absolute while\nthe model is unsaved."
+					},
+					"ChangedParts": {
+						"decl": "func (m AssemblyMenu) ChangedParts() (groups []Group)",
+						"text": "ChangedParts is the link groups whose files changed on disk since the\nlinks were read, in the group order: a part saved again, or one that\nwas missing and is there now. A link that passes values into a model\ncounts the files that model links as its own. It only looks at the\nfiles' sizes and times, reading none."
 					},
 					"Clearances": {
 						"decl": "func (m AssemblyMenu) Clearances(below float64) (found []Clearance)",
@@ -4537,7 +4541,7 @@
 					},
 					"ExportBOM": {
 						"decl": "func (m AssemblyMenu) ExportBOM(path string) error",
-						"text": "ExportBOM writes the bill of materials to a CSV file: part, count,\nfile and the groups that place them, the files named as\nBillOfMaterials names them."
+						"text": "ExportBOM writes the bill of materials to a CSV file: part, count,\nfile, the groups that place them, one part's mass and the variant\n(BOMItem.Variant), the files named as\nBillOfMaterials names them."
 					},
 					"Flush": {
 						"decl": "func (m AssemblyMenu) Flush(faceA, faceB Entity) []Constraint",
@@ -4557,7 +4561,11 @@
 					},
 					"Link": {
 						"decl": "func (m AssemblyMenu) Link(path, name string) (g Group, err error)",
-						"text": "Link brings in another sketch file, a STEP file, or a mesh file (STL\nor OBJ), as\na group, named after the file if name is empty. The new group becomes\nactive. A STEP file comes in as a reference mesh, its faces\ntessellated, with a point at each vertex and at the centre of each\ncircular edge for constraints to use; g.AsLink().Info() and Problem() say\nwhat was read."
+						"text": "Link brings in another sketch file, a STEP file, or a mesh file (STL\nor OBJ), as\na group, named after the file if name is empty. The new group becomes\nactive. A model (.tlspr) comes in moved off the middle of the view, so\nas not to cover what is drawn; LinkAt brings it in where its file drew\nit. A STEP file or a mesh comes in where it was drawn. A STEP file\ncomes in as a reference mesh, its faces\ntessellated, with a point at each vertex and at the centre of each\ncircular edge for constraints to use; g.AsLink().Info() and Problem() say\nwhat was read. The group names the file relative to the drawing's\nfile when the drawing has one, as a saved file does, else absolute."
+					},
+					"LinkAt": {
+						"decl": "func (m AssemblyMenu) LinkAt(path, name string) (g Group, err error)",
+						"text": "LinkAt is Link with the part placed where its file drew it, in the\nassembly's coordinates: no move and no turn (Assembly \u003e Link at\nOrigin). It stays there as the model is regenerated, saved and\nopened again, until it is moved; g.AsLink().Fix() then holds it."
 					},
 					"LinkStep": {
 						"decl": "func (m AssemblyMenu) LinkStep(path, name string, asSolid bool) (Group, error)",
@@ -4571,13 +4579,29 @@
 						"decl": "func (m AssemblyMenu) MotionStudyOf(drives []Drive, steps int, frames string) (out []MotionFrame, err error)",
 						"text": "MotionStudyOf drives several parameters together, each through its\nown range, over the same steps: steps equal steps, steps+1 frames\nwith both ends, regenerating the model at each, as MotionStudy does\nfor one; MotionFrame.Values holds each drive's value at the step.\nframes is as MotionStudy takes it, a file name with a verb for the\nstep's number, or one .glb or .gltf file with none: then the study is\nwritten as one glTF animation, a node per linked part and, for each\npart that moves in a mechanism, a translation and a rotation channel\nwith a keyframe a step, a tenth of a second apart, so that a glTF\nviewer plays it. The animation needs a solid that is an assembly of\nlinked parts, each read as a solid. Each parameter gets its\nexpression back after, whatever happened. A step whose groups don't\nall solve is kept, marked so."
 					},
+					"OutOfDateParts": {
+						"decl": "func (m AssemblyMenu) OutOfDateParts() (groups []Group)",
+						"text": "OutOfDateParts is the link groups, in the group order, that read a\nmodel whose saved solid is older than the parts it links: a part the\nmodel links was saved again after the model was. Open and save such a\nmodel, or have the link regenerate it (LinkGroup.SetRegenerate). A\nmodel saved before files recorded their parts is never listed."
+					},
+					"Parts": {
+						"decl": "func (m AssemblyMenu) Parts() (parts []Part)",
+						"text": "Parts lists the model's linked parts, one for each link group in\nthe group order, with how each is held and whether it is shown. A\nhidden part is left out of what the window draws, never out of the\nsolid, its exports or its mass."
+					},
 					"Planar": {
 						"decl": "func (m AssemblyMenu) Planar(faceA, faceB Entity) []Constraint",
 						"text": "Planar lays a face of the second part flat on a face of the first:\nthe part may slide two ways on it and turn about its normal, as a\nblock on a table. It is Flush under the joint's name, of what Flush\ntakes: two faces, workplanes or datums on flat faces."
 					},
+					"ReloadChanged": {
+						"decl": "func (m AssemblyMenu) ReloadChanged() (groups []Group)",
+						"text": "ReloadChanged reads again the links whose files changed on disk\n(ChangedParts) and returns their groups. It is no step of undo: the\nmodel is as it was, and the next read regenerates it with what the\nfiles hold now."
+					},
 					"Screw": {
 						"decl": "func (m AssemblyMenu) Screw(a, b Entity, lead float64) (mate ScrewMate)",
 						"text": "Screw puts two circles or arcs on one axis, as Concentric does, and\ncouples the second part's turn about it to its travel along it, as a\nnut's on a screw: the part turns by the parameter Turn names and moves\nalong the first circle's normal by Turn/360 times the parameter Lead\nnames, from where it is, so that a motion study of Turn screws it in.\nThe turn is held by the half-plane through the axis that a point of\nthe second part lies in (an axis-angle constraint), which counts whole\nturns and either way; the travel by a distance along the axis. lead is\nin mm, as the parameter's first value. The parameters are new, named\n\"turn\" and \"lead\", or with a number after for a second screw. The\nmate is made in 3d, and the second part needs a point off the axis.\n\nWhen the circles carry screw threads, a screw's and a nut's of one\nsize (made on them, or on their axis in the same part, as on the\nother rim of a nut's hole), the part is first moved along the axis,\nby less than half a pitch, to where its thread's ridges lie between\nthe other's; a lead of 0 is the threads' own, negative for left-hand\nones. With the threads' lead the two then fit at every turn."
+					},
+					"ShowAllParts": {
+						"decl": "func (m AssemblyMenu) ShowAllParts()",
+						"text": "ShowAllParts shows every linked part the view hides (LinkGroup.SetShown,\nIsolate). It changes the view only, as View.SetSection does: no step\nof undo, nothing saved."
 					},
 					"Slot": {
 						"decl": "func (m AssemblyMenu) Slot(a, b Entity) []Constraint",
@@ -5699,6 +5723,48 @@
 					}
 				}
 			},
+			"Explode": {
+				"text": "Explode is the state of the exploded view, as its screen shows it,\nand where it draws the parts of the active group's assembly.",
+				"kind": "struct",
+				"fields": [
+					{
+						"name": "On",
+						"type": "bool",
+						"text": "On is whether the exploded view is on; the rest is zero when it\nis off."
+					},
+					{
+						"name": "Factor",
+						"type": "string",
+						"text": "Factor is how far the parts move, as typed: 1 doubles each\npart's distance from the first part."
+					},
+					{
+						"name": "Parts",
+						"type": "[]ExplodedPart",
+						"text": "Parts are the active group's assembly parts and how far each is\ndrawn moved; none when its solid is no assembly of two parts or\nmore."
+					}
+				]
+			},
+			"ExplodedPart": {
+				"text": "ExplodedPart is a part of the exploded view.",
+				"kind": "struct",
+				"fields": [
+					{
+						"name": "Group",
+						"type": "Group",
+						"text": "Group is the group that made the part: a link, an assembled\ngroup, or the last group of the solid before the first of them."
+					},
+					{
+						"name": "Name",
+						"type": "string",
+						"text": "Name is the part's: the linked file's or the group's."
+					},
+					{
+						"name": "Move",
+						"type": "Vec",
+						"text": "Move is what the part is drawn moved by, in mm."
+					}
+				]
+			},
 			"ExportCanvas": {
 				"text": "ExportCanvas is a 2d file's page when its size is fixed, in mm, and\nwhere the geometry starts on it.",
 				"kind": "struct",
@@ -6377,7 +6443,7 @@
 					},
 					"Color": {
 						"decl": "func (g Group) Color() (red, green, blue int)",
-						"text": "Color is the colour of the group's solid, each of red, green and blue\n0 to 255."
+						"text": "Color is the colour of the group's solid, each of red, green and blue\n0 to 255. A link that keeps its part's own colours\n(LinkGroup.Colored false) has the default grey, which it doesn't draw."
 					},
 					"Combine": {
 						"decl": "func (g Group) Combine() (how sketch.CombineAs)",
@@ -6513,7 +6579,7 @@
 					},
 					"SetColor": {
 						"decl": "func (g Group) SetColor(red, green, blue int)",
-						"text": "SetColor colours the group's solid; each of red, green and blue is\n0 to 255. Its opacity stays. Only an extrusion, lathe, revolve,\nhelix, sweep or loft makes faces of its own colour; a link brings its\nown, and a step and repeat, mirror, pattern, chamfer, fillet or shell\nkeeps the colours of the solid it works on, so those fail."
+						"text": "SetColor colours the group's solid; each of red, green and blue is\n0 to 255. Its opacity stays. An extrusion, lathe, revolve, helix,\nsweep or loft makes faces of its own colour. A link draws and exports\nevery face of its part in the colour, opaque at first, over the\npart's own colours, which LinkGroup.ClearColor gives back. A step and\nrepeat, mirror, pattern, chamfer, fillet or shell keeps the colours\nof the solid it works on, so those fail."
 					},
 					"SetCombine": {
 						"decl": "func (g Group) SetCombine(how sketch.CombineAs)",
@@ -6537,7 +6603,7 @@
 					},
 					"SetOpacity": {
 						"decl": "func (g Group) SetOpacity(alpha float64)",
-						"text": "SetOpacity sets how opaque the group's solid is, from 0 (clear) to 1,\nas the group screen's opacity does. Its colour stays. It fails for a\nvalue out of range and for a group with no colour of its own, which\nSetColor says."
+						"text": "SetOpacity sets how opaque the group's solid is, from 0 (clear) to 1,\nas the group screen's opacity does. Its colour stays. It fails for a\nvalue out of range, for a group with no colour of its own, which\nSetColor says, and for a link that keeps its part's own colours: its\nopacity is that of the colour SetColor gives it."
 					},
 					"SetRelaxConstraints": {
 						"decl": "func (g Group) SetRelaxConstraints(on bool)",
@@ -6809,13 +6875,45 @@
 						"decl": "func (v LinkGroup) AsSolid() (on bool)",
 						"text": "AsSolid reports whether a link group reads its STEP file as a\nsolid rather than as a reference mesh."
 					},
+					"ChangedOnDisk": {
+						"decl": "func (v LinkGroup) ChangedOnDisk() (files []string)",
+						"text": "ChangedOnDisk is the files the link read that changed on disk since,\nas absolute paths: its own file, and for a link that passes values\ninto a model the files that model links; nil when none did."
+					},
+					"ClearColor": {
+						"decl": "func (v LinkGroup) ClearColor()",
+						"text": "ClearColor gives a link group's part its own colours back, forgetting\nthe colour and opacity Group.SetColor and Group.SetOpacity gave it,\nas the group screen's [part's own] does. A link that has its part's\ncolours already is left as it is."
+					},
+					"Colored": {
+						"decl": "func (v LinkGroup) Colored() (on bool)",
+						"text": "Colored reports whether a link group draws and exports every face of\nits part in a colour of its own (Group.SetColor) rather than in the\npart's own colours."
+					},
 					"Configuration": {
 						"decl": "func (v LinkGroup) Configuration() (name string)",
 						"text": "Configuration is the configuration of the linked model it is\nregenerated in, or \"\" for the one its file was saved in."
 					},
+					"Duplicate": {
+						"decl": "func (v LinkGroup) Duplicate(offset Vec) (g Group)",
+						"text": "Duplicate is Assembly \u003e Duplicate Part: it adds a link group of the\nsame file as this one, with the same settings, the configuration and\nparameter values it passes the model, the scale, whether a STEP file\nis read as a solid, whether the part moves in a mechanism, the colour,\nthe density and the appearances, turned as this part is and moved by\noffset, in mm, from where this part is. The mates and constraints\nthat name this part are not copied; the new part has none.\n\nThe new group stands right after this one in the list of groups, so\nthat a mechanism the part moves in (LinkGroup.Mechanism) takes the\ncopy in, and is made the active group. The window moves the copy along\nthe screen's right by one part width; a script gives the offset, and\nLinkGroup.Extent measures the width. Both give the same file."
+					},
+					"Extent": {
+						"decl": "func (v LinkGroup) Extent(dir Vec) (width float64)",
+						"text": "Extent is how far the part reaches along dir, a direction, in mm: its\nwidth seen square to it, as it stands now. Duplicate by the extent\nalong a direction puts the copy beside the part along it."
+					},
 					"File": {
 						"decl": "func (v LinkGroup) File() (path string)",
 						"text": "File is the file the link links, as the group names it: relative to\nthe drawing's file once that is saved, else absolute."
+					},
+					"Fix": {
+						"decl": "func (v LinkGroup) Fix() (cs []Constraint)",
+						"text": "Fix holds the part where it is now, as Assembly \u003e Fix Part Where It\nIs does: a lock on the part's origin and a same orientation of its\nnormal with the reference plane it lies along, constraints of the\nlink group, which it returns. It is one step of undo. A model, a\nSTEP file and a mesh each have an origin to hold. A part turned by\nother than quarter turns about the axes is refused, as is one\nalready held."
+					},
+					"Fixed": {
+						"decl": "func (v LinkGroup) Fixed() (fixed bool)",
+						"text": "Fixed reports whether the part is held where it is: its origin\nlocked and its normal held in orientation, by Fix or by hand."
+					},
+					"Free": {
+						"decl": "func (v LinkGroup) Free()",
+						"text": "Free takes away what holds the part where it is, as Assembly \u003e Free\nPart does: every lock on its origin and same orientation of its\nnormal, whether Fix added them or they were added by hand. A part\nnothing holds is refused."
 					},
 					"Freedom": {
 						"decl": "func (v LinkGroup) Freedom() (out PartFreedom)",
@@ -6825,9 +6923,13 @@
 						"decl": "func (v LinkGroup) Info() (lines []string)",
 						"text": "Info describes the file a link group links, a line each, as the\ngroup's screen shows it: for a STEP file its schema and unit, how\nmany shapes, faces and triangles it gave, and the chord tolerance it\nwas tessellated to. A sketch or STL file gives none."
 					},
+					"Isolate": {
+						"decl": "func (v LinkGroup) Isolate()",
+						"text": "Isolate shows this part and hides every other linked part from the\nview, as SetShown does; ShowAllParts shows them again. It fails in a\nmodel that links no other part."
+					},
 					"Mechanism": {
 						"decl": "func (v LinkGroup) Mechanism() (groups []Group)",
-						"text": "Mechanism is the mechanism the link group's part moves in: the link\ngroups flagged to move (SetMoves) standing in a row with it in the\nlist of groups, in their order. A part that doesn't move is a\nmechanism of its own group alone."
+						"text": "Mechanism is the mechanism the link group's part moves in: the link\ngroups flagged to move (SetMoves) standing in a row with it in the\nlist of groups, in their order. A group between them doesn't end the\nrow and is not a part: a sketch or an unflagged link that refers to\nnone of them is solved before the parts, one that refers to a part,\na sketch on a face and a group that makes a solid after them, and a\nconstraint between parts made in a sketch between is solved with the\nparts. A sketch that both reads a part and holds one, or a group that\nrefers to one after it, ends the row. A part that doesn't move is a\nmechanism of its own group alone."
 					},
 					"ModelConfigurations": {
 						"decl": "func (v LinkGroup) ModelConfigurations() (names []string)",
@@ -6853,13 +6955,33 @@
 						"decl": "func (v LinkGroup) Orientation() (u, w Vec)",
 						"text": "Orientation is where the part's own x and y directions point now, as\nunit vectors."
 					},
+					"OutOfDate": {
+						"decl": "func (v LinkGroup) OutOfDate() (files []string)",
+						"text": "OutOfDate is the files, as absolute paths, that the linked model's\nsaved solid was made from and that changed since it was saved; nil\nwhen the solid the link read is as its parts are now, or the link\nregenerates the model."
+					},
 					"Param": {
 						"decl": "func (v LinkGroup) Param(name string) (expr string)",
 						"text": "Param is the expression the link passes to the linked model's\nparameter name, or \"\" when the model's own stands."
 					},
+					"Path": {
+						"decl": "func (v LinkGroup) Path() (path string)",
+						"text": "Path is the file the link reads, as an absolute path: File taken\nrelative to the drawing's file, the file Assembly \u003e Open Part opens\nin a window of its own."
+					},
+					"PlaceAtOrigin": {
+						"decl": "func (v LinkGroup) PlaceAtOrigin()",
+						"text": "PlaceAtOrigin puts the part where its file drew it, in the\nassembly's coordinates: no move and no turn, as Assembly \u003e Link at\nOrigin brings a part in."
+					},
 					"Problem": {
 						"decl": "func (v LinkGroup) Problem() (msg string)",
 						"text": "Problem says what of the file a link group links could not be\nread, such as the faces of a STEP file on a kind of surface the\nreader does not support, or that the file holds no solid it can\nread; for a STEP file also a solid whose mesh came in open or\ncrossing itself, and a part whose volume, area or centre differs\nfrom what the file declares; \"\" when all is well."
+					},
+					"Regenerates": {
+						"decl": "func (v LinkGroup) Regenerates() (on bool)",
+						"text": "Regenerates reports whether the link regenerates the model it links\n(SetRegenerate), or passes it values, which regenerates it too."
+					},
+					"Reload": {
+						"decl": "func (v LinkGroup) Reload()",
+						"text": "Reload reads the linked file again, changed on disk or not, as\nReloadChanged does for the changed ones; it is no step of undo."
 					},
 					"Rotate": {
 						"decl": "func (v LinkGroup) Rotate(axis Vec, degrees float64)",
@@ -6885,6 +7007,10 @@
 						"decl": "func (v LinkGroup) SetMoves(on bool)",
 						"text": "SetMoves makes a link group's part move in a mechanism (on), or be\nheld where its group puts it. The flagged link groups standing in a\nrow in the list of groups are one mechanism, solved as one system: a\nmate in any of them moves the others, and a loop of parts, as a\nfour-bar linkage, can be closed. An unflagged link, and every group\nbefore the mechanism, is the ground, held where it is."
 					},
+					"SetOffset": {
+						"decl": "func (v LinkGroup) SetOffset(t Vec)",
+						"text": "SetOffset puts the part offset by t, in mm, from where its file drew\nit, keeping its turn, and regenerates it: a placement, where Move is\na move from where the part is. SetOffset(V(0, 0, 0)) with\nSetOrientation(V(1, 0, 0), V(0, 1, 0)) is PlaceAtOrigin. A part held\nby Fix stays held, at its new place."
+					},
 					"SetOrientation": {
 						"decl": "func (v LinkGroup) SetOrientation(u, w Vec)",
 						"text": "SetOrientation turns the part so that its own x and y directions\npoint along u and w, which must not be parallel (w is made square to\nu): it places the part so, and the solve then moves it as its\nconstraints require. To turn a part of a mechanism as its mates let\nit, as dragging its normal in the window does, use Entity.Turn or\nEntity.SetOrientation on one of its circles."
@@ -6892,6 +7018,18 @@
 					"SetParam": {
 						"decl": "func (v LinkGroup) SetParam(name, expr string)",
 						"text": "SetParam passes the value of expr, a number or an expression in\nthis drawing's parameters, to the linked model's parameter name, and\nregenerates the model with it; when one of the drawing's parameters\nchanges, the model is regenerated again. With \"\" the model's own\nexpression stands again. The model must have a parameter of that\nname."
+					},
+					"SetRegenerate": {
+						"decl": "func (v LinkGroup) SetRegenerate(on bool)",
+						"text": "SetRegenerate has the link regenerate the model it links, with the\nmodel's own links read as their files are now, rather than read the\nsolid the model was saved with: a model whose parts changed since it\nwas saved is then as they are. With false the saved solid is read\nagain. The file must be a model."
+					},
+					"SetShown": {
+						"decl": "func (v LinkGroup) SetShown(on bool)",
+						"text": "SetShown hides the part from the view, its solid and its entities, or\nshows it again. The solid keeps it: exports, the mass, the bill of\nmaterials and the interference check count it. It changes the view\nonly, as View.SetSection does: no step of undo, nothing saved. A\ngroup's own Visible (Group.SetVisible) shows or hides its points and\nlines, not its solid."
+					},
+					"Shown": {
+						"decl": "func (v LinkGroup) Shown() (shown bool)",
+						"text": "Shown reports whether the part is in the view, not hidden by SetShown\nor Isolate."
 					}
 				}
 			},
@@ -7155,6 +7293,57 @@
 						"text": "Users describes what names the parameter: other\nparameters, constraints and group values."
 					}
 				}
+			},
+			"Part": {
+				"text": "Part is a linked part of the model, as Assembly.Parts lists it and\nAssembly \u003e Parts shows it.",
+				"kind": "struct",
+				"fields": [
+					{
+						"name": "Group",
+						"type": "Group",
+						"text": "Group is the part's link group."
+					},
+					{
+						"name": "Label",
+						"type": "string",
+						"text": "Label names the part as a datum's name does: the group's name, or\nits handle and name where another group has the same name."
+					},
+					{
+						"name": "File",
+						"type": "string",
+						"text": "File is the linked file, relative to the model's file, or\nabsolute while the model is unsaved."
+					},
+					{
+						"name": "State",
+						"type": "string",
+						"text": "State is how the part is held: \"fixed\" where it is (LinkGroup.Fix),\n\"moves\" in a mechanism (LinkGroup.SetMoves), \"mated\" by\nconstraints of its own group, or \"free\"."
+					},
+					{
+						"name": "DOF",
+						"type": "int",
+						"text": "DOF is the degrees of freedom its group was left with when last\nsolved, a mechanism's for a part that moves in one; -1 when it did\nnot solve. LinkGroup.Freedom says how a moving part moves."
+					},
+					{
+						"name": "Shown",
+						"type": "bool",
+						"text": "Shown is that the part is in the view (LinkGroup.Shown), Suppressed that\nit is left out of the model, Changed that its file changed on\ndisk since the link read it (LinkGroup.ChangedOnDisk)."
+					},
+					{
+						"name": "Suppressed",
+						"type": "bool",
+						"text": "Shown is that the part is in the view (LinkGroup.Shown), Suppressed that\nit is left out of the model, Changed that its file changed on\ndisk since the link read it (LinkGroup.ChangedOnDisk)."
+					},
+					{
+						"name": "Changed",
+						"type": "bool",
+						"text": "Shown is that the part is in the view (LinkGroup.Shown), Suppressed that\nit is left out of the model, Changed that its file changed on\ndisk since the link read it (LinkGroup.ChangedOnDisk)."
+					},
+					{
+						"name": "OutOfDate",
+						"type": "bool",
+						"text": "OutOfDate is that the part is a model whose saved solid is older\nthan parts it links (LinkGroup.OutOfDate)."
+					}
+				]
 			},
 			"PartFreedom": {
 				"text": "PartFreedom is how a part of a mechanism can move, as\nLinkGroup.Freedom counts it from its mates.",
@@ -8227,9 +8416,17 @@
 				"text": "ViewMenu holds the calls of the View menu that change what the\ndrawing shows: the section, the units of dimensions and the\nappearance of faces. A script reaches it as doc.View.",
 				"kind": "struct",
 				"methods": {
+					"ClearExplode": {
+						"decl": "func (m ViewMenu) ClearExplode()",
+						"text": "ClearExplode turns the exploded view off."
+					},
 					"ClearSection": {
 						"decl": "func (m ViewMenu) ClearSection()",
 						"text": "ClearSection turns the section view off."
+					},
+					"Explode": {
+						"decl": "func (m ViewMenu) Explode() (e Explode)",
+						"text": "Explode is the exploded view's state and where it draws the parts."
 					},
 					"FaceAppearance": {
 						"decl": "func (m ViewMenu) FaceAppearance(face SolidFace) (name string)",
@@ -8242,6 +8439,10 @@
 					"Section": {
 						"decl": "func (m ViewMenu) Section() (s Section)",
 						"text": "Section is the section view's state and its cut of the active\ngroup's solid."
+					},
+					"SetExplode": {
+						"decl": "func (m ViewMenu) SetExplode(factor string)",
+						"text": "SetExplode turns the exploded view on, or changes how far it moves\nthe parts: each part of the active group's assembly is drawn moved\naway from the first part by factor (a number or an expression of the\nparameters, 0 to 20, \"\" for 1) times the distance between their\ncentres; a part centred on the first goes up the Z axis. It is a way\nof looking, as View \u003e Explode Parts is: not saved and not undone,\nand nothing measured or exported moves. Render draws it too."
 					},
 					"SetFaceAppearance": {
 						"decl": "func (m ViewMenu) SetFaceAppearance(face SolidFace, name string)",
@@ -8505,8 +8706,14 @@
 				"kind": "struct"
 			},
 			"BOMItem": {
-				"text": "BOMItem is a line of the bill of materials: the parts from one file.",
-				"kind": "struct"
+				"text": "BOMItem is a line of the bill of materials: the parts from one file at one size, configuration and set of passed values.",
+				"kind": "struct",
+				"methods": {
+					"Variant": {
+						"decl": "func (it BOMItem) Variant() string",
+						"text": "Variant says what sets the line apart from the other lines of the same file: \"scale 2, configuration long, L = 80\", or \"\" for a file linked as it is."
+					}
+				}
 			},
 			"BrokenReference": {
 				"text": "BrokenReference is a request, constraint or group that a regeneration deleted, because something it referred to was gone.",
@@ -8517,6 +8724,10 @@
 						"text": "String says what was deleted and why: \"deleted c012-pt-pt-distance of g004-sketch-in-plane, which used r005-line-segment of g002-sketch-in-plane\"."
 					}
 				}
+			},
+			"ChangedLink": {
+				"text": "ChangedLink is a link group whose files changed on disk since it read them, with those files.",
+				"kind": "struct"
 			},
 			"Clearance": {
 				"text": "Clearance is the gap between two parts: the groups that made them, the least distance between them, 0 where they touch or overlap, and the nearest points of each.",
@@ -8680,6 +8891,14 @@
 				"text": "EntityBezierResolver is the lookup interface that GenerateEntityBeziers needs to evaluate entity points, normals, and radii at solve time.",
 				"kind": "interface"
 			},
+			"Explode": {
+				"text": "Explode is the exploded view of an assembly (an extension): each part of the active group's solid (AssemblyParts) is drawn moved away from the first part, the ground, by Factor times the distance between their centres, so that parts hidden inside others come out.",
+				"kind": "struct"
+			},
+			"ExplodedPart": {
+				"text": "ExplodedPart is a part of the exploded view: the assembly part and how far it is drawn moved.",
+				"kind": "struct"
+			},
 			"ExportSettings": {
 				"text": "ExportSettings are the user's export settings.",
 				"kind": "struct",
@@ -8742,6 +8961,10 @@
 					"Clear": {
 						"decl": "func (g *Group) Clear()",
 						"text": "Clear drops everything regeneration makes, and the remap table."
+					},
+					"Colorable": {
+						"decl": "func (g *Group) Colorable() bool",
+						"text": "Colorable reports whether a colour can be set on the group: one of its own (HasColor) or one over its part's (HasPartColor)."
 					},
 					"CopyEntity": {
 						"decl": "func (g *Group) CopyEntity(sk *Sketch, el *[]core.Entity, ep *core.Entity, timesApplied, remap int, dx, dy, dz, qw, qvx, qvy, qvz, dist core.HParam, as CopyAs)",
@@ -8835,6 +9058,10 @@
 						"decl": "func (g *Group) HasExtent() bool",
 						"text": "HasExtent reports whether the group's extent can be held: an extrusion of a sketch in a workplane, a revolve or a helix."
 					},
+					"HasPartColor": {
+						"decl": "func (g *Group) HasPartColor() bool",
+						"text": "HasPartColor reports whether the group can draw its part in one colour over the part's own colours: a link can (Group.PartColored)."
+					},
 					"HasSolidSuppress": {
 						"decl": "func (g *Group) HasSolidSuppress() bool",
 						"text": "HasSolidSuppress reports whether leaving the group's solid out of the model is something it does."
@@ -8882,7 +9109,7 @@
 					},
 					"LinkOverridesKey": {
 						"decl": "func (g *Group) LinkOverridesKey() string",
-						"text": "LinkOverridesKey names what the group passes into the model it links, \"\" for nothing: the same key for the same configuration and values."
+						"text": "LinkOverridesKey names what the group passes into the model it links, \"regenerate\" for nothing but a regeneration (LinkRegenerate), \"\" for nothing: the same key for the same configuration and values."
 					},
 					"LinkParam": {
 						"decl": "func (g *Group) LinkParam(name string) *LinkParam",
@@ -9098,6 +9325,20 @@
 				"text": "LinkParam is a value a link group passes to a parameter of the model it links.",
 				"kind": "struct"
 			},
+			"LinkSource": {
+				"text": "LinkSource is a file what a link read was made from, as it was then.",
+				"kind": "struct"
+			},
+			"LinkStamp": {
+				"text": "LinkStamp is a file a link read, as it was then: its absolute path, size and modification time; Size is -1 for a file that could not be read, so that it counts as changed once it can.",
+				"kind": "struct",
+				"methods": {
+					"Changed": {
+						"decl": "func (s LinkStamp) Changed() bool",
+						"text": "Changed reports whether the file is no longer as the link read it: written since, removed, or there now when it was not."
+					}
+				}
+			},
 			"LinkedThread": {
 				"text": "LinkedThread is a screw thread of a model as a file linking it sees it: the circle it is on and the point that holds its first ridge (none for a cosmetic thread), by the model's handles, and its options.",
 				"kind": "struct"
@@ -9225,6 +9466,10 @@
 				"text": "Parameter is a named value that expressions can use.",
 				"kind": "struct"
 			},
+			"Part": {
+				"text": "Part is a linked part of the model, as Sketch.Parts lists it.",
+				"kind": "struct"
+			},
 			"PartFreedom": {
 				"text": "PartFreedom is how a part of a mechanism can move: how many ways it turns and slides, and what stays put while it does.",
 				"kind": "struct",
@@ -9246,6 +9491,21 @@
 			"PartMass": {
 				"text": "PartMass is the mass properties of one part.",
 				"kind": "struct"
+			},
+			"PartState": {
+				"text": "PartState is how a linked part is held in its assembly.",
+				"kind": "int",
+				"methods": {
+					"String": {
+						"decl": "func (s PartState) String() string"
+					}
+				},
+				"values": [
+					"PartFree",
+					"PartFixed",
+					"PartMated",
+					"PartMoves"
+				]
 			},
 			"RegenerationWatcher": {
 				"text": "RegenerationWatcher is Hooks whose owner is told how far a regeneration is, as a program that waits for a long one is told (package agent): Regenerating is called on the goroutine regenerating as each group of a pass over the groups begins, with the group, how many groups of the pass come before it and how many there are.",
@@ -9507,10 +9767,10 @@
 					},
 					"BillOfMaterials": {
 						"decl": "func (sk *Sketch) BillOfMaterials(saveFile string) []BOMItem",
-						"text": "BillOfMaterials is the model's parts, by file, in the order of the first group that places each, with the files named relative to saveFile, the file the model is saved in or \"\" for none (RelativePath)."
+						"text": "BillOfMaterials is the model's parts, by file and variant, in the order of the first group that places each, with the files named relative to saveFile, the file the model is saved in or \"\" for none (RelativePath)."
 					},
 					"BillOfMaterialsAsRead": {
-						"decl": "func (sk *Sketch) BillOfMaterialsAsRead() []BOMItem",
+						"decl": "func (sk *Sketch) BillOfMaterialsAsRead(massOf func(*Group) float64) []BOMItem",
 						"text": "BillOfMaterialsAsRead is BillOfMaterials for a sketch read from a file and not regenerated, as a linked model's is when the bill of the model linking it counts what it places: which groups are left out is worked out first."
 					},
 					"BumpOrderAfterActive": {
@@ -9572,6 +9832,14 @@
 						"decl": "func (sk *Sketch) ClearExisting()",
 						"text": "ClearExisting drops the whole sketch and the undo history, leaving it without even the references; the caller must fix that."
 					},
+					"ClearExplode": {
+						"decl": "func (sk *Sketch) ClearExplode()",
+						"text": "ClearExplode turns the exploded view off."
+					},
+					"ClearGroupColor": {
+						"decl": "func (sk *Sketch) ClearGroupColor(hg core.HGroup) error",
+						"text": "ClearGroupColor gives a link its part's own colours back, forgetting the colour SetGroupColor gave it."
+					},
 					"ClearNewLabel": {
 						"decl": "func (sk *Sketch) ClearNewLabel(c *core.Constraint)",
 						"text": "ClearNewLabel moves the label of c, a dimension about to be added to its group, until its box is clear of the labels the group has and of the points the view shows: a distance's along the dimension's normal, an angle's along its bisector, a diameter's up the screen."
@@ -9626,6 +9894,10 @@
 					"CopySelection": {
 						"decl": "func (sk *Sketch) CopySelection(selection []Selection)",
 						"text": "CopySelection copies the selected entities that requests generate (not workplanes), the selected comments, and the constraints among the copied entities."
+					},
+					"CountLinkGroups": {
+						"decl": "func (sk *Sketch) CountLinkGroups() int",
+						"text": "CountLinkGroups is the number of link groups, the parts Parts lists, without the stat of their files."
 					},
 					"CreateAllDefaultStyles": {
 						"decl": "func (sk *Sketch) CreateAllDefaultStyles()",
@@ -9711,6 +9983,10 @@
 						"decl": "func (sk *Sketch) DuplicateConstraint(hc core.HConstraint) (core.HConstraint, error)",
 						"text": "DuplicateConstraint adds a second constraint equal to hc, in its group and workplane, with a new handle."
 					},
+					"DuplicateLink": {
+						"decl": "func (sk *Sketch) DuplicateLink(hg core.HGroup, offset geom.Vector) (core.HGroup, error)",
+						"text": "DuplicateLink adds a second link group of the file link group hg links: the same link settings (the configuration and values it passes into the model, the scale, whether a STEP file is read as a solid, whether the part moves in a mechanism, the colour, the density and the appearances), placed where hg's part is, turned as it is, moved by offset, in mm."
+					},
 					"EditConstraintValue": {
 						"decl": "func (sk *Sketch) EditConstraintValue(hc core.HConstraint, v float64) error",
 						"text": "EditConstraintValue gives constraint hc the value v, as SetConstraintValue does, as the user's edit of it: the next solve of its group follows the change in steps where it is large (continuation.go)."
@@ -9754,6 +10030,30 @@
 						"decl": "func (sk *Sketch) EvaluateParameters() bool",
 						"text": "EvaluateParameters evaluates the parameter table, then every stored expression, and writes the numbers into the values they drive."
 					},
+					"ExplodeFactor": {
+						"decl": "func (sk *Sketch) ExplodeFactor() float64",
+						"text": "ExplodeFactor is the exploded view's factor now, 0 when it is off."
+					},
+					"ExplodedDisplay": {
+						"decl": "func (sk *Sketch) ExplodedDisplay(g *Group) (m *srf.SMesh, o *srf.SOutlineList, parts []ExplodedPart, ok bool)",
+						"text": "ExplodedDisplay is group g's display mesh and outlines with the parts of its assembly moved apart as the exploded view has them, and the parts and their moves."
+					},
+					"ExplodedMoveOf": {
+						"decl": "func (sk *Sketch) ExplodedMoveOf(g *Group, hg core.HGroup) (move geom.Vector, ok bool)",
+						"text": "ExplodedMoveOf is how far the exploded view of group g's assembly draws the lines and points of group hg: by the move of the part hg goes with, a part's own groups and the sketches its solid is made from."
+					},
+					"ExplodedParts": {
+						"decl": "func (sk *Sketch) ExplodedParts(upTo core.HGroup) []ExplodedPart",
+						"text": "ExplodedParts are the parts of the solid up to group upTo that the exploded view moves, in the group order, their moves not yet known: those of the assembly (AssemblyParts), and the parts of triangles, a linked mesh or a link forced to a mesh, which AssemblyParts leaves out as having no shell to measure, and a link unioned with the assembly after its first part is assembled, solid or mesh, which AssemblyParts counts as no part of its own."
+					},
+					"ExplodedThreadMove": {
+						"decl": "func (sk *Sketch) ExplodedThreadMove(g *Group, b ThreadBand) geom.Vector",
+						"text": "ExplodedThreadMove is how far the exploded view draws the cosmetic thread b of group g's solid: by the part of the group its circle is in, or else by the smallest part whose box holds the thread's start."
+					},
+					"ExportGroupAsGlbTo": {
+						"decl": "func (sk *Sketch) ExportGroupAsGlbTo(w io.Writer, g *Group) error",
+						"text": "ExportGroupAsGlbTo writes group g's solid as binary glTF: a node a part, and one for the model's solid before them, where g's solid is an assembly of parts; else its display mesh as one node (ExportMeshAsGlbTo)."
+					},
 					"ExportMeshTo": {
 						"decl": "func (sk *Sketch) ExportMeshTo(filename string, es ExportSettings) error",
 						"text": "ExportMeshTo writes the active group's mesh, regenerated at the export chord tolerance, to filename; the extension picks the format, STL or 3MF."
@@ -9782,6 +10082,10 @@
 						"decl": "func (sk *Sketch) FixConstraintsForRequestBeingDeleted(hr core.HRequest)",
 						"text": "FixConstraintsForRequestBeingDeleted keeps the points made coincident through a point of request hr, which is being deleted, coincident."
 					},
+					"FixLink": {
+						"decl": "func (sk *Sketch) FixLink(hg core.HGroup) ([]core.HConstraint, error)",
+						"text": "FixLink holds the part of link group hg where it now is: it locks the part's origin where it is, and gives the part's normal the same orientation as the reference plane it lies along, both constraints of hg."
+					},
 					"Follow": {
 						"decl": "func (sk *Sketch) Follow(old *Sketch)",
 						"text": "Follow makes sk the successor of old, which it replaces as the drawing open: its revision is old's, as of another drawing."
@@ -9797,6 +10101,10 @@
 					"ForceReferences": {
 						"decl": "func (sk *Sketch) ForceReferences()",
 						"text": "ForceReferences forces the values of the params that define the three reference coordinate systems."
+					},
+					"FreeLink": {
+						"decl": "func (sk *Sketch) FreeLink(hg core.HGroup) (int, error)",
+						"text": "FreeLink takes away what holds the part of link group hg where it is: every lock on its origin and same orientation of its normal, those FixLink added and those added by hand, and returns how many it removed."
 					},
 					"FreezeDefaultStyles": {
 						"decl": "func (sk *Sketch) FreezeDefaultStyles(settings core.Settings)",
@@ -9845,6 +10153,14 @@
 						"decl": "func (sk *Sketch) GroupsInOrder(before, after core.HGroup) bool",
 						"text": "groupsInOrder reports whether before comes before after."
 					},
+					"HiddenParts": {
+						"decl": "func (sk *Sketch) HiddenParts() []core.HGroup",
+						"text": "HiddenParts are the link groups whose parts stand apart (see above) and are hidden, in the group order."
+					},
+					"HidePart": {
+						"decl": "func (sk *Sketch) HidePart(hg core.HGroup, hide bool) error",
+						"text": "HidePart leaves link group hg's part out of the view, its solid and its entities, or with hide false shows it again."
+					},
 					"ImpliedConstraints": {
 						"decl": "func (sk *Sketch) ImpliedConstraints(hg core.HGroup) []core.HConstraint",
 						"text": "ImpliedConstraints are the constraints of group hg whose redundancy its last solve found implied by the mates of its mechanism (Group.Solved.Implied), each once in handle order; none when it found none."
@@ -9852,6 +10168,14 @@
 					"Interferences": {
 						"decl": "func (sk *Sketch) Interferences(upTo core.HGroup) (found []Interference, meshOnly []core.HGroup)",
 						"text": "Interferences checks the parts of the model up to group upTo against each other."
+					},
+					"IsolatePart": {
+						"decl": "func (sk *Sketch) IsolatePart(hg core.HGroup) error",
+						"text": "IsolatePart shows link group hg's part and hides every other linked part, as HidePart does."
+					},
+					"IsolatedPart": {
+						"decl": "func (sk *Sketch) IsolatedPart() (core.HGroup, bool)",
+						"text": "IsolatedPart is the one linked part shown when every other is hidden and there are others; false when no part is isolated so."
 					},
 					"LeftAsBefore": {
 						"decl": "func (sk *Sketch) LeftAsBefore(hg core.HGroup) bool",
@@ -9889,13 +10213,41 @@
 						"decl": "func (sk *Sketch) Length(hs []core.HEntity) (float64, error)",
 						"text": "Length is the total length of the curves of entities hs: line segments, arcs, circles, cubics and text."
 					},
+					"LinkExtent": {
+						"decl": "func (sk *Sketch) LinkExtent(hg core.HGroup, dir geom.Vector) (float64, error)",
+						"text": "LinkExtent is how far the link group hg's part reaches along dir, a direction, not necessarily a unit vector: the width of the part seen square to it, in mm, from its mesh or, for a part read as a solid, its faces' triangles, where it stands now."
+					},
+					"LinkFixConstraints": {
+						"decl": "func (sk *Sketch) LinkFixConstraints(hg core.HGroup) []core.HConstraint",
+						"text": "LinkFixConstraints are the constraints of link group hg that hold its part where it is: a lock on its origin and a same orientation of its normal, whether FixLink added them or the user did."
+					},
+					"LinkFixed": {
+						"decl": "func (sk *Sketch) LinkFixed(hg core.HGroup) bool",
+						"text": "LinkFixed reports whether the part of link group hg is held where it is: its origin locked and its normal held in orientation."
+					},
 					"LinkLabel": {
 						"decl": "func (sk *Sketch) LinkLabel(g *Group) string",
 						"text": "LinkLabel names a link group in a datum's name: by its name, or when another group has the same name, as a part linked twice from the window has, by its handle and name, \"g004-tile\"."
 					},
+					"LinkOffset": {
+						"decl": "func (sk *Sketch) LinkOffset(hg core.HGroup) (geom.Vector, error)",
+						"text": "LinkOffset is how far link group hg moves its part from where its file drew it, in mm."
+					},
+					"LinkOrigin": {
+						"decl": "func (sk *Sketch) LinkOrigin(hg core.HGroup) (origin, normal core.HEntity, err error)",
+						"text": "LinkOrigin is the part's origin and the normal of its XY plane, as link group hg copies them from the file it links: a model's reference XY plane, or the origin and first normal a STEP file or a mesh comes in with."
+					},
 					"LinkThreads": {
 						"decl": "func (sk *Sketch) LinkThreads() []LinkedThread",
 						"text": "LinkThreads are the model's screw threads, for a file that links it: those whose groups are still a thread's."
+					},
+					"LinksChangedOnDisk": {
+						"decl": "func (sk *Sketch) LinksChangedOnDisk() []ChangedLink",
+						"text": "LinksChangedOnDisk lists, in the group order, the link groups whose files changed on disk since the links were last read; nil when none did."
+					},
+					"LinksOutOfDate": {
+						"decl": "func (sk *Sketch) LinksOutOfDate() []ChangedLink",
+						"text": "LinksOutOfDate lists, in the group order, the link groups that read a model whose saved solid is older than the files it was made from: a part the model links was saved again since the model was."
 					},
 					"LoadFactoryDefaults": {
 						"decl": "func (sk *Sketch) LoadFactoryDefaults()",
@@ -9939,7 +10291,7 @@
 					},
 					"Mechanism": {
 						"decl": "func (sk *Sketch) Mechanism(hg core.HGroup) []core.HGroup",
-						"text": "Mechanism is the mechanism group hg is a part of, its groups in the group order: the longest run of consecutive groups that move in a mechanism (movesInMechanism) containing hg."
+						"text": "Mechanism is the mechanism group hg is a part of, its parts in the group order: the groups that move in a mechanism (movesInMechanism) in the span of the group order mechanismLayout finds about hg."
 					},
 					"MendLeftOut": {
 						"decl": "func (sk *Sketch) MendLeftOut(missing, with core.HEntity) error",
@@ -10124,6 +10476,22 @@
 						"decl": "func (sk *Sketch) PartFreedoms(hg core.HGroup) ([]PartFreedom, error)",
 						"text": "PartFreedoms is how each part of the mechanism group hg is a part of can move (PartFreedom), in the group order, counted from its mates at the values of the last regeneration; a link group that doesn't move in a mechanism is a mechanism of one, its own mates the ones that count."
 					},
+					"PartHidden": {
+						"decl": "func (sk *Sketch) PartHidden(hg core.HGroup) bool",
+						"text": "PartHidden reports whether link group hg's part is left out of the view (HidePart)."
+					},
+					"PartMesh": {
+						"decl": "func (sk *Sketch) PartMesh(g *Group, mesh *srf.SMesh, hg core.HGroup) *srf.SMesh",
+						"text": "PartMesh is the triangles of mesh, group g's display as the window draws it (ShownDisplay or ExplodedDisplay), that part hg made, linked mesh or not; nil when there are none."
+					},
+					"PartStateOf": {
+						"decl": "func (sk *Sketch) PartStateOf(hg core.HGroup) (PartState, error)",
+						"text": "PartStateOf is how link group hg's part is held; ErrNotPart for a group that is no link."
+					},
+					"Parts": {
+						"decl": "func (sk *Sketch) Parts(saveFile string) []Part",
+						"text": "Parts lists the link groups of the model in the group order, each with how it is held and whether it is shown and changed on disk; saveFile is the model's file, which Part.File is named relative to."
+					},
 					"PasteClipboard": {
 						"decl": "func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Selection",
 						"text": "PasteClipboard pastes the clipboard into the active group and workplane: scaled (mirrored if negative) in the workplane, rotated by theta about its normal, and moved by trans."
@@ -10131,6 +10499,10 @@
 					"PerpendicularConstraint": {
 						"decl": "func (sk *Sketch) PerpendicularConstraint(base core.Constraint, a, b core.HEntity) (core.Constraint, error)",
 						"text": "PerpendicularConstraint makes the constraint that makes a and b perpendicular, as a copy of base: two line segments or normals in any mix, or two faces."
+					},
+					"PlaceLinkAtOrigin": {
+						"decl": "func (sk *Sketch) PlaceLinkAtOrigin(hg core.HGroup) error",
+						"text": "PlaceLinkAtOrigin moves and turns the part of link group hg back to where its file drew it, and regenerates from hg."
 					},
 					"PlacePointTo": {
 						"decl": "func (sk *Sketch) PlacePointTo(he core.HEntity, p geom.Vector)",
@@ -10191,6 +10563,14 @@
 					"RegionArea": {
 						"decl": "func (sk *Sketch) RegionArea(hg core.HGroup) (float64, error)",
 						"text": "RegionArea is the area of the closed region group hg's sketch draws, holes taken out."
+					},
+					"ReloadLinks": {
+						"decl": "func (sk *Sketch) ReloadLinks(hgs []core.HGroup) error",
+						"text": "ReloadLinks reads the files of the link groups hgs again and marks the groups from the first of them to be regenerated."
+					},
+					"ReloadLinksChangedOnDisk": {
+						"decl": "func (sk *Sketch) ReloadLinksChangedOnDisk() ([]core.HGroup, error)",
+						"text": "ReloadLinksChangedOnDisk reads again the links whose files changed on disk (LinksChangedOnDisk) and returns their groups, nil when none had."
 					},
 					"RemakeMovedDisplays": {
 						"decl": "func (sk *Sketch) RemakeMovedDisplays()",
@@ -10262,6 +10642,10 @@
 						"decl": "func (sk *Sketch) SectionPlaneName() string",
 						"text": "SectionPlaneName names the section's plane for the user: a workplane by its request or group, a face by its group."
 					},
+					"SeedLinkAtOrigin": {
+						"decl": "func (sk *Sketch) SeedLinkAtOrigin(hg core.HGroup)",
+						"text": "SeedLinkAtOrigin gives the new link group hg the placement of its file: no move and no turn, so that the part lies in the assembly's coordinates where it was drawn."
+					},
 					"SeedParam": {
 						"decl": "func (s *Sketch) SeedParam(h core.HParam, v float64)",
 						"text": "SeedParam sets param h to v, adding it if the group it belongs to has not been generated yet: the next regeneration takes v as where the param's solve starts, as it does a value from the regeneration before."
@@ -10317,6 +10701,10 @@
 					"SetEdgeSecondText": {
 						"decl": "func (sk *Sketch) SetEdgeSecondText(hg core.HGroup, i int, text string) error",
 						"text": "SetEdgeSecondText gives a chamfer's edge i a second distance of its own, as SetEdgeDistanceText gives it a first; \"\" gives it the group's again."
+					},
+					"SetExplode": {
+						"decl": "func (sk *Sketch) SetExplode(factor string) error",
+						"text": "SetExplode turns the exploded view on, or changes its factor (typed; \"\" is 1)."
 					},
 					"SetFaceAppearance": {
 						"decl": "func (sk *Sketch) SetFaceAppearance(id srf.FaceID, name string) error",
@@ -10394,9 +10782,17 @@
 						"decl": "func (sk *Sketch) SetLinkMoves(hg core.HGroup, on bool) error",
 						"text": "SetLinkMoves makes link group hg's part move in a mechanism (on), or be held where its group puts it."
 					},
+					"SetLinkOffset": {
+						"decl": "func (sk *Sketch) SetLinkOffset(hg core.HGroup, offset geom.Vector) error",
+						"text": "SetLinkOffset puts the part of link group hg offset from where its file drew it, keeping its turn, and regenerates from hg."
+					},
 					"SetLinkParam": {
 						"decl": "func (sk *Sketch) SetLinkParam(hg core.HGroup, name, expr string) error",
 						"text": "SetLinkParam has the link group hg pass the value of expr, an expression in this sketch's parameters, to the linked model's parameter name; with expr \"\" the model's own expression stands again."
+					},
+					"SetLinkRegenerate": {
+						"decl": "func (sk *Sketch) SetLinkRegenerate(hg core.HGroup, on bool) error",
+						"text": "SetLinkRegenerate has the link group hg regenerate the model it links, its own links read as they are now, rather than read the solid the model was saved with; off, it reads the saved solid again."
 					},
 					"SetLoftAlongSides": {
 						"decl": "func (sk *Sketch) SetLoftAlongSides(hg core.HGroup, start, end bool) error",
@@ -10502,9 +10898,17 @@
 						"decl": "func (sk *Sketch) SettleConstraint(hc core.HConstraint) (existing core.HConstraint, duplicate bool)",
 						"text": "SettleConstraint finishes a constraint hc that was just added."
 					},
+					"ShowAllParts": {
+						"decl": "func (sk *Sketch) ShowAllParts() bool",
+						"text": "ShowAllParts shows every linked part again, and reports whether one was hidden."
+					},
 					"ShowNakedEdges": {
 						"decl": "func (sk *Sketch) ShowNakedEdges(reportOnlyWhenNotOkay bool) srf.SEdgeList",
 						"text": "ShowNakedEdges finds the active group's naked and self-intersecting edges, and reports them through Message; with reportOnlyWhenNotOkay, only if there are any."
+					},
+					"ShownDisplay": {
+						"decl": "func (sk *Sketch) ShownDisplay(g *Group) (*srf.SMesh, *srf.SOutlineList)",
+						"text": "ShownDisplay is group g's display mesh and outlines as the window draws them: g's own (DisplayMesh, DisplayOutlines) when no part of it is hidden, else a copy with the hidden parts' triangles left out and its outlines found on what is left."
 					},
 					"ShownValue": {
 						"decl": "func (sk *Sketch) ShownValue(c *core.Constraint) float64",
@@ -11045,7 +11449,7 @@
 			},
 			"WriteBOMCSV": {
 				"decl": "func WriteBOMCSV(w io.Writer, items []BOMItem) error",
-				"text": "WriteBOMCSV writes the bill of materials as CSV: a header, then a line for each part with its count, its file, the groups that place it, and one part's mass in g, empty where it is not known."
+				"text": "WriteBOMCSV writes the bill of materials as CSV: a header, then a line for each part with its count, its file, the groups that place it, one part's mass in g, empty where it is not known, and its variant, empty for a file linked as it is."
 			}
 		},
 		"values": {
@@ -11120,6 +11524,22 @@
 				"decl": "var ErrHelixTurnsOverlap",
 				"text": "ErrHelixTurnsOverlap is the problem of a helix whose turns sweep through the same space: a loop whose extent along the axis is more than the helix's advance over a turn meets its own next turn, or another loop's on the same side of the axis."
 			},
+			"ErrLinkFixed": {
+				"decl": "var ErrLinkFixed",
+				"text": "ErrLinkFixed is FixLink's error for a part already held."
+			},
+			"ErrLinkNoOrigin": {
+				"decl": "var ErrLinkNoOrigin",
+				"text": "ErrLinkNoOrigin is the error of a link whose part has no origin of its own to hold: one whose file could not be read, or a board."
+			},
+			"ErrLinkNotFixed": {
+				"decl": "var ErrLinkNotFixed",
+				"text": "ErrLinkNotFixed is FreeLink's error for a part nothing holds."
+			},
+			"ErrLinkTurned": {
+				"decl": "var ErrLinkTurned",
+				"text": "ErrLinkTurned is FixLink's error for a part turned by other than quarter turns about the axes: a same orientation holds a normal to a reference plane's only at such turns."
+			},
 			"ErrLoadFlanksSameWay": {
 				"decl": "var ErrLoadFlanksSameWay",
 				"text": "ErrLoadFlanksSameWay is ThreadFitMove's error for two buttress threads whose load flanks face the same way along their axis, which no move fits: one of them must be made with its load flank turned (ThreadOptions.LoadFlankBack)."
@@ -11156,6 +11576,14 @@
 				"decl": "var ErrNoDrawingSolid",
 				"text": "ErrNoDrawingSolid is returned when the active group has no solid for the drawing's views to look at."
 			},
+			"ErrNoLinkExtent": {
+				"decl": "var ErrNoLinkExtent",
+				"text": "ErrNoLinkExtent is what LinkExtent returns for a link that has made no solid and no mesh yet, such as one whose file is missing."
+			},
+			"ErrNoLinkReader": {
+				"decl": "var ErrNoLinkReader",
+				"text": "ErrNoLinkReader is ReloadLinks's error for a sketch that was not loaded from a file, which has nothing to read its links with."
+			},
 			"ErrNoRequest": {
 				"decl": "var ErrNoRequest",
 				"text": "ErrNoRequest is what an edit returns for a request the sketch does not have."
@@ -11171,6 +11599,10 @@
 			"ErrNormalLocked": {
 				"decl": "var ErrNormalLocked",
 				"text": "ErrNormalLocked is what OrientNormal returns for a normal that nothing turns: one lying in a workplane, or copied from another group."
+			},
+			"ErrNotAModel": {
+				"decl": "var ErrNotAModel",
+				"text": "ErrNotAModel is SetLinkRegenerate's error for a link whose file was not read as a model, which there is nothing to regenerate of."
 			},
 			"ErrNotAnimatable": {
 				"decl": "var ErrNotAnimatable",
@@ -11211,6 +11643,14 @@
 			"ErrNothingLeftOut": {
 				"decl": "var ErrNothingLeftOut",
 				"text": "ErrNothingLeftOut is DiscardLeftOut's error when the load left nothing out."
+			},
+			"ErrPartAlone": {
+				"decl": "var ErrPartAlone",
+				"text": "ErrPartAlone is IsolatePart's error for a model with no other part to hide."
+			},
+			"ErrPartColors": {
+				"decl": "var ErrPartColors",
+				"text": "Errors of the group options, for callers that say them in their own words."
 			},
 			"ErrProfileCrossesAxis": {
 				"decl": "var ErrProfileCrossesAxis",
@@ -11411,6 +11851,10 @@
 			"InvariantPoint": {
 				"decl": "const InvariantPoint"
 			},
+			"MaxExplodeFactor": {
+				"decl": "const MaxExplodeFactor",
+				"text": "MaxExplodeFactor is the largest factor the exploded view takes: further than that the parts leave any view of the assembly."
+			},
 			"MaxUndo": {
 				"decl": "const MaxUndo",
 				"text": "MaxUndo is the depth of the undo and redo stacks."
@@ -11439,9 +11883,25 @@
 			"MeshQualityStandard": {
 				"decl": "const MeshQualityStandard"
 			},
+			"MissingSize": {
+				"decl": "const MissingSize",
+				"text": "MissingSize is LinkStamp.Size for a file that could not be read."
+			},
 			"MotionSecondsPerStep": {
 				"decl": "const MotionSecondsPerStep",
 				"text": "MotionSecondsPerStep is how long a step of a motion study lasts in its animation: ten steps a second, so the lid's 14 steps of examples/ scripts/lid open it in 1.4 s."
+			},
+			"PartFixed": {
+				"decl": "const PartFixed"
+			},
+			"PartFree": {
+				"decl": "const PartFree"
+			},
+			"PartMated": {
+				"decl": "const PartMated"
+			},
+			"PartMoves": {
+				"decl": "const PartMoves"
 			},
 			"RemapBottom": {
 				"decl": "const RemapBottom",

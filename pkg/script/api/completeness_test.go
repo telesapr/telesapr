@@ -104,6 +104,7 @@ var noMenuEntry = map[string]string{
 	"Params.RenameConfiguration":   "Edit > Parameters edits it",
 	"Params.DeleteConfiguration":   "Edit > Parameters edits it",
 	"View.Section":                 "the window shows it",
+	"View.Explode":                 "the window shows it",
 	"View.Units":                   "the window shows it",
 	"View.MmPerUnit":               "the window shows it",
 	"View.SetFaceAppearance":       "the Appearance entry of a face's context menu",
@@ -133,6 +134,9 @@ var noMenuEntry = map[string]string{
 	"Features.SweepEdges":          "Features > Sweep Along Path on edges of the solid",
 	"Features.LoftThrough":         "Features > Loft To Selected Profile with several selected",
 	"Assembly.LinkStep":            "Assembly > Link / Assemble with a STEP file",
+	"Assembly.ChangedParts":        "the group list says how many linked parts changed on disk",
+	"Assembly.ReloadChanged":       "[reload] on the group list, by the linked parts changed on disk",
+	"Assembly.OutOfDateParts":      "the group list says how many linked models are older than their parts",
 }
 
 func TestEveryMenuCallHasAnEntry(t *testing.T) {

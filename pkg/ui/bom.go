@@ -36,7 +36,9 @@ func wrapPath(path string, width int) []string {
 }
 
 // ShowBillOfMaterials lists the parts the model places by linking files,
-// with a link to write them to a CSV file (roadmap 16.7). A file is
+// with a link to write them to a CSV file (roadmap 16.7). A file linked
+// at a scale, a configuration or passed values has a line for each,
+// with what sets it apart under the part's name. A file is
 // named relative to the model's file, as a link group's screen names
 // it; a name or a list of groups too long for a line goes on to the
 // next.
@@ -54,6 +56,11 @@ func (tw *textWindow) ShowBillOfMaterials() {
 			bg = 'd'
 		}
 		tw.Printf(false, "%Bp   %s  %s", bg, fmt.Sprintf("%5d", it.Count), it.Part)
+		if v := it.Variant(); v != "" {
+			for _, line := range wrapWords(v, bomTextCols) {
+				tw.Printf(false, "%Bp          %s", bg, line)
+			}
+		}
 		for _, line := range wrapPath(it.File, bomTextCols) {
 			tw.Printf(false, "%Bp          %Fd%s%E", bg, line)
 		}

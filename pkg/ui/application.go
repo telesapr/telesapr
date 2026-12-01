@@ -58,6 +58,10 @@ type Application struct {
 	// shows in a window of the platform's when it has one; nil, or on a
 	// platform without, it opens the guide's site.
 	GuidePages fs.FS
+	// StartWindow starts a window of the program of its own on a model
+	// file, for Assembly > Open Part (PartWindows.Start); nil where none
+	// can be started, as in the browser, and Open Part is not offered.
+	StartWindow func(path string) error
 	// ScreenshotFile, while set, is where the next redraw is saved.
 	ScreenshotFile string
 	// ExportMode is on while a regeneration follows the export
@@ -126,6 +130,14 @@ type Application struct {
 	// connect.
 	agent         *agentServer
 	autosaveTimer platform.Timer
+	// linkCheckTimer looks every few seconds for linked files changed on
+	// disk; linksChangedShown is what it last found (link_fresh.go).
+	linkCheckTimer    platform.Timer
+	linksChangedShown string
+	// partsOpened is the parts' files, absolute, that Open Part started
+	// a window on: the links to them are read again by themselves when
+	// they change on disk (open_part.go).
+	partsOpened map[string]bool
 
 	// bitmapFont is the text font the canvases share.
 	bitmapFont *res.BitmapFont

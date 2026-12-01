@@ -1,0 +1,57 @@
+# Assembly > Parts (an extension): the four-bar's parts, one row each,
+# with how each is held. The ground is free; [fix] holds it where it
+# is and [free] lets it go again, and undo holds it again. The crank
+# isolated is the only part shown, its [show all] shows the others
+# again; the coupler hidden is marked so, and [show all parts] shows
+# it. Hiding is the view's: undo does not show a part again, and the
+# file saves none hidden. The rocker duplicated is listed after itself,
+# and undo takes the copy away; the copy, mated to nothing, moves 6
+# ways. With the ground isolated, the rocker written over on disk says
+# so, with its [reload]. The home screen has a link to the list.
+# Hovering a part's name lights the part up in the view, and so does
+# hovering the name on its link group's screen.
+copy $testdata/ui/mechanism/fourbar_hinged.tlspr $tmp/fourbar.tlspr
+copy $testdata/ui/mechanism/bar20.tlspr $tmp/bar20.tlspr
+copy $testdata/ui/mechanism/bar50.tlspr $tmp/bar50.tlspr
+copy $testdata/ui/mechanism/bar60.tlspr $tmp/bar60.tlspr
+file $tmp/fourbar.tlspr
+menu File|Open...
+tw
+menu Assembly|Parts
+tw
+move-tw crank
+hover
+click-tw coupler
+move-tw g005-coupler
+hover
+menu Assembly|Parts
+click-tw [fix]
+tw
+click-tw [free]
+menu Edit|Undo
+click-tw parts (4)
+tw
+click-tw [free]
+click-tw #2 [isolate]
+tw
+click-tw [show all]
+click-tw #3 [hide]
+tw
+menu Edit|Undo
+click-tw parts (4)
+tw
+click-tw [show all parts]
+tw
+click-tw #4 [duplicate]
+tw
+menu Edit|Undo
+click-tw parts (4)
+tw
+click-tw [isolate]
+copy $testdata/ui/mechanism/bar60.tlspr $tmp/bar50.tlspr
+check-links
+tw
+click-tw [reload]
+check-links
+tw
+save

@@ -44,6 +44,52 @@ plate file linked three times in three sizes, and a fourth link pointed at anoth
 Which files can be linked, and what each gives, is on the [STEP links](step-links.md) page.
 To turn a linked part a quarter turn, choose Edit > Rotate Imported 90° (9).
 
+### Where a part lands
+
+- Assembly > Link / Assemble... (Shift+I) brings a model (`.tlspr`) in beside what is drawn,
+  moved off the middle of the view, so that it does not cover the model. A STEP file or a mesh
+  comes in where it was drawn.
+- Assembly > Link at Origin... brings the part in where its file drew it: no move and no turn,
+  so its coordinates are the assembly's. Draw each part in the assembly's coordinates, link it
+  at its origin, and it sits where it belongs with no mate. It stays there when the model is
+  regenerated, saved and opened again, until it is moved.
+
+A link group's screen shows where the part is: `placed at (x, y, z)`, its move from where its
+file drew it. `[place]` types a new place as `x, y, z`; `[at origin]` puts the part back where
+its file drew it, with no turn.
+
+### Fixing a part where it is
+
+A linked part is free: dragging it, or a constraint, moves it. Assembly > Fix Part Where It Is
+holds it where it is now. It locks the part's origin (Lock Point Where Dragged) and gives the
+part's XY normal the same orientation as the reference plane it lies along (Same Orientation),
+two constraints of the link group, in one step of undo. The part then has no degrees of freedom.
+Assembly > Free Part takes away every lock on the part's origin and every same orientation of its
+normal, also those added by hand. Both act on the link group of the selected entity, or on the
+active group.
+
+The link group's screen says `held where it is [free]` or `not held [fix where it is]`. A part
+held and then placed with `[place]` is held at its new place.
+
+A part turned by other than quarter turns about the axes can't be fixed so: a same orientation
+with a reference plane holds only such turns. Hold it by Same Orientation with a workplane
+turned as it is.
+
+Example: [`examples/scripts/placeparts`](../../examples/scripts/placeparts/placeparts.go), a
+plate and two posts drawn where they sit, linked at their origins and fixed.
+
+```go
+base, err := doc.Assembly.LinkAt("parts/base.tlspr", "")   // where its file drew it
+post, err := doc.Assembly.Link("parts/post.tlspr", "")     // off the view's middle
+post.AsLink().SetOffset(api.V(80, 0, 0)) // placed 80 mm along x from its file's origin
+post.AsLink().Fix()                     // locked where it is; Free() lets it go
+fmt.Println(base.AsLink().Fixed(), post.AsLink().Offset())
+base.AsLink().PlaceAtOrigin()
+```
+
+A script's `Link` names the file relative to the model's file when the model has one, as a
+saved file does, and in full before.
+
 A link group's screen names the file it links, with `[relink]` beside it. Pick another file
 there, and the link reads it in place of the old one. The part keeps its place, its scale and
 the values passed into it. Use this for a newer revision of a part, or for a STEP file in place
@@ -75,8 +121,189 @@ swapped.AsLink().SetFile("parts/block.tlspr") // relink
 fmt.Println(driven.AsLink().ModelParams(), driven.AsLink().ModelConfigurations())
 ```
 
-`File`, `Configuration` and `Param` read back what the link has. `Move`, `Rotate`, `Rotate90`
+`File`, `Configuration` and `Param` read back what the link has. `Move`, `SetOffset`, `Rotate`, `Rotate90`
 and `SetOrientation` place the part.
+
+### Parts changed on disk
+
+Example: [`examples/scripts/reload`](../../examples/scripts/reload/reload.go), a block saved
+again taller after it was linked, found changed and read again.
+
+A link reads its file when the model is opened, when you choose Edit > Regenerate All (Space),
+undo, or change the link. A part saved again from another window is not read by itself. Every
+few seconds the window looks at the size and time of each file a link read, and reads none of
+them:
+
+- The home screen then says `1 linked part changed on disk [reload]`. [reload] reads again
+  every link whose file changed.
+- The link's own screen says `changed on disk since it was read [reload]` under the file's
+  name. This [reload] reads that link only.
+
+A link that passes values into a model also watches the files that model links. A part that was
+missing when the model was opened counts as changed once it is there.
+
+Reading a part again is not a step of undo: the model's own records do not change, and undo
+reads every link from the disk anyway. Save the model to keep the new part in its file.
+
+```go
+for _, g := range doc.Assembly.ChangedParts() {
+	fmt.Println(g, g.AsLink().ChangedOnDisk()) // the files that changed
+}
+doc.Assembly.ReloadChanged() // or g.AsLink().Reload() for one link
+```
+
+### A linked model older than its parts
+
+Example: [`examples/scripts/outofdate`](../../examples/scripts/outofdate/outofdate.go), a
+sub-assembly that links a block, the block saved again taller, and the sub-assembly
+regenerated by its link.
+
+A link to a model reads the solid the model was saved with. That solid was made from the parts
+the model links, as they were when it was saved. When one of those parts is saved again later,
+the model's file does not change, but its solid is out of date.
+
+A model records, for each of its links, the files its solid was made from, with a check of
+their contents. The model that links it compares that record with the files as they are now,
+whenever it reads the link:
+
+- The link's screen says `its parts changed since it was saved:`, names the parts, and
+  offers `open and save it, or [regenerate it here]`.
+- The home screen says `1 linked model is older than its parts [parts]`, and the list of
+  parts says `older than its parts [regenerate]` on its row.
+
+To bring the model up to date, open it, regenerate and save it; the assembly then reads it
+again by itself. Or have the link regenerate the model: the link's `model` row chooses
+`as saved` or `regenerated`, and [regenerate it here] picks `regenerated`. A link that
+regenerates reads the model's own records and its parts as they are now, as a link passing
+values does. It costs a regeneration each time the assembly reads its links. It is one step of
+undo and is saved with the assembly.
+
+A model saved by an older version has no record, and is never said to be out of date.
+
+```go
+for _, g := range doc.Assembly.OutOfDateParts() {
+	fmt.Println(g, g.AsLink().OutOfDate()) // the parts that changed
+	g.AsLink().SetRegenerate(true)
+}
+```
+
+### A part's colour
+
+Example: [`examples/scripts/partcolors`](../../examples/scripts/partcolors/partcolors.go), a
+plate in its own blue and a pin given red by its link.
+
+A linked part keeps the colours its file gives it. To tell parts apart, give a link a colour of
+its own: on the link's screen the **color** row says `the part's own`; click `[set color]`. Every
+face of the part is then drawn in that colour, and exported in it to glTF and STEP. An
+**opacity** row appears under it. `[part's own]` gives the part its own colours back. The colour
+is saved with the model, and each change is one step of undo. Two links of one file can have two
+colours.
+
+```go
+pin.SetColor(220, 40, 40)  // the whole part red
+pin.SetOpacity(0.5)        // see-through; only once the link has a colour
+pin.AsLink().Colored()     // true
+pin.AsLink().ClearColor()  // the part's own colours again
+```
+
+### Duplicating a part
+
+Example: [`examples/scripts/duplicate`](../../examples/scripts/duplicate/duplicate.go), one
+plate in its long configuration made a row of three.
+
+Assembly > Duplicate Part adds a second link of the same file, with the same settings: the
+configuration and values the link passes into the model, the scale, whether a STEP file is read
+as a solid, whether the part moves in a mechanism, the colour, the density and the appearances.
+It is turned as the part is, and put beside it along the screen's right by one part width. Select
+a point or another entity of the part, or make its link group the active group. The `[duplicate]`
+link on a link group's screen does the same for the group shown. It is one step of undo.
+
+- The copy goes in the list of groups right after the part it was made from, and becomes the
+  active group. The run of moving links that a [mechanism](mechanisms.md) is stays one run: a
+  copy of a part in it is in it too. The copy is free in it until it is mated.
+- The mates and constraints that name the part are not copied. The copy is a new part to mate.
+- Both have the file's name, so a datum on the copy is named by its group's handle and name,
+  `g004-plate.top`, as for any file linked twice.
+- The bill of materials counts the two as one line of two.
+
+From a script, `LinkGroup.Duplicate(offset)` takes the offset in mm, and `LinkGroup.Extent(dir)`
+gives the width of the part along a direction, which the window uses:
+
+```go
+part := link.AsLink()
+copy := part.Duplicate(api.V(part.Extent(api.V(1, 0, 0)), 0, 0)) // beside it along x
+```
+
+### Editing a part
+
+A window holds one model. To change a linked part, open it in a window of its own:
+
+- On the link's screen, click [open part] after the file's name.
+- Or right-click the part and choose Group > Open Part.
+- Or activate the link's group, or select something of the part, and choose
+  Assembly > Open Part.
+
+A second TeleSAPR window opens on the part's file. Change the part there and save it. Within a
+few seconds the assembly reads the part again by itself, with no [reload] to click: you opened
+the part from here to change it. A part saved by any other window is only reported, as above.
+
+Only a TeleSAPR model opens this way; for a STEP or mesh part the entry is greyed. When the
+part's file is missing, the link's screen says `(file missing)` in place of [open part], and the
+menu entry says so instead of opening a window. In the browser no second window can be opened,
+and the entry is greyed.
+
+A script can't open a window. `g.AsLink().Path()` gives the part's file as an absolute path,
+which `g.AsLink().File()` gives relative to the model's file.
+
+### The list of parts
+
+Example: [`examples/scripts/placeparts`](../../examples/scripts/placeparts/placeparts.go)
+lists its three parts, isolates one and shows them all again.
+
+Assembly > Parts lists every linked part, in the order of the list of groups. The home screen
+has a `parts (N)` link to it when the model links any. Each part has three rows:
+
+- its name, which goes to its link group's screen and lights the part up in the view while the
+  pointer is on it, and how it is held:
+  - `fixed`: held where it is (Fix Part Where It Is);
+  - `moves in a mechanism, 1 DOF (hinge)`: a part of a [mechanism](mechanisms.md), with the
+    ways it can move and the joint they make;
+  - `mated, 2 DOF left`: held by constraints of its own group, its mates to the parts before
+    it; `mated, held` when they leave it no freedom;
+  - `free, 6 DOF`: nothing holds it.
+
+  `(hidden)` follows a hidden part, `changed on disk [reload]` a part whose file was saved
+  again since it was read, and `older than its parts [regenerate]` a linked model whose own
+  parts changed since it was saved.
+- its file, relative to the model's file;
+- its links: [hide] or [show], [isolate], [fix] or [free], [open] (as [open part], when a
+  window can be started on it) and [duplicate] (as Duplicate Part; the list stays shown).
+
+![The list of parts, the first post isolated](images/bill-of-materials-5-parts.png)
+
+[isolate] shows that part and hides every other. On the isolated part the link reads
+[show all], which shows the others again; [show all parts] under the list does the same.
+
+Hiding a part changes the view only, as the [section view](section-view.md) does: the part's
+solid, points and lines are not drawn, and a click does not pick them. It is not a step of undo,
+and the model is saved with every part shown. The part stays in the solid: exports, the volume,
+the mass, the bill of materials and the interference check still count it. Only a part that
+stands apart has its solid hidden: one linked as an assembly part, or the first solid of the
+model. A part united with the solid before it is one solid with it; its points and lines are
+hidden, its solid stays drawn.
+
+This is not the **shown** box of the list of groups. That box hides a group's points and lines
+only, and is saved with the model: a model is often saved with every box cleared, to show its
+solids alone.
+
+```go
+for _, p := range doc.Assembly.Parts() {
+	fmt.Println(p.Label, p.File, p.State, p.DOF, p.Shown, p.Changed) // State: fixed, moves, mated, free
+}
+post.AsLink().Isolate()          // every other part hidden from the view
+doc.Assembly.ShowAllParts()      // all shown again
+post.AsLink().SetShown(false)    // one part hidden; Shown() reads it back
+```
 
 ## Mates
 
@@ -146,7 +373,14 @@ into the model, and writes the bill.
 Assembly > Bill of Materials lists the parts the model places by linking files, one line per
 file: how many, the part's name (the file's name without folder and extension), the file, and
 the groups that place them. The file is named relative to the model's folder once the model is
-saved, and in full before. A long name wraps onto the next line.
+saved, and in full before. A long name wraps onto the next line. One file reached by two paths,
+as through a symbolic link or by `sub/../parts/bolt.tlspr`, is one part, named by the path of
+the first link that places it.
+
+One file linked at different sizes is a line for each size: a link at another scale, one passed
+a configuration, and one passed parameter values. Under the part's name the line says what sets
+it apart, such as `scale 2`, `configuration long` or `L = 60`. Two links that pass the same
+values are one line.
 
 How parts are counted:
 
@@ -159,18 +393,23 @@ How parts are counted:
   is, at any depth. Their groups read as `g003-bracket > g004-bolt`: the group here, then the
   group in the linked file.
 - A file that links itself, through other files, is followed once.
+- A linked model at a scale places its parts at that scale too.
+- A step and repeat, or a pattern, of a group that isn't a link copies that group's own solid,
+  which holds no linked part. It adds none to the bill.
 
 Where a link group placing the part has a [density](mass.md), the bill gives one part's mass
-("12.4 g each").
+("12.4 g each"). Each size of a part has its own mass. A part placed only inside a linked model
+takes the density set on its link in that model.
 
-`[export to a CSV file...]` writes the list with the columns `part`, `count`, `file`, `groups`
-and `mass_g`. `mass_g` is empty where no density is set.
+`[export to a CSV file...]` writes the list with the columns `part`, `count`, `file`, `groups`,
+`mass_g` and `variant`. `mass_g` is empty where no density is set, and `variant`, what sets the
+line apart, is empty for a file linked as it is.
 
 From a script:
 
 ```go
 for _, it := range doc.Assembly.BillOfMaterials() {
-	fmt.Println(it.Count, it.Part, it.File, it.Mass)
+	fmt.Println(it.Count, it.Part, it.File, it.Mass, it.Variant())
 }
 must(doc.Assembly.ExportBOM("bom.csv"))
 ```
@@ -209,11 +448,30 @@ once, in its own coordinates and colours, and placed by a rotation and offset at
 goes. A file linked twice is one part used twice. The parts are the ones the interference check
 takes. A model with no assembled parts is written as one solid.
 
+## glTF export of an assembly
+
+File > Export > Triangle Mesh to a `.glb` file writes each assembled part as a node of its own,
+named for its group, as `box` or `lid`. A linked part's node holds the part's mesh in its own
+coordinates and is placed by the link's rotation and offset. What the model makes before the
+parts is one more node, `model`. Blender or a viewer then lists the parts by name, each in its
+colour.
+
+A linked model that is an assembly itself, a sub-assembly, is a node placed where its link puts
+it, with a node under it for each of its own parts, named for their groups in that model, and so
+on down. Its parts are read from the sub-assembly's file and its own links as they are on disk.
+A colour given to the sub-assembly's link colours every part under it. See [glTF](appearance.md#gltf) for the rest of what the file holds.
+
 ## Not yet
 
-- One file reached by two different paths, as through a symbolic link, counts as two parts.
-- A copy made by a group whose source is not a link group, such as a step and repeat of the
-  whole model, is not counted in the bill.
-- One file linked in two sizes, by configuration or passed values, is one line of the bill, with
-  the mass of the first link that has a density.
-- A part placed only inside a linked sub-assembly has no mass in the bill.
+- The parts a linked model places are counted as that model was saved, not in the configuration
+  or with the values the link passes it.
+- A group set to **assemble** is a part to the interference check, but not a line of the bill:
+  the bill counts linked files only.
+- A model's record of its parts has the files at the paths they had. In a packed model
+  (`.tlsprz`) the parts of a linked sub-assembly are moved beside it, so the record names files
+  that are not there, and nothing is said to be out of date.
+- A changed picture of an image request is read again only by Edit > Regenerate All.
+- A linked part takes one colour over all its faces, not a colour for one face of it.
+- A part united with the solid before it, rather than assembled, keeps its solid drawn when
+  hidden.
+- Which parts are hidden is not saved with the model.

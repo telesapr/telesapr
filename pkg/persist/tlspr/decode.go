@@ -843,6 +843,8 @@ func (d *decoder) group(n *Node) (sketch.Group, bool) {
 			g.LinkAsSolid = d.flag(c)
 		case "link-moves":
 			g.LinkMoves = d.flag(c)
+		case "part-colored":
+			g.PartColored = d.flag(c)
 		case "link-configuration":
 			g.LinkConfiguration = d.strField(c)
 		case "link-param":
@@ -859,6 +861,20 @@ func (d *decoder) group(n *Node) (sketch.Group, bool) {
 			at.Args = nil
 			val, _ := d.expr(&at, exprPlace{group: g.H, field: sketch.LinkParamField(name)})
 			g.LinkParams = append(g.LinkParams, sketch.LinkParam{Name: name, Expr: c.Expr, Value: val})
+		case "link-regenerate":
+			g.LinkRegenerate = d.flag(c)
+		case "link-source":
+			// "link-source <hash> [<file>]": a file what the link read
+			// was made from, the linked file itself when none is named.
+			d.plain(c)
+			if len(c.Args) != 1 && len(c.Args) != 2 {
+				d.fail(c.Pos, "a link's source is written as 'link-source <hash> [<file>]'")
+			}
+			src := sketch.LinkSource{Hash: d.word(c.Args[0])}
+			if len(c.Args) == 2 {
+				src.File = d.str(c.Args[1])
+			}
+			g.LinkSources = append(g.LinkSources, src)
 		case "remap":
 			d.head(c, 0)
 			for _, m := range c.Children {

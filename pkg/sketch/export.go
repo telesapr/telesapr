@@ -103,7 +103,7 @@ func (sk *Sketch) ExportMeshTo(filename string, es ExportSettings) error {
 	case hasExtension(filename, "3mf"):
 		write = func(w io.Writer) error { return ExportMeshAs3mfTo(w, m) }
 	case hasExtension(filename, "glb"):
-		write = func(w io.Writer) error { return ExportMeshAsGlbTo(w, m) }
+		write = func(w io.Writer) error { return sk.ExportGroupAsGlbTo(w, g) }
 	case hasExtension(filename, "obj"), hasExtension(filename, "js"),
 		hasExtension(filename, "html"), hasExtension(filename, "wrl"):
 		return fmt.Errorf("exporting a mesh to '%s' isn't supported; try .stl, .3mf or .glb", filename)

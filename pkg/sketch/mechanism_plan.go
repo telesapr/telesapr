@@ -118,7 +118,7 @@ func (sk *Sketch) planKey(hgs []core.HGroup) []byte {
 	}
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if !slices.Contains(hgs, c.Group) {
+		if !sk.solvedIn(hgs, c) {
 			continue
 		}
 		w(c.H.V, uint32(c.Type), c.Workplane.V, flag(c.Reference), uint32(c.Limit), flag(c.Other))
@@ -161,7 +161,7 @@ func (sk *Sketch) compilePlan(hgs []core.HGroup) *mechanismPlan {
 	}
 	var cs []*core.Constraint
 	for ci := range sk.Constraints {
-		if c := &sk.Constraints[ci]; slices.Contains(hgs, c.Group) {
+		if c := &sk.Constraints[ci]; sk.solvedIn(hgs, c) {
 			cs = append(cs, c)
 		}
 	}
@@ -249,7 +249,7 @@ func (sk *Sketch) planParams(hgs []core.HGroup) []core.HParam {
 	}
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if slices.Contains(hgs, c.Group) && c.ValP != core.NoParam && sk.Param(c.ValP) != nil {
+		if sk.solvedIn(hgs, c) && c.ValP != core.NoParam && sk.Param(c.ValP) != nil {
 			hs = append(hs, c.ValP)
 		}
 	}
@@ -361,7 +361,7 @@ func (sk *Sketch) writeRun(r *planRun, hgs []core.HGroup) {
 func (sk *Sketch) settleMateParams(hgs []core.HGroup) {
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if !slices.Contains(hgs, c.Group) || c.ValP == core.NoParam || sk.Param(c.ValP) == nil {
+		if !sk.solvedIn(hgs, c) || c.ValP == core.NoParam || sk.Param(c.ValP) == nil {
 			continue
 		}
 		switch c.Type {
@@ -460,7 +460,7 @@ func (sk *Sketch) notePlanSolved(hgs []core.HGroup) {
 func (sk *Sketch) boundsClear(hgs []core.HGroup) bool {
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if !slices.Contains(hgs, c.Group) || !c.IsInequality() || c.Reference {
+		if !sk.solvedIn(hgs, c) || !c.IsInequality() || c.Reference {
 			continue
 		}
 		if c.Bound != core.BoundFree {
@@ -487,6 +487,6 @@ func (sk *Sketch) movedIn(hgs []core.HGroup) bool {
 func (sk *Sketch) editedIn(hgs []core.HGroup) bool {
 	return slices.ContainsFunc(sk.edits, func(e dimEdit) bool {
 		c := sk.Constraint(e.c)
-		return c != nil && slices.Contains(hgs, c.Group)
+		return c != nil && sk.solvedIn(hgs, c)
 	})
 }

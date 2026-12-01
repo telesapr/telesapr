@@ -197,6 +197,13 @@ const (
 	cmdMateCylindrical
 	cmdMatePlanar
 	cmdMateSlot
+	cmdGroupLinkAtOrigin
+	cmdFixPart
+	cmdFreePart
+	cmdDuplicatePart
+	cmdOpenPart
+	cmdExplodeParts
+	cmdParts
 )
 
 // Pending is an operation to be completed by doing something with the
@@ -254,13 +261,18 @@ type Selection struct {
 	// At is where on Edge or Face the mouse picked it, nil when it was
 	// picked otherwise, as from a list: a datum on a face or an edge
 	// neither flat nor round keeps the place (Datums.NameFaceAt).
-	At         *geom.Vector
+	At *geom.Vector
+	// Part is a linked part lit up whole, as its row in the list of
+	// parts or the name on its link group's screen is hovered. Only the
+	// hover has it: nothing selects a part, and IsEmpty leaves it out,
+	// so a click in the view never acts on it.
+	Part       core.HGroup
 	Emphasized bool
 }
 
 // Equals compares what is selected.
 func (s *Selection) Equals(b *Selection) bool {
-	return s.Entity == b.Entity && s.Constraint == b.Constraint && s.Edge == b.Edge && s.Face == b.Face && s.Solid == b.Solid
+	return s.Entity == b.Entity && s.Constraint == b.Constraint && s.Edge == b.Edge && s.Face == b.Face && s.Solid == b.Solid && s.Part == b.Part
 }
 
 // IsEmpty reports whether nothing is selected.
@@ -273,6 +285,7 @@ func (s *Selection) Clear() {
 	s.Entity, s.Constraint = core.HEntity{}, core.HConstraint{}
 	s.Edge = topo.Name{}
 	s.Face, s.Solid, s.At = 0, core.HGroup{}, nil
+	s.Part = core.HGroup{}
 	s.Emphasized = false
 }
 
@@ -381,6 +394,12 @@ type graphicsWindow struct {
 	measureMenuItem       platform.MenuItem
 	sectionMenuItem       platform.MenuItem
 	sectionMenuOn         bool
+	// explodeMenuItemParts is View > Explode Parts, checked while the
+	// exploded view is on; lastExplode is the factor it had when it
+	// was last turned off, which turning it on again takes.
+	explodeMenuItemParts platform.MenuItem
+	explodeMenuOn        bool
+	lastExplode          string
 	// sheetShown shows the drawing sheet in place of the model (roadmap
 	// 29.1); sheet is the sheet last made for it.
 	sheetShown    bool

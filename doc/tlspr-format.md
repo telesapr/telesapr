@@ -262,8 +262,11 @@ group <handle> <type> <name> {
   link <string>             # linked file, relative to this file, with / separators
   link-as-solid             # a linked STEP file read as a solid, not a reference mesh
   link-moves                # the linked part moves in a mechanism: solved with the flagged links beside it in the group order
+  part-colored              # link: every face of the part drawn and exported in the group's color, opacity and all; left out for the part's own colours (added within version 2 on 2026-12-01)
   link-configuration <string>    # a linked model regenerated in its configuration of this name; left out for the one it was saved in
   link-param <name> = <expression>  # a value passed to the linked model's parameter name, an expression in this file's parameters; one line each
+  link-regenerate           # the linked model regenerated, its own links read as they are now, rather than read as saved (added within version 2 on 2026-12-01)
+  link-source <hash> [<string>]  # a file what the link read was made from, with a hash of its contents then; the linked file itself without a name; one line each (added within version 2 on 2026-12-01)
   remap { ... }
 }
 ```
@@ -738,6 +741,10 @@ draws the ridge again with its load flank ahead when the thread is edited.
 Version 2 gained the style field `z-index` on 2026-10-17. A reader from before skips it with a
 report, and draws the style at its default level.
 
+Version 2 gained the group fields `link-source` and `link-regenerate` on 2026-12-01 (see "Links").
+A reader from before skips each with a report: it reads the linked model as saved, and cannot
+tell when that model is older than its parts.
+
 `testdata/tlspr/v1` and `testdata/tlspr/v2` hold files that every later reader must load.
 
 ## Damaged files
@@ -771,6 +778,22 @@ gives each named parameter the value of its expression (evaluated in the linking
 parameters, a plain number to the model), and regenerates the model, its own links read the same
 way. A name the model has no parameter or configuration of is reported on the group and left
 out. Older readers skip both lines and read the model as it was saved.
+
+A link with `link-regenerate` reads the linked model's records and regenerates it as a link with
+`link-configuration` or `link-param` does, with nothing passed. Older readers skip the line and
+read the model as it was saved.
+
+A link group records, as `link-source` lines, the files what it read was made from as they were
+when it read them, so that a model linking this file can tell when the solid saved here is out of
+date. The first line, with no name, is the linked file itself. The others are the files the
+linked model's solid was made from in turn, as that model's own `link-source` lines name them (or
+as its regeneration read them, for a link that regenerates it), each named relative to the folder
+of the linked file, with `/` separators, or absolute where it can't be named so. The hash is the
+first 16 bytes of the SHA-256 of the file's contents, in lower-case hexadecimal, so the same files
+give the same lines on every machine. A reader of a file that links this one compares each line,
+past the first, of each of its links with the file now at that path, and calls the link out of
+date when one differs; a file that is not there is not counted. A link whose file could not be
+read has no lines. Older readers skip them with a report.
 
 ## Autosave
 

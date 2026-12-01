@@ -432,6 +432,33 @@ func (v LinkGroup) Moves() (on bool) {
 	return on
 }
 
+// Colored reports whether a link group draws and exports every face of
+// its part in a colour of its own (Group.SetColor) rather than in the
+// part's own colours.
+func (v LinkGroup) Colored() (on bool) {
+	g := v.g
+	g.d.read(func(sk *sketch.Sketch) {
+		group := g.get(sk)
+		g.mustBe(group, sketch.GroupLinked, "Colored")
+		on = group.PartColored
+	})
+	return on
+}
+
+// ClearColor gives a link group's part its own colours back, forgetting
+// the colour and opacity Group.SetColor and Group.SetOpacity gave it,
+// as the group screen's [part's own] does. A link that has its part's
+// colours already is left as it is.
+func (v LinkGroup) ClearColor() {
+	g := v.g
+	g.d.changeOf(g.H, func(sk *sketch.Sketch) {
+		g.mustBe(g.get(sk), sketch.GroupLinked, "ClearColor")
+		if err := sk.ClearGroupColor(g.H); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
 // SetMoves makes a link group's part move in a mechanism (on), or be
 // held where its group puts it. The flagged link groups standing in a
 // row in the list of groups are one mechanism, solved as one system: a
@@ -450,7 +477,13 @@ func (v LinkGroup) SetMoves(on bool) {
 
 // Mechanism is the mechanism the link group's part moves in: the link
 // groups flagged to move (SetMoves) standing in a row with it in the
-// list of groups, in their order. A part that doesn't move is a
+// list of groups, in their order. A group between them doesn't end the
+// row and is not a part: a sketch or an unflagged link that refers to
+// none of them is solved before the parts, one that refers to a part,
+// a sketch on a face and a group that makes a solid after them, and a
+// constraint between parts made in a sketch between is solved with the
+// parts. A sketch that both reads a part and holds one, or a group that
+// refers to one after it, ends the row. A part that doesn't move is a
 // mechanism of its own group alone.
 func (v LinkGroup) Mechanism() (groups []Group) {
 	g := v.g

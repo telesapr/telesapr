@@ -87,6 +87,7 @@ The keys of the menu entries, plain keys first. They work while the pointer is o
 | <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Edit > Redo |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Edit > Undo |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> | Analyze > Measure Area |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | View > Explode Parts |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | Analyze > Show Center of Mass |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> | Analyze > Step Dimension... |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Analyze > Measure Selection |

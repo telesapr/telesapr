@@ -1,0 +1,36 @@
+# A linked model older than its parts: sub links a part, the block, and
+# is saved; the host links sub. The part's file is then written over
+# with the plate, as a save of the part from another window would, and
+# the window's check finds sub's link changed on disk. Read again, sub
+# is still the block, as it was saved: the link's screen says its parts
+# changed since it was saved, naming the part, and the group list says
+# one linked model is older than its parts. [regenerate it here] has
+# the link regenerate sub, which then takes the plate.
+copy $testdata/linkparams/host.tlspr $tmp/sub.tlspr
+copy $testdata/linkparams/host.tlspr $tmp/host.tlspr
+copy $testdata/linkparams/block.tlspr $tmp/part.tlspr
+file $tmp/sub.tlspr
+menu File|Open...
+file $tmp/part.tlspr
+menu Assembly|Link / Assemble...
+menu File|Save
+file $tmp/host.tlspr
+menu File|Open...
+file $tmp/sub.tlspr
+menu Assembly|Link / Assemble...
+answer ok
+menu Analyze|Measure Volume
+copy $testdata/linkparams/plate.tlspr $tmp/part.tlspr
+check-links
+click-tw [reload]
+tw
+answer ok
+menu Analyze|Measure Volume
+click-tw home
+tw
+click-tw [parts]
+tw
+click-tw [regenerate]
+tw
+answer ok
+menu Analyze|Measure Volume

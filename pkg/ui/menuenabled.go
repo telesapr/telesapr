@@ -32,6 +32,10 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 		if ss.console == nil || !ss.console.Busy() {
 			return "no script is running"
 		}
+	case cmdOpenPart:
+		if ss.StartWindow == nil {
+			return whyNoWindows
+		}
 	}
 	return ""
 }
@@ -39,7 +43,7 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 // enablementCommands are the commands commandUnavailable can refuse.
 var enablementCommands = []Command{
 	cmdCut, cmdCopy, cmdDelete, cmdSelectChain, cmdSnapToGrid,
-	cmdPaste, cmdPasteTransform, cmdStopTracing, cmdScriptStop,
+	cmdPaste, cmdPasteTransform, cmdStopTracing, cmdScriptStop, cmdOpenPart,
 }
 
 // refreshEnabled greys out the entries that can't run, and enables

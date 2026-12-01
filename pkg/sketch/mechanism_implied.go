@@ -84,7 +84,7 @@ func (sk *Sketch) ImpliedConstraints(hg core.HGroup) []core.HConstraint {
 	}
 	out = slices.DeleteFunc(out, func(hc core.HConstraint) bool {
 		c := sk.Constraint(hc)
-		return c == nil || c.Group != hg
+		return c == nil || sk.solverGroupOf(c) != hg
 	})
 	slices.SortFunc(out, func(a, b core.HConstraint) int { return cmp.Compare(a.V, b.V) })
 	return slices.Compact(out)

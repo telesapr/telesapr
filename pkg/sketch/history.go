@@ -74,6 +74,14 @@ func (sk *Sketch) GroupDependencies(h core.HGroup) []Dependency {
 // DependenciesOf is GroupDependencies of g, which need not be in the
 // sketch yet: a group about to be added has no requests or constraints.
 func (sk *Sketch) DependenciesOf(g *Group) []Dependency {
+	return sk.dependenciesOf(g, nil)
+}
+
+// dependenciesOf is DependenciesOf of g but for what the constraints
+// skip names refer to: a mechanism lends the mates of a group between
+// its parts to its own system (mechanismLayout), and asks what the
+// rest of the group refers to.
+func (sk *Sketch) dependenciesOf(g *Group, skip map[core.HConstraint]bool) []Dependency {
 	h := g.H
 	var deps []Dependency
 	seen := map[core.HGroup]bool{h: true}
@@ -116,7 +124,7 @@ func (sk *Sketch) DependenciesOf(g *Group) []Dependency {
 	}
 	for i := range sk.Constraints {
 		c := &sk.Constraints[i]
-		if c.Group != h {
+		if c.Group != h || skip[c.H] {
 			continue
 		}
 		why := fmt.Sprintf("constraint c%03x", c.H.V)

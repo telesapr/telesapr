@@ -1,0 +1,922 @@
+dialog 3 Nothing to explode:|the active group's solid is one part. Explode Parts draws apart the parts of an assembly, those linked or made with Solid Model as Assemble.
+filedialog open
+&File ind=0 en=1 act=0
+  &New [Ctrl+N] ind=0 en=1 act=0
+  &Open... [Ctrl+O] ind=0 en=1 act=0
+  Open &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  &Save [Ctrl+S] ind=0 en=1 act=0
+  Save &As... [Ctrl+Shift+S] ind=0 en=1 act=0
+  ---
+  Im&port... ind=0 en=1 act=0
+  &Export ind=0 en=1 act=0
+    &Image (.png)... ind=0 en=1 act=0
+    2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
+    Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
+    Sur&faces (.step)... ind=0 en=1 act=0
+    S&cript (.go)... ind=0 en=1 act=0
+    &Drawing (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+  ---
+  E&xit [Ctrl+Q] ind=0 en=1 act=0
+&Edit ind=0 en=1 act=0
+  &Undo [Ctrl+Z] ind=0 en=1 act=0
+  &Redo [Ctrl+Y] ind=0 en=0 act=0
+  Re&generate All [Space] ind=0 en=1 act=0
+  ---
+  Cu&t [Ctrl+X] ind=0 en=0 act=0
+  &Copy [Ctrl+C] ind=0 en=0 act=0
+  &Paste [Ctrl+V] ind=0 en=0 act=0
+  Paste &Transformed... [Ctrl+T] ind=0 en=0 act=0
+  &Delete [Del] ind=0 en=0 act=0
+  ---
+  Select &Edge Chain [Ctrl+E] ind=0 en=0 act=0
+  Select &All [Ctrl+A] ind=0 en=1 act=0
+  &Unselect All [Esc] ind=0 en=1 act=0
+  ---
+  Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Rotate Imported &90° [9] ind=0 en=1 act=0
+  ---
+  Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
+  Para&meters... [Ctrl+Shift+M] ind=0 en=1 act=0
+  Datum&s... ind=0 en=1 act=0
+  ---
+  &Line Styles... ind=0 en=1 act=0
+  &View Projection... ind=0 en=1 act=0
+  Pre&ferences... ind=0 en=1 act=0
+&View ind=0 en=1 act=0
+  Zoom &In [+] ind=0 en=1 act=0
+  Zoom &Out [-] ind=0 en=1 act=0
+  Zoom To &Fit [F] ind=0 en=1 act=0
+  ---
+  Align View to &Workplane [W] ind=0 en=1 act=0
+  Nearest &Ortho View [F2] ind=0 en=1 act=0
+  Nearest &Isometric View [F3] ind=0 en=1 act=0
+  &Center View At Point [F4] ind=0 en=1 act=0
+  ---
+  S&how ind=0 en=1 act=0
+    &Workplanes of Inactive Groups ind=1 en=1 act=0
+    &Normals ind=1 en=1 act=1
+    &Points ind=1 en=1 act=1
+    &Construction Entities ind=1 en=1 act=1
+    ---
+    Constraints &and Dimensions ind=2 en=1 act=1
+    &Dimensions Only ind=2 en=1 act=0
+    No Constrain&ts ind=2 en=1 act=0
+    &Reference Dimensions ind=1 en=1 act=1
+    Co&mments ind=1 en=1 act=1
+    ---
+    &Shaded Solid ind=1 en=1 act=1
+    Selectable &Faces ind=1 en=1 act=1
+    Solid &Edges ind=1 en=1 act=1
+    Solid &Outline ind=1 en=1 act=0
+    Triangle &Mesh ind=1 en=1 act=0
+    ---
+    Hidden Lines &Invisible ind=2 en=1 act=1
+    Hidden Lines Stipp&led ind=2 en=1 act=0
+    Hidden Lines &Visible ind=2 en=1 act=0
+  Show Snap &Grid [>] ind=1 en=1 act=0
+  Darken Inactive Solids ind=1 en=1 act=1
+  Use &Perspective Projection [`] ind=1 en=1 act=0
+  Show E&xploded View [\] ind=1 en=1 act=0
+  &Section View [Ctrl+Shift+X] ind=1 en=1 act=0
+  Explode P&arts [Ctrl+Shift+B] ind=1 en=1 act=1
+  Show &Drawing Sheet ind=1 en=1 act=0
+  Drawing Sh&eet... ind=0 en=1 act=0
+  Dimension &Units ind=0 en=1 act=0
+    Dimensions in &Millimeters ind=2 en=1 act=1
+    Dimensions in M&eters ind=2 en=1 act=0
+    Dimensions in &Inches ind=2 en=1 act=0
+    Dimensions in &Feet and Inches ind=2 en=1 act=0
+  ---
+  Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
+  Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  ---
+  &Full Screen [Ctrl+F11] ind=1 en=1 act=0
+&Sketch ind=0 en=1 act=0
+  In &Workplane [2] ind=2 en=1 act=0
+  Anywhere In &3d [3] ind=2 en=1 act=1
+  ---
+  Datum &Point [P] ind=0 en=1 act=0
+  Wor&kplane ind=0 en=1 act=0
+  ---
+  Line &Segment [S] ind=0 en=1 act=0
+  C&onstruction Line Segment [Shift+S] ind=0 en=1 act=0
+  &Rectangle [R] ind=0 en=1 act=0
+  &Circle [C] ind=0 en=1 act=0
+  &Arc of a Circle [A] ind=0 en=1 act=0
+  &Bezier Cubic Spline [B] ind=0 en=1 act=0
+  ---
+  &Text in TrueType Font [T] ind=0 en=1 act=0
+  I&mage ind=0 en=1 act=0
+  ---
+  To&ggle Construction [G] ind=0 en=1 act=0
+  Ta&ngent Arc at Point [Shift+A] ind=0 en=1 act=0
+  Split Curves at &Intersection [I] ind=0 en=1 act=0
+&Constrain ind=0 en=1 act=0
+  &Distance / Diameter [D] ind=0 en=1 act=0
+  Re&ference Dimension [Shift+D] ind=0 en=1 act=0
+  M&inimum Dimension ind=0 en=1 act=0
+  Ma&ximum Dimension ind=0 en=1 act=0
+  A&ngle / Equal Angle [N] ind=0 en=1 act=0
+  Reference An&gle [Shift+N] ind=0 en=1 act=0
+  Other S&upplementary Angle [U] ind=0 en=1 act=0
+  Toggle R&eference Dim [E] ind=0 en=1 act=0
+  ---
+  &Horizontal [H] ind=0 en=1 act=0
+  &Vertical [V] ind=0 en=1 act=0
+  ---
+  &On Point / Curve / Plane [O] ind=0 en=1 act=0
+  On &Segment ind=0 en=1 act=0
+  E&qual Length / Radius [Q] ind=0 en=1 act=0
+  Length / Arc Ra&tio [Z] ind=0 en=1 act=0
+  Length / Arc Diff&erence [J] ind=0 en=1 act=0
+  At &Midpoint [M] ind=0 en=1 act=0
+  S&ymmetric [Y] ind=0 en=1 act=0
+  Para&llel / Tangent [L] ind=0 en=1 act=0
+  &Perpendicular [[] ind=0 en=1 act=0
+  Same Orient&ation [X] ind=0 en=1 act=0
+  Lock Point Where &Dragged []] ind=0 en=1 act=0
+  ---
+  Comment [;] ind=0 en=1 act=0
+Fea&tures ind=0 en=1 act=0
+  Sketch In &3d [Shift+3] ind=0 en=1 act=0
+  Sketch In New &Workplane [Shift+W] ind=0 en=1 act=0
+  Sketch On Face [Shift+B] ind=0 en=1 act=0
+  ---
+  E&xtrude [Shift+X] ind=0 en=1 act=0
+  Re&volve [Shift+V] ind=0 en=1 act=0
+  &Lathe [Shift+L] ind=0 en=1 act=0
+  &Helix [Shift+H] ind=0 en=1 act=0
+  Swee&p Along Path [Shift+U] ind=0 en=1 act=0
+  Loft To Selected Pr&ofile [Shift+O] ind=0 en=1 act=0
+  Guide Loft by Selected &Curves ind=0 en=1 act=0
+  Screw Thr&ead... [Shift+E] ind=0 en=1 act=0
+  Wrap Sketch Onto Face ind=0 en=1 act=0
+  ---
+  &Fillet Edges [Shift+F] ind=0 en=1 act=0
+  Chamfer E&dges [Shift+Q] ind=0 en=1 act=0
+  &Shell Solid [Shift+G] ind=0 en=1 act=0
+  Draft Selected S&ides ind=0 en=1 act=0
+  &Mirror [Shift+Y] ind=0 en=1 act=0
+  ---
+  Step &Translating [Shift+T] ind=0 en=1 act=0
+  Step &Rotating [Shift+R] ind=0 en=1 act=0
+  Pattern Alon&g Path ind=0 en=1 act=0
+  ---
+  Move Group E&arlier ind=0 en=1 act=0
+  Move Gro&up Later ind=0 en=1 act=0
+  Move Group to E&nd ind=0 en=1 act=0
+  Bro&ken References... ind=0 en=1 act=0
+Asse&mbly ind=0 en=1 act=0
+  &Link / Assemble... [Shift+I] ind=0 en=1 act=0
+  Link &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  Link at &Origin... ind=0 en=1 act=0
+  ---
+  Fi&x Part Where It Is ind=0 en=1 act=0
+  Fr&ee Part ind=0 en=1 act=0
+  &Duplicate Part ind=0 en=1 act=0
+  Ope&n Part ind=0 en=1 act=0
+  ---
+  Mate &Concentric ind=0 en=1 act=0
+  Mate &Flush ind=0 en=1 act=0
+  Mate &Hinge ind=0 en=1 act=0
+  Mate &Screw ind=0 en=1 act=0
+  Mate B&all ind=0 en=1 act=0
+  Mate C&ylindrical ind=0 en=1 act=0
+  Mate &Planar ind=0 en=1 act=0
+  Mate Sl&ot ind=0 en=1 act=0
+  Mate Hinge, &Driven ind=0 en=1 act=0
+  Mate Concentric, D&riven ind=0 en=1 act=0
+  ---
+  Show &Interfering Parts [Ctrl+Shift+I] ind=0 en=1 act=0
+  &Bill of Materials ind=0 en=1 act=0
+  Par&ts ind=0 en=1 act=0
+  Motion St&udy... ind=0 en=1 act=0
+&Analyze ind=0 en=1 act=0
+  Measure Se&lection [Ctrl+Shift+E] ind=1 en=1 act=0
+  Measure &Volume [Ctrl+Shift+V] ind=0 en=1 act=0
+  Measure A&rea [Ctrl+Shift+A] ind=0 en=1 act=0
+  Measure &Perimeter [Ctrl+Shift+P] ind=0 en=1 act=0
+  Show &Center of Mass [Ctrl+Shift+C] ind=0 en=1 act=0
+  ---
+  Check S&olid [Ctrl+Shift+O] ind=0 en=1 act=0
+  Group Dependencies ind=0 en=1 act=0
+  Ray-Cast Check ind=0 en=1 act=0
+  Clearance and &Walls... ind=0 en=1 act=0
+  Show &Naked Edges [Ctrl+Shift+N] ind=0 en=1 act=0
+  Show &Underconstrained Points [Ctrl+Shift+F] ind=0 en=1 act=0
+  ---
+  &Trace Point [Ctrl+Shift+T] ind=0 en=1 act=0
+  &Stop Tracing... ind=0 en=0 act=0
+  Step &Dimension... [Ctrl+Shift+D] ind=0 en=1 act=0
+Sc&ript ind=0 en=1 act=0
+  Show &Console [Ctrl+Shift+K] ind=1 en=1 act=1
+  ---
+  &Run File... [Ctrl+Shift+R] ind=0 en=1 act=0
+  &Stop ind=0 en=0 act=0
+  ---
+  Allow &AI Connections ind=1 en=1 act=0
+&Help ind=0 en=1 act=0
+  &User's Guide ind=0 en=1 act=0
+  Go to &GitHub ind=0 en=1 act=0
+  &About ind=0 en=1 act=0
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 9 0
+camera 5 -0 -0 -0 1 0 0 0 1 0
+counts 9 16 206 24 84
+editor 0 "" 0 ""
+tw 1 unsaved 1 cursor 0 tooltip ""
+&File ind=0 en=1 act=0
+  &New [Ctrl+N] ind=0 en=1 act=0
+  &Open... [Ctrl+O] ind=0 en=1 act=0
+  Open &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  &Save [Ctrl+S] ind=0 en=1 act=0
+  Save &As... [Ctrl+Shift+S] ind=0 en=1 act=0
+  ---
+  Im&port... ind=0 en=1 act=0
+  &Export ind=0 en=1 act=0
+    &Image (.png)... ind=0 en=1 act=0
+    2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
+    Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
+    Sur&faces (.step)... ind=0 en=1 act=0
+    S&cript (.go)... ind=0 en=1 act=0
+    &Drawing (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+  ---
+  E&xit [Ctrl+Q] ind=0 en=1 act=0
+&Edit ind=0 en=1 act=0
+  &Undo [Ctrl+Z] ind=0 en=1 act=0
+  &Redo [Ctrl+Y] ind=0 en=0 act=0
+  Re&generate All [Space] ind=0 en=1 act=0
+  ---
+  Cu&t [Ctrl+X] ind=0 en=0 act=0
+  &Copy [Ctrl+C] ind=0 en=0 act=0
+  &Paste [Ctrl+V] ind=0 en=0 act=0
+  Paste &Transformed... [Ctrl+T] ind=0 en=0 act=0
+  &Delete [Del] ind=0 en=0 act=0
+  ---
+  Select &Edge Chain [Ctrl+E] ind=0 en=0 act=0
+  Select &All [Ctrl+A] ind=0 en=1 act=0
+  &Unselect All [Esc] ind=0 en=1 act=0
+  ---
+  Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Rotate Imported &90° [9] ind=0 en=1 act=0
+  ---
+  Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
+  Para&meters... [Ctrl+Shift+M] ind=0 en=1 act=0
+  Datum&s... ind=0 en=1 act=0
+  ---
+  &Line Styles... ind=0 en=1 act=0
+  &View Projection... ind=0 en=1 act=0
+  Pre&ferences... ind=0 en=1 act=0
+&View ind=0 en=1 act=0
+  Zoom &In [+] ind=0 en=1 act=0
+  Zoom &Out [-] ind=0 en=1 act=0
+  Zoom To &Fit [F] ind=0 en=1 act=0
+  ---
+  Align View to &Workplane [W] ind=0 en=1 act=0
+  Nearest &Ortho View [F2] ind=0 en=1 act=0
+  Nearest &Isometric View [F3] ind=0 en=1 act=0
+  &Center View At Point [F4] ind=0 en=1 act=0
+  ---
+  S&how ind=0 en=1 act=0
+    &Workplanes of Inactive Groups ind=1 en=1 act=0
+    &Normals ind=1 en=1 act=1
+    &Points ind=1 en=1 act=1
+    &Construction Entities ind=1 en=1 act=1
+    ---
+    Constraints &and Dimensions ind=2 en=1 act=1
+    &Dimensions Only ind=2 en=1 act=0
+    No Constrain&ts ind=2 en=1 act=0
+    &Reference Dimensions ind=1 en=1 act=1
+    Co&mments ind=1 en=1 act=1
+    ---
+    &Shaded Solid ind=1 en=1 act=1
+    Selectable &Faces ind=1 en=1 act=1
+    Solid &Edges ind=1 en=1 act=1
+    Solid &Outline ind=1 en=1 act=0
+    Triangle &Mesh ind=1 en=1 act=0
+    ---
+    Hidden Lines &Invisible ind=2 en=1 act=1
+    Hidden Lines Stipp&led ind=2 en=1 act=0
+    Hidden Lines &Visible ind=2 en=1 act=0
+  Show Snap &Grid [>] ind=1 en=1 act=0
+  Darken Inactive Solids ind=1 en=1 act=1
+  Use &Perspective Projection [`] ind=1 en=1 act=0
+  Show E&xploded View [\] ind=1 en=1 act=0
+  &Section View [Ctrl+Shift+X] ind=1 en=1 act=0
+  Explode P&arts [Ctrl+Shift+B] ind=1 en=1 act=0
+  Show &Drawing Sheet ind=1 en=1 act=0
+  Drawing Sh&eet... ind=0 en=1 act=0
+  Dimension &Units ind=0 en=1 act=0
+    Dimensions in &Millimeters ind=2 en=1 act=1
+    Dimensions in M&eters ind=2 en=1 act=0
+    Dimensions in &Inches ind=2 en=1 act=0
+    Dimensions in &Feet and Inches ind=2 en=1 act=0
+  ---
+  Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
+  Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  ---
+  &Full Screen [Ctrl+F11] ind=1 en=1 act=0
+&Sketch ind=0 en=1 act=0
+  In &Workplane [2] ind=2 en=1 act=0
+  Anywhere In &3d [3] ind=2 en=1 act=1
+  ---
+  Datum &Point [P] ind=0 en=1 act=0
+  Wor&kplane ind=0 en=1 act=0
+  ---
+  Line &Segment [S] ind=0 en=1 act=0
+  C&onstruction Line Segment [Shift+S] ind=0 en=1 act=0
+  &Rectangle [R] ind=0 en=1 act=0
+  &Circle [C] ind=0 en=1 act=0
+  &Arc of a Circle [A] ind=0 en=1 act=0
+  &Bezier Cubic Spline [B] ind=0 en=1 act=0
+  ---
+  &Text in TrueType Font [T] ind=0 en=1 act=0
+  I&mage ind=0 en=1 act=0
+  ---
+  To&ggle Construction [G] ind=0 en=1 act=0
+  Ta&ngent Arc at Point [Shift+A] ind=0 en=1 act=0
+  Split Curves at &Intersection [I] ind=0 en=1 act=0
+&Constrain ind=0 en=1 act=0
+  &Distance / Diameter [D] ind=0 en=1 act=0
+  Re&ference Dimension [Shift+D] ind=0 en=1 act=0
+  M&inimum Dimension ind=0 en=1 act=0
+  Ma&ximum Dimension ind=0 en=1 act=0
+  A&ngle / Equal Angle [N] ind=0 en=1 act=0
+  Reference An&gle [Shift+N] ind=0 en=1 act=0
+  Other S&upplementary Angle [U] ind=0 en=1 act=0
+  Toggle R&eference Dim [E] ind=0 en=1 act=0
+  ---
+  &Horizontal [H] ind=0 en=1 act=0
+  &Vertical [V] ind=0 en=1 act=0
+  ---
+  &On Point / Curve / Plane [O] ind=0 en=1 act=0
+  On &Segment ind=0 en=1 act=0
+  E&qual Length / Radius [Q] ind=0 en=1 act=0
+  Length / Arc Ra&tio [Z] ind=0 en=1 act=0
+  Length / Arc Diff&erence [J] ind=0 en=1 act=0
+  At &Midpoint [M] ind=0 en=1 act=0
+  S&ymmetric [Y] ind=0 en=1 act=0
+  Para&llel / Tangent [L] ind=0 en=1 act=0
+  &Perpendicular [[] ind=0 en=1 act=0
+  Same Orient&ation [X] ind=0 en=1 act=0
+  Lock Point Where &Dragged []] ind=0 en=1 act=0
+  ---
+  Comment [;] ind=0 en=1 act=0
+Fea&tures ind=0 en=1 act=0
+  Sketch In &3d [Shift+3] ind=0 en=1 act=0
+  Sketch In New &Workplane [Shift+W] ind=0 en=1 act=0
+  Sketch On Face [Shift+B] ind=0 en=1 act=0
+  ---
+  E&xtrude [Shift+X] ind=0 en=1 act=0
+  Re&volve [Shift+V] ind=0 en=1 act=0
+  &Lathe [Shift+L] ind=0 en=1 act=0
+  &Helix [Shift+H] ind=0 en=1 act=0
+  Swee&p Along Path [Shift+U] ind=0 en=1 act=0
+  Loft To Selected Pr&ofile [Shift+O] ind=0 en=1 act=0
+  Guide Loft by Selected &Curves ind=0 en=1 act=0
+  Screw Thr&ead... [Shift+E] ind=0 en=1 act=0
+  Wrap Sketch Onto Face ind=0 en=1 act=0
+  ---
+  &Fillet Edges [Shift+F] ind=0 en=1 act=0
+  Chamfer E&dges [Shift+Q] ind=0 en=1 act=0
+  &Shell Solid [Shift+G] ind=0 en=1 act=0
+  Draft Selected S&ides ind=0 en=1 act=0
+  &Mirror [Shift+Y] ind=0 en=1 act=0
+  ---
+  Step &Translating [Shift+T] ind=0 en=1 act=0
+  Step &Rotating [Shift+R] ind=0 en=1 act=0
+  Pattern Alon&g Path ind=0 en=1 act=0
+  ---
+  Move Group E&arlier ind=0 en=1 act=0
+  Move Gro&up Later ind=0 en=1 act=0
+  Move Group to E&nd ind=0 en=1 act=0
+  Bro&ken References... ind=0 en=1 act=0
+Asse&mbly ind=0 en=1 act=0
+  &Link / Assemble... [Shift+I] ind=0 en=1 act=0
+  Link &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  Link at &Origin... ind=0 en=1 act=0
+  ---
+  Fi&x Part Where It Is ind=0 en=1 act=0
+  Fr&ee Part ind=0 en=1 act=0
+  &Duplicate Part ind=0 en=1 act=0
+  Ope&n Part ind=0 en=1 act=0
+  ---
+  Mate &Concentric ind=0 en=1 act=0
+  Mate &Flush ind=0 en=1 act=0
+  Mate &Hinge ind=0 en=1 act=0
+  Mate &Screw ind=0 en=1 act=0
+  Mate B&all ind=0 en=1 act=0
+  Mate C&ylindrical ind=0 en=1 act=0
+  Mate &Planar ind=0 en=1 act=0
+  Mate Sl&ot ind=0 en=1 act=0
+  Mate Hinge, &Driven ind=0 en=1 act=0
+  Mate Concentric, D&riven ind=0 en=1 act=0
+  ---
+  Show &Interfering Parts [Ctrl+Shift+I] ind=0 en=1 act=0
+  &Bill of Materials ind=0 en=1 act=0
+  Par&ts ind=0 en=1 act=0
+  Motion St&udy... ind=0 en=1 act=0
+&Analyze ind=0 en=1 act=0
+  Measure Se&lection [Ctrl+Shift+E] ind=1 en=1 act=0
+  Measure &Volume [Ctrl+Shift+V] ind=0 en=1 act=0
+  Measure A&rea [Ctrl+Shift+A] ind=0 en=1 act=0
+  Measure &Perimeter [Ctrl+Shift+P] ind=0 en=1 act=0
+  Show &Center of Mass [Ctrl+Shift+C] ind=0 en=1 act=0
+  ---
+  Check S&olid [Ctrl+Shift+O] ind=0 en=1 act=0
+  Group Dependencies ind=0 en=1 act=0
+  Ray-Cast Check ind=0 en=1 act=0
+  Clearance and &Walls... ind=0 en=1 act=0
+  Show &Naked Edges [Ctrl+Shift+N] ind=0 en=1 act=0
+  Show &Underconstrained Points [Ctrl+Shift+F] ind=0 en=1 act=0
+  ---
+  &Trace Point [Ctrl+Shift+T] ind=0 en=1 act=0
+  &Stop Tracing... ind=0 en=0 act=0
+  Step &Dimension... [Ctrl+Shift+D] ind=0 en=1 act=0
+Sc&ript ind=0 en=1 act=0
+  Show &Console [Ctrl+Shift+K] ind=1 en=1 act=1
+  ---
+  &Run File... [Ctrl+Shift+R] ind=0 en=1 act=0
+  &Stop ind=0 en=0 act=0
+  ---
+  Allow &AI Connections ind=1 en=1 act=0
+&Help ind=0 en=1 act=0
+  &User's Guide ind=0 en=1 act=0
+  Go to &GitHub ind=0 en=1 act=0
+  &About ind=0 en=1 act=0
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 9 0
+camera 5 -0 -0 -0 1 0 0 0 1 0
+counts 9 16 206 24 84
+editor 0 "" 0 ""
+tw 1 unsaved 1 cursor 0 tooltip ""
+row 0  home › exploded parts   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 EXPLODED PARTS
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 10    factor  1 [change] [more] [less]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-12 64 61 0
+ 13-20 6c 61 108 0 1 0
+ 21-21 64 61 0
+ 22-27 6c 61 108 0 1 0
+ 28-28 64 61 0
+ 29-34 6c 61 108 0 1 0
+ 35-99 64 61 0
+row 13  each part moves from the first by the factor times
+ 0-50 74 64 0
+ 51-99 64 64 0
+row 15  the distance between their centres:
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 18    plate moved 0.00
+ 0-99 64 64 0
+row 20    post left moved 23.58
+ 0-99 64 61 0
+row 22    post right moved 23.58
+ 0-99 64 64 0
+row 24    pin moved 17.50
+ 0-99 64 61 0
+row 27 The model does not move: faces and edges of the solid
+ 0-99 64 64 0
+row 29 are not picked until the view is off.
+ 0-99 64 64 0
+row 32 turn the exploded view off
+ 0-25 6c 64 108 0 1 0
+ 26-99 64 64 0
+row 34 (back to home screen)
+ 0-20 6c 64 108 0 1 0
+ 21-99 64 64 0
+row 36 
+ 0-99 64 64 0
+row 0  home › exploded parts   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 EXPLODED PARTS
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 10    factor  1.5 [change] [more] [less]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-14 64 61 0
+ 15-22 6c 61 108 0 1 0
+ 23-23 64 61 0
+ 24-29 6c 61 108 0 1 0
+ 30-30 64 61 0
+ 31-36 6c 61 108 0 1 0
+ 37-99 64 61 0
+row 13  each part moves from the first by the factor times
+ 0-50 74 64 0
+ 51-99 64 64 0
+row 15  the distance between their centres:
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 18    plate moved 0.00
+ 0-99 64 64 0
+row 20    post left moved 35.38
+ 0-99 64 61 0
+row 22    post right moved 35.38
+ 0-99 64 64 0
+row 24    pin moved 26.25
+ 0-99 64 61 0
+row 27 The model does not move: faces and edges of the solid
+ 0-99 64 64 0
+row 29 are not picked until the view is off.
+ 0-99 64 64 0
+row 32 turn the exploded view off
+ 0-25 6c 64 108 0 1 0
+ 26-99 64 64 0
+row 34 (back to home screen)
+ 0-20 6c 64 108 0 1 0
+ 21-99 64 64 0
+row 36 
+ 0-99 64 64 0
+row 0  home › exploded parts   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 EXPLODED PARTS
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 10    factor  3 [change] [more] [less]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-12 64 61 0
+ 13-20 6c 61 108 0 1 0
+ 21-21 64 61 0
+ 22-27 6c 61 108 0 1 0
+ 28-28 64 61 0
+ 29-34 6c 61 108 0 1 0
+ 35-99 64 61 0
+row 13  each part moves from the first by the factor times
+ 0-50 74 64 0
+ 51-99 64 64 0
+row 15  the distance between their centres:
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 18    plate moved 0.00
+ 0-99 64 64 0
+row 20    post left moved 70.75
+ 0-99 64 61 0
+row 22    post right moved 70.75
+ 0-99 64 64 0
+row 24    pin moved 52.50
+ 0-99 64 61 0
+row 27 The model does not move: faces and edges of the solid
+ 0-99 64 64 0
+row 29 are not picked until the view is off.
+ 0-99 64 64 0
+row 32 turn the exploded view off
+ 0-25 6c 64 108 0 1 0
+ 26-99 64 64 0
+row 34 (back to home screen)
+ 0-20 6c 64 108 0 1 0
+ 21-99 64 64 0
+row 36 
+ 0-99 64 64 0
+dialog 3 The factor is negative.|
+row 0  home › exploded parts   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 EXPLODED PARTS
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 10    factor  3 [change] [more] [less]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-12 64 61 0
+ 13-20 6c 61 108 0 1 0
+ 21-21 64 61 0
+ 22-27 6c 61 108 0 1 0
+ 28-28 64 61 0
+ 29-34 6c 61 108 0 1 0
+ 35-99 64 61 0
+row 13  each part moves from the first by the factor times
+ 0-50 74 64 0
+ 51-99 64 64 0
+row 15  the distance between their centres:
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 18    plate moved 0.00
+ 0-99 64 64 0
+row 20    post left moved 70.75
+ 0-99 64 61 0
+row 22    post right moved 70.75
+ 0-99 64 64 0
+row 24    pin moved 52.50
+ 0-99 64 61 0
+row 27 The model does not move: faces and edges of the solid
+ 0-99 64 64 0
+row 29 are not picked until the view is off.
+ 0-99 64 64 0
+row 32 turn the exploded view off
+ 0-25 6c 64 108 0 1 0
+ 26-99 64 64 0
+row 34 (back to home screen)
+ 0-20 6c 64 108 0 1 0
+ 21-99 64 64 0
+row 36 
+ 0-99 64 64 0
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 9 0
+camera 5 -0 -0 -0 1 0 0 0 1 0
+counts 9 16 206 24 84
+editor 0 "" 0 "3"
+tw 20 unsaved 1 cursor 0 tooltip ""
+&File ind=0 en=1 act=0
+  &New [Ctrl+N] ind=0 en=1 act=0
+  &Open... [Ctrl+O] ind=0 en=1 act=0
+  Open &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  &Save [Ctrl+S] ind=0 en=1 act=0
+  Save &As... [Ctrl+Shift+S] ind=0 en=1 act=0
+  ---
+  Im&port... ind=0 en=1 act=0
+  &Export ind=0 en=1 act=0
+    &Image (.png)... ind=0 en=1 act=0
+    2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
+    Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
+    Sur&faces (.step)... ind=0 en=1 act=0
+    S&cript (.go)... ind=0 en=1 act=0
+    &Drawing (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+  ---
+  E&xit [Ctrl+Q] ind=0 en=1 act=0
+&Edit ind=0 en=1 act=0
+  &Undo [Ctrl+Z] ind=0 en=1 act=0
+  &Redo [Ctrl+Y] ind=0 en=0 act=0
+  Re&generate All [Space] ind=0 en=1 act=0
+  ---
+  Cu&t [Ctrl+X] ind=0 en=0 act=0
+  &Copy [Ctrl+C] ind=0 en=0 act=0
+  &Paste [Ctrl+V] ind=0 en=0 act=0
+  Paste &Transformed... [Ctrl+T] ind=0 en=0 act=0
+  &Delete [Del] ind=0 en=0 act=0
+  ---
+  Select &Edge Chain [Ctrl+E] ind=0 en=0 act=0
+  Select &All [Ctrl+A] ind=0 en=1 act=0
+  &Unselect All [Esc] ind=0 en=1 act=0
+  ---
+  Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Rotate Imported &90° [9] ind=0 en=1 act=0
+  ---
+  Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
+  Para&meters... [Ctrl+Shift+M] ind=0 en=1 act=0
+  Datum&s... ind=0 en=1 act=0
+  ---
+  &Line Styles... ind=0 en=1 act=0
+  &View Projection... ind=0 en=1 act=0
+  Pre&ferences... ind=0 en=1 act=0
+&View ind=0 en=1 act=0
+  Zoom &In [+] ind=0 en=1 act=0
+  Zoom &Out [-] ind=0 en=1 act=0
+  Zoom To &Fit [F] ind=0 en=1 act=0
+  ---
+  Align View to &Workplane [W] ind=0 en=1 act=0
+  Nearest &Ortho View [F2] ind=0 en=1 act=0
+  Nearest &Isometric View [F3] ind=0 en=1 act=0
+  &Center View At Point [F4] ind=0 en=1 act=0
+  ---
+  S&how ind=0 en=1 act=0
+    &Workplanes of Inactive Groups ind=1 en=1 act=0
+    &Normals ind=1 en=1 act=1
+    &Points ind=1 en=1 act=1
+    &Construction Entities ind=1 en=1 act=1
+    ---
+    Constraints &and Dimensions ind=2 en=1 act=1
+    &Dimensions Only ind=2 en=1 act=0
+    No Constrain&ts ind=2 en=1 act=0
+    &Reference Dimensions ind=1 en=1 act=1
+    Co&mments ind=1 en=1 act=1
+    ---
+    &Shaded Solid ind=1 en=1 act=1
+    Selectable &Faces ind=1 en=1 act=1
+    Solid &Edges ind=1 en=1 act=1
+    Solid &Outline ind=1 en=1 act=0
+    Triangle &Mesh ind=1 en=1 act=0
+    ---
+    Hidden Lines &Invisible ind=2 en=1 act=1
+    Hidden Lines Stipp&led ind=2 en=1 act=0
+    Hidden Lines &Visible ind=2 en=1 act=0
+  Show Snap &Grid [>] ind=1 en=1 act=0
+  Darken Inactive Solids ind=1 en=1 act=1
+  Use &Perspective Projection [`] ind=1 en=1 act=0
+  Show E&xploded View [\] ind=1 en=1 act=0
+  &Section View [Ctrl+Shift+X] ind=1 en=1 act=0
+  Explode P&arts [Ctrl+Shift+B] ind=1 en=1 act=0
+  Show &Drawing Sheet ind=1 en=1 act=0
+  Drawing Sh&eet... ind=0 en=1 act=0
+  Dimension &Units ind=0 en=1 act=0
+    Dimensions in &Millimeters ind=2 en=1 act=1
+    Dimensions in M&eters ind=2 en=1 act=0
+    Dimensions in &Inches ind=2 en=1 act=0
+    Dimensions in &Feet and Inches ind=2 en=1 act=0
+  ---
+  Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
+  Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  ---
+  &Full Screen [Ctrl+F11] ind=1 en=1 act=0
+&Sketch ind=0 en=1 act=0
+  In &Workplane [2] ind=2 en=1 act=0
+  Anywhere In &3d [3] ind=2 en=1 act=1
+  ---
+  Datum &Point [P] ind=0 en=1 act=0
+  Wor&kplane ind=0 en=1 act=0
+  ---
+  Line &Segment [S] ind=0 en=1 act=0
+  C&onstruction Line Segment [Shift+S] ind=0 en=1 act=0
+  &Rectangle [R] ind=0 en=1 act=0
+  &Circle [C] ind=0 en=1 act=0
+  &Arc of a Circle [A] ind=0 en=1 act=0
+  &Bezier Cubic Spline [B] ind=0 en=1 act=0
+  ---
+  &Text in TrueType Font [T] ind=0 en=1 act=0
+  I&mage ind=0 en=1 act=0
+  ---
+  To&ggle Construction [G] ind=0 en=1 act=0
+  Ta&ngent Arc at Point [Shift+A] ind=0 en=1 act=0
+  Split Curves at &Intersection [I] ind=0 en=1 act=0
+&Constrain ind=0 en=1 act=0
+  &Distance / Diameter [D] ind=0 en=1 act=0
+  Re&ference Dimension [Shift+D] ind=0 en=1 act=0
+  M&inimum Dimension ind=0 en=1 act=0
+  Ma&ximum Dimension ind=0 en=1 act=0
+  A&ngle / Equal Angle [N] ind=0 en=1 act=0
+  Reference An&gle [Shift+N] ind=0 en=1 act=0
+  Other S&upplementary Angle [U] ind=0 en=1 act=0
+  Toggle R&eference Dim [E] ind=0 en=1 act=0
+  ---
+  &Horizontal [H] ind=0 en=1 act=0
+  &Vertical [V] ind=0 en=1 act=0
+  ---
+  &On Point / Curve / Plane [O] ind=0 en=1 act=0
+  On &Segment ind=0 en=1 act=0
+  E&qual Length / Radius [Q] ind=0 en=1 act=0
+  Length / Arc Ra&tio [Z] ind=0 en=1 act=0
+  Length / Arc Diff&erence [J] ind=0 en=1 act=0
+  At &Midpoint [M] ind=0 en=1 act=0
+  S&ymmetric [Y] ind=0 en=1 act=0
+  Para&llel / Tangent [L] ind=0 en=1 act=0
+  &Perpendicular [[] ind=0 en=1 act=0
+  Same Orient&ation [X] ind=0 en=1 act=0
+  Lock Point Where &Dragged []] ind=0 en=1 act=0
+  ---
+  Comment [;] ind=0 en=1 act=0
+Fea&tures ind=0 en=1 act=0
+  Sketch In &3d [Shift+3] ind=0 en=1 act=0
+  Sketch In New &Workplane [Shift+W] ind=0 en=1 act=0
+  Sketch On Face [Shift+B] ind=0 en=1 act=0
+  ---
+  E&xtrude [Shift+X] ind=0 en=1 act=0
+  Re&volve [Shift+V] ind=0 en=1 act=0
+  &Lathe [Shift+L] ind=0 en=1 act=0
+  &Helix [Shift+H] ind=0 en=1 act=0
+  Swee&p Along Path [Shift+U] ind=0 en=1 act=0
+  Loft To Selected Pr&ofile [Shift+O] ind=0 en=1 act=0
+  Guide Loft by Selected &Curves ind=0 en=1 act=0
+  Screw Thr&ead... [Shift+E] ind=0 en=1 act=0
+  Wrap Sketch Onto Face ind=0 en=1 act=0
+  ---
+  &Fillet Edges [Shift+F] ind=0 en=1 act=0
+  Chamfer E&dges [Shift+Q] ind=0 en=1 act=0
+  &Shell Solid [Shift+G] ind=0 en=1 act=0
+  Draft Selected S&ides ind=0 en=1 act=0
+  &Mirror [Shift+Y] ind=0 en=1 act=0
+  ---
+  Step &Translating [Shift+T] ind=0 en=1 act=0
+  Step &Rotating [Shift+R] ind=0 en=1 act=0
+  Pattern Alon&g Path ind=0 en=1 act=0
+  ---
+  Move Group E&arlier ind=0 en=1 act=0
+  Move Gro&up Later ind=0 en=1 act=0
+  Move Group to E&nd ind=0 en=1 act=0
+  Bro&ken References... ind=0 en=1 act=0
+Asse&mbly ind=0 en=1 act=0
+  &Link / Assemble... [Shift+I] ind=0 en=1 act=0
+  Link &Recent ind=0 en=1 act=0
+    (no recent files) ind=0 en=0 act=0
+  Link at &Origin... ind=0 en=1 act=0
+  ---
+  Fi&x Part Where It Is ind=0 en=1 act=0
+  Fr&ee Part ind=0 en=1 act=0
+  &Duplicate Part ind=0 en=1 act=0
+  Ope&n Part ind=0 en=1 act=0
+  ---
+  Mate &Concentric ind=0 en=1 act=0
+  Mate &Flush ind=0 en=1 act=0
+  Mate &Hinge ind=0 en=1 act=0
+  Mate &Screw ind=0 en=1 act=0
+  Mate B&all ind=0 en=1 act=0
+  Mate C&ylindrical ind=0 en=1 act=0
+  Mate &Planar ind=0 en=1 act=0
+  Mate Sl&ot ind=0 en=1 act=0
+  Mate Hinge, &Driven ind=0 en=1 act=0
+  Mate Concentric, D&riven ind=0 en=1 act=0
+  ---
+  Show &Interfering Parts [Ctrl+Shift+I] ind=0 en=1 act=0
+  &Bill of Materials ind=0 en=1 act=0
+  Par&ts ind=0 en=1 act=0
+  Motion St&udy... ind=0 en=1 act=0
+&Analyze ind=0 en=1 act=0
+  Measure Se&lection [Ctrl+Shift+E] ind=1 en=1 act=0
+  Measure &Volume [Ctrl+Shift+V] ind=0 en=1 act=0
+  Measure A&rea [Ctrl+Shift+A] ind=0 en=1 act=0
+  Measure &Perimeter [Ctrl+Shift+P] ind=0 en=1 act=0
+  Show &Center of Mass [Ctrl+Shift+C] ind=0 en=1 act=0
+  ---
+  Check S&olid [Ctrl+Shift+O] ind=0 en=1 act=0
+  Group Dependencies ind=0 en=1 act=0
+  Ray-Cast Check ind=0 en=1 act=0
+  Clearance and &Walls... ind=0 en=1 act=0
+  Show &Naked Edges [Ctrl+Shift+N] ind=0 en=1 act=0
+  Show &Underconstrained Points [Ctrl+Shift+F] ind=0 en=1 act=0
+  ---
+  &Trace Point [Ctrl+Shift+T] ind=0 en=1 act=0
+  &Stop Tracing... ind=0 en=0 act=0
+  Step &Dimension... [Ctrl+Shift+D] ind=0 en=1 act=0
+Sc&ript ind=0 en=1 act=0
+  Show &Console [Ctrl+Shift+K] ind=1 en=1 act=1
+  ---
+  &Run File... [Ctrl+Shift+R] ind=0 en=1 act=0
+  &Stop ind=0 en=0 act=0
+  ---
+  Allow &AI Connections ind=1 en=1 act=0
+&Help ind=0 en=1 act=0
+  &User's Guide ind=0 en=1 act=0
+  Go to &GitHub ind=0 en=1 act=0
+  &About ind=0 en=1 act=0
+row 0  home › exploded parts   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 EXPLODED PARTS
+ 0-13 74 64 0
+ 14-99 64 64 0
+row 10 The exploded view is off. Choose View > Explode Parts to
+ 0-99 64 64 0
+row 12 draw the parts of the assembly apart.
+ 0-99 64 64 0
+row 15 (back to home screen)
+ 0-20 6c 64 108 0 1 0
+ 21-99 64 64 0
+row 17 
+ 0-99 64 64 0
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 9 0
+camera 5 -0 -0 -0 1 0 0 0 1 0
+counts 9 16 206 24 84
+editor 0 "" 0 "3"
+tw 20 unsaved 1 cursor 0 tooltip ""

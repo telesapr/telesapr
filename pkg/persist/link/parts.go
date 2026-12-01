@@ -5,6 +5,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
@@ -40,7 +41,8 @@ const maxPartsDepth = 16
 // parts it places by linking files, and those the linked models place in
 // turn, with each file named as saveFile, the file holding the link,
 // would name it. It is nil for a file that isn't a model or can't be
-// read.
+// read. A part has the mass the density set on its link in the model
+// that links it gives it.
 func LinkedParts(saveFile, linkFile string) []sketch.BOMItem {
 	return linkedParts(saveFile, linkFile, map[string]bool{}, 0)
 }
@@ -63,14 +65,20 @@ func linkedParts(saveFile, linkFile string, open map[string]bool, depth int) []s
 	}
 	open[abs] = true
 	defer delete(open, abs)
+	// The file each link group reads, as found from here.
+	files := map[core.HGroup]string{}
 	for i := range sk.Groups {
 		g := &sk.Groups[i]
 		if g.Type != sketch.GroupLinked || g.LinkFile == "" {
 			continue
 		}
 		file := Path(linkFile, g.LinkFile)
+		files[g.H] = file
 		g.LinkParts = linkedParts(saveFile, file, open, depth+1)
 		g.LinkFile = RelativeLink(saveFile, file)
 	}
-	return sk.BillOfMaterialsAsRead()
+	// A part weighs what the density set on its link here makes it.
+	return sk.BillOfMaterialsAsRead(func(g *sketch.Group) float64 {
+		return partMass(sk, g, files[g.H], open)
+	})
 }

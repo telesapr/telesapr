@@ -65,6 +65,22 @@ func dragCases() []dragCase {
 			}
 			return d, pt, append(ts, start)
 		}},
+		{"fourbar past a datum", func(b testing.TB) (*api.Doc, api.Entity, []api.Vec) {
+			d, _, _, coupler, _, _ := buildFourBar(b, fourBarOpts{moving: true, ground: 60, datum: true})
+			var pt api.Entity
+			for _, e := range coupler.Entities() {
+				if e.Kind() == "point" {
+					pt = e
+					break
+				}
+			}
+			start := pt.Pos()
+			var ts []api.Vec
+			for k := 1; k <= 20; k++ {
+				ts = append(ts, start.Plus(api.V(0, float64(k), 0)))
+			}
+			return d, pt, append(ts, start)
+		}},
 		{"lid", func(b testing.TB) (*api.Doc, api.Entity, []api.Vec) {
 			dir := b.TempDir()
 			if err := os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "testdata", "ui", "mechanism"))); err != nil {

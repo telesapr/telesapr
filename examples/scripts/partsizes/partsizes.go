@@ -16,8 +16,9 @@
 // configuration, and with L passed from the assembly's own parameter W,
 // which it then changes. The group screen of a link offers the same, and
 // [relink] points a link at another file, as LinkGroup.SetFile does
-// here for a fourth link. The script checks each part's volume, and
-// saves the assembly as partsizes.tlspr unless given "-".
+// here for a fourth link. The script checks each part's volume, prints
+// the bill of materials, a line for each size of the plate, and saves
+// the assembly as partsizes.tlspr unless given "-".
 package main
 
 import (
@@ -100,6 +101,19 @@ func main() {
 	swapped.AsLink().SetFile(block)
 	fmt.Println("the fourth relinked to the block:")
 	check(doc, 12000, 24000, 18000, 1000)
+
+	// The bill of materials has a line for each size of the plate,
+	// saying what sets it apart.
+	fmt.Println("bill of materials:")
+	lines := 0
+	for _, it := range doc.Assembly.BillOfMaterials() {
+		fmt.Printf("  %d %s %s\n", it.Count, it.Part, it.Variant())
+		lines++
+	}
+	if lines != 4 {
+		fmt.Fprintf(os.Stderr, "%d lines in the bill, want 4\n", lines)
+		os.Exit(1)
+	}
 	if write {
 		must(doc.File.Save("partsizes.tlspr"))
 	}

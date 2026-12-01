@@ -91,8 +91,10 @@ func (gw *graphicsWindow) fitPoints(entities []*core.Entity, constraints []*core
 
 	g := sk.Group(gw.activeGroupH())
 	g.GenerateDisplayItems(sk)
-	for i := range g.DisplayMesh.Triangles {
-		tr := &g.DisplayMesh.Triangles[i]
+	// The solid as drawn: with its parts exploded, all of them.
+	mesh, _ := gw.shownDisplay(g)
+	for i := range mesh.Triangles {
+		tr := &mesh.Triangles[i]
 		if !includeMesh && !containsFace(faces, uint32(tr.Meta.Face)) {
 			continue
 		}

@@ -26,6 +26,7 @@ group 0x3 link "normal" {
   combine assemble
   visible
   link "normal.tlspr"
+  link-source 5d630c54b10e7d01bf39668bd4047b68
   remap {
     map 1 0x10000 0
     map 2 0x10001 0

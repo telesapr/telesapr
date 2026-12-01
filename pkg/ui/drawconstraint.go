@@ -78,8 +78,9 @@ func (gw *graphicsWindow) constraintIsVisible(c *core.Constraint) bool {
 		sk := gw.sk()
 		g := sk.Group(c.Group)
 		// If the group is hidden, then the constraints are hidden and not
-		// able to be selected.
-		if !g.Visible {
+		// able to be selected; so are those of a part hidden from the
+		// view (Sketch.HidePart).
+		if !g.Visible || sk.PartHidden(g.H) {
 			return false
 		}
 		// A thread's helix holds its length by a dimension the thread

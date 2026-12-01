@@ -85,7 +85,7 @@ func (sk *Sketch) SettleConstraint(hc core.HConstraint) (existing core.HConstrai
 	if !c.IsInequality() && c.HasLabel() && !isLinkMate(sk, c) {
 		g := sk.Group(c.Group)
 		if g != nil && !g.AllowRedundant {
-			if how, rank := sk.TestRankForGroup(c.Group); how == core.SolveRedundantOkay && !sk.addsRank(c, rank) {
+			if how, rank := sk.TestRankForGroup(sk.refreshLent(c)); how == core.SolveRedundantOkay && !sk.addsRank(c, rank) {
 				c.Reference = true
 			}
 		}
@@ -116,12 +116,13 @@ func isLinkMate(sk *Sketch, c *core.Constraint) bool {
 // is redundant already fails to solve, and a dimension added to it is
 // made a reference, as ever.
 func (sk *Sketch) addsRank(c *core.Constraint, rank int) bool {
-	g := sk.Group(c.Group)
+	hg := sk.solverGroupOf(c)
+	g := sk.Group(hg)
 	if !movesInMechanism(g) || !g.Solved.Implied {
 		return false
 	}
 	c.Reference = true
-	_, without := sk.TestRankForGroup(c.Group)
+	_, without := sk.TestRankForGroup(hg)
 	c.Reference = false
 	return rank > without
 }

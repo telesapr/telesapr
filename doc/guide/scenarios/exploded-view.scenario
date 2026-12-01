@@ -1,0 +1,18 @@
+# The pictures of exploded-view.md: examples/scripts/explode, a plate
+# with two posts and a pin assembled on it, drawn together and then
+# apart, and the exploded view's screen.
+file $repo/examples/scripts/explode/explode.go
+menu Script|Run File...
+# The example leaves the view on: off first, to see the parts together.
+menu View|Explode Parts
+view rotated
+menu View|Zoom To Fit
+cursor off
+shot exploded-view-1-together
+menu View|Explode Parts
+menu View|Zoom To Fit
+shot exploded-view-2-apart
+cursor on
+twmove 222 110
+mark 200 100 62 22 tw
+shot exploded-view-3-screen tw

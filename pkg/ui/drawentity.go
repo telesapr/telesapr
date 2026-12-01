@@ -239,15 +239,18 @@ func (gw *graphicsWindow) entityShouldDrawExploded(e *core.Entity) bool {
 	return gw.groupShouldDrawExploded(gw.sk().Group(e.Group))
 }
 
-// entityExplodeOffset is Entity::ExplodeOffset.
+// entityExplodeOffset is Entity::ExplodeOffset: where a sketch's
+// requests are drawn apart, plus, with the assembly's parts drawn apart
+// (explode.go), the move of the part the entity goes with.
 func (gw *graphicsWindow) entityExplodeOffset(e *core.Entity) geom.Vector {
 	sk := gw.sk()
+	off := gw.partMove(e)
 	if gw.entityShouldDrawExploded(e) && e.Workplane.V != 0 {
 		requestIdx := sk.Request(e.H.Request()).GroupRequestIndex
 		offset := gw.ss.ExplodeDistance * float64(requestIdx+1)
-		return sk.Entity(e.Workplane).NormalEntity(sk).NormalN(sk).ScaledBy(offset)
+		off = off.Plus(sk.Entity(e.Workplane).NormalEntity(sk).NormalN(sk).ScaledBy(offset))
 	}
-	return geom.Vector{}
+	return off
 }
 
 // pointGetDrawNum is Entity::PointGetDrawNum: where a point is drawn,
@@ -503,11 +506,10 @@ func (gw *graphicsWindow) drawEntity(e *core.Entity, how entityDrawAs, canvas re
 		core.EntityCubic, core.EntityCubicPeriodic, core.EntityTTFText:
 		// Generate the rational polynomial curves, then piecewise
 		// linearize them, and display those.
-		shouldExplode := gw.entityShouldDrawExploded(e)
-		var explodeOffset geom.Vector
+		explodeOffset := gw.entityExplodeOffset(e)
+		shouldExplode := explodeOffset != (geom.Vector{})
 		beziers := gw.getOrGenerateBezierCurves(e)
 		if shouldExplode {
-			explodeOffset = gw.entityExplodeOffset(e)
 			var offsetBeziers srf.SBezierList
 			for _, b := range beziers.Curves {
 				b.TransformedBy(explodeOffset, geom.Quaternion{W: 1}, 1.0)

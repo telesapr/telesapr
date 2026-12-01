@@ -372,6 +372,9 @@ func (gw *graphicsWindow) addGroupMenu(m platform.Menu, hg core.HGroup) {
 		}
 		ss.GenerateAll(sketch.GenerateDirty)
 	}, true)
+	if g.Type == sketch.GroupLinked {
+		gw.addOpenPartItem(m, g)
+	}
 	m.AddSeparator()
 	m.AddItem("Delete Group", func() {
 		gw.ClearSelection()

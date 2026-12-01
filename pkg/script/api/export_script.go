@@ -438,7 +438,9 @@ func (w *scriptWriter) writeOptions(g *sketch.Group, v string) {
 // kind of group has, and a call leaves at the default.
 func (w *scriptWriter) writeLook(g *sketch.Group, v string) {
 	def := sketch.NewGroup()
-	if g.Color != def.Color && g.Color != (core.RGBA{}) {
+	// A link's colour is drawn only when set over its part's colours.
+	colored := g.PartColored || !g.HasPartColor() && g.Color != def.Color && g.Color != (core.RGBA{})
+	if colored {
 		w.line("%s.SetColor(%d, %d, %d)", v, g.Color.Red, g.Color.Green, g.Color.Blue)
 		if g.Color.Alpha != 255 {
 			w.line("%s.SetOpacity(%s)", v, num(float64(g.Color.Alpha)/255))

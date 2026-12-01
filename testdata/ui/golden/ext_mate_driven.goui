@@ -55,7 +55,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g004-bar50 [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-18 64 64 0
+ 7-16 64 64 108 4 0 1
+ 17-18 64 64 0
  19-24 6c 64 108 4 1 0
  25-25 64 64 0
  26-28 6c 64 108 4 1 0
@@ -72,10 +73,12 @@ row 10  link geometry from file
  0-0 64 64 0
  1-23 74 64 0
  24-99 64 64 0
-row 12    'bar50.tlspr' [relink]
+row 12    'bar50.tlspr' [relink] [open part]
  0-16 64 61 0
  17-24 6c 61 108 4 1 0
- 25-99 64 61 0
+ 25-25 64 61 0
+ 26-36 6c 61 111 4 1 0
+ 37-99 64 61 0
 row 14    scaled by 1.000 [change]
  0-2 64 64 0
  3-11 74 64 0
@@ -100,24 +103,48 @@ row 20    freedom: turns about the axis through (88.28, 28.28, 0.00) along (0, 0
  11-99 64 64 0
 row 22      angle
  0-99 64 64 0
-row 24 
+row 24    placed at (38.28, 28.28, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 4 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 4 1 0
+ 53-99 64 64 0
+row 26    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 4 1 0
+ 29-99 64 61 0
+row 28    model  as saved   regenerated
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-8 64 64 0
+ 9-18 64 64 115 4 1 0
+ 19-20 64 64 0
+ 21-33 64 64 114 4 1 0
+ 34-99 64 64 0
+row 30    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 4 1 0
+ 14-99 64 61 0
+row 32 
  0-99 64 64 0
-row 26  solid model as
+row 34  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 28     union   assemble
+row 36     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 30     difference   intersection
+row 38     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 32    appearance   matte   plastic   glossy   metal   density not set [change]
+row 40    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -133,63 +160,69 @@ row 32    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 34      suppress this group's solid model
+row 42    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 2a 1 0
+ 38-99 64 64 0
+row 44      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 36 
+row 46 
  0-99 64 64 0
-row 38    show entities from this group
+row 48    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 40    suppress this group and the groups that use it
+row 50    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 42    force NURBS surfaces to triangle mesh
+row 52    force NURBS surfaces to triangle mesh
  0-0 64 64 0
  1-40 64 64 102 0 1 0
  41-99 64 64 0
-row 45    relax constraints and dimensions
+row 55    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 47    allow redundant constraints
+row 57    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 49    suppress dof calculation (improves solver performance)
+row 59    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 51    treat all dimensions as reference
+row 61    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 53 
+row 63 
  0-99 64 64 0
-row 55  requests in group
+row 65  requests in group
  0-99 74 64 0
-row 57    (none)
+row 67    (none)
  0-99 64 61 0
-row 59 
+row 69 
  0-99 64 64 0
-row 61  constraints in group (0 DOF)
+row 71  constraints in group (0 DOF)
  0-99 74 64 0
-row 63    c001-pts-coincident
+row 73    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 65    c002-pt-on-line
+row 75    c002-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 2 1 1
  18-99 64 64 0
-row 67    c003-axis-angle
+row 77    c003-axis-angle
  0-2 64 61 0
  3-17 6c 61 108 3 1 1
  18-99 64 61 0
-row 69 
+row 79 
  0-99 64 64 0
 param 10010 0 0 1
 param 10011 0 0 1

@@ -72,7 +72,11 @@ row 23   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 25 
+row 25   parts (1)
+ 0-1 64 64 0
+ 2-10 6c 64 116 0 1 0
+ 11-99 64 64 0
+row 27 
  0-99 64 64 0
 screen group 1
 row 0  home › g001-#references   in plane: r001-#XY
@@ -315,7 +319,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-link-stl [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-21 64 64 0
+ 7-19 64 64 108 3 0 1
+ 20-21 64 64 0
  22-27 6c 64 108 3 1 0
  28-28 64 64 0
  29-31 6c 64 108 3 1 0
@@ -350,24 +355,40 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18 
+row 18    placed at (10.00, 10.00, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 24 
  0-99 64 64 0
-row 20  solid model as
+row 26  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 22     union   assemble
+row 28     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 24     difference   intersection
+row 30     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 26    appearance   matte   plastic   glossy   metal   density not set [change]
+row 32    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -383,51 +404,57 @@ row 26    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 28      suppress this group's solid model
+row 34    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 22 1 0
+ 38-99 64 64 0
+row 36      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 30 
+row 38 
  0-99 64 64 0
-row 32    show entities from this group
+row 40    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group and the groups that use it
+row 42    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 36  (model already forced to triangle mesh)
+row 44  (model already forced to triangle mesh)
  0-99 64 64 0
-row 39    relax constraints and dimensions
+row 47    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 41    allow redundant constraints
+row 49    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 43    suppress dof calculation (improves solver performance)
+row 51    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 45    treat all dimensions as reference
+row 53    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 47 
+row 55 
  0-99 64 64 0
-row 49  requests in group
+row 57  requests in group
  0-99 74 64 0
-row 51    (none)
+row 59    (none)
  0-99 64 61 0
-row 53 
+row 61 
  0-99 64 64 0
-row 55  constraints in group (6 DOF)
+row 63  constraints in group (6 DOF)
  0-99 74 64 0
-row 57    (none)
+row 65    (none)
  0-99 64 61 0
-row 59 
+row 67 
  0-99 64 64 0
 screen solve 3
 row 0  home › g003-link-stl   in plane: r001-#XY
@@ -442,7 +469,8 @@ row 4
  0-99 64 64 0
 row 7 GROUP  g003-link-stl [rename/del] [active/hide/↑/↓]
  0-6 74 64 0
- 7-21 64 64 0
+ 7-19 64 64 108 3 0 1
+ 20-21 64 64 0
  22-27 6c 64 108 3 1 0
  28-28 64 64 0
  29-31 6c 64 108 3 1 0
@@ -477,24 +505,40 @@ row 16    part  fixed   moves in a mechanism
  15-16 64 61 0
  17-38 64 61 109 0 1 0
  39-99 64 61 0
-row 18 
+row 18    placed at (10.00, 10.00, 0.00) [place] [at origin]
+ 0-2 64 64 0
+ 3-11 74 64 0
+ 12-33 64 64 0
+ 34-40 6c 64 108 3 1 0
+ 41-41 64 64 0
+ 42-52 6c 64 111 3 1 0
+ 53-99 64 64 0
+row 20    not held [fix where it is]
+ 0-11 64 61 0
+ 12-28 6c 61 120 3 1 0
+ 29-99 64 61 0
+row 22    [duplicate] this part again, beside it
+ 0-2 64 61 0
+ 3-13 6c 61 108 3 1 0
+ 14-99 64 61 0
+row 24 
  0-99 64 64 0
-row 20  solid model as
+row 26  solid model as
  0-0 64 64 0
  1-99 74 64 0
-row 22     union   assemble
+row 28     union   assemble
  0-2 64 61 0
  3-9 64 61 99 0 1 0
  10-11 64 61 0
  12-21 64 61 99 2 1 0
  22-99 64 61 0
-row 24     difference   intersection
+row 30     difference   intersection
  0-2 64 61 0
  3-14 64 61 99 1 1 0
  15-16 64 61 0
  17-30 64 61 99 3 1 0
  31-99 64 61 0
-row 26    appearance   matte   plastic   glossy   metal   density not set [change]
+row 32    appearance   matte   plastic   glossy   metal   density not set [change]
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -510,53 +554,59 @@ row 26    appearance   matte   plastic   glossy   metal   density no
  62-70 64 64 0
  71-78 6c 64 102 0 1 0
  79-99 64 64 0
-row 28      suppress this group's solid model
+row 34    color    the part's own [set color]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-26 64 64 0
+ 27-37 6c 64 102 22 1 0
+ 38-99 64 64 0
+row 36      suppress this group's solid model
  0-2 64 64 0
  3-38 64 64 80 0 1 0
  39-99 64 64 0
-row 30 
+row 38 
  0-99 64 64 0
-row 32    show entities from this group
+row 40    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group and the groups that use it
+row 42    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 36  (model already forced to triangle mesh)
+row 44  (model already forced to triangle mesh)
  0-99 64 64 0
-row 39    relax constraints and dimensions
+row 47    relax constraints and dimensions
  0-0 64 64 0
  1-35 64 64 114 0 1 0
  36-99 64 64 0
-row 41    allow redundant constraints
+row 49    allow redundant constraints
  0-0 64 64 0
  1-30 64 64 101 0 1 0
  31-99 64 64 0
-row 43    suppress dof calculation (improves solver performance)
+row 51    suppress dof calculation (improves solver performance)
  0-0 64 64 0
  1-57 64 64 68 0 1 0
  58-99 64 64 0
-row 45    treat all dimensions as reference
+row 53    treat all dimensions as reference
  0-0 64 64 0
  1-36 64 64 100 0 1 0
  37-99 64 64 0
-row 47 
+row 55 
  0-99 64 64 0
-row 49  requests in group
+row 57  requests in group
  0-99 74 64 0
-row 51    (none)
+row 59    (none)
  0-99 64 61 0
-row 53 
- 0-99 64 64 0
-row 55  constraints in group (6 DOF)
- 0-99 74 64 0
-row 57    (none)
- 0-99 64 61 0
-row 59 
- 0-99 64 64 0
 row 61 
+ 0-99 64 64 0
+row 63  constraints in group (6 DOF)
+ 0-99 74 64 0
+row 65    (none)
+ 0-99 64 61 0
+row 67 
+ 0-99 64 64 0
+row 69 
  0-99 64 64 0
 screen configuration
 row 0  home › preferences   in plane: r001-#XY

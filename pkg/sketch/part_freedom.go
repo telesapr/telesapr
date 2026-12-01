@@ -226,11 +226,13 @@ func counted(n int, verb string) string {
 	return fmt.Sprintf("%s %d ways", verb, n)
 }
 
-// partFreedomCache is the freedom of one mechanism at one generation.
+// partFreedomCache is the freedom of the mechanisms counted at one
+// generation, by the first group of each: a screen of every part asks
+// of each mechanism in turn, and would count them all again at each
+// draw if only the last were kept.
 type partFreedomCache struct {
 	generation uint64
-	block      core.HGroup
-	parts      []PartFreedom
+	blocks     map[core.HGroup][]PartFreedom
 }
 
 // PartFreedoms is how each part of the mechanism group hg is a part of
@@ -251,14 +253,19 @@ func (sk *Sketch) PartFreedoms(hg core.HGroup) ([]PartFreedom, error) {
 			return nil, ErrNotSolved
 		}
 	}
-	if c := sk.partFreedom; c != nil && c.generation == sk.Generation && c.block == block[0] {
-		return slices.Clone(c.parts), nil
+	c := sk.partFreedom
+	if c == nil || c.generation != sk.Generation {
+		c = &partFreedomCache{generation: sk.Generation, blocks: map[core.HGroup][]PartFreedom{}}
+		sk.partFreedom = c
+	}
+	if parts, ok := c.blocks[block[0]]; ok {
+		return slices.Clone(parts), nil
 	}
 	var parts []PartFreedom
 	if err := catchPanic(func() { parts = sk.countPartFreedoms(block) }); err != nil {
 		return nil, fmt.Errorf("counting the freedom of %s: %w", sk.GroupName(hg), err)
 	}
-	sk.partFreedom = &partFreedomCache{generation: sk.Generation, block: block[0], parts: parts}
+	c.blocks[block[0]] = parts
 	return slices.Clone(parts), nil
 }
 
@@ -318,7 +325,7 @@ func (sk *Sketch) newFreedomSetting(block []core.HGroup) *freedomSetting {
 	var exprs []*core.Constraint
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if !slices.Contains(block, c.Group) || c.Reference {
+		if !sk.solvedIn(block, c) || c.Reference {
 			continue
 		}
 		switch {

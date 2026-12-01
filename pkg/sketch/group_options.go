@@ -22,8 +22,9 @@ func (g *Group) HasCombine() bool {
 }
 
 // HasColor reports whether the group's colour is the colour of the
-// faces it makes. A link brings its own colours, and the groups that
-// edit or copy the solid so far keep the colours of what they edit.
+// faces it makes. A link brings its own colours unless given one
+// (HasPartColor), and the groups that edit or copy the solid so far
+// keep the colours of what they edit.
 func (g *Group) HasColor() bool {
 	switch g.Type {
 	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupLoft, GroupWrap:
@@ -31,6 +32,14 @@ func (g *Group) HasColor() bool {
 	}
 	return false
 }
+
+// HasPartColor reports whether the group can draw its part in one
+// colour over the part's own colours: a link can (Group.PartColored).
+func (g *Group) HasPartColor() bool { return g.Type == GroupLinked }
+
+// Colorable reports whether a colour can be set on the group: one of
+// its own (HasColor) or one over its part's (HasPartColor).
+func (g *Group) Colorable() bool { return g.HasColor() || g.HasPartColor() }
 
 // HasAppearance reports whether the group makes faces of its own to
 // give an appearance to: every group that makes a solid does.
@@ -57,8 +66,11 @@ func (g *Group) HasSolidSuppress() bool {
 // words.
 var (
 	// ErrNoColor is a colour or opacity asked of a group whose solid
-	// has none of its own (see HasColor).
+	// has none of its own (see Colorable).
 	ErrNoColor = errors.New("this kind of group has no colour of its own")
+	// ErrPartColors is an opacity asked of a link that keeps its part's
+	// own colours: the opacity is that of a colour given to it.
+	ErrPartColors = errors.New("the link keeps its part's own colours: give it a colour first")
 	// ErrNoCombine is a combine mode asked of a group that has none
 	// of its own (see HasCombine).
 	ErrNoCombine = errors.New("this kind of group has no combine mode of its own")
@@ -124,8 +136,11 @@ func (sk *Sketch) SetGroupOpacity(hg core.HGroup, alpha float64) error {
 	if math.IsNaN(alpha) || alpha < 0 || alpha > 1 {
 		return fmt.Errorf("opacity must be between zero and one, not %g", alpha)
 	}
-	if !g.HasColor() {
+	if !g.Colorable() {
 		return ErrNoColor
+	}
+	if g.HasPartColor() && !g.PartColored {
+		return ErrPartColors
 	}
 	g.Color.Alpha = uint8(int(float64(float32(255.1)) * alpha))
 	sk.MarkGroupDirty(hg, false)
@@ -133,16 +148,43 @@ func (sk *Sketch) SetGroupOpacity(hg core.HGroup, alpha float64) error {
 }
 
 // SetGroupColor colours the group's solid with the red, green and blue
-// of c, keeping its opacity. The caller remembers the undo state.
+// of c, keeping its opacity. A link that kept its part's own colours
+// takes c over all of them, opaque (Group.PartColored). The caller
+// remembers the undo state.
 func (sk *Sketch) SetGroupColor(hg core.HGroup, c core.RGBA) error {
 	g := sk.Group(hg)
 	if g == nil {
 		return fmt.Errorf("no group %08x", hg.V)
 	}
-	if !g.HasColor() {
+	if !g.Colorable() {
 		return ErrNoColor
 	}
-	g.Color = core.NewRGBA(c.Red, c.Green, c.Blue, g.Color.Alpha)
+	alpha := g.Color.Alpha
+	if g.HasPartColor() && !g.PartColored {
+		alpha = 255
+	}
+	g.Color = core.NewRGBA(c.Red, c.Green, c.Blue, alpha)
+	g.PartColored = g.HasPartColor()
+	sk.MarkGroupDirty(hg, false)
+	return nil
+}
+
+// ClearGroupColor gives a link its part's own colours back, forgetting
+// the colour SetGroupColor gave it. The caller remembers the undo
+// state.
+func (sk *Sketch) ClearGroupColor(hg core.HGroup) error {
+	g := sk.Group(hg)
+	if g == nil {
+		return fmt.Errorf("no group %08x", hg.V)
+	}
+	if !g.HasPartColor() {
+		return errors.New("only a link has its part's own colours to go back to")
+	}
+	if !g.PartColored {
+		return nil
+	}
+	g.PartColored = false
+	g.Color = NewGroup().Color
 	sk.MarkGroupDirty(hg, false)
 	return nil
 }

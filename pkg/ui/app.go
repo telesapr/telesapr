@@ -40,6 +40,10 @@ func (ss *Application) Init() {
 
 	ss.ScheduleAutosave()
 
+	ss.linkCheckTimer = ss.Platform.CreateTimer()
+	ss.linkCheckTimer.SetOnTimeout(ss.checkLinksOnDisk)
+	ss.linkCheckTimer.RunAfter(linkCheckMs)
+
 	ss.NewFile()
 	ss.AfterNewFile()
 
@@ -119,6 +123,14 @@ func (ss *Application) setSketch(sk *sketch.Sketch) {
 	sk.Show = &ss.GW.show
 	sk.Hooks = appHooks{ss}
 	sk.ReloadAllLinked = func(sk *sketch.Sketch) { link.ReloadAll(sk, ss.SaveFile, ss.linkOptions(false)) }
+	sk.ReloadLinked = func(sk *sketch.Sketch, hgs []core.HGroup) {
+		o := ss.linkOptions(false)
+		o.Only = hgs
+		link.ReloadAll(sk, ss.SaveFile, o)
+	}
+	sk.ReadLinkedModel = func(sk *sketch.Sketch, g *sketch.Group) *sketch.Sketch {
+		return link.ReadLinkedModel(sk, ss.SaveFile, g)
+	}
 	ss.pixmaps = nil
 	ss.applyEngineSettings()
 }

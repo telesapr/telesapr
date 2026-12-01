@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
@@ -18,6 +19,21 @@ func (v LinkGroup) File() (path string) {
 	g.d.read(func(sk *sketch.Sketch) {
 		path = v.placed(sk, "File").LinkFile
 	})
+	return path
+}
+
+// Path is the file the link reads, as an absolute path: File taken
+// relative to the drawing's file, the file Assembly > Open Part opens
+// in a window of its own.
+func (v LinkGroup) Path() (path string) {
+	saveFile := ""
+	if fn, ok := v.g.d.h.(FileNamer); ok {
+		saveFile = fn.FileName()
+	}
+	path = link.Path(saveFile, v.File())
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
 	return path
 }
 

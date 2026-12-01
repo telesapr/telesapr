@@ -62,6 +62,10 @@ type gltfNode struct {
 	// z, w, place a part's node where its link places it.
 	Translation []float64 `json:"translation,omitempty"`
 	Rotation    []float64 `json:"rotation,omitempty"`
+	// Scale is a linked sub-assembly's scale, and Children its parts'
+	// nodes (gltfSubAssembly).
+	Scale    []float64 `json:"scale,omitempty"`
+	Children []int     `json:"children,omitempty"`
 }
 
 type gltfMesh struct {

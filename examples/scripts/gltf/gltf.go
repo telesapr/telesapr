@@ -13,7 +13,8 @@
 // mesh of the active group as glTF 2.0, one material for each colour,
 // a colour seen through (here the block, at half opacity) as a
 // blended one, and lengths in metres, which is what glTF asks for. The
-// script writes gltf.glb and prints its size and glTF header, unless
+// pin is assembled onto the block, so each is a node of its own, "model"
+// and "pin", which a viewer lists apart. The script writes gltf.glb and prints its size and glTF header, unless
 // given "-".
 package main
 

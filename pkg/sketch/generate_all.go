@@ -121,7 +121,8 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 	}
 
 	// A mechanism's groups are solved together, all or none.
-	first, last = sk.widenToMechanism(first, last)
+	wl := sk.mechanismLayout()
+	first, last = sk.widenToMechanism(&wl, first, last)
 
 	// If we're generating entities for display, first we need to find
 	// the bounding box to turn relative chord tolerance to absolute.
@@ -172,6 +173,11 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 	sk.Entities = make([]core.Entity, 0, len(sk.Entities))
 
 	sk.markSuppressed()
+	// Where the mechanisms stand, with the groups left out as they now
+	// are, and the range widened to their spans again.
+	layout := sk.mechanismLayout()
+	sk.lent = layout.lent
+	first, last = sk.widenToMechanism(&layout, first, last)
 
 	// The groups before the first that is made again are clean: nothing
 	// they use has changed, since a change makes its group and every
@@ -184,28 +190,19 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 		sk.keepGroups(sk.GroupOrder[:first], prevEntities, prev)
 	}
 
-	rt := &Runtime{Sketch: sk}
-	// The pass that finds the model's size solves the groups and makes
-	// their loops, placing a sketch on a face from the solids of the
-	// regeneration before; where this pass finds the face elsewhere,
-	// that sketch and every group after it are solved and their loops
-	// made again (face_workplane.go).
-	resolve := false
-	// The params a solve of passOne took as known that the build pass,
-	// which solves nothing, would leave as generated: unknown.
-	var unknown []core.HParam
+	run := &regenRun{sk: sk, prev: prev, prevByHandle: prevByHandle, typ: typ,
+		andFindFree: andFindFree, pass: pass, rt: &Runtime{Sketch: sk}, keys: pass != passSize}
 	// The keys of what the groups before are made from, and of the solid
 	// so far (solid_cache.go); a pass that makes no solids leaves them.
 	// While something is dragged the values change at every step, so no
 	// key would come again: the groups made are given none.
-	keys := pass != passSize
-	prefix, prevSolid := sk.globalKey(), sk.firstSolidKey()
+	run.prefix, run.prevSolid = sk.globalKey(), sk.firstSolidKey()
 	if dragging {
-		prefix, prevSolid = solidKey{}, solidKey{}
+		run.prefix, run.prevSolid = solidKey{}, solidKey{}
 	}
-	if start > 0 && prefix.known() {
+	if start > 0 && run.prefix.known() {
 		pg := sk.Group(sk.GroupOrder[start-1])
-		prefix, prevSolid = pg.prefixKey, sk.chainKey(pg)
+		run.prefix, run.prevSolid = pg.prefixKey, sk.chainKey(pg)
 	}
 	for i := start; i < len(sk.GroupOrder); i++ {
 		hg := sk.GroupOrder[i]
@@ -213,135 +210,37 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 			return
 		}
 		sk.regenerating(i)
+		inRange := i >= first && i <= last
 		// A group suppressed whole, or using one that is, is left out
 		// before anything could prune what it refers to.
 		if g := sk.Group(hg); g.SuppressedBy.V != 0 {
-			if keys {
-				g.prefixKey = sk.prefixKey(prefix, g, nil)
+			if run.keys {
+				g.prefixKey = sk.prefixKey(run.prefix, g, nil)
 			}
-			sk.skipGroup(g, prev, i >= first && i <= last, keys, sk.solidKeyOf(g, g.prefixKey, prevSolid))
-			if keys {
-				prefix, prevSolid = g.prefixKey, sk.chainKey(g)
+			sk.skipGroup(g, prev, inRange, run.keys, sk.solidKeyOf(g, g.prefixKey, run.prevSolid))
+			if run.keys {
+				run.prefix, run.prevSolid = g.prefixKey, sk.chainKey(g)
 			}
 			continue
 		}
 		// The groups of a mechanism are made one after another and then
 		// solved as one system, since a mate in one moves the others;
-		// any other group is a block of one.
-		block := sk.blockFrom(i)
-		blockParams := make([][]core.HParam, len(block))
-		for m, bh := range block {
-			// The group may depend on entities or other groups, to
-			// define its workplane geometry or for its operands. Those
-			// must already exist in a previous group, so check them
-			// before generating.
-			if sk.PruneGroups(bh) {
-				sk.generateAllPruned(prev, typ, andFindFree, pass)
+		// the groups standing between its parts are solved before them
+		// or after them (regenerateSpan). Any other group is a block of
+		// one. A span is in the range whole (widenToMechanism), so its
+		// first group answers for it.
+		if s := layout.spanAt(i); s != nil {
+			if !run.span(s, inRange) {
 				return
 			}
-			g := sk.Group(bh)
-			was := g.Predef
-			blockParams[m] = sk.generateGroup(bh)
-			resolve = resolve || (pass == passBuild && g.facePlaneMoved(was.Q, was.At))
+			i = s.hi - 1
+			continue
 		}
-		// The requests and constraints depend on stuff in this or the
-		// previous groups, so check them after generating: those of a
-		// mechanism's group may name the entities of any of its groups.
-		if slices.ContainsFunc(block, sk.PruneRequestsAndConstraints) {
-			sk.generateAllPruned(prev, typ, andFindFree, pass)
+		if !run.group(hg, inRange) {
 			return
 		}
-
-		// Use the previous values for params that we've seen before, as
-		// initial guesses for the solver.
-		for pi := range sk.Params {
-			newp := &sk.Params[pi]
-			if newp.Known {
-				continue
-			}
-			if prevp := prevByHandle[newp.H]; prevp != nil {
-				newp.Val = prevp.Val
-				newp.Free = prevp.Free
-			}
-		}
-		for _, bh := range block {
-			sk.recalculateGroupEntities(bh)
-		}
-
-		// A block is in the range whole (widenToMechanism), so its first
-		// group answers for it.
-		inRange := i >= first && i <= last
-		if inRange && hg.V != HGroupReferences {
-			all := slices.Concat(blockParams...)
-			if pass == passOne {
-				for _, h := range all {
-					if !sk.Param(h).Known {
-						unknown = append(unknown, h)
-					}
-				}
-			}
-			// Solved, and then the loops made from what is solved; the
-			// build pass solves only where a sketch on a face found its
-			// face moved.
-			if pass != passBuild || resolve {
-				sk.solveBlock(block, all, andFindFree)
-				for _, bh := range block {
-					sk.Group(bh).GenerateLoops(sk, rt)
-				}
-			}
-		}
-
-		for m, bh := range block {
-			g, groupParams := sk.Group(bh), blockParams[m]
-			switch {
-			case bh.V == HGroupReferences:
-				sk.ForceReferences()
-				g.Solved.How = core.SolveOkay
-				g.Clean = true
-				if keys {
-					g.prefixKey = sk.prefixKey(prefix, g, groupParams)
-					g.solidKey = sk.solidKeyOf(g, g.prefixKey, prevSolid)
-				}
-
-			case inRange:
-				// The group falls inside the range, so it was really
-				// solved; now its solid is made from the solved stuff.
-				switch {
-				case pass == passSize:
-					// Its solid waits for the pass that builds.
-				case sk.DeferShells:
-					// The solid as it was, to be made off the thread;
-					// its key stays that of the solid it holds.
-					g.prefixKey = sk.prefixKey(prefix, g, groupParams)
-					g.ShellsStale = true
-					g.Clean = true
-
-				default:
-					g.prefixKey = sk.prefixKey(prefix, g, groupParams)
-					sk.makeSolid(g, sk.solidKeyOf(g, g.prefixKey, prevSolid))
-					g.ShellsStale = false
-					g.Clean = true
-				}
-
-			default:
-				// The group falls outside the range, so just assume
-				// that it's good wherever we left it. The mesh is
-				// unchanged, and the parameters must be marked as known.
-				for pi := range sk.Params {
-					if prevByHandle[sk.Params[pi].H] != nil {
-						sk.Params[pi].Known = true
-					}
-				}
-				if keys {
-					g.prefixKey = sk.prefixKey(prefix, g, groupParams)
-				}
-			}
-			if keys {
-				prefix, prevSolid = g.prefixKey, sk.chainKey(g)
-			}
-		}
-		i += len(block) - 1
 	}
+	unknown := run.unknown
 
 	for _, h := range unknown {
 		if p := sk.Param(h); p != nil {
@@ -715,23 +614,29 @@ func (sk *Sketch) findToFixTimeout() time.Duration {
 // its constraints except hc, of its entities, and of the group itself.
 func (sk *Sketch) WriteEquationsExceptFor(hg core.HGroup, hc core.HConstraint, l *[]core.Equation) {
 	g := sk.Group(hg)
-	// Generate all the equations from constraints in this group
+	// Generate all the equations from constraints in this group, and
+	// from the mates lent to it by groups between a mechanism's parts
+	// (solverGroupOf), which their own group's solve leaves out.
 	for ci := range sk.Constraints {
 		c := &sk.Constraints[ci]
-		if c.Group != hg {
+		if sk.solverGroupOf(c) != hg {
 			continue
 		}
 		if c.H == hc {
 			continue
 		}
+		cg := g
+		if c.Group != hg {
+			cg = sk.Group(c.Group)
+		}
 
-		if c.HasLabel() && c.Type != core.ConstraintComment && g.AllDimsReference {
+		if c.HasLabel() && c.Type != core.ConstraintComment && cg.AllDimsReference {
 			// When all dimensions are reference, we adjust them to display
 			// the correct value, and then don't generate any equations.
 			c.ModifyToSatisfy(sk)
 			continue
 		}
-		if g.RelaxConstraints && c.Type != core.ConstraintPointsCoincident {
+		if cg.RelaxConstraints && c.Type != core.ConstraintPointsCoincident {
 			// When the constraints are relaxed, we keep only the point-
 			// coincident constraints, and the constraints generated by
 			// the entities and groups.
@@ -770,7 +675,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 
 	var constraints []*core.Constraint
 	for ci := range sk.Constraints {
-		if slices.Contains(hgs, sk.Constraints[ci].Group) {
+		if sk.solvedIn(hgs, &sk.Constraints[ci]) {
 			constraints = append(constraints, &sk.Constraints[ci])
 		}
 	}
@@ -807,7 +712,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 func (sk *Sketch) solveHoldingBounds(hgs []core.HGroup, solve func(), how func() core.SolveResult) {
 	var bounds []*core.Constraint
 	for ci := range sk.Constraints {
-		if c := &sk.Constraints[ci]; slices.Contains(hgs, c.Group) && c.IsInequality() {
+		if c := &sk.Constraints[ci]; sk.solvedIn(hgs, c) && c.IsInequality() {
 			c.Bound = core.BoundFree
 			if !c.Reference {
 				// A point on a segment starts at its foot on it, which
@@ -878,7 +783,7 @@ func (sk *Sketch) groupParams(hgs ...core.HGroup) []core.HParam {
 		gps := []core.Param(params)
 		for ci := range sk.Constraints {
 			c := &sk.Constraints[ci]
-			if c.Group == hg {
+			if sk.solverGroupOf(c) == hg {
 				GenerateConstraint(c, &gps)
 			}
 		}

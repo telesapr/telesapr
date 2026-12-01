@@ -38,6 +38,8 @@ type persistentKey struct {
 
 	section   srf.HalfSpace
 	sectionOn bool
+	// explode is the exploded view's factor, -1 when it is off.
+	explode float64
 
 	snapGrid    bool
 	workplane   core.HEntity
@@ -61,7 +63,12 @@ type persistentLayer struct {
 
 func (gw *graphicsWindow) persistentKeyFor(canvas render.Canvas, lighting render.Lighting) persistentKey {
 	section, sectionOn := gw.sectionKeep()
+	explode := -1.0
+	if gw.sk().Explode != nil {
+		explode = gw.sk().ExplodeFactor()
+	}
 	return persistentKey{
+		explode:     explode,
 		section:     section,
 		sectionOn:   sectionOn,
 		camera:      *canvas.Camera(),

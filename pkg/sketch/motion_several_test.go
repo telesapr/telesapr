@@ -79,6 +79,8 @@ type gltfFile struct {
 		Mesh        *int      `json:"mesh"`
 		Translation []float64 `json:"translation"`
 		Rotation    []float64 `json:"rotation"`
+		Scale       []float64 `json:"scale"`
+		Children    []int     `json:"children"`
 	} `json:"nodes"`
 	Meshes []struct {
 		Primitives []struct {

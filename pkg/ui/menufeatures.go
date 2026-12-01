@@ -99,7 +99,7 @@ func (ss *Application) MenuFeatures(id Command, linkFile string) {
 			return
 		}
 
-	case cmdGroupLink:
+	case cmdGroupLink, cmdGroupLinkAtOrigin:
 		if !ss.groupLink(&g) {
 			return
 		}
@@ -109,6 +109,11 @@ func (ss *Application) MenuFeatures(id Command, linkFile string) {
 	}
 
 	gw.ClearSelection()
+	if id == cmdGroupLinkAtOrigin {
+		// The part where its file drew it, in the assembly's coordinates.
+		ss.addNewGroupSeeded(g, true, (*sketch.Sketch).SeedLinkAtOrigin, false)
+		return
+	}
 	ss.addNewGroup(g, true)
 }
 

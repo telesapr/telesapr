@@ -1,0 +1,11 @@
+# A plate linked in its configuration "long" and duplicated from the
+# menu; the same as path_link_duplicate.go makes
+# (TestPathEquivalence/link_duplicate). An empty model beside the parts
+# is opened first, so that the screen names them relative to it, the
+# same on every machine.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+click-tw long
+menu Assembly|Duplicate Part

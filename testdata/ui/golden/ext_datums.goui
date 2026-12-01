@@ -184,6 +184,7 @@ group 0x3 link "tile" {
   combine assemble
   visible
   link "testdata/datums/tile.tlspr"
+  link-source ea4e1f6fadf29a82591fef1920f709a7
   remap {
     map 1 0x10000 0
     map 2 0x10001 0
@@ -261,6 +262,7 @@ group 0x4 link "tile" {
   combine assemble
   visible
   link "testdata/datums/tile.tlspr"
+  link-source ea4e1f6fadf29a82591fef1920f709a7
   remap {
     map 1 0x10000 0
     map 2 0x10001 0

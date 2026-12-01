@@ -54,6 +54,9 @@ way.
   colour and opacity rows are below it.
 - To give one face its own appearance, right-click it and choose from **Appearance**: one of the
   four, or **The group's own** to take it off again.
+- A linked part keeps the colours of its own file. Its group's colour row says **the part's own**.
+  Click **[set color]** to draw every face of the part in one colour; an opacity row then
+  appears below it. **[part's own]** gives the part its own colours back.
 
 A face keeps its appearance when the model changes, and it is saved with the model.
 
@@ -67,6 +70,15 @@ doc.View.SetFaceAppearance(face, "") // the group's own again
 
 `Group.Appearance()` and `doc.View.FaceAppearance(face)` read them back.
 
+A linked part takes a colour the same way, over its own colours:
+
+```go
+pin.SetColor(220, 40, 40) // every face of the part red
+pin.SetOpacity(0.5)       // only once the link has a colour
+pin.AsLink().Colored()    // true
+pin.AsLink().ClearColor() // the part's own colours again
+```
+
 ## glTF
 
 Example: [`examples/scripts/gltf`](../../examples/scripts/gltf/gltf.go), a see-through block
@@ -76,6 +88,12 @@ File > Export > Triangle Mesh writes binary glTF 2.0 when the file name ends in 
 a three.js viewer or a web page can open it. The file holds:
 
 - the mesh of the solid up to the active group;
+- for an assembly, one node for each part assembled (combine **assemble**), named for its group,
+  so that Blender or a viewer lists the parts apart. A linked part is placed where its link puts
+  it. A linked sub-assembly is a node with a node under it for each of its own parts. What the
+  model makes before the parts is one more node, `model`. Here the block is `model`
+  and the pin `pin`; [`examples/scripts/partcolors`](../../examples/scripts/partcolors/partcolors.go)
+  has two linked parts;
 - one material for each colour;
 - a see-through colour (a group with opacity below 1) as a blended material;
 - lengths in metres, as glTF asks.
@@ -89,5 +107,7 @@ From a script, call `doc.File.Export("model.glb")`. A motion study can save its 
 
 - No textures, no reflections of an environment, and no appearances of your own beyond the four.
 - Drawings and exports use the plain colours, not the appearances.
-- A glTF file is one mesh. Its materials are plain colours, not matte, glossy or metal, and the
-  parts of an assembly are not nodes of their own.
+- A glTF file's materials are plain colours, not matte, glossy or metal.
+- The parts of an assembly are nodes of their own only when nothing comes after the first part
+  but more parts and sketches. A part joined by a union, or a fillet or a step and repeat over the whole
+  assembly, makes the file one mesh again.

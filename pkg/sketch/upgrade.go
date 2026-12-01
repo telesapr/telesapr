@@ -172,10 +172,10 @@ func (sk *Sketch) ActiveGroup() core.HGroup {
 	return active
 }
 
-// groupIsVisible reports whether the group is shown and not after the
-// active group.
+// groupIsVisible reports whether the group is shown, its part not
+// hidden from the view (HidePart), and not after the active group.
 func (sk *Sketch) groupIsVisible(g *Group) bool {
-	if !g.Visible {
+	if !g.Visible || sk.partsHidden[g.H] {
 		return false
 	}
 	active := sk.Group(sk.ActiveGroup())

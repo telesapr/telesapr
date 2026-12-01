@@ -1,0 +1,26 @@
+# Linked parts changed on disk: a model links a part, the block; the
+# part's file is then written over with the plate, as a save from
+# another window would. The window's check finds it: the group list
+# says one linked part changed on disk, the link's screen says so with
+# its own [reload]. The volume is the block's, and after reading the
+# part again the plate's; the check then finds nothing.
+copy $testdata/linkparams/host.tlspr $tmp/host.tlspr
+copy $testdata/linkparams/block.tlspr $tmp/part.tlspr
+file $tmp/host.tlspr
+menu File|Open...
+file $tmp/part.tlspr
+menu Assembly|Link / Assemble...
+tw
+answer ok
+menu Analyze|Measure Volume
+copy $testdata/linkparams/plate.tlspr $tmp/part.tlspr
+check-links
+tw
+click-tw home
+tw
+click-tw [reload]
+tw
+answer ok
+menu Analyze|Measure Volume
+check-links
+tw

@@ -22,13 +22,15 @@ import (
 const threadMarkSides = 24
 
 // cosmeticThreadMarks are the helices of the cosmetic threads of the
-// solid of group g.
+// solid of group g, each moved with its part where the exploded view
+// draws g's parts apart.
 func cosmeticThreadMarks(sk *sketch.Sketch, g *sketch.Group) srf.SEdgeList {
 	var el srf.SEdgeList
 	for _, b := range sk.ThreadBands(g.H) {
 		if !b.Cosmetic {
 			continue
 		}
+		b.Origin = b.Origin.Plus(sk.ExplodedThreadMove(g, b))
 		o, err := sk.ThreadOf(b.Helix)
 		if err != nil {
 			continue

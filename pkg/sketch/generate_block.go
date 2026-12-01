@@ -53,32 +53,41 @@ func (sk *Sketch) generateGroup(hg core.HGroup) []core.HParam {
 	return made
 }
 
-// blockFrom is the block of groups regenerated together that starts at
-// the group order's index i: the groups of a mechanism (Sketch.Mechanism)
-// from i on, or the group there alone.
-func (sk *Sketch) blockFrom(i int) []core.HGroup {
-	hg := sk.GroupOrder[i]
-	if !movesInMechanism(sk.Group(hg)) {
-		return []core.HGroup{hg}
+// lentParams are the params of the constraints of the groups block
+// lent to a mechanism's system (Sketch.lent): made by their own
+// group's generation, solved with the parts.
+func (sk *Sketch) lentParams(block []core.HGroup) map[core.HParam]bool {
+	var out map[core.HParam]bool
+	for ci := range sk.Constraints {
+		c := &sk.Constraints[ci]
+		if _, ok := sk.lent[c.H]; !ok || !slices.Contains(block, c.Group) {
+			continue
+		}
+		if out == nil {
+			out = make(map[core.HParam]bool)
+		}
+		out[c.H.Param(0)] = true
 	}
-	m := sk.Mechanism(hg)
-	return m[slices.Index(m, hg):]
+	return out
 }
 
 // widenToMechanism widens the range of group order indices first to
-// last, those a regeneration solves, to the ends of the mechanisms
-// either end falls in, so that a change in any group of a mechanism
-// solves all of them, and none is solved without the others. An index
-// out of the group order (none to solve, or every group after) is
-// left as it is.
-func (sk *Sketch) widenToMechanism(first, last int) (int, int) {
+// last, those a regeneration solves, to the ends of the mechanism spans
+// of l either end falls in, so that a change in any group of a
+// mechanism, or of a group between its parts, solves all of them, and
+// none is solved without the others. An index out of the group order
+// (none to solve, or every group after) is left as it is.
+func (sk *Sketch) widenToMechanism(l *mechanismLayout, first, last int) (int, int) {
 	n := len(sk.GroupOrder)
 	if first >= 0 && first < n {
-		first = slices.Index(sk.GroupOrder, sk.Mechanism(sk.GroupOrder[first])[0])
+		if s := l.spanAt(first); s != nil {
+			first = s.lo
+		}
 	}
 	if last >= 0 && last < n && last != math.MaxInt {
-		m := sk.Mechanism(sk.GroupOrder[last])
-		last = slices.Index(sk.GroupOrder, m[len(m)-1])
+		if s := l.spanAt(last); s != nil {
+			last = s.hi - 1
+		}
 	}
 	return first, last
 }

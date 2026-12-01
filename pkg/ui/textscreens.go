@@ -74,6 +74,8 @@ var screenTitles = map[Screen]string{
 	screenDrawing:          "drawing sheet",
 	screenClearance:        "clearance and walls",
 	screenDatums:           "datums",
+	screenExplode:          "exploded parts",
+	screenParts:            "parts",
 }
 
 // breadcrumb says where the screen shown is from the list of groups,
@@ -368,11 +370,16 @@ func (tw *textWindow) ShowListOfGroups() {
 		lf(tw.ScreenShowEditView),
 		lf(tw.ScreenShowConfiguration))
 	tw.Printf(false, "  %Fl%Lr%fparameters%E", lf(tw.ScreenShowParameters))
+	if n := sk.CountLinkGroups(); n > 0 {
+		tw.Printf(false, "  %Fl%Lt%fparts (%d)%E", lf(tw.ScreenShowParts), n)
+	}
 	// What was left out is among the broken references already, but
 	// stays listed after they are cleared.
 	if n := len(sk.BrokenReferences) + len(sk.Mended) + len(sk.ExprErrors); n > 0 || len(sk.LeftOutNames()) > 0 {
 		tw.Printf(false, "  %Fx%Lb%fbroken references (%d)%E", lf(tw.ScreenShowBrokenReferences), n)
 	}
+	tw.showLinksChangedOnDisk()
+	tw.showLinksOutOfDate()
 }
 
 // ScreenHoverGroupWorkplane hovers a group's workplane.
@@ -528,6 +535,38 @@ func (tw *textWindow) ScreenColor(link int, v uint32) {
 	g := tw.ss.SK.Group(tw.shown.group)
 	tw.ShowEditControlWithColorPicker(3, g.Color)
 	tw.edit.meaning = editGroupColor
+}
+
+// showPartColor shows a link's colour: the part's own colours, or the
+// one colour the link draws the whole part in, with its opacity.
+func (tw *textWindow) showPartColor(g *sketch.Group) {
+	if !g.PartColored {
+		tw.Printf(false, "%Bd   %Ftcolor   %E the part's own %f%D%Lf%Fl[set color]%E",
+			lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2)
+		return
+	}
+	tw.Printf(false,
+		"%Bd   %Ftcolor   %E%Bz  %Bd (%@, %@, %@) %f%D%Lf%Fl[change]%E %f%Lo%Fl[part's own]%E",
+		&g.Color,
+		float64(g.Color.RedF()), float64(g.Color.GreenF()), float64(g.Color.BlueF()),
+		lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2, lf(tw.ScreenPartColors))
+	tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
+		float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
+}
+
+// ScreenPartColors gives the shown link its part's own colours back.
+func (tw *textWindow) ScreenPartColors(link int, v uint32) {
+	ss := tw.ss
+	g := ss.SK.Group(tw.shown.group)
+	if g == nil || !g.PartColored {
+		return
+	}
+	ss.UndoRemember()
+	if err := ss.SK.ClearGroupColor(g.H); err != nil {
+		ss.Report(err)
+		return
+	}
+	ss.GW.ClearSuper()
 }
 
 // ScreenOpacity edits a group's opacity.
@@ -992,10 +1031,16 @@ func (tw *textWindow) ShowGroupInfo() {
 		return
 	}
 	actions, args := tw.groupActions(g)
-	tw.Printf(true, "%FtGROUP  %E%s [%Fl%Ll%D%frename%E/%Fl%Ll%D%fdel%E] "+actions,
-		append([]any{groupDescription(g),
+	// A linked part's name lights the part up while hovered, as its
+	// row in the list of parts does.
+	name, nameArgs := "%s", []any{groupDescription(g)}
+	if g.Type == sketch.GroupLinked {
+		name, nameArgs = "%Ll%D%h%s%E", []any{g.H.V, lf(tw.ScreenHoverPart), groupDescription(g)}
+	}
+	tw.Printf(true, "%FtGROUP  %E"+name+" [%Fl%Ll%D%frename%E/%Fl%Ll%D%fdel%E] "+actions,
+		append(append(nameArgs,
 			g.H.V, lf(tw.ScreenChangeGroupName),
-			g.H.V, lf(tw.ScreenDeleteGroup)}, args...)...)
+			g.H.V, lf(tw.ScreenDeleteGroup)), args...)...)
 
 	if why := sk.SuppressedReason(g.H); why != "" {
 		tw.Printf(false, " %Fxleft out of the model: %s%E", why)
@@ -1120,6 +1165,9 @@ func (tw *textWindow) ShowGroupInfo() {
 				lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2)
 			tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
 				float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
+		}
+		if g.HasPartColor() {
+			tw.showPartColor(g)
 		}
 
 		if g.HasSolidSuppress() {
@@ -1568,10 +1616,10 @@ func (tw *textWindow) showPathPatternInfo(g *sketch.Group) {
 
 // showLinkedInfo shows the settings of a sketch.GroupLinked group.
 func (tw *textWindow) showLinkedInfo(g *sketch.Group) {
-	ss := tw.ss
-
 	tw.Printf(true, " %Ftlink geometry from file%E")
-	tw.Printf(false, "%Ba   '%s' %Fl%Ll%f%D[relink]%E", ss.linkDisplayPath(g.LinkFile), lf(tw.ScreenRelink), g.H.V)
+	tw.showLinkFileRow(g)
+	tw.showLinkChangedOnDisk(g)
+	tw.showLinkOutOfDate(g)
 	tw.Printf(false, "%Bd   %Ftscaled by%E %#%s %Fl%Ll%f%D[change]%E",
 		g.Scale, exprNote(g.ExprScale), lf(tw.ScreenChangeGroupScale), g.H.V)
 	if link.IsStep(g.LinkFile) {
@@ -1591,7 +1639,10 @@ func (tw *textWindow) showLinkedInfo(g *sketch.Group) {
 	if g.LinkMoves {
 		tw.showPartFreedom(g)
 	}
+	tw.showLinkPlacement(g, bg)
+	tw.showLinkRegenerate(g)
 	tw.showLinkModel(g)
+	tw.Printf(false, "%Ba   %Fl%Ll%f%D[duplicate]%E %Fdthis part again, beside it%E", lf(tw.ScreenDuplicateLink), g.H.V)
 	for _, line := range g.LinkInfo {
 		tw.Printf(false, "   %Fd%s%E", line)
 	}
@@ -2197,6 +2248,9 @@ func (tw *textWindow) EditControlDone(s string) {
 	case editLinkParam:
 		tw.editLinkParamDone(s)
 
+	case editLinkPlacement:
+		tw.editLinkPlacementDone(s)
+
 	case editHelixPitch: // stored in valB
 		if e := ss.exprFromString(s); e != nil {
 			ss.setGroupText(tw.edit.group, sketch.GroupPitch, s)
@@ -2330,6 +2384,9 @@ func (tw *textWindow) EditControlDone(s string) {
 			cnt++
 		}
 		if tw.EditControlDoneForSection(s) {
+			cnt++
+		}
+		if tw.EditControlDoneForExplode(s) {
 			cnt++
 		}
 		if tw.editMotion(s) {

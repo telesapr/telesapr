@@ -172,3 +172,28 @@ func (c *loadCtx) depend(st stamp, deps []stamp) {
 	*c.deps = append(*c.deps, st)
 	*c.deps = append(*c.deps, deps...)
 }
+
+// linkStamps are the files a link group read, for
+// sketch.Group.LinkStamps: deps, its own file first among them, and the
+// file linkFile as it is when it could not be read, or as missing when
+// it is not there, so that it counts as changed once it is written.
+func linkStamps(linkFile string, deps []stamp) []sketch.LinkStamp {
+	out := make([]sketch.LinkStamp, 0, len(deps)+1)
+	abs, err := filepath.Abs(linkFile)
+	if err != nil {
+		abs = linkFile
+	}
+	if !slices.ContainsFunc(deps, func(d stamp) bool { return d.path == abs }) {
+		if st, ok := stampOf(linkFile); ok {
+			out = append(out, sketch.LinkStamp{Path: st.path, Size: st.size, ModTime: st.mtime})
+		} else {
+			out = append(out, sketch.LinkStamp{Path: abs, Size: sketch.MissingSize})
+		}
+	}
+	for _, d := range deps {
+		if !slices.ContainsFunc(out, func(s sketch.LinkStamp) bool { return s.Path == d.path }) {
+			out = append(out, sketch.LinkStamp{Path: d.path, Size: d.size, ModTime: d.mtime})
+		}
+	}
+	return out
+}

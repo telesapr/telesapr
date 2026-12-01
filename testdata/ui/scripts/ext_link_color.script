@@ -1,0 +1,20 @@
+# A linked part's colour (an extension): a plate linked into an empty
+# model keeps its own colours, as its group screen says. [set color]
+# draws every face of it in one colour, opaque, and the screen then
+# offers its opacity; [part's own] gives the plate its colours back, and
+# undo brings the colour again, as the file saved shows.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/linkparams/plate.tlspr
+menu Assembly|Link / Assemble...
+tw
+click-tw [set color]
+edit 0.8, 0.2, 0.2
+tw
+click-tw #4 [change]
+edit 0.5
+tw
+click-tw [part's own]
+tw
+menu Edit|Undo
+save

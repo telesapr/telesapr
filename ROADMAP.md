@@ -19,7 +19,7 @@ item is sized only after a two-day spike on its hardest fixture.
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Twisted profiles where a cubic beside a sharp corner comes back over the line; fitted and closed paths crossing themselves; drafted shells' corners |
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve crosses (tube against tube), known only where a feature says; the chamfer at exactly 0.500 beside a ledge; one fitted-tube cross's difference |
 | 4 | [STEP to AP242](#step-to-ap242) | feature | S each | The writer is AP242 since 2026-11-23, faces through a pole since 2026-11-27, a sphere's sheet holding a pole and a cone less half its tip since 2026-11-29; left: PCURVE, PMI and the rest only if asked; `scripts/step-exchange.sh` checks each against OpenCASCADE, FreeCAD and NIST's SFA |
-| 5 | [F9 Mechanisms](#f9-mechanisms) | feature | M | Built 2026-11-06, freedom per part 2026-11-09, incremental assembly 2026-11-22, drags by the plan 2026-11-27; a 3D sketch as a member if asked |
+| 5 | [F9 Mechanisms](#f9-mechanisms) | feature | M | Built 2026-11-06, freedom per part 2026-11-09, incremental assembly 2026-11-22, drags by the plan 2026-11-27, groups between parts 2026-12-01; a 3D sketch as a member if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
 | 7 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
 | 8 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
@@ -275,11 +275,14 @@ and `Entity.MoveTo`, driven hinge and concentric mates with limits, and a drag d
 moved mesh. Built 2026-11-22: turns (Shift, Ctrl, a normal, `Entity.Turn`) along the freedom, and
 a large step of a drive followed so that the mechanism doesn't flip. Built 2026-11-27: a drag or
 a turn run by the plan (incremental assembly), the parts placed by it, and a part held by points
-alone turned by the plan. `doc/dev-notes/f9-mechanism-plan.md` has the design. Left:
+alone turned by the plan. Built 2026-12-01: groups may stand between the parts, solved before
+them or after them (a sketch, a sketch on a part, a solid, an unflagged link), and a mate made
+in a sketch between is solved with them. `doc/dev-notes/f9-mechanism-plan.md` has the design. Left:
 
 | Item | State | Size |
 |---|---|---|
 | Left out until asked for: a 3D sketch as a member | not planned | |
+| A sketch between parts that both reads a part and holds one (split it: mates lent, the rest after) | not planned | S |
 
 ### F8 TeleSAPR in a browser
 
