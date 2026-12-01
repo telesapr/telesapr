@@ -27,8 +27,14 @@ func faceColors(d *Doc, g Group) map[core.RGBA]bool {
 // ClearColor on a group that isn't a link.
 func TestLinkColor(t *testing.T) {
 	t.Parallel()
+	// The model and its parts are copied first and opened from the copy:
+	// a model is saved only on the volume of the files it links, and on
+	// Windows the temporary folder may be on another drive than testdata.
 	dir := t.TempDir()
-	d, err := Open(filepath.Join("..", "..", "..", "testdata", "ui", "mechanism", "boxlid.tlspr"))
+	for _, f := range []string{"boxlid.tlspr", "box.tlspr", "lid.tlspr"} {
+		copyFile(t, filepath.Join("..", "..", "..", "testdata", "ui", "mechanism", f), filepath.Join(dir, f))
+	}
+	d, err := Open(filepath.Join(dir, "boxlid.tlspr"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,10 +59,7 @@ func TestLinkColor(t *testing.T) {
 		t.Errorf("colour %d %d %d, opacity %g", r, g, b, lid.Opacity())
 	}
 
-	path := filepath.Join(dir, "boxlid.tlspr")
-	for _, f := range []string{"box.tlspr", "lid.tlspr"} {
-		copyFile(t, filepath.Join("..", "..", "..", "testdata", "ui", "mechanism", f), filepath.Join(dir, f))
-	}
+	path := filepath.Join(dir, "saved.tlspr")
 	if err := d.File.Save(path); err != nil {
 		t.Fatal(err)
 	}
