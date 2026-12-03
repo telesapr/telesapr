@@ -696,17 +696,27 @@ func (gw *graphicsWindow) DeleteTaggedRequests() {
 
 // regenerateAfterDelete regenerates after requests were deleted.
 func (gw *graphicsWindow) regenerateAfterDelete() {
-	// An edit might be in progress for the just-deleted item. So now
-	// it's not.
-	gw.window.HideEditor()
-	gw.ss.TW.HideEditControl()
-	// And clear out the selection, which could contain that item.
-	gw.ClearSuper()
+	gw.clearDeleted()
 	// And regenerate to get rid of what it generates, plus anything
 	// that references it (since the regen code checks for that).
 	gw.ss.GenerateAll(sketch.GenerateAll)
 	gw.EnsureValidActives()
 	gw.ss.ScheduleShowTW()
+}
+
+// clearAfterDelete clears what could refer to constraints just deleted;
+// the sketch has scheduled the regeneration of their groups.
+func (gw *graphicsWindow) clearAfterDelete() {
+	gw.clearDeleted()
+	gw.ss.ScheduleShowTW()
+}
+
+// clearDeleted closes an edit that might be in progress for a deleted
+// item and clears the selection, which could contain one.
+func (gw *graphicsWindow) clearDeleted() {
+	gw.window.HideEditor()
+	gw.ss.TW.HideEditControl()
+	gw.ClearSuper()
 }
 
 // SnapToGrid rounds p to the snap grid in the active workplane.

@@ -344,6 +344,7 @@ func (W _github_com_telesapr_telesapr_pkg_sketch_EntityBezierResolver) StyleForE
 type _github_com_telesapr_telesapr_pkg_sketch_Hooks struct {
 	IValue                 interface{}
 	WCancel                func() bool
+	WClearAfterDelete      func()
 	WDraggedParams         func() []core.HParam
 	WGenerated             func(requests int, constraints int, groups int)
 	WMessage               func(msg string)
@@ -353,6 +354,9 @@ type _github_com_telesapr_telesapr_pkg_sketch_Hooks struct {
 
 func (W _github_com_telesapr_telesapr_pkg_sketch_Hooks) Cancel() bool {
 	return W.WCancel()
+}
+func (W _github_com_telesapr_telesapr_pkg_sketch_Hooks) ClearAfterDelete() {
+	W.WClearAfterDelete()
 }
 func (W _github_com_telesapr_telesapr_pkg_sketch_Hooks) DraggedParams() []core.HParam {
 	return W.WDraggedParams()

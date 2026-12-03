@@ -9394,6 +9394,9 @@
 					"Cancel": {
 						"decl": "func (Messages) Cancel() bool"
 					},
+					"ClearAfterDelete": {
+						"decl": "func (Messages) ClearAfterDelete()"
+					},
 					"DraggedParams": {
 						"decl": "func (Messages) DraggedParams() []core.HParam"
 					},
@@ -9440,6 +9443,9 @@
 				"methods": {
 					"Cancel": {
 						"decl": "func (NoHooks) Cancel() bool"
+					},
+					"ClearAfterDelete": {
+						"decl": "func (NoHooks) ClearAfterDelete()"
 					},
 					"DraggedParams": {
 						"decl": "func (NoHooks) DraggedParams() []core.HParam"

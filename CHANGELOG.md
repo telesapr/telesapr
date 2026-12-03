@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Deleting a constraint, and not the line or point it is on, no longer remakes the whole model: only its group and the ones after it are solved again, as after any other edit. A script that deleted three constraints in each of 154 sketches took 22 minutes in the window; one delete took about a second on that model, and now takes under a millisecond.
+
 ## [0.6.14] - 2026-12-01
 
 ### Fixed

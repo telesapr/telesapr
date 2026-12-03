@@ -78,6 +78,10 @@ func (h appHooks) RegenerateAfterDelete() bool {
 	h.ss.GW.regenerateAfterDelete()
 	return true
 }
+
+// ClearAfterDelete clears the selection and the editors that could
+// refer to the deleted constraints; the regeneration is scheduled.
+func (h appHooks) ClearAfterDelete()            { h.ss.GW.clearAfterDelete() }
 func (h appHooks) DraggedParams() []core.HParam { return h.ss.MarkDraggedParams() }
 
 // Dragging reports whether a point or a normal is being dragged: the

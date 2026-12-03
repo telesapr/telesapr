@@ -1,6 +1,8 @@
 package sketch
 
 import (
+	"slices"
+
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/srf"
 	"github.com/telesapr/telesapr/pkg/topo"
@@ -59,12 +61,17 @@ func (sk *Sketch) AddRequestOfType(typ RequestType, rememberForUndo bool) core.H
 }
 
 // DeleteSelection deletes the selected requests (not the references)
-// and constraints.
+// and constraints. Deleting a request regenerates every group at once;
+// deleting only constraints marks the earliest group that solved them
+// dirty and schedules the regeneration (RegenerationPending), so that a
+// script deleting many is not slowed by remaking the whole model each
+// time.
 func (sk *Sketch) DeleteSelection(selection []Selection) {
 	for i := range sk.Requests {
 		sk.Requests[i].Tag = 0
 	}
 	delC := make(map[core.HConstraint]bool)
+	anyTagged := false
 	for _, s := range selection {
 		var r core.HRequest
 		if s.Entity.V != 0 && s.Entity.IsFromRequest() {
@@ -73,6 +80,7 @@ func (sk *Sketch) DeleteSelection(selection []Selection) {
 		if r.V != 0 && !r.IsFromReferences() {
 			if req := sk.Request(r); req != nil {
 				req.Tag = 1
+				anyTagged = true
 			}
 		}
 		if s.Constraint.V != 0 {
@@ -80,16 +88,41 @@ func (sk *Sketch) DeleteSelection(selection []Selection) {
 		}
 	}
 
+	// The groups of the deleted constraints. A mate lent to a
+	// mechanism is solved by an earlier part, but a regeneration from
+	// any group of a mechanism solves the whole of it
+	// (widenToMechanism), so its own group is enough to mark.
+	ofDeleted := make(map[core.HGroup]bool)
 	kept := sk.Constraints[:0]
 	for _, c := range sk.Constraints {
 		if !delC[c.H] {
 			kept = append(kept, c)
+			continue
 		}
+		ofDeleted[c.Group] = true
 	}
+	removed := len(kept) < len(sk.Constraints)
 	sk.Constraints = kept
-	// This regenerates, to avoid lingering references to the
-	// just-deleted items.
-	sk.DeleteTaggedRequests()
+
+	if anyTagged {
+		// This regenerates every group, to get rid of what the deleted
+		// requests made and of what refers to it.
+		sk.DeleteTaggedRequests()
+		return
+	}
+	if !removed {
+		return
+	}
+	// A constraint alone leaves nothing behind that refers to it once
+	// its group is solved again: the groups before the earliest of
+	// them stay as they are, and the rest are remade when the
+	// regeneration scheduled here runs, as after any other edit.
+	sk.hooks().ClearAfterDelete()
+	if i := slices.IndexFunc(sk.GroupOrder, func(hg core.HGroup) bool { return ofDeleted[hg] }); i >= 0 {
+		sk.MarkGroupDirty(sk.GroupOrder[i], false)
+		return
+	}
+	sk.Unsaved = true
 }
 
 // DeleteTaggedRequests deletes the tagged requests, fixing up the

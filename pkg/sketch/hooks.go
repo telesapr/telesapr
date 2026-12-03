@@ -23,6 +23,10 @@ type Hooks interface {
 	// when the owner wants to clear what could refer to them first; it
 	// reports false to leave the regeneration to the sketch.
 	RegenerateAfterDelete() bool
+	// ClearAfterDelete clears what could refer to constraints just
+	// deleted (the selection, an editor open on one), when only
+	// constraints were: the sketch schedules the regeneration itself.
+	ClearAfterDelete()
 	// DraggedParams lists the params the user is dragging, which the
 	// solver keeps as close to their values as it can.
 	DraggedParams() []core.HParam
@@ -46,6 +50,7 @@ func (NoHooks) Message(string)               {}
 func (NoHooks) ScheduleGenerateAll()         {}
 func (NoHooks) Generated(_, _, _ int)        {}
 func (NoHooks) RegenerateAfterDelete() bool  { return false }
+func (NoHooks) ClearAfterDelete()            {}
 func (NoHooks) DraggedParams() []core.HParam { return nil }
 func (NoHooks) Cancel() bool                 { return false }
 
@@ -57,6 +62,7 @@ func (m Messages) Message(msg string)         { m(msg) }
 func (Messages) ScheduleGenerateAll()         {}
 func (Messages) Generated(_, _, _ int)        {}
 func (Messages) RegenerateAfterDelete() bool  { return false }
+func (Messages) ClearAfterDelete()            {}
 func (Messages) DraggedParams() []core.HParam { return nil }
 func (Messages) Cancel() bool                 { return false }
 
