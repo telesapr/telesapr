@@ -1,6 +1,7 @@
 package sketch
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -112,6 +113,34 @@ func TestIsForcedToMeshBySourceMatchesScan(t *testing.T) {
 			if got, want := g.IsForcedToMeshBySource(sk), forcedBySourceByScan(sk, g); got != want {
 				t.Errorf("forced %d, group %d (%v): got %v, want %v", forced, i, g.Type, got, want)
 			}
+		}
+	}
+}
+
+// TestGroupIndexStale changes the groups after the index Group finds
+// them by was made: moved, added and removed, each is still found as a
+// search of the groups finds it.
+func TestGroupIndexStale(t *testing.T) {
+	t.Parallel()
+	sk := &Sketch{}
+	for i := range 5 {
+		sk.Groups = append(sk.Groups, Group{H: core.HGroup{V: uint32(i+1) << 16}, Order: i})
+	}
+	sk.orderGroups()
+	sk.Groups[0], sk.Groups[3] = sk.Groups[3], sk.Groups[0]
+	sk.Groups = append(sk.Groups, Group{H: core.HGroup{V: 9 << 16}})
+	sk.Groups = slices.Delete(sk.Groups, 1, 2) // the group of handle 2
+	for _, v := range []uint32{1, 2, 3, 4, 5, 9, 7} {
+		h := core.HGroup{V: v << 16}
+		var want *Group
+		for i := range sk.Groups {
+			if sk.Groups[i].H == h {
+				want = &sk.Groups[i]
+				break
+			}
+		}
+		if got := sk.Group(h); got != want {
+			t.Errorf("group %d: found %p, want %p", v, got, want)
 		}
 	}
 }

@@ -1237,6 +1237,7 @@ func (sk *Sketch) solidsMadeAtOther(first int) bool {
 
 // orderGroups puts the groups' handles in GroupOrder in their order.
 func (sk *Sketch) orderGroups() {
+	sk.indexGroups()
 	sk.GroupOrder = sk.GroupOrder[:0]
 	for i := range sk.Groups {
 		sk.GroupOrder = append(sk.GroupOrder, sk.Groups[i].H)

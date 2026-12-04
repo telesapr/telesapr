@@ -256,6 +256,12 @@ type Sketch struct {
 	// or reordering Entities and Params needs no bookkeeping.
 	entityIndex map[core.HEntity]int
 	paramIndex  map[core.HParam]int
+	// groupIndex finds Groups by handle for Group. Unlike the two above
+	// it is not mended on a miss, which is searched for instead: groups
+	// are looked up from the goroutines that make solids, so it is made
+	// only where the group order is (orderGroups), on the sketch's own
+	// goroutine, and a new map replaces the old rather than changing it.
+	groupIndex map[core.HGroup]int
 
 	// Timings, when set, collects how long each group's regeneration
 	// takes (telesapr-cli --profile).
@@ -369,12 +375,27 @@ func (s *Sketch) Request(h core.HRequest) *Request {
 }
 
 func (s *Sketch) Group(h core.HGroup) *Group {
+	if i, ok := s.groupIndex[h]; ok && i < len(s.Groups) && s.Groups[i].H == h {
+		return &s.Groups[i]
+	}
 	for i := range s.Groups {
 		if s.Groups[i].H == h {
 			return &s.Groups[i]
 		}
 	}
 	return nil
+}
+
+// indexGroups makes the index Group finds groups by: the first group of
+// a handle, as Group's search finds it.
+func (s *Sketch) indexGroups() {
+	index := make(map[core.HGroup]int, len(s.Groups))
+	for i := range s.Groups {
+		if _, ok := index[s.Groups[i].H]; !ok {
+			index[s.Groups[i].H] = i
+		}
+	}
+	s.groupIndex = index
 }
 
 func (s *Sketch) Style(h core.HStyle) *core.Style {
@@ -524,6 +545,14 @@ func (s *Sketch) CalculateEntityBBox(includingInvisible bool) core.BBox {
 		}
 	}
 
+	// The arcs, found once rather than a search of the requests for
+	// each point.
+	arcs := make(map[core.HRequest]bool)
+	for i := range s.Requests {
+		if s.Requests[i].Type == RequestArcOfCircle {
+			arcs[s.Requests[i].H] = true
+		}
+	}
 	rt := &Runtime{Sketch: s}
 	for i := range s.Entities {
 		e := &s.Entities[i]
@@ -535,11 +564,8 @@ func (s *Sketch) CalculateEntityBBox(includingInvisible bool) core.BBox {
 		}
 
 		// arc center point shouldn't be included in bounding box calculation
-		if e.IsPoint() && e.H.IsFromRequest() {
-			r := s.Request(e.H.Request())
-			if r.Type == RequestArcOfCircle && e.H == r.H.Entity(1) {
-				continue
-			}
+		if e.IsPoint() && e.H.IsFromRequest() && arcs[e.H.Request()] && e.H == e.H.Request().Entity(1) {
+			continue
 		}
 
 		if e.IsPoint() {

@@ -975,7 +975,7 @@ func (g *Group) IsForcedToMesh(sk *Sketch) bool {
 // PreviousGroup, each a scan of every group: with those the walk was
 // quadratic in the group count, and it runs for every group regenerated.
 func (g *Group) IsForcedToMeshBySource(sk *Sketch) bool {
-	ix := newGroupIndex(sk)
+	ix := newGroupLinks(sk)
 	// Each step moves to a group earlier in the order; the bound only
 	// keeps a malformed file's cycle of copies from looping.
 	for range len(sk.Groups) + 1 {
@@ -1003,15 +1003,15 @@ func (g *Group) IsForcedToMeshBySource(sk *Sketch) bool {
 	return false
 }
 
-// groupIndex finds a sketch's groups by handle, and the group before each
+// groupLinks finds a sketch's groups by handle, and the group before each
 // in the group order, without a scan each.
-type groupIndex struct {
+type groupLinks struct {
 	group map[core.HGroup]*Group
 	prev  map[core.HGroup]*Group
 }
 
-func newGroupIndex(sk *Sketch) groupIndex {
-	ix := groupIndex{
+func newGroupLinks(sk *Sketch) groupLinks {
+	ix := groupLinks{
 		group: make(map[core.HGroup]*Group, len(sk.Groups)),
 		prev:  make(map[core.HGroup]*Group, len(sk.GroupOrder)),
 	}
@@ -1036,7 +1036,7 @@ func newGroupIndex(sk *Sketch) groupIndex {
 }
 
 // runningMeshGroup is Group.RunningMeshGroup through the index.
-func (ix groupIndex) runningMeshGroup(g *Group) *Group {
+func (ix groupLinks) runningMeshGroup(g *Group) *Group {
 	for range len(ix.group) + 1 {
 		if g == nil {
 			return nil
