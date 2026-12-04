@@ -879,7 +879,13 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		// at the same place; one beyond is where a later curve
 		// starts. Where the curve runs nearly straight along a
 		// patch's edge, crossing it and back (a cone along the top
-		// of a ring), one long step can pass several.
+		// of a ring), one long step can pass several. A seed further
+		// along the step than the end, by more than a crossing found
+		// from both patches' edges is apart from itself, is another
+		// crossing, however near: a slot narrower than the chord
+		// tolerance has its two sides' seeds that near, and taken
+		// with the first, the curve between them was never marched
+		// (beyondSeed).
 		near := -1
 		for k := range seeds {
 			sp := &seeds[k]
@@ -898,7 +904,8 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 			for k := range seeds {
 				sp := &seeds[k]
 				if sp.P.OnLineSegment(start, npc, 2*maxtol) &&
-					sp.P.Minus(end).Magnitude() < 2*maxtol {
+					sp.P.Minus(end).Magnitude() < 2*maxtol &&
+					!beyondSeed(start, npc, end, sp.P, maxtol) {
 					sp.Tag = 1
 				}
 			}
@@ -914,6 +921,21 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		start = npc
 	}
 	return pts, reached
+}
+
+// beyondSeed tells whether the seed p lies further along the step from
+// start to npc than end, the seed the step ends at, by more than one
+// crossing found twice lies from itself: then p is another crossing,
+// where a later curve starts. A seed found from an edge of each patch
+// is refined onto both, and the two lie within a micron or so of each
+// other; a tenth of the chord tolerance keeps them together. A step
+// that went nowhere has no direction to tell by.
+func beyondSeed(start, npc, end, p geom.Vector, maxtol float64) bool {
+	d := npc.Minus(start)
+	if d.Magnitude() < geom.LengthEps {
+		return false
+	}
+	return p.Minus(end).Dot(d.WithMagnitude(1)) > maxtol/10
 }
 
 // passesThrough tells whether the curve where s meets b goes on past p,

@@ -232,6 +232,16 @@ side kept with its dropped cap move onto the face's curve along the same points 
   240 sound (72, then 234 before), `TestRotatedTriquetraSweep` 24 of 24 united at once and by the
   ray-cast oracle. `combineStepsInTurn` (`pkg/sketch/group_pipeline.go`) stays the fallback for a
   union that fails.
+- **Open, 2026-12-04: loft sides within a chord tolerance of an edge.** A pen cap's loft cuts (a user's
+  model, too large for `testdata`) fail from `split-02` on at a chord
+  tolerance of 0.1 mm and are sound at 0.05. `split-02`'s side runs within 0.03 mm of the edge
+  between the faces an earlier gully left: its intersection curve with the face along that edge
+  has every chord classified outside the face's trim (`makeCopyTrimAgainst`, the `ss.Bsp` test),
+  and the face's outline stays open. A second fault on the way: the march between two loft sides
+  started from a seed in the middle of their curve (a trim crossing it inside both patches) and
+  went one way only, so the curve to the seed left over was lost; reviving the start seed as
+  `passesThrough` revives the end one fixed that pair, but no test was written for it and it was
+  left out.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules
