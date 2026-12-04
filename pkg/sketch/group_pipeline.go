@@ -969,21 +969,86 @@ func (g *Group) IsForcedToMesh(sk *Sketch) bool {
 
 // IsForcedToMeshBySource reports whether the group combines with a
 // group forced to a mesh.
+//
+// It walks back through the groups it combines with, so it looks the
+// groups up through one index of the sketch instead of Sketch.Group and
+// PreviousGroup, each a scan of every group: with those the walk was
+// quadratic in the group count, and it runs for every group regenerated.
 func (g *Group) IsForcedToMeshBySource(sk *Sketch) bool {
-	srcg := g
-	if g.IsCopyGroup() {
-		// A step and repeat gets merged against the group's previous group,
-		// not our own previous group.
-		srcg = sk.Group(g.OpA)
-		if srcg.ForceToMesh {
+	ix := newGroupIndex(sk)
+	// Each step moves to a group earlier in the order; the bound only
+	// keeps a malformed file's cycle of copies from looping.
+	for range len(sk.Groups) + 1 {
+		srcg := g
+		if g.IsCopyGroup() {
+			// A step and repeat gets merged against the group's previous
+			// group, not our own previous group.
+			srcg = ix.group[g.OpA]
+			if srcg == nil {
+				return false
+			}
+			if srcg.ForceToMesh {
+				return true
+			}
+		}
+		rg := ix.runningMeshGroup(srcg)
+		if rg == nil {
+			return false
+		}
+		if rg.ForceToMesh {
 			return true
 		}
+		g = rg
 	}
-	rg := srcg.RunningMeshGroup(sk)
-	if rg == nil {
-		return false
+	return false
+}
+
+// groupIndex finds a sketch's groups by handle, and the group before each
+// in the group order, without a scan each.
+type groupIndex struct {
+	group map[core.HGroup]*Group
+	prev  map[core.HGroup]*Group
+}
+
+func newGroupIndex(sk *Sketch) groupIndex {
+	ix := groupIndex{
+		group: make(map[core.HGroup]*Group, len(sk.Groups)),
+		prev:  make(map[core.HGroup]*Group, len(sk.GroupOrder)),
 	}
-	return rg.ForceToMesh || rg.IsForcedToMeshBySource(sk)
+	for i := range sk.Groups {
+		// The first of a handle wins, as in Sketch.Group.
+		if _, ok := ix.group[sk.Groups[i].H]; !ok {
+			ix.group[sk.Groups[i].H] = &sk.Groups[i]
+		}
+	}
+	var prev *Group
+	for _, gh := range sk.GroupOrder {
+		current := ix.group[gh]
+		if current == nil {
+			continue
+		}
+		if _, ok := ix.prev[gh]; !ok {
+			ix.prev[gh] = prev
+		}
+		prev = current
+	}
+	return ix
+}
+
+// runningMeshGroup is Group.RunningMeshGroup through the index.
+func (ix groupIndex) runningMeshGroup(g *Group) *Group {
+	for range len(ix.group) + 1 {
+		if g == nil {
+			return nil
+		}
+		switch g.Type {
+		case GroupRotate, GroupTranslate, GroupMirror, GroupPathPattern:
+			g = ix.group[g.OpA]
+		default:
+			return ix.prev[g.H]
+		}
+	}
+	return nil
 }
 
 // IsTriangleMeshAssembly reports whether the group links a triangle
