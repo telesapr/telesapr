@@ -307,10 +307,7 @@ func (d *Doc) constrain(build func(sk *sketch.Sketch, c *core.Constraint)) Const
 func (d *Doc) constrainEach(build func(sk *sketch.Sketch, base core.Constraint) []core.Constraint) (out Constraint) {
 	d.change(func(sk *sketch.Sketch) {
 		// What is constrained is measured as the sketch is.
-		if sk.RegenerationPending() {
-			d.h.Regenerate()
-			sk = d.h.Sketch()
-		}
+		sk = d.settled(sk)
 		sk.Active = sk.ActiveGroup()
 		cs := build(sk, core.Constraint{
 			Group:     sk.Active,

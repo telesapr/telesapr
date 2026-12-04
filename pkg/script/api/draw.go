@@ -20,10 +20,7 @@ func (d *Doc) request(typ sketch.RequestType, check func(sk *sketch.Sketch),
 			check(sk)
 		}
 		// What is drawn is placed against the sketch as it is.
-		if sk.RegenerationPending() {
-			d.h.Regenerate()
-			sk = d.h.Sketch()
-		}
+		sk = d.settled(sk)
 		sk.Active = sk.ActiveGroup()
 		hr := sk.AddRequestOfType(typ, false)
 		place(sk, hr)

@@ -226,14 +226,22 @@ func (m SketchMenu) Polyline(closed bool, points ...Vec) (lines []Entity) {
 		if closed {
 			n = len(points)
 		}
+		// Solved once, before the first line, not after each line
+		// and join (Doc.settled).
+		d.h.Run(func() { d.settled(d.h.Sketch()) })
+		d.joining = true
+		defer func() { d.joining = false }()
 		for i := range n {
 			lines = append(lines, d.Sketch.Line(points[i], points[(i+1)%len(points)]))
 		}
+		// The ends of a line segment are its request's first two
+		// points; named so, they are found without reading the sketch.
+		end := func(l Entity, i int) Entity { return Entity{d, l.H.Request().Entity(i)} }
 		for i := 1; i < len(lines); i++ {
-			d.Constrain.Coincident(lines[i-1].End(), lines[i].Start())
+			d.Constrain.Coincident(end(lines[i-1], 2), end(lines[i], 1))
 		}
 		if closed {
-			d.Constrain.Coincident(lines[n-1].End(), lines[0].Start())
+			d.Constrain.Coincident(end(lines[n-1], 2), end(lines[0], 1))
 		}
 	})
 	return lines

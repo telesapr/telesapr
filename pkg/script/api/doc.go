@@ -28,6 +28,10 @@ func Inch(v float64) float64 { return v * 25.4 }
 // doc.Features.Extrude is Features > Extrude.
 type Doc struct {
 	h Host
+	// joining is set while Polyline adds its lines and the constraints
+	// that join them, so that they are placed without the regeneration
+	// each would make first (Doc.settled).
+	joining bool
 
 	File      FileMenu
 	Edit      EditMenu
@@ -152,6 +156,35 @@ func (d *Doc) read(fn func(sk *sketch.Sketch)) {
 		// have left them out of date: Regenerate puts them in.
 		if sk := d.h.Sketch(); sk.RegenerationPending() || sk.AnyShellsStale() {
 			d.h.Regenerate()
+		}
+		fn(d.h.Sketch())
+	})
+}
+
+// settled is the sketch to place what is drawn or constrained next
+// against: a regeneration a change left pending is made first, so that
+// it is placed as the sketch is solved. Polyline's own lines need none
+// between them: each is put where the one before ends, which solving
+// the joins between them leaves as it is.
+func (d *Doc) settled(sk *sketch.Sketch) *sketch.Sketch {
+	if d.joining || !sk.RegenerationPending() {
+		return sk
+	}
+	d.h.Regenerate()
+	return d.h.Sketch()
+}
+
+// lookup is read for what a regeneration doesn't change, as the group
+// a name finds: it looks at the sketch as it is, without the
+// regeneration a pending change would make first, unless found says
+// what is looked for isn't there. An entity's type and points are not
+// such: a spline's change of points reaches its entity only when it is
+// regenerated.
+func (d *Doc) lookup(found func(sk *sketch.Sketch) bool, fn func(sk *sketch.Sketch)) {
+	d.h.Run(func() {
+		if !found(d.h.Sketch()) {
+			d.read(fn)
+			return
 		}
 		fn(d.h.Sketch())
 	})
@@ -319,7 +352,8 @@ func handleOf(desc string, letter byte) (uint32, bool) {
 // property browser shows it: "g003-extrude" or just "g003". Check
 // Valid if there may be none.
 func (d *Doc) Group(name string) (g Group) {
-	d.read(func(sk *sketch.Sketch) {
+	named := func(sk *sketch.Sketch) bool { return sk.GroupNamed(name) != nil }
+	d.lookup(named, func(sk *sketch.Sketch) {
 		g.d = d
 		if found := sk.GroupNamed(name); found != nil {
 			g.H = found.H
