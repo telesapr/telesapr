@@ -284,6 +284,12 @@ in a sketch between is solved with them. `doc/dev-notes/f9-mechanism-plan.md` ha
 | Left out until asked for: a 3D sketch as a member | not planned | |
 | A sketch between parts that both reads a part and holds one (split it: mates lent, the rest after) | not planned | S |
 
+### MCP try on a copy
+
+| Item | Size |
+|---|---|
+| `try_script`: run a script on a copy of the drawing in a child `telesapr-cli run` with the window's settings (`--settings`, `--as`), report time, regenerations, slowest groups, soundness; Protocol 9 (`doc/dev-notes/mcp.md` "Trying a script on a copy") | about 2 days |
+
 ### F8 TeleSAPR in a browser
 
 Built: `cmd/telesapr-web` on `pkg/platform/web` and a WebGL 2 renderer, `make wasm`, the site's

@@ -1,7 +1,7 @@
 # The MCP server
 
-Refreshed 2026-11-20: prompts, resources, export's link; the drawing changed behind the model's
-back; what the evaluation found.
+Refreshed 2026-12-04: trying a script on a copy (designed). 2026-11-20: prompts, resources,
+export's link; the drawing changed behind the model's back; what the evaluation found.
 
 `telesapr-cli mcp` lets an AI model's program draw in TeleSAPR. The user's page is
 `doc/guide/ai.md`; this is how it is made.
@@ -199,6 +199,67 @@ relative path linked by its absolute one.
 `mcp --headless` builds a `script.Engine` over a sketch of its own (the file named, or a new one)
 and wraps it in `agent.NewSession`. What the scripts print is returned to the client, because
 standard output is the protocol's. Files are guarded unless `--unguarded`.
+
+## Trying a script on a copy (designed, not built)
+
+Designed 2026-12-04, after a script cutting 15 slots through the pen cap ran for 320 s in the
+window. A model has no way to find out what a large edit costs, or whether its Booleans hold,
+without doing it to the user's drawing. Trying it first with `telesapr-cli run` on a saved file
+gave false failures, because the CLI's chord tolerance (0.1) is not the window's (0.02 there),
+and it misses the changes the user has not saved.
+
+**The tool.** `try_script {code, timeout_s}` runs code on a copy of the drawing as it is in
+memory, with the window's settings, and throws the copy away. The drawing, its undo history
+and its revision are left alone, so the changed notice of the next call is unaffected. It
+returns what `run_script` returns (output, status, problems), and also:
+- the wall time, split into loading the copy and running the script;
+- how many regenerations the script made, and the five slowest groups with their summed times
+  (`sketch.Timings`, as `--profile` reports them);
+- soundness and volume of the solid at the active group.
+
+With `save_as`, a guarded path, the copy is saved there instead of thrown away. The model then
+runs the same code with `run_script` if the result is what it wanted. There is no "apply":
+replaying the code is simpler and keeps one step of undo.
+
+**Where it runs: a child process, not the window.** The window saves the drawing to a temporary
+`.tlspr` and starts `telesapr-cli run` on it. Reasons:
+- A script runs its changes through the window's loop (`ScriptHost.Run`), so a copy in the
+  window would either queue behind the user or need a second host and engine beside the first.
+- A run that loops or exhausts memory takes down only the child. A timeout kills the process;
+  a yaegi step can't be stopped mid-statement (`Engine.stale`).
+- The cost is the reload. For the cap, loading takes about 1.5 s of a 10 s run (on
+  2026-12-04: 10.0 s wall in all, 8.5 s in the script). The result reports the split.
+
+A copy made in the window's process (`Sketch.Clone` into a second `SketchHost`) would skip the
+reload. It is worth building only if the reload dominates on real models.
+
+**Settings the copy carries.** A `.tlspr` file does not hold the application's settings, and
+the sketch takes them from the configuration (`applyEngineSettings`). The window writes them
+next to the copy, and `run` reads them with a new flag, `--settings <file.json>`:
+- chord tolerance (`Sketch.ChordTolPct`), `MaxSegments` and `CheckClosedContour`;
+- the export options (`ScriptHost.ExportOptions`), for a script that exports;
+- the script library and the agent's guarded folders, so the script reads and writes the same
+  files it would in the window.
+
+`TELESAPR_PARALLEL` is passed through the environment. The same flag lets a person reproduce a
+window run by hand.
+
+**Links.** Linked parts and STEP files are found relative to the drawing's folder, and a temporary
+copy would lose them. `run` gets `--as <path of the drawing>`: the copy is read from the
+temporary file but resolves links, and reports `doc.File.Path()`, as if it were at the
+original's place. A save to that path is refused, so the copy cannot overwrite the user's file.
+
+**Headless.** `mcp --headless` has no user to protect, but `try_script` should behave the same
+there. `Session` saves its sketch and runs the same child, so a model gets the same answer from
+either backend.
+
+**Protocol.** A new message, so `agent.Protocol` goes to 9 in the command and the window together.
+While the child runs, progress comes from its standard error a line at a time and reaches the
+client as `run_script`'s progress does. One try runs at a time per window; a second waits.
+
+**Not decided:**
+- Whether `run_script` should say "this took N s, try_script first next time" past some time.
+- Whether the five slowest groups are enough, or the whole table belongs in a resource.
 
 ## Recorded sessions
 
