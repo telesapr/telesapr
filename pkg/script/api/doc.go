@@ -264,7 +264,10 @@ func (d *Doc) With(fn func(sk *sketch.Sketch)) {
 // Batch runs fn in one go. In the application, where each call of
 // this package waits for the user interface, that is much faster for
 // a script that makes many things, and the drawing isn't shown half
-// done.
+// done. It does not hold back the remaking of the drawing: a call that
+// reads it (a position, Dof, Analyze, Problem) after a change remakes
+// it first, inside fn too. A loop that reads between its changes
+// remakes the drawing at each read; read what it needs first.
 func (d *Doc) Batch(fn func()) {
 	d.h.Run(fn)
 }

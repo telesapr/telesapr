@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Added
+
+- Advice on large script edits, in the scripts guide and in what an AI program reads first: time one item before a loop over all, read before changing (a read after a change remakes the model, inside `doc.Batch` too), and move locked points with `MoveTo`, keeping the locks.
+
 ### Fixed
 
 - Deleting a constraint, and not the line or point it is on, no longer remakes the whole model: only its group and the ones after it are solved again, as after any other edit. A script that deleted three constraints in each of 154 sketches took 22 minutes in the window; one delete took about a second on that model, and now takes under a millisecond.

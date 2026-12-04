@@ -77,6 +77,15 @@ get_drawing lists the requests and constraints of the active group only, which a
 
 A call that can't do what it is asked stops the script with an error that says why, and run_script then takes back what the script did.
 
+## Large edits
+
+An edit of many groups or points can take minutes on a large drawing, as each change remakes the solids after it. Before a loop over all of them:
+
+- Time one item first (t0 := time.Now(), then fmt.Println(time.Since(t0))) and multiply, and try the whole on a copy with telesapr-cli run if it would take long.
+- Read what you need before you change anything, as in the example of each kind. A read after a change (a position, Dof(), Analyze(), a group's Problem()) remakes the drawing as far as the read needs, inside doc.Batch too, so reads between changes in a loop remake it again and again.
+- doc.Batch(func() { ... }) runs a loop without waiting for the window at each call. It does not hold the remaking back from a read.
+- To move points held by doc.Constrain.Lock, call p.MoveTo(V(...)) and keep the lock: it holds the point where it was moved. There is no need to delete the locks and lock the points again.
+
 ## What the interpreter can't do
 
 - No "for i := range 10" over a number; write "for i := 0; i < 10; i++".

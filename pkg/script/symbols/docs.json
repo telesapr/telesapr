@@ -5214,7 +5214,7 @@
 					},
 					"Batch": {
 						"decl": "func (d *Doc) Batch(fn func())",
-						"text": "Batch runs fn in one go. In the application, where each call of\nthis package waits for the user interface, that is much faster for\na script that makes many things, and the drawing isn't shown half\ndone."
+						"text": "Batch runs fn in one go. In the application, where each call of\nthis package waits for the user interface, that is much faster for\na script that makes many things, and the drawing isn't shown half\ndone. It does not hold back the remaking of the drawing: a call that\nreads it (a position, Dof, Analyze, Problem) after a change remakes\nit first, inside fn too. A loop that reads between its changes\nremakes the drawing at each read; read what it needs first."
 					},
 					"Constraint": {
 						"decl": "func (d *Doc) Constraint(name string) (c Constraint)",

@@ -291,6 +291,22 @@ func main() {
 The pictures and the console's text are made by
 [`scenarios/scripts.scenario`](scenarios/scripts.scenario).
 
+## Large edits
+
+A script that changes many groups or points of a large model can take minutes, as each change
+remakes the solids after it. Before you run it on the whole model:
+
+- Time one item, with `t0 := time.Now()` before it and `fmt.Println(time.Since(t0))` after,
+  and multiply. Try the whole on a copy of the file with `telesapr-cli run model.tlspr
+  edit.go` if it would take long.
+- Read what the script needs first, then change. A call that reads the model (a position,
+  `Dof()`, `Analyze()`, `Problem()`) after a change remakes it first. That happens inside
+  `doc.Batch` too, so a loop that reads between its changes remakes the model at every read.
+- `doc.Batch(func() { ... })` runs the loop without waiting for the window at each call. It
+  does not keep the model from being remade when the loop reads it.
+- To move points held by a lock, call `MoveTo` on them and keep the locks: a lock holds its
+  point where it was moved.
+
 ## Not yet
 
 - A form's fields are a flat list: no units that follow the document's, no bounds, no fields
