@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.6.15] - 2026-12-05
+
 ### Added
 
 - Advice on large script edits, in the scripts guide and in what an AI program reads first: time one item before a loop over all, read before changing (a read after a change remakes the model, inside `doc.Batch` too), and move locked points with `MoveTo`, keeping the locks.
