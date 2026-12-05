@@ -50,7 +50,8 @@ func newGuideContents(g *guideWindow) *guideContents {
 	c.tree = ttk.NewTreeview(c.frame, p.newName("tree"), ttk.TreeviewShow("tree"),
 		ttk.TreeviewSelectMode(ttk.TreeSelectBrowse),
 		ttk.TreeviewYScrollCommand(func(first, last float64) { scroll.Set(first, last) }))
-	c.tree.ColumnConfigure("#0", ttk.ColWidth(screenunit.Px(guideContentsWidth)))
+	// The tree column is always there.
+	_ = c.tree.ColumnConfigure("#0", ttk.ColWidth(screenunit.Px(guideContentsWidth)))
 	_ = scroll.Configure(ttk.ScrollbarCommand(widget.ScrollY(c.tree)))
 	_ = pack.Pack(c.tree, pack.SideOpt(pack.Left), pack.FillOpt(pack.FillBoth), pack.Expand(true))
 	_ = g.panes.Add(c.frame, ttk.PaneWeight(0))
@@ -77,11 +78,16 @@ func (c *guideContents) fill(pages fs.FS) {
 	add = func(parent string, entries []markdown.Entry) {
 		for _, e := range entries {
 			if e.Page != "" {
-				c.tree.Insert(parent, -1, ttk.ItemID(contentsPage+e.Page), ttk.ItemText(e.Title))
+				// A page listed twice keeps its first place.
+				_, _ = c.tree.Insert(parent, -1, ttk.ItemID(contentsPage+e.Page), ttk.ItemText(e.Title))
 				continue
 			}
-			id := c.tree.Insert(parent, -1, ttk.ItemID(contentsSection+e.Title), ttk.ItemText(e.Title),
+			id, err := c.tree.Insert(parent, -1, ttk.ItemID(contentsSection+e.Title), ttk.ItemText(e.Title),
 				ttk.ItemOpen(true))
+			if err != nil {
+				// A title used twice is one section.
+				id = contentsSection + e.Title
+			}
 			add(id, e.Children)
 		}
 	}
@@ -91,7 +97,8 @@ func (c *guideContents) fill(pages fs.FS) {
 // showPage makes the tree follow the page shown: its item selected and
 // in view, its section open, and its second-level headings under it.
 func (c *guideContents) showPage(page string, blocks []markdown.Block) {
-	c.tree.Delete(c.headings...)
+	// The headings are items showPage inserted and nothing else deletes.
+	_ = c.tree.Delete(c.headings...)
 	c.headings = c.headings[:0]
 	id := contentsPage + page
 	if !c.tree.Exists(id) {
@@ -101,21 +108,23 @@ func (c *guideContents) showPage(page string, blocks []markdown.Block) {
 		if b.Kind != markdown.Heading || b.Level != 2 {
 			continue
 		}
-		h := c.tree.Insert(id, -1, ttk.ItemID(contentsHeading+markdown.Anchor(b.Spans)),
+		// Two headings of the same anchor lead to the same place, so the
+		// second is left out.
+		h, err := c.tree.Insert(id, -1, ttk.ItemID(contentsHeading+markdown.Anchor(b.Spans)),
 			ttk.ItemText(markdown.Plain(b.Spans)))
-		if h != "" {
+		if err == nil {
 			c.headings = append(c.headings, h)
 		}
 	}
 	c.syncing = true
 	defer func() { c.syncing = false }()
 	for parent := c.tree.Parent(id); parent != ""; parent = c.tree.Parent(parent) {
-		c.tree.SetItemOpen(parent, true)
+		_ = c.tree.SetItemOpen(parent, true)
 	}
-	c.tree.SetItemOpen(id, true)
-	c.tree.SelectionSet(id)
-	c.tree.SetFocus(id)
-	c.tree.See(id)
+	_ = c.tree.SetItemOpen(id, true)
+	_ = c.tree.SelectionSet(id)
+	_ = c.tree.SetFocus(id)
+	_ = c.tree.See(id)
 }
 
 // selected shows what was picked in the tree: a page, or a heading of
