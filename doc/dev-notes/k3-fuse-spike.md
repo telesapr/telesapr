@@ -5,6 +5,10 @@ just off its curved edge is split where the curve itself meets the edge (`splitB
 the pen cap's slotted gullies are sound at 0.02 mm. See "A circle across an earlier cut's edge"
 at the end.
 
+Refreshed 2026-12-06 (k3-helical-unused-curves): the helix rules keep to the other operand's
+patches of a helix, so a multi-start thread's blank is left to the march and its seams; see rules
+3 and 7 under "Helical patches, the rules built".
+
 Refreshed 2026-12-06 (k3-helical-patches): loops either side of a helix's axis whose turns run
 into each other or touch are united for whole turns at a pitch of 10 and 12 (rectangles 6 high),
 by rules that hold only in a Boolean whose operands share a screw (`srf.markHelixMates`); other
@@ -1226,7 +1230,11 @@ What was built, all in `pkg/srf`:
    `sameRoundSurface`).
 3. **A helicoid and a coaxial cylinder** (`intersectHelicalAndCylinder`): the helicoid's rows at
    the cylinder's radius, cut to the cylinder's patch (`piecesWhere`, its parameters within the
-   square), less any along the patch's trims. The pair is never marched.
+   square), less any along the patch's trims. The pair is never marched. The cylinder must be a
+   helix's patch itself (degree 5 one way): a thread's three starts share a screw, and against
+   the plain blank under their flanks the rows left some 300 curves no trim used and moved the
+   triple start's trims in their last bits (`ext_thread_runout`'s golden, found by `make ci`
+   after the merge); the blank's pairs are marched as before.
 4. **A helicoid and a plane holding the axis** (`intersectHelicalAndAxialPlane`): the patch's
    profiles at the plane's angles (`columnAt`), cut to the plane's patch. Marched, the curve where
    one loop's end cap stands across the other's helicoid ran past the cap at a chord of 0.003 mm
@@ -1246,7 +1254,10 @@ What was built, all in `pkg/srf`:
 7. **Seams under a helix** (`roundSeamsUnder`): an operand's helix lying on the other's cylinder
    is split at the cylinder's seams as a circle is, and a chord point lying on a seam is made a
    vertex (`onRoundSeam`), so that `runsInside` finds runs ending there: without, A's cylinder
-   patch got no curve where B's helicoid meets it, the first failure diagnosed above.
+   patch got no curve where B's helicoid meets it, the first failure diagnosed above. Only the
+   seams of the other's patches of a helix: the starts' crests lying on the blank's cylinder were
+   split at its quarter seams, the same golden's other change. Skipping a row along the
+   helicoid's own trims instead was tried and broke the pitch of 10, whose B edge row is needed.
 8. **Classification**: a side of an edge running off the patch past its edge, where the patch's
    closest point is held at the edge, runs onto no face there (one helix's cylinder above the
    other's, the turns touching); and a face counts as lying on own only where their tangent

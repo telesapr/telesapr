@@ -40,7 +40,14 @@ func roundSeamsUnder(c *SCurve, agnst *SShell, srfA, srfB *SSurface) []roundSeam
 			continue
 		}
 		f, ok := RoundFaceOf(own)
-		if !ok || !(roundAbout(&c.Exact, f) || (helixMated(agnst) && f.holdsCurve(&c.Exact))) {
+		if !ok {
+			continue
+		}
+		// A helix lying on the surface (one loop's edge on the other's
+		// cylinder either side of a helix's axis) is split as a circle
+		// is, in a Boolean of operands sharing a screw.
+		helix := !roundAbout(&c.Exact, f)
+		if helix && !(helixMated(agnst) && f.holdsCurve(&c.Exact)) {
 			continue
 		}
 		for i := range agnst.Surface {
@@ -50,6 +57,14 @@ func roundSeamsUnder(c *SCurve, agnst *SShell, srfA, srfB *SSurface) []roundSeam
 			}
 			var smax, smin geom.Vector
 			ss.AxisAlignedBounding(&smax, &smin)
+			// Under a helix, only the seams of the other's patches of a
+			// helix: a thread start's crest lying on the blank's cylinder,
+			// in the union of the starts, kept its points before and the
+			// blank's quarter seams split it to no purpose (the triple
+			// start's trims moved in their last bits).
+			if helix && max(ss.DegM, ss.DegN) != helixRiseDegree {
+				continue
+			}
 			if cmax.BoundingBoxesDisjoint(cmax, cmin, smax, smin) || !sameRoundSurface(own, ss) {
 				continue
 			}

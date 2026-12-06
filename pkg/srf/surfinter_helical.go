@@ -24,7 +24,11 @@ const helicalRowSamples = 64
 // axis, cut where they leave the cylinder's patch round the axis; and
 // reports whether the pair was such a one, whatever it added. A row
 // along an edge of the cylinder's patch, as where turns touch, one's
-// end on the other's, is the edge already, and none is added.
+// end on the other's, is the edge already, and none is added. The
+// cylinder is a helix's patch too: a plain one, as a thread's blank
+// under the flanks of the starts united, is marched as before, where
+// rows over the whole flank left some 300 curves no trim used and moved
+// the trims of a triple start in their last bits.
 func (s *SSurface) intersectHelicalAndCylinder(b *SSurface, agnstA, agnstB *SShell, into *curveSink) bool {
 	hs, cyl, cylSh := s, b, agnstB
 	h, ok := helicalOf(s)
@@ -35,7 +39,7 @@ func (s *SSurface) intersectHelicalAndCylinder(b *SSurface, agnstA, agnstB *SShe
 		}
 	}
 	f, ok := RoundFaceOf(cyl)
-	if !ok || f.IsCone() || math.Abs(f.Axis.Dot(h.axis)) < 1-1e-9 ||
+	if !ok || max(cyl.DegM, cyl.DegN) != helixRiseDegree || f.IsCone() || math.Abs(f.Axis.Dot(h.axis)) < 1-1e-9 ||
 		f.Point.DistanceToLine(h.pt, h.axis) > geom.LengthEps {
 		return false
 	}
