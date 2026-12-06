@@ -289,11 +289,21 @@ snapshot through the socket), `TestRunAsCopy`, `TestRunReport` and `TestMCPTry`
 (`cmd/telesapr-cli`, which replays `testdata/mcp/try.jsonl` headless with the test binary as a
 real child).
 
+Tried by hand through a real window on 2026-12-06 (under Xvfb, `telesapr --agent`, a client on
+`telesapr-cli mcp`): a pen cap of 331 groups whose chord tolerance was changed by `run_script`
+and not saved, tried in 3.9 s (1.3 s loading the copy), the child seeing the new tolerance, the
+copy's volume the window's (3006.01 mm³) and the file unchanged; and a model opened from a
+`.tlsprz` with links two deep, whose copy found every part: opening a packed model makes its
+links absolute, so `--as` needn't find them. The release packages put `telesapr-cli` beside
+`telesapr` (the macOS bundle's `Contents/MacOS`, the Windows zip and installer, `make install`).
+`telesapr-cli` itself does not open a `.tlsprz` (`isSketch`).
+
+Reloading is the larger part of a try on a model of many groups (1.3 s of 1.6 s with a script
+that changes nothing on the cap).
+
 **Not done:**
 - A copy made in the window's process (`Sketch.Clone` into a second `SketchHost`) would skip the
   reload. It is worth building only if the reload dominates on real models.
-- A drawing opened from a packed file (`.tlsprz`) was not tried: its linked files are in the
-  folder the window unpacked it to, and `--as` names the packed file, so links may not be found.
 - Whether `run_script` should say "this took N s, try_script first next time" past some time.
 - Whether the five slowest groups are enough, or the whole table belongs in a resource.
 
