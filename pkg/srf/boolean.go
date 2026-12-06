@@ -26,7 +26,9 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 		s.pace = b.pace
 	}
 	b = snapTangent(a, snapToSpheres(a, snapToCones(a, snapToCylinders(a, snapToPlanes(a, b), 0), 0), 0), 0)
+	unmark := markHelixMates(a, b, s)
 	b = fuseCoincidentEdges(a, b)
+	unmark()
 	wide := snapBetween(a, b)
 	s.makeBoolean(a, b, op)
 	if wide != b {
@@ -43,6 +45,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	a.forgetGuesses()
 	b.forgetGuesses()
 	s.touchFound = nil
+	defer markHelixMates(a, b, s)()
 	end := stage("classifying bsps")
 	a.MakeClassifyingBsps(nil)
 	s.paced()

@@ -40,7 +40,7 @@ func roundSeamsUnder(c *SCurve, agnst *SShell, srfA, srfB *SSurface) []roundSeam
 			continue
 		}
 		f, ok := RoundFaceOf(own)
-		if !ok || !roundAbout(&c.Exact, f) {
+		if !ok || !(roundAbout(&c.Exact, f) || (helixMated(agnst) && f.holdsCurve(&c.Exact))) {
 			continue
 		}
 		for i := range agnst.Surface {
@@ -191,10 +191,16 @@ func piecesOnRoundPatch(sb SBezier, patch *SSurface, f RoundFace) []SBezier {
 	}
 	// Inside the turn by a margin below LengthEps at the curve's radius,
 	// so that a curve ending on a side is not cut there.
-	inside := func(t float64) bool {
+	return piecesWhere(sb, func(t float64) bool {
 		p := sb.PointAt(t)
 		return turn(a0, angle(p)) <= span || turn(a1, angle(p)) > 2*math.Pi-1e-12
-	}
+	})
+}
+
+// piecesWhere are the pieces of sb over which inside holds, cut where
+// it changes, found among 64 steps along sb; sb whole where it holds all
+// along, none where it holds nowhere.
+func piecesWhere(sb SBezier, inside func(t float64) bool) []SBezier {
 	const steps = 64
 	var cuts []float64
 	t0, in0 := 0.0, inside(0)
@@ -233,4 +239,11 @@ func piecesOnRoundPatch(sb SBezier, patch *SSurface, f RoundFace) []SBezier {
 		out = append(out, sb.Sub(bounds[i], bounds[i+1]))
 	}
 	return out
+}
+
+// onRoundSeam reports whether p lies on one of seams, inside it.
+func onRoundSeam(seams []roundSeam, p geom.Vector) bool {
+	return slices.ContainsFunc(seams, func(s roundSeam) bool {
+		return p.OnLineSegment(s.a, s.b, geom.LengthEps)
+	})
 }

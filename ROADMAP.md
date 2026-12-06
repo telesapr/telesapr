@@ -19,7 +19,7 @@ item is sized only after a two-day spike on its hardest fixture.
 |---|---|---|---|---|
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
-| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a circle across an earlier cut's edge, helical patches face to face |
+| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a circle across an earlier cut's edge |
 | 4 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
 | 5 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
@@ -63,8 +63,8 @@ fillet gained.
 | Shells of filleted and lofted solids | refused | Patch offsets (22.1) size faces whose offsets don't cross themselves; the general shell is E12, parked |
 | A lathe, revolve, helix or sweep of a profile moving forward through its own plane in one part and back in another (`ErrProfileStraddles`, `pkg/sketch/straddle*.go`) | refused | Sweep the two sides of that line apart and unite them, the line sweeping a face of its own |
 | A lathe, revolve or helix of a profile that crosses the axis (`ErrProfileCrossesAxis`) | refused | Fold the profile's two sides onto one and unite them for a lathe; a partial turn or a helix sweeps them apart |
-| Loops either side of a turn's axis meeting (`ErrTurnedProfilesOverlap`, `pkg/sketch/turned_overlap.go`): a helix whose pitch brings one loop into the other's turn, the leaning pair revolved 30° and 90° | refused by name; lathes and revolves are united | The exact curve of a helical patch and a coaxial cylinder, the patch's own row at that radius (a day), and a rule for two patches of one helicoid face to face, as `sameRevolvedSurface` for a rise (one to two days); the leaning pair's failures (trims of the flat ends where the leaning caps cross) not followed |
-| A helix whose own turns overlap or lie on each other (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`) | refused | Unite the helix turn by turn: needs the two K3 pieces of the row above |
+| Loops either side of a turn's axis meeting (`ErrTurnedProfilesOverlap`, `pkg/sketch/turned_overlap.go`): some helices whose pitch brings one loop into or onto the other's turn, the leaning pair revolved 30° and 90° | refused by name; lathes and revolves are united, and helices of whole turns at a pitch of 10 or 12 (rectangles 6 high) since 2026-12-06 (`srf.markHelixMates`, `k3-fuse-spike.md`) | Refused still, not followed: rectangles 6 high at a pitch of 11 (half a turn's height into each other), and at 12 over a turn and a half or three turns (the Boolean's trims fail); at 10, three turns are sound at a chord of 0.01 mm and not at 0.003, a turn and a half the other way about. The leaning pair's failures (trims of the flat ends where the leaning caps cross) not followed |
+| A helix whose own turns overlap or lie on each other (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`) | refused | Unite the helix turn by turn: the helix rules of the row above (`srf.markHelixMates`) apply to its turns cut apart, not tried |
 
 ### OpenGL leftovers
 
@@ -103,8 +103,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   hit on the gully's side; not followed further. Also left: a cylinder cutting across a bore
   whose side crosses the bore's at under 2.5°, nearly tangent (`TestCutterBesideEdgeSweep`
   leaves it out; at 1.8° the Boolean fails).
-- **Helical patches:** no curve where a helicoid meets a coaxial cylinder along its own edge, and no
-  rule for two patches of one helicoid face to face (see the turned-overlap row above).
 - **A lathed cone less a block whose side runs down its axis**, the block's side at 275° to 355°:
   the patch from 0° to 90°, wholly under the block above its foot, loses its whole outline
   (`TestPlaneThroughConeAxis` leaves those turns out).

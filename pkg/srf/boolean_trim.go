@@ -683,6 +683,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 	} else {
 		ret.trimFromEdgeList(final, true)
 	}
+	ret.snapTrimEndsToCurves(into)
 	var poly SPolygon
 	final.lClearTags()
 	failed = !final.AssemblePolygon(&poly, nil, true)

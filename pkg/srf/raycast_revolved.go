@@ -162,8 +162,9 @@ func sameRevolvedSurface(a, b *SSurface) bool {
 	return ra.onMeridianOf(a, b) || ra.onMeridianOf(b, a)
 }
 
-// sameExactSurface is sameRoundSurface or sameRevolvedSurface: a and b
-// lie on one cylinder, cone or surface turned about one axis.
+// sameExactSurface is sameRoundSurface, sameRevolvedSurface or
+// sameHelicalSurface: a and b lie on one cylinder, cone, surface turned
+// about one axis or surface swept by one screw.
 func sameExactSurface(a, b *SSurface) bool {
-	return sameRoundSurface(a, b) || sameRevolvedSurface(a, b)
+	return sameRoundSurface(a, b) || sameRevolvedSurface(a, b) || sameHelicalSurface(a, b)
 }

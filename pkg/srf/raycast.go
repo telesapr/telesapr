@@ -106,13 +106,17 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 	var interSrf [2]*SSurface
 	var buf [16]int
 	near := s.surfacesNear(ea, eb, true, buf[:])
+	tol := lyingTol(own)
+	onEdge := func(se *SEdge) bool {
+		return (ea.EqualsTol(se.A, tol) && eb.EqualsTol(se.B, tol)) ||
+			(eb.EqualsTol(se.A, tol) && ea.EqualsTol(se.B, tol)) ||
+			p.OnLineSegment(se.A, se.B, tol)
+	}
 	for _, i := range near {
 		srf := &s.Surface[i]
 		for j := range srf.Edges.Edges {
 			se := &srf.Edges.Edges[j]
-			if (ea.Equals(se.A) && eb.Equals(se.B)) ||
-				(eb.Equals(se.A) && ea.Equals(se.B)) ||
-				p.OnLineSegment(se.A, se.B, lengthEps) {
+			if onEdge(se) {
 				if edgeInters < 2 {
 					var pm geom.Point2d
 					srf.ClosestPointTo(p, &pm, false)
@@ -359,9 +363,7 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 			srf := &s.Surface[i]
 			for j := range srf.Edges.Edges {
 				se := &srf.Edges.Edges[j]
-				if (ea.Equals(se.A) && eb.Equals(se.B)) ||
-					(eb.Equals(se.A) && ea.Equals(se.B)) ||
-					p.OnLineSegment(se.A, se.B, lengthEps) {
+				if onEdge(se) {
 					var pm geom.Point2d
 					srf.ClosestPointTo(p, &pm, false)
 					n := srf.NormalAt(pm.U, pm.V)
@@ -442,6 +444,13 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 					continue
 				}
 				if srf.Bsp != nil && srf.Bsp.ClassifyPoint(uvs[d], geom.Point2d{}, srf) == BspUvOutside {
+					continue
+				}
+				// A side running off the patch past its edge, where p
+				// lies (one helix's cylinder above the other's, their
+				// turns touching), finds the patch's nearest point held
+				// at the edge: it runs onto no face of srf there.
+				if s.helixMates && srf.PointAtUv(uvs[d]).Minus(p.Plus(en[d])).Magnitude() > en[d].Magnitude()/4 {
 					continue
 				}
 				if coincidesWith(own, srf, p, en[d]) {
@@ -583,7 +592,8 @@ func (s *SShell) classifyOnCoincident(own *SSurface, near []int, indir, outdir *
 		if srf.DegM < 2 && srf.DegN < 2 {
 			continue
 		}
-		if coincidesWith(own, srf, p, edgeNIn) && coincidesWith(own, srf, p, edgeNOut) {
+		if coincidesWith(own, srf, p, edgeNIn) && coincidesWith(own, srf, p, edgeNOut) &&
+			(!s.helixMates || facesAlong(own, srf, p)) {
 			k = i
 			break
 		}

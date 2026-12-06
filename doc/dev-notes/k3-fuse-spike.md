@@ -1,5 +1,11 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-06 (k3-helical-patches): loops either side of a helix's axis whose turns run
+into each other or touch are united for whole turns at a pitch of 10 and 12 (rectangles 6 high),
+by rules that hold only in a Boolean whose operands share a screw (`srf.markHelixMates`); other
+pitches and turns stay refused. See "Helical patches, the rules built" under "Loops turned onto
+each other".
+
 Refreshed 2026-12-06 (k3-loft-near-edge): a cut whose side runs beside a curved edge, inside the
 face by less than the chord's sag, keeps its curve on the face (`sideByTrimCurve`), and a march
 started in the middle of its curve goes on the other way (`intersectByMarching`); the pen cap's
@@ -1189,6 +1195,69 @@ cylinder patch, the patch's own row at that radius, an edge of it where the radi
 (about a day), and (b) a rule for two patches of one helicoid lying on each other, as
 `sameRevolvedSurface` with a rise (one to two days), then the same classification as here. A
 helix whose own turns overlap is the same pair of problems turn by turn, and stays refused.
+
+### Helical patches, the rules built (k3-helical-patches, 2026-12-06)
+
+The fixture as above, in `pkg/srf` alone and through the sketch (`TestBooleanMirroredHelices`,
+`TestOracleMirroredLoopsUnited`). A helix's patches are degree 5 along the turn with a fitted rise
+(`withHelicalRise`): their ends lie on the true helix, their middles stray from it by up to about
+3e-6 of the patch's rise, and the same helix cut at other angles differs from itself by up to
+4e-6 mm, past LengthEps. Most of what failed was that stray.
+
+What was built, all in `pkg/srf`:
+
+1. **The screw of a patch** (`fitHelical`, `raycast_helical.go`): the axis, the rise a radian and
+   a frame, read from three rows and checked on a grid of the patch folded into the half plane.
+   It is set on a patch only for a Boolean whose other operand has a patch of the same screw
+   (`markHelixMates`, in `MakeFromBoolean` round the edge fusing and in `makeBoolean`), and
+   cleared after. Every rule below asks for it (`helicalOf`) or for `SShell.helixMates`; a
+   thread's ridges on a plain rod have no mate and take none of them. Tried first ungated: a
+   multi-start thread (its starts share the screw, `level_m12` of `TestThreadRunOut`) broke, and
+   with the starts mated too, it broke on rule 3 until that rule kept to the cylinder's patch
+   along the axis as well as round it.
+2. **Two patches of one helicoid face to face** (`sameHelicalSurface`): one axis, one rise, and
+   the profile of one folded onto the other's within the stray, whole leads apart allowed; added
+   to `sameExactSurface` and to the pairs `intersectAgainst` does not march (as
+   `sameRoundSurface`).
+3. **A helicoid and a coaxial cylinder** (`intersectHelicalAndCylinder`): the helicoid's rows at
+   the cylinder's radius, cut to the cylinder's patch (`piecesWhere`, its parameters within the
+   square), less any along the patch's trims. The pair is never marched.
+4. **A helicoid and a plane holding the axis** (`intersectHelicalAndAxialPlane`): the patch's
+   profiles at the plane's angles (`columnAt`), cut to the plane's patch. Marched, the curve where
+   one loop's end cap stands across the other's helicoid ran past the cap at a chord of 0.003 mm
+   and its trim did not close. The search for the angles missed a zero lying on a sample
+   (`zerosOn`), the middle of a patch turned evenly about the plane, and found none at first.
+5. **The stray allowed** where edges and points are matched: `alongTol` (runsAlong, the other
+   operand's vertices on a helix, `findVertsOnCurve`), `lyingTol` (edge on edge in
+   `classifyEdgeOn`, `containsCurve`), `lyingOnHelical` (a helicoid's own edge on the other's
+   patch of it is no crossing, as `lyingOn`; it was split back and forth there), and
+   `snapToHelixVertices` (a vertex a few millionths from a chord point is that point).
+6. **The trims' ends put back on their curves** (`snapTrimEndsToCurves`, after `trimFromEdgeList`):
+   an end taken back from the patch's parameters lies off the curve by the stray and the trim ran
+   on to the curve's end. This one is not gated: every later Boolean on the solid rebuilds the
+   trims (the sketch's union with an empty shell, `joinStretches`, failed the touching helices
+   until it did), so it fits the screw itself, only on a patch of degree 5 along n and only where
+   an end is missing from its curve's points.
+7. **Seams under a helix** (`roundSeamsUnder`): an operand's helix lying on the other's cylinder
+   is split at the cylinder's seams as a circle is, and a chord point lying on a seam is made a
+   vertex (`onRoundSeam`), so that `runsInside` finds runs ending there: without, A's cylinder
+   patch got no curve where B's helicoid meets it, the first failure diagnosed above.
+8. **Classification**: a side of an edge running off the patch past its edge, where the patch's
+   closest point is held at the edge, runs onto no face there (one helix's cylinder above the
+   other's, the turns touching); and a face counts as lying on own only where their tangent
+   planes are one (`facesAlong`): a helicoid meets the cylinder its edge lies on square, and a
+   step down the cylinder projected on the helicoid comes back to the edge, on the cylinder, so
+   `coincidesWith` took the helicoid for lying on it and the cylinder's patch was dropped whole
+   at a chord of 0.003 mm.
+
+Made (sound, every ray agreeing with the oracle, the volume of the two helices less their
+overlap): whole turns at a pitch of 10 (1 and 2 turns, each turn 1 into the other's) and of 12
+(touching), at chords of 0.01 and 0.003 mm; half a turn at 12. Refused still, not followed: a
+pitch of 11 (the loops half into each other), 12 over a turn and a half and three turns (the
+Boolean's trims fail), 10 over three turns at 0.003 (sound at 0.01) and over a turn and a half at
+0.01 (sound at 0.003). Runtimes: a turn at a pitch of 10, 0.3 s; two turns at 12, under a second
+(was 42 s of processor, failing). No golden moved. A helix meeting its own turns
+(`ErrHelixTurnsOverlap`) was not tried: the same rules would apply to its turns cut apart.
 
 ## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
 
