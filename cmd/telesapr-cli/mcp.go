@@ -202,7 +202,12 @@ func runMCP(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitScript
 		}
-		backend = agent.NewSession(engine, out)
+		session := agent.NewSession(engine, out)
+		// A try runs this program again on a copy of the drawing.
+		if self, err := os.Executable(); err == nil {
+			session.SetChild(agent.Child{Path: self})
+		}
+		backend = session
 	} else {
 		remote := &agent.Remote{Connect: func() (net.Conn, error) {
 			if socket != "" {

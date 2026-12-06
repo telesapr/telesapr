@@ -19,13 +19,12 @@ item is sized only after a two-day spike on its hardest fixture.
 |---|---|---|---|---|
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
-| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, loft sides near an edge, helical patches face to face |
-| 4 | [MCP try on a copy](#mcp-try-on-a-copy) | feature | S | Designed 2026-12-04 |
-| 5 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
-| 6 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
-| 7 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
-| 8 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
-| 9 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
+| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a circle across an earlier cut's edge, helical patches face to face |
+| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
+| 5 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
+| 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
+| 7 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
+| 8 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
 
 ## Open defects
 
@@ -119,12 +118,6 @@ tagged inference, one accounted result per entity; `repair_missing_singular_trim
 STEP's `newtonOnSurface` keeps its own steps (`srf.ProjectFrom` grew NIST_MBE_PMI_6's slivers).
 
 ## Features
-
-### MCP try on a copy
-
-| Item | Size |
-|---|---|
-| `try_script`: run a script on a copy of the drawing in a child `telesapr-cli run` with the window's settings (`--settings`, `--as`), report time, regenerations, slowest groups, soundness; Protocol 9 (`doc/dev-notes/mcp.md` "Trying a script on a copy") | about 2 days |
 
 ### STEP to AP242
 

@@ -420,6 +420,39 @@ func (twice) RunWithProgress(_ context.Context, code string, report func(Progres
 	return Result{Output: "printed\n", Value: code}, nil
 }
 
+func (twice) Try(_ context.Context, t Trying, report func(Progress)) (Tried, error) {
+	if report != nil {
+		report(Progress{Message: "regenerating g002-a, 1 of 1", Done: 1, Total: 1})
+	}
+	if t.Code == "fail" {
+		return Tried{}, errors.New("no telesapr-cli")
+	}
+	return Tried{Result: Result{Value: t.Code + " " + t.SaveAs + " " + t.Timeout.String()},
+		WallSeconds: 2, Regenerations: 4, Slowest: []GroupTime{{Group: "g002-a", Seconds: 1.5}}}, nil
+}
+
+// A try goes through the connection with what it asks, its reports
+// come before its result, and its error comes back as one.
+func TestRemoteTry(t *testing.T) {
+	t.Parallel()
+	dir := socketDir(t)
+	serve(t, dir, twice{})
+	r := remote(dir)
+	defer r.Close()
+	var got []Progress
+	tr, err := r.Try(context.Background(), Trying{Code: "x", SaveAs: "a.tlspr", Timeout: time.Minute},
+		func(p Progress) { got = append(got, p) })
+	if err != nil || tr.Value != "x a.tlspr 1m0s" || tr.Regenerations != 4 || len(tr.Slowest) != 1 || tr.WallSeconds != 2 {
+		t.Errorf("the try gave %+v, %v", tr, err)
+	}
+	if len(got) != 1 || got[0].Total != 1 {
+		t.Errorf("the reports were %+v", got)
+	}
+	if _, err := r.Try(context.Background(), Trying{Code: "fail"}, nil); err == nil || err.Error() != "no telesapr-cli" {
+		t.Errorf("a try that can't be made gave %v", err)
+	}
+}
+
 // The reports of a run come through the connection to the caller, in
 // order and before the result; a caller with no callback, or a
 // program that sends progress for a request it didn't make, has them

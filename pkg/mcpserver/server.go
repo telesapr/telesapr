@@ -1,7 +1,8 @@
 // Package mcpserver offers a drawing to a Model Context Protocol
-// client, such as an AI model's program, as tools: run a script,
-// describe the drawing, render a picture of it, measure it, export it,
-// open a file, list a directory, and the scripting interface's help;
+// client, such as an AI model's program, as tools: run a script, try
+// one on a copy of the drawing, describe the drawing, render a picture
+// of it, measure it, export it, open a file, list a directory, and the
+// scripting interface's help;
 // and as prompts, the tasks a user starts from the client's menu, each
 // with what the model needs of the drawing to begin. What the tools do
 // is an agent.Backend's; this package is the protocol around it. The
@@ -222,6 +223,8 @@ func New(b agent.Backend, version string) *mcp.Server {
 			Output: res.Output, Value: res.Value, Error: res.Error, RolledBack: res.RolledBack, Restarted: res.Restarted, Groups: groups, ExpressionErrors: res.ExpressionErrors,
 			DrawingChanged: notice != ""}, nil
 	})
+
+	addTry(s, b, seen)
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        ToolDescribe,

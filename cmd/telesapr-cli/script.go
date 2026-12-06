@@ -11,7 +11,9 @@ import (
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/script"
+	"github.com/telesapr/telesapr/pkg/script/agent"
 	"github.com/telesapr/telesapr/pkg/script/api"
+	"github.com/telesapr/telesapr/pkg/ui"
 )
 
 // This file is the tool's scripting: running Go scripts on a sketch.
@@ -24,6 +26,21 @@ Scripting commands:
         just statements. The arguments are the script's os.Args[1:]. Nothing
         is saved unless the script does it. --set gives a field of the form
         the script declares (api.Form) a value, as the window's dialog does.
+    run [--settings <file.json>] [--as <original.tlspr>] [--report <file.json>
+        [--save-as <file.tlspr>]] <sketch.tlspr> <script.go>
+        What the window's AI connection runs to try a script on a copy of the
+        drawing (the MCP tool try_script), and a way to run a script as the
+        window would. --settings gives the window's settings, as JSON: the
+        chord tolerance, the most segments of a curve, the check of closed
+        loops, the export settings, the script library and the guard of the
+        script's files. --as reads <sketch.tlspr> as a copy of
+        <original.tlspr>: its links are found from the original's folder, and
+        a save over the original is refused. --report runs the script as the
+        AI connection's run_script does, prints how far it is as a line of
+        JSON at a time, and writes what came of it to <file.json>: the
+        script's output and status, the time it took to load and to run, the
+        regenerations, the slowest groups and the solid. --save-as saves the
+        copy there after a script that ran to its end.
     repl [--lib <dir>] [<sketch.tlspr>]
         Reads Go statements and expressions from standard input and runs each
         on the sketch, printing the values of the expressions. At a terminal it
@@ -71,9 +88,25 @@ func isSketch(arg string) bool {
 // scriptSession is a session for scripts, with file loaded if one is
 // named: what the application says goes to stderr.
 func scriptSession(file string, stderr io.Writer) (api.Host, error) {
+	host, err := copySession(file, "", nil, stderr)
+	if err != nil {
+		return nil, err
+	}
+	return host, nil
+}
+
+// copySession is scriptSession with the application given set first, if
+// it is not nil, so that file is regenerated with it once; and, if as
+// is not "", with file read as a copy of as (run --as): its links and
+// the scripts' relative paths are taken from as's folder, and a save
+// over as is refused.
+func copySession(file, as string, set *agent.Settings, stderr io.Writer) (*ui.ScriptHost, error) {
 	s := newSession(stderr)
 	host := s.ss.ScriptHost()
 	host.Messages = stderr
+	if set != nil {
+		applySettings(host, set)
+	}
 	if file == "" {
 		return host, nil
 	}
@@ -81,8 +114,15 @@ func scriptSession(file string, stderr io.Writer) (api.Host, error) {
 	if err != nil {
 		abs = file
 	}
-	s.ss.SaveFile = abs
-	if err := s.ss.LoadFromFile(abs); err != nil {
+	from := abs
+	if as != "" {
+		if from, err = filepath.Abs(as); err != nil {
+			from = as
+		}
+		host.Original = from
+	}
+	s.ss.SaveFile = from
+	if err := s.ss.LoadCopy(abs, from); err != nil {
 		return nil, fmt.Errorf("cannot load '%s': %w", file, err)
 	}
 	s.ss.AfterNewFile()
@@ -93,15 +133,26 @@ func scriptSession(file string, stderr io.Writer) (api.Host, error) {
 // tool's exit status.
 func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	rest := args[2:]
-	library := script.DefaultLibrary()
-	var form map[string]string
-	for len(rest) > 0 && (rest[0] == "--lib" || rest[0] == "--set") {
+	library, libraryGiven := script.DefaultLibrary(), false
+	var (
+		form map[string]string
+		cf   copyFlags
+	)
+	for len(rest) > 0 && (rest[0] == "--lib" || rest[0] == "--set" || cf.takes(rest[0])) {
 		switch {
 		case rest[0] == "--lib" && len(rest) < 2:
 			fmt.Fprintln(stderr, "--lib needs the library's folder.")
 			return exitUsage
 		case rest[0] == "--lib":
-			library = rest[1]
+			library, libraryGiven = rest[1], true
+		case rest[0] != "--set" && args[1] != "run":
+			fmt.Fprintf(stderr, "%s is for run: it tries a script on a copy of a drawing.\n", rest[0])
+			return exitUsage
+		case rest[0] != "--set" && len(rest) < 2:
+			fmt.Fprintf(stderr, "%s needs a file.\n", rest[0])
+			return exitUsage
+		case rest[0] != "--set":
+			cf.set(rest[0], rest[1])
 		case args[1] != "run":
 			fmt.Fprintln(stderr, "--set is for run: it fills a script's form.")
 			return exitUsage
@@ -135,9 +186,24 @@ func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 	case args[1] == "repl" && len(rest) != 0:
 		fmt.Fprintf(stderr, "Unrecognized option '%s'.\n", rest[0])
 		return exitUsage
+	case cf.saveAs != "" && cf.report == "":
+		fmt.Fprintln(stderr, "--save-as is for a try, with --report.")
+		return exitUsage
 	}
 
-	host, err := scriptSession(sketchFile, stderr)
+	set, err := cf.readSettings()
+	if err != nil {
+		fmt.Fprintf(stderr, "%s\n", capitalized(err.Error()))
+		return exitUsage
+	}
+	if set != nil && set.Library != "" && !libraryGiven {
+		library = set.Library
+	}
+	if cf.report != "" {
+		return runTry(ctx, cf, set, sketchFile, library, rest[0], stdout, stderr)
+	}
+
+	host, err := copySession(sketchFile, cf.as, set, stderr)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s\n", capitalized(err.Error()))
 		return exitLoad
@@ -153,6 +219,15 @@ func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 			h, _ := scriptSession("", stderr)
 			return h
 		},
+	}
+	if set != nil && set.Guarded {
+		files, done, err := agent.GuardFiles(sketchFolder(host), set.Folders, library)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitScript
+		}
+		defer done()
+		opts.Files = files
 	}
 
 	switch args[1] {

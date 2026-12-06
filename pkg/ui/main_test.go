@@ -18,6 +18,10 @@ func TestMain(m *testing.M) {
 	if n := len(os.Args); n > 1 && filepath.Base(os.Args[n-1]) == partWindowTestFile {
 		os.Exit(0)
 	}
+	// TestAgentTry starts this binary as a try's telesapr-cli.
+	if os.Getenv(tryChildEnv) == "1" {
+		os.Exit(fakeTryChild(os.Args[1:]))
+	}
 	ttf.DefaultFonts = ttf.NewFontList([]string{fixtures.Path("Gentium-R.ttf")})
 	os.Exit(m.Run())
 }

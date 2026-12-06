@@ -63,6 +63,22 @@ func LoadFileWith(path string, o link.Options) (*Document, error) {
 	return load(data, path, o)
 }
 
+// LoadFileAs is LoadFileWith for a copy of a file: the document is
+// read from path, and its links relative to as, the file it is a copy
+// of, as if it were there. A packed file is read as LoadFileWith
+// reads it.
+func LoadFileAs(path, as string, o link.Options) (*Document, error) {
+	if IsPacked(path) {
+		return loadPacked(path, o)
+	}
+	defer trace.StartRegion(context.Background(), "load").End()
+	data, err := os.ReadFile(filepath.Clean(path))
+	if err != nil {
+		return nil, err
+	}
+	return load(data, as, o)
+}
+
 // Load is LoadFile for a file's contents, data, with links relative to
 // path.
 func Load(data []byte, path string) (*Document, error) {

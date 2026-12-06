@@ -339,6 +339,52 @@ func (b consoleBackend) allowed(what, asScript string) (*agent.Session, error) {
 	return c.session, nil
 }
 
+// agentTryPrompt stands before a script a program tries on a copy of
+// the drawing, in the console.
+const agentTryPrompt = "ai try> "
+
+// Try runs a program's script on a copy of the drawing, in a child
+// telesapr-cli (agent.Session.Try): the drawing is left alone, so
+// another script may run in the console meanwhile. The user is asked
+// first if the setting says to, since the script may write files, and
+// the console shows it and what it cost.
+func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(agent.Progress)) (agent.Tried, error) {
+	c := b.c
+	var s *agent.Session
+	err := b.onLoop(func() (err error) {
+		if s, err = c.agentSession(); err != nil {
+			return err
+		}
+		// The copy would be of a drawing half changed.
+		if c.busy {
+			return errors.New("another script is running in TeleSAPR; wait for it to end, or ask the user to stop it with Script > Stop")
+		}
+		if !b.confirmed(t.Code) {
+			c.print(platform.ConsoleInfo, "A script an AI program wanted to try on a copy of the drawing was refused.\n")
+			return errors.New("the user refused to try the script; ask what to do instead")
+		}
+		shown := strings.ReplaceAll(strings.TrimRight(t.Code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentTryPrompt)))
+		c.print(platform.ConsoleInput, agentTryPrompt+shown+"\n")
+		return nil
+	})
+	if err != nil {
+		return agent.Tried{}, err
+	}
+	tr, err := s.Try(ctx, t, report)
+	_ = b.onLoop(func() error {
+		switch {
+		case err != nil:
+			c.print(platform.ConsoleError, "error: "+err.Error()+"\n")
+		case tr.Error != "":
+			c.print(platform.ConsoleError, "error: "+tr.Error+"\n")
+		default:
+			c.print(platform.ConsoleInfo, fmt.Sprintf("Tried on a copy of the drawing in %.1f s; the drawing was not changed.\n", tr.WallSeconds))
+		}
+		return nil
+	})
+	return tr, err
+}
+
 func (b consoleBackend) Help(_ context.Context, name string) (string, error) {
 	return agent.Help(name)
 }

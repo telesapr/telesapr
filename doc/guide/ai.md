@@ -57,11 +57,12 @@ opened again in the middle of a conversation.
 
 ## What the model can do
 
-The model gets eight tools:
+The model gets nine tools:
 
 | Tool | What it does |
 |---|---|
 | `run_script` | Runs Go on the drawing, as the console does. Returns what the script printed, the value of its last expression, and how the drawing solved: the active group, any group that failed, and groups after the active one marked "old". `form` fills in the script's form ([Scripts](scripts.md#forms)). |
+| `try_script` | Runs Go on a copy of the drawing and throws the copy away. Your drawing, its undo and your window are left alone. Returns what `run_script` would, and also how long the script took, how many times the model was remade, the slowest groups, and whether the solid is sound, with its volume. Use it to find out whether a large edit is slow or fails before it is made. See [Trying a script on a copy](#trying-a-script-on-a-copy). |
 | `get_drawing` | Describes the drawing: the unit, parameters, groups with how they solved and the volume and bounds of the solid, the active group's requests and constraints, what you have selected and what your mouse is over, so "this" can be pointed at. `group` lists another group's requests and constraints. `script` returns the drawing as the Go script that builds it. `solid` lists the solid's faces and edges by the names a script uses ([`Group.DescribeSolid`](scripts.md#a-model-in-words)), so the model can pick what to fillet or sketch on. |
 | `render` | A picture of the drawing, 800 by 600 unless `width` and `height` say otherwise. `view` is `isometric` (the default), `front`, `back`, `top`, `bottom`, `left`, `right`, or `window` for what your window shows. `group` draws up to that group. `section` (`XY`, `YZ` or `ZX`) cuts the solid open by a plane parallel to that workplane, moved by `section_offset`, flipped by `section_flip`; your own section view is left alone. `explode`, a factor such as `1`, draws the parts of an assembly apart ([Exploded view](exploded-view.md)). A line of text gives the view, size, group, section and the solid's bounds. |
 | `api_help` | The scripting interface's documentation: a primer, or one menu, type, field or method, or what a script calls for a menu entry ("Features > Fillet Edges"). `examples` lists the example scripts; `example bolt` returns one. |
@@ -70,11 +71,37 @@ The model gets eight tools:
 | `open` | Opens the `.tlspr` drawing `path` names in place of the one on screen, and describes it. It never replaces a drawing with unsaved changes. |
 | `list_files` | Lists a directory (`dir`), so the model can find the file you name or where to export. |
 
-`get_drawing` and `measure` also return their answer as data a program can read.
+`get_drawing`, `measure` and `try_script` also return their answer as data a program can read.
 
 `get_drawing`, `render`, `api_help`, `measure` and `list_files` only read. `export` and `open`
 show in the console as the script that would do the same, and with the confirmation setting on
 you are asked first, as for a script.
+
+### Trying a script on a copy
+
+A large edit can take minutes, and a cut can fail. `try_script` lets the model find out first,
+without touching your drawing:
+
+1. TeleSAPR writes the drawing as it is now, with changes you have not saved, to a temporary
+   file.
+2. It runs `telesapr-cli run` on that file, with the window's settings: the chord tolerance,
+   the most segments of a curve, the export settings, the script library and the folders the
+   model's scripts may use. Linked parts are found from your drawing's folder.
+3. It returns what the script printed and how it ended, the time taken to load the copy and to
+   run the script, how many times the model was remade, the five slowest groups, and whether
+   the solid is sound.
+4. It removes the temporary file.
+
+The console shows the script after an `ai try>` prompt, and a line with the time it took. With
+the confirmation setting on you are asked first, as for a script.
+
+- The try stops after 300 seconds unless the model asks for more (`timeout_s`, at most 3600).
+- `save_as` saves the copy to a `.tlspr` file instead of throwing it away. It is kept to the
+  same folders as the scripts. The copy is never saved over your drawing's file.
+- Only one try runs at a time. A second waits for the first.
+- A try is a fresh interpreter: the variables of earlier `run_script` calls are not there.
+- `telesapr-cli` must be installed beside `telesapr`, or be on the `PATH`. The browser version
+  can't start it, so a try there fails with an error.
 
 ## Prompts
 
@@ -192,9 +219,9 @@ tele.close();
 ```
 
 `tele.call(op, fields)` sends any request (run, describe, render, help, measure, export, open,
-files; see `pkg/script/agent/wire.go`) and returns the whole answer. Each answer that read or
-changed the drawing has a `revision`: compare it with the last to see whether someone else
-changed the drawing in between.
+files, try; see `pkg/script/agent/wire.go`) and returns the whole answer. A try fails in a
+browser, which starts no programs. Each answer that read or changed the drawing has a
+`revision`: compare it with the last to see whether someone else changed the drawing in between.
 
 ## If it does not work
 
@@ -206,6 +233,8 @@ changed the drawing in between.
 - **The client shows no TeleSAPR tools**: check that the client can find `telesapr-cli`. Run
   `telesapr-cli mcp --headless` in a terminal: it should start and wait for a client on
   standard input.
+- **"finding telesapr-cli, which a try runs"**: `try_script` needs `telesapr-cli` beside
+  `telesapr` or on the `PATH`. Install them together.
 - **"install the same version of both"**: `telesapr` and `telesapr-cli` come from different
   builds. Install them together.
 - **Sending a session to the developers**: add `--record <file>` to the command

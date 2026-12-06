@@ -1,0 +1,422 @@
+package agent
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/telesapr/telesapr/pkg/persist/tlspr"
+	"github.com/telesapr/telesapr/pkg/script/api"
+)
+
+// This file tries a script on a copy of the drawing, to find what it
+// costs and whether its Booleans hold before it is run on the drawing
+// itself. The copy is the drawing as it is in memory, unsaved changes
+// and all, with the settings it is regenerated with; it is written to
+// a temporary folder and a child telesapr-cli run works on it
+// (doc/dev-notes/mcp.md, "Trying a script on a copy"). A child, and not
+// a second engine here, so that a script that loops or exhausts memory
+// takes down only the child, and a time limit can stop it.
+
+// Trying is what Try tries.
+type Trying struct {
+	// Code is the script, Go statements or a whole program, as Run
+	// takes it.
+	Code string `json:"code"`
+	// Timeout stops the try after so long; DefaultTryTimeout for 0, and
+	// at most MaxTryTimeout.
+	Timeout time.Duration `json:"timeout,omitempty"`
+	// SaveAs, if not "", is a .tlspr file the copy is saved to after
+	// the script ran to its end, instead of being thrown away. A
+	// relative path is taken from the directory the program with the
+	// drawing works in; the script's guard, if it has one, guards it.
+	SaveAs string `json:"saveAs,omitempty"`
+}
+
+// The time a try may take.
+const (
+	DefaultTryTimeout = 5 * time.Minute
+	MaxTryTimeout     = time.Hour
+)
+
+// Tried is what came of a try: what Run would have returned, had the
+// script run on the drawing, and what it cost.
+type Tried struct {
+	// Result is as Run gives it, of the copy. RolledBack is never set:
+	// the copy is thrown away.
+	Result
+	// LoadSeconds is how long the child took to read the copy and
+	// regenerate it, ScriptSeconds how long the script ran, and
+	// WallSeconds the whole try, the child started and waited for.
+	LoadSeconds   float64 `json:"loadSeconds"`
+	ScriptSeconds float64 `json:"scriptSeconds"`
+	WallSeconds   float64 `json:"wallSeconds"`
+	// Regenerations is how many times the script had the model
+	// regenerated.
+	Regenerations int `json:"regenerations"`
+	// Slowest are the groups that took longest while the script ran,
+	// the slowest first, at most MostSlowest of them.
+	Slowest []GroupTime `json:"slowest,omitempty"`
+	// Solid is the solid at the active group after the script, as
+	// Measure says it: soundness, volume, bounds; and SolidData the
+	// same as data. Neither is there when the script failed.
+	Solid     string       `json:"solid,omitempty"`
+	SolidData *Measurement `json:"solidData,omitempty"`
+	// SavedAs is the absolute path the copy was saved to, for SaveAs.
+	SavedAs string `json:"savedAs,omitempty"`
+	// SaveError is why the copy couldn't be saved, for SaveAs.
+	SaveError string `json:"saveError,omitempty"`
+	// TimedOut is whether the try was stopped at its time limit.
+	TimedOut bool `json:"timedOut,omitempty"`
+}
+
+// GroupTime is what a group took while a script ran, summed over the
+// regenerations, as telesapr-cli --profile reports it.
+type GroupTime struct {
+	// Group is the group's name, as Doc.Group takes it.
+	Group string `json:"group"`
+	// Seconds is the sum of solving, making loops and building the
+	// solid; SolveSeconds and SolidSeconds are the first and the last.
+	Seconds      float64 `json:"seconds"`
+	SolveSeconds float64 `json:"solveSeconds"`
+	SolidSeconds float64 `json:"solidSeconds"`
+	// Solves and Solids count how many times it was solved and its
+	// solid built.
+	Solves int `json:"solves"`
+	Solids int `json:"solids"`
+}
+
+// MostSlowest is how many of the slowest groups a try lists.
+const MostSlowest = 5
+
+// Settings are what a copy of a drawing is regenerated and scripted
+// with besides its file: the application's settings, which a .tlspr
+// file does not hold. telesapr-cli run --settings reads them, as JSON.
+type Settings struct {
+	// ChordTolPct is the chord tolerance in percent of the model's
+	// size, MaxSegments the most pieces of a curve, and
+	// CheckClosedContour whether loops are checked for crossing
+	// themselves, as Configuration sets them.
+	ChordTolPct        float64 `json:"chordTolPct"`
+	MaxSegments        int     `json:"maxSegments"`
+	CheckClosedContour bool    `json:"checkClosedContour"`
+	// Export are the export settings.
+	Export *api.ExportOptions `json:"export,omitempty"`
+	// Library is the script library, "" for none.
+	Library string `json:"library,omitempty"`
+	// Guarded has the script's files guarded (GuardFiles), to the
+	// drawing's folder, Folders and a temporary folder of its own.
+	Guarded bool     `json:"guarded,omitempty"`
+	Folders []string `json:"folders,omitempty"`
+}
+
+// Child is the telesapr-cli a try starts.
+type Child struct {
+	// Path is the program; "" for telesapr-cli beside this program,
+	// or else on the PATH.
+	Path string
+	// Env is added to the environment the program inherits.
+	Env []string
+}
+
+// cliName is telesapr-cli's file name here.
+func cliName() string {
+	if runtime.GOOS == "windows" {
+		return "telesapr-cli.exe"
+	}
+	return "telesapr-cli"
+}
+
+// path is the program to start.
+func (c Child) path() (string, error) {
+	if c.Path != "" {
+		return c.Path, nil
+	}
+	if runtime.GOOS == "js" {
+		return "", errors.New("a try starts telesapr-cli, which a browser can't; use run_script")
+	}
+	if self, err := os.Executable(); err == nil {
+		beside := filepath.Join(filepath.Dir(self), cliName())
+		if info, err := os.Stat(beside); err == nil && !info.IsDir() {
+			return beside, nil
+		}
+	}
+	p, err := exec.LookPath(cliName())
+	if err != nil {
+		return "", fmt.Errorf("finding %s, which a try runs, beside this program or on the PATH: %w", cliName(), err)
+	}
+	return p, nil
+}
+
+// SetChild has the session's tries start c.
+func (s *Session) SetChild(c Child) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.child = c
+}
+
+// drawingCopy is a drawing as a try takes it.
+type drawingCopy struct {
+	data     []byte
+	as       string
+	settings Settings
+}
+
+// snapshot is the session's drawing as it is now, with its settings,
+// read on the goroutine that owns the sketch.
+func (s *Session) snapshot() (c drawingCopy, err error) {
+	h := s.engine.Host()
+	err = try(func() {
+		h.Run(func() {
+			sk := h.Sketch()
+			c.data = tlspr.Encode(sk, tlspr.Options{})
+			if n, ok := h.(api.FileNamer); ok {
+				c.as = n.FileName()
+			}
+			o := h.ExportOptions()
+			c.settings = Settings{ChordTolPct: sk.ChordTolPct, MaxSegments: sk.MaxSegments,
+				CheckClosedContour: sk.CheckClosedContour, Export: &o}
+		})
+	})
+	if err != nil {
+		return drawingCopy{}, fmt.Errorf("copying the drawing: %w", err)
+	}
+	c.settings.Library = s.engine.Library()
+	if f := s.engine.Files(); f != nil {
+		// The drawing's folder as it is now: the copy's is another, and
+		// a new drawing's is the working directory, which a guard
+		// given no folder of its own may not have.
+		c.settings.Guarded = true
+		c.settings.Folders = slices.Clone(f.Write)
+		if f.Folder != nil {
+			if dir := f.Folder(); dir != "" {
+				c.settings.Folders = append(c.settings.Folders, dir)
+			}
+		}
+	}
+	return c, nil
+}
+
+// Try runs code on a copy of the drawing in a child telesapr-cli, with
+// the drawing's settings, and says what came of it and what it cost;
+// the drawing, its undo and its revision are left alone. report, if not
+// nil, is told how far the script is, as RunWithProgress tells it. One
+// try runs at a time in a session; another waits for it. The error is
+// of a try that couldn't be made at all; a script that failed, ran out
+// of time or was stopped is a Tried.
+func (s *Session) Try(ctx context.Context, t Trying, report func(Progress)) (Tried, error) {
+	if strings.TrimSpace(t.Code) == "" {
+		return Tried{}, errors.New("no code to try")
+	}
+	switch {
+	case t.Timeout <= 0:
+		t.Timeout = DefaultTryTimeout
+	case t.Timeout > MaxTryTimeout:
+		t.Timeout = MaxTryTimeout
+	}
+	if t.SaveAs != "" {
+		abs, err := filepath.Abs(t.SaveAs)
+		if err != nil {
+			return Tried{}, fmt.Errorf("saving the copy as %s: %w", t.SaveAs, err)
+		}
+		t.SaveAs = abs
+	}
+	select {
+	case s.tries <- struct{}{}:
+		defer func() { <-s.tries }()
+	case <-ctx.Done():
+		return Tried{Result: Result{Error: "the try was stopped before it began"}}, nil
+	}
+
+	s.mu.Lock()
+	end := s.track(ctx, false)
+	c, err := s.snapshot()
+	child := s.child
+	s.mu.Unlock()
+	defer end()
+	if err != nil {
+		return Tried{}, err
+	}
+	return runChild(ctx, child, c, t, report)
+}
+
+// The files of a try, in its temporary folder.
+const (
+	tryCopy     = "copy.tlspr"
+	trySettings = "settings.json"
+	tryScript   = "try.go"
+	tryReport   = "report.json"
+)
+
+// runChild writes the copy, its settings and the script to a temporary
+// folder, runs the child on them and reads its report.
+func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report func(Progress)) (Tried, error) {
+	program, err := child.path()
+	if err != nil {
+		return Tried{}, err
+	}
+	dir, err := os.MkdirTemp("", "telesapr-try-")
+	if err != nil {
+		return Tried{}, fmt.Errorf("making the try's folder: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	settings, err := json.Marshal(c.settings)
+	if err != nil {
+		return Tried{}, fmt.Errorf("writing the settings: %w", err)
+	}
+	for name, data := range map[string][]byte{tryCopy: c.data, trySettings: settings, tryScript: []byte(t.Code)} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
+			return Tried{}, fmt.Errorf("writing the try's %s: %w", name, err)
+		}
+	}
+	args := []string{"run", "--settings", filepath.Join(dir, trySettings), "--report", filepath.Join(dir, tryReport)}
+	if c.as != "" {
+		args = append(args, "--as", c.as)
+	}
+	if t.SaveAs != "" {
+		args = append(args, "--save-as", t.SaveAs)
+	}
+	args = append(args, filepath.Join(dir, tryCopy), filepath.Join(dir, tryScript))
+
+	runCtx, cancel := context.WithTimeout(ctx, t.Timeout)
+	defer cancel()
+	cmd := exec.CommandContext(runCtx, program, args...)
+	// What the child puts in temporary folders, its guard's own among
+	// them, goes in the try's, and so is removed with it even when the
+	// child is killed.
+	temp := filepath.Join(dir, "tmp")
+	if err := os.Mkdir(temp, 0o700); err != nil {
+		return Tried{}, fmt.Errorf("making the try's folder: %w", err)
+	}
+	cmd.Env = append(os.Environ(), "TMPDIR="+temp, "TMP="+temp, "TEMP="+temp)
+	cmd.Env = append(cmd.Env, child.Env...)
+	lines := &progressLines{report: report}
+	stderr := &tailBuffer{max: 4 << 10}
+	cmd.Stdout, cmd.Stderr = lines, stderr
+	// The copying of the child's output ends this long after the child
+	// is killed, even if something it started holds the pipes.
+	cmd.WaitDelay = 2 * time.Second
+
+	start := time.Now()
+	runErr := cmd.Run()
+	wall := g3(time.Since(start).Seconds())
+	lines.end()
+
+	switch {
+	case ctx.Err() != nil:
+		return Tried{Result: Result{Output: lines.output(), Error: "the try was stopped"}, WallSeconds: wall}, nil
+	case runCtx.Err() != nil:
+		return Tried{Result: Result{Output: lines.output(),
+			Error: fmt.Sprintf("the try was stopped at its time limit of %s", t.Timeout)},
+			WallSeconds: wall, TimedOut: true}, nil
+	}
+	var out Tried
+	data, err := os.ReadFile(filepath.Join(dir, tryReport))
+	if err == nil {
+		err = json.Unmarshal(data, &out)
+	}
+	if err != nil {
+		if runErr != nil {
+			err = runErr
+		}
+		if msg := strings.TrimSpace(stderr.String()); msg != "" {
+			return Tried{}, fmt.Errorf("trying the script: %w: %s", err, msg)
+		}
+		return Tried{}, fmt.Errorf("trying the script: %w", err)
+	}
+	out.WallSeconds = wall
+	return out, nil
+}
+
+// progressLines reads the child's standard output, a Progress as JSON
+// on each line, and passes each on to report, until end. What the
+// script printed is kept too, for a try that has no report at its end.
+type progressLines struct {
+	report func(Progress)
+
+	mu      sync.Mutex
+	partial []byte
+	printed strings.Builder
+	ended   bool
+}
+
+func (p *progressLines) Write(b []byte) (int, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.partial = append(p.partial, b...)
+	for {
+		i := bytes.IndexByte(p.partial, '\n')
+		if i < 0 {
+			break
+		}
+		var pr Progress
+		if json.Unmarshal(p.partial[:i], &pr) == nil {
+			p.printed.WriteString(pr.Output)
+			if p.report != nil && !p.ended {
+				p.report(pr)
+			}
+		}
+		p.partial = p.partial[i+1:]
+	}
+	return len(b), nil
+}
+
+// end stops the reports: the try returns.
+func (p *progressLines) end() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.ended = true
+}
+
+// output is what the script printed, as the reports told it.
+func (p *progressLines) output() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.printed.String()
+}
+
+// tailBuffer keeps the last max bytes written to it.
+type tailBuffer struct {
+	max int
+	mu  sync.Mutex
+	buf []byte
+}
+
+func (b *tailBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.buf = append(b.buf, p...)
+	if over := len(b.buf) - b.max; over > 0 {
+		b.buf = b.buf[over:]
+	}
+	return len(p), nil
+}
+
+func (b *tailBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return string(b.buf)
+}
+
+// ProgressWriter is what a try's child writes its reports with: each a
+// line of JSON on w, which Try reads back.
+func ProgressWriter(w io.Writer) func(Progress) {
+	var mu sync.Mutex
+	enc := json.NewEncoder(w)
+	return func(p Progress) {
+		mu.Lock()
+		defer mu.Unlock()
+		_ = enc.Encode(p)
+	}
+}
