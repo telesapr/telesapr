@@ -4312,6 +4312,7 @@
 					"DecodeTree",
 					"Load",
 					"LoadFile",
+					"LoadFileAs",
 					"LoadFileWith",
 					"LoadPacked"
 				]
@@ -4412,6 +4413,10 @@
 			"LoadFile": {
 				"decl": "func LoadFile(path string) (*Document, error)",
 				"text": "LoadFile opens a document: it decodes the file, loads what the sketch links, a missing file counting as declined, and regenerates the sketch without solving."
+			},
+			"LoadFileAs": {
+				"decl": "func LoadFileAs(path, as string, o link.Options) (*Document, error)",
+				"text": "LoadFileAs is LoadFileWith for a copy of a file: the document is read from path, and its links relative to as, the file it is a copy of, as if it were there."
 			},
 			"LoadFileWith": {
 				"decl": "func LoadFileWith(path string, o link.Options) (*Document, error)",

@@ -22,6 +22,7 @@ func init() {
 		"IsPacked":        reflect.ValueOf(tlspr.IsPacked),
 		"Load":            reflect.ValueOf(tlspr.Load),
 		"LoadFile":        reflect.ValueOf(tlspr.LoadFile),
+		"LoadFileAs":      reflect.ValueOf(tlspr.LoadFileAs),
 		"LoadFileWith":    reflect.ValueOf(tlspr.LoadFileWith),
 		"LoadPacked":      reflect.ValueOf(tlspr.LoadPacked),
 		"MaxPackedFile":   reflect.ValueOf(constant.MakeFromLiteral("268435456", token.INT, 0)),
