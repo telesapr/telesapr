@@ -167,3 +167,113 @@ func TestMarchGoesOnPastItsStart(t *testing.T) {
 		}
 	}
 }
+
+// crossHoledTube is a tube along y, 20 long, of radius 8 with a bore of
+// radius 5, less a hole of radius h along z through both its walls: the
+// hole's cylinder meets the bore's and the tube's along curves marched in
+// chords, the edges an earlier cut leaves on a curved face.
+func crossHoledTube(h float64, tol Tolerance) *SShell {
+	x, y, z := geom.Vector{X: 1}, geom.Vector{Y: 1}, geom.Vector{Z: 1}
+	rod := extrudedCurves(circleCurves(geom.Vector{}, z, x, 8), geom.Vector{Y: -10}, geom.Vector{Y: 10}, tol)
+	bore := extrudedCurves(circleCurves(geom.Vector{}, z, x, 5), geom.Vector{Y: -11}, geom.Vector{Y: 11}, tol)
+	tube := &SShell{Tol: tol}
+	tube.MakeFromBoolean(rod, bore, SurfaceDiff)
+	hole := extrudedCurves(circleCurves(geom.Vector{}, x, y, h), geom.Vector{Z: -9}, geom.Vector{Z: 9}, tol)
+	out := &SShell{Tol: tol}
+	out.MakeFromBoolean(tube, hole, SurfaceDiff)
+	return out
+}
+
+// endAcrossHoleVolume is the volume of the cross-holed tube up to y = c:
+// the tube's, less the hole's in its walls, its chords across x each
+// 2(√(64-x²) - √(25-x²)) thick, times their length along y below c,
+// summed by Simpson's rule over x.
+func endAcrossHoleVolume(h, c float64) float64 {
+	length := func(x float64) float64 {
+		hy := math.Sqrt(max(0, h*h-x*x))
+		if lo, hi := -hy, min(c, hy); hi > lo {
+			return (hi - lo) * 2 * (math.Sqrt(64-x*x) - math.Sqrt(25-x*x))
+		}
+		return 0
+	}
+	const n = 4000
+	dx := 2 * h / n
+	sum := length(-h) + length(h)
+	for i := 1; i < n; i++ {
+		w := 2.0
+		if i%2 == 1 {
+			w = 4
+		}
+		sum += w * length(-h+float64(i)*dx)
+	}
+	return math.Pi*(64-25)*(c+10) - sum*dx/3
+}
+
+// cutEndAcrossHole cuts the cross-holed tube off at y = c, both turned by
+// turn degrees, and checks the cut is made, sound, and of the volume as
+// drawn within the mesh's error.
+func cutEndAcrossHole(h, c, turn float64, tol Tolerance) error {
+	a := crossHoledTube(h, tol)
+	if a.BooleanFailed {
+		return fmt.Errorf("%w: the cross-holed tube failed", errBesideEdge)
+	}
+	cut := extrudedBox(geom.Vector{X: -9, Y: c, Z: -9}, geom.Vector{X: 9, Y: 12, Z: 9}, tol)
+	var out SShell
+	out.MakeFromBoolean(nearTurn(a, turn), nearTurn(cut, turn), SurfaceDiff)
+	if out.BooleanFailed {
+		return fmt.Errorf("%w: the Boolean failed", errBesideEdge)
+	}
+	got, sound := soundVolume(&out)
+	if !sound {
+		return fmt.Errorf("%w: the mesh is open or crosses itself", errBesideEdge)
+	}
+	// The mesh's chords cut off up to the tolerance from each round face:
+	// at most the tube's and the bore's area, 2π(8+5)·20, times it.
+	if want := endAcrossHoleVolume(h, c); math.Abs(got-want) > 2*math.Pi*13*20*tol.ChordTolMm() {
+		return fmt.Errorf("%w: volume %g, want %g", errBesideEdge, got, want)
+	}
+	return nil
+}
+
+// TestEndCircleAcrossEdgeSweep is roadmap K3's circle across an earlier
+// cut's edge: a pen cap's slot, its end plane meeting the cap's bore in a
+// circle that crosses the edge an earlier gully's side left on the bore,
+// failed at a chord tolerance of 0.02 mm. The circle's chord across that
+// edge, inside the bore by its sag, crossed the gully's side off its face,
+// and the BSP of the edge's chords put the hit further off than the
+// tolerance: the circle was not split at the edge, and the end plane's
+// outline stayed open. Here a tube with a hole across it is cut off by a
+// plane through the hole, whose circles on the bore and the tube cross
+// the hole's edges. On 2026-12-06, before splitByTrimCurve, 28 of the 336
+// cuts failed; now every one is made, sound, and of its volume as drawn.
+func TestEndCircleAcrossEdgeSweep(t *testing.T) {
+	t.Parallel()
+	grid := sweep.Grid{
+		Axes: []sweep.Axis{
+			sweep.Floats("h", 1.5, 3, 4.5),
+			sweep.Floats("f", -0.97, -0.9, -0.8, -0.65, -0.5, -0.33, -0.15, 0.05, 0.2, 0.4, 0.55, 0.7, 0.85, 0.95),
+			sweep.Floats("chord", 0.1, 0.05, 0.02, 0.01),
+			sweep.Floats("turn", 0, 35),
+		},
+		MaxFailRate: 0,
+		Sample:      60,
+		Parallel:    true,
+	}
+	grid.Run(func(p sweep.Point) error {
+		h := p.Float("h")
+		return cutEndAcrossHole(h, p.Float("f")*h, p.Float("turn"), Tol(p.Float("chord"), 20))
+	}).Require(t)
+}
+
+// TestEndCircleSplitAtCurvedEdge cuts the tube with a hole of radius 4.5
+// across it off 0.9 mm past the hole's middle, at every tolerance the
+// sweep has: each failed before splitByTrimCurve, the circles on the
+// bore and the tube not split where they cross the hole's edges.
+func TestEndCircleSplitAtCurvedEdge(t *testing.T) {
+	t.Parallel()
+	for _, chord := range []float64{0.1, 0.05, 0.02, 0.01} {
+		if err := cutEndAcrossHole(4.5, 0.9, 0, Tol(chord, 20)); err != nil {
+			t.Errorf("chord %g: %v", chord, err)
+		}
+	}
+}

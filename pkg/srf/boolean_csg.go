@@ -396,10 +396,23 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 				var puv geom.Point2d
 				pi.Srf.ClosestPointTo(pi.P, &puv, false)
 
+				// A split is refined to lie on the curve, the point of puv on
+				// sf moved onto it. The general 3-surface intersection fails
+				// to refine for trims where surfaces are tangent at the curve,
+				// but those trims are usually exact, so…
+				refine := func(sf *SSurface, uv *geom.Point2d) {
+					if c.IsExact {
+						sf.PointOnCurve(&c.Exact, &uv.U, &uv.V)
+					} else {
+						sf.PointOnSurfaces(srfA, srfB, &uv.U, &uv.V)
+					}
+				}
+
 				// Split the edge if the intersection lies within the surface's
 				// trim curves, or within the chord tol of the trim curve; want
 				// some slop if points are close to edge and pwl is too coarse,
-				// and it doesn't hurt to split unnecessarily.
+				// and it doesn't hurt to split unnecessarily. Beside a curved
+				// trim, the trim's curve decides (splitByTrimCurve).
 				cl := BspUvOutside
 				if pi.Srf.Bsp != nil {
 					cl = pi.Srf.Bsp.ClassifyPoint(puv, geom.Point2d{}, pi.Srf)
@@ -409,22 +422,13 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 					if pi.Srf.Bsp != nil {
 						d = pi.Srf.Bsp.MinimumDistanceToEdge(puv, pi.Srf)
 					}
-					if d > tolOf(srfA).ChordTolMm() {
+					if d > tolOf(srfA).ChordTolMm() && !splitByTrimCurve(c, prev.P, p.P, pi.Srf, pi.P, puv, refine, agnstA, agnstB) {
 						continue
 					}
 				}
 
 				// We're keeping the intersection, so actually refine it. Finding the intersection
 				// to within EPS is important to match the ends of different chopped trim curves.
-				// The general 3-surface intersection fails to refine for trims where surfaces
-				// are tangent at the curve, but those trims are usually exact, so…
-				refine := func(sf *SSurface, uv *geom.Point2d) {
-					if c.IsExact {
-						sf.PointOnCurve(&c.Exact, &uv.U, &uv.V)
-					} else {
-						sf.PointOnSurfaces(srfA, srfB, &uv.U, &uv.V)
-					}
-				}
 				refine(pi.Srf, &puv)
 				pi.P = pi.Srf.PointAt(puv.U, puv.V)
 				pi.P = splitWhereGrazing(c, pi.Srf, puv, pi.P, tolOf(srfA), agnstA, agnstB)
