@@ -87,6 +87,10 @@ type SShell struct {
 	// found an operand's curve touching the other's surface tangent
 	// (exactTouch), split at and marched to as Touch is.
 	touchFound []geom.Vector
+	// helixMates is set, while a Boolean is made, on its operands and
+	// its result where both operands have patches of helices about one
+	// axis at one rise (markHelixMates).
+	helixMates bool
 
 	// parts are where the parts of an assembly (MakeFromAssemblyOf)
 	// start among the surfaces, in order, the first at 0; none for a

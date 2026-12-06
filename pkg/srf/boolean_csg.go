@@ -355,6 +355,7 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 	// the curve's own points put in between (halveMissed); depth is how
 	// many times the segment ending at each was halved.
 	pts := c.Points
+	pts, vertpts = snapToHelixVertices(c, pts, vertpts, helixMated(agnstA))
 	var depth []int
 	prev := pts[0]
 	ret.Points = append(ret.Points, prev)
@@ -389,7 +390,7 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 					// be identical, so the matrix will be singular).
 					continue
 				}
-				if c.IsExact && lyingOn(c, pi.Srf, prev.P, p.P) {
+				if c.IsExact && (lyingOn(c, pi.Srf, prev.P, p.P) || lyingOnHelical(c, pi.Srf, prev.P, p.P)) {
 					continue
 				}
 
@@ -563,6 +564,9 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 			}
 		}
 
+		if seams != nil && helixMated(agnstA) && !p.Vertex && k+1 < len(pts) && onRoundSeam(seams, p.P) {
+			p.Vertex = true
+		}
 		ret.Points = append(ret.Points, p)
 		prev = p
 	}
@@ -771,13 +775,16 @@ func findVertsOnCurve(out *[]geom.Vector, curve *SCurve, sh *SShell) {
 	}
 	var amax, amin geom.Vector
 	curve.AxisAlignedBounding(&amax, &amin)
+	// A vertex of the other operand on a helix lies on it exactly, and
+	// the helix's own patches stray from it by their fitted rise.
+	tol := alongTol(&curve.Exact, &curve.Exact, helixMated(sh))
 	at := func(pt geom.Vector) {
 		if pt.OutsideAndNotOn(amax, amin) {
 			return
 		}
 		t, _ := curve.Exact.ClosestPointTo(pt, false)
 		d := pt.Minus(curve.Exact.PointAt(t)).Magnitude()
-		if t > geom.LengthEps && t < 1-geom.LengthEps && d < geom.LengthEps {
+		if t > geom.LengthEps && t < 1-geom.LengthEps && d < tol {
 			*out = append(*out, pt)
 		}
 	}

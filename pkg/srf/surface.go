@@ -69,6 +69,10 @@ type SSurface struct {
 	// guess holds the grid ClosestPointTo searches for a first guess
 	// while the cache is off (closest_guess.go).
 	guess *guessCell
+	// helix is the screw of a helix's patch, set while a Boolean is made
+	// whose other operand has a patch of a helix about the same axis at
+	// the same rise (markHelixMates); nil otherwise.
+	helix *helicalPatch
 	// rays holds the subdivision rays cast at the surface walk while
 	// the cache is off (raycast_tree.go).
 	rays *rayCell

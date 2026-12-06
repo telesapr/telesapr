@@ -54,7 +54,7 @@ func fuseCoincidentEdges(a, b *SShell) *SShell {
 				continue
 			}
 			ca := &a.Curve[f.i]
-			if pc, ok := cb.Exact.runsAlong(ca); ok {
+			if pc, ok := cb.Exact.runsAlong(ca, helixMated(a)); ok {
 				along = append(along, pc)
 			}
 		}

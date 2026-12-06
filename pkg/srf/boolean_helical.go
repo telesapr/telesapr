@@ -1,0 +1,154 @@
+package srf
+
+import (
+	"math"
+	"slices"
+
+	"github.com/telesapr/telesapr/pkg/geom"
+)
+
+// snapTrimEndsToCurves puts each end of s's trims, a helix's patch's,
+// on the point of its curve it stands for. The ends are taken from the
+// trim's polygon in s's parameters, back onto s; a point of a curve the
+// other operand's patch of the same helicoid gave (its corner) lies off
+// s by the fitted rise's stray, past LengthEps, and the trim, not finding
+// its end among the curve's points, ran on to the curve's end. Every
+// later Boolean on the solid rebuilds the trims so, whether or not its
+// operands are helices (an empty one's union, a group's with the solid
+// so far): so the patch's screw is fitted here, not taken from
+// markHelixMates, and only where an end is missing. Other surfaces'
+// trims are left as they were.
+func (s *SSurface) snapTrimEndsToCurves(sh *SShell) {
+	if s.DegN != helixRiseDegree {
+		return
+	}
+	tol := -1.0
+	for i := range s.Trim {
+		tr := &s.Trim[i]
+		c := sh.FindCurve(tr.Curve)
+		if c == nil {
+			continue
+		}
+		for _, end := range []*geom.Vector{&tr.StartP, &tr.FinishP} {
+			if slices.ContainsFunc(c.Points, func(q SCurvePt) bool { return q.P.Equals(*end) }) {
+				continue
+			}
+			if tol < 0 {
+				tol = geom.LengthEps
+				if h, ok := fitHelical(s); ok {
+					tol = h.foldTol()
+				}
+			}
+			best, bd := geom.Vector{}, tol
+			for _, q := range c.Points {
+				if d := q.P.Minus(*end).Magnitude(); d <= bd {
+					best, bd = q.P, d
+				}
+			}
+			if bd < tol {
+				*end = best
+			}
+		}
+	}
+}
+
+// snapToHelixVertices moves the points of pts, c's, that lie within
+// alongTol of one of verts, the other operand's vertices on c, onto that
+// vertex, as a vertex; and gives back the vertices left to split c at.
+// A helix's chord points stray from the same helix cut at other angles
+// by the fitted rise's stray: the other operand's corner on it (the end
+// cap of a loop on the other side of a helix's axis, its turn touching
+// this one's) lay a few millionths of a millimetre from a chord point,
+// too near to split at and too far to be it, and the trims meeting there
+// did not close. Curves other than a helix are left as they were.
+func snapToHelixVertices(c *SCurve, pts []SCurvePt, verts []geom.Vector, mated bool) ([]SCurvePt, []geom.Vector) {
+	tol := alongTol(&c.Exact, &c.Exact, mated)
+	if tol <= geom.LengthEps || len(verts) == 0 {
+		return pts, verts
+	}
+	var left []geom.Vector
+	cloned := false
+	for _, v := range verts {
+		k := slices.IndexFunc(pts, func(q SCurvePt) bool { return q.P.EqualsTol(v, tol) })
+		if k < 0 {
+			left = append(left, v)
+			continue
+		}
+		if !cloned {
+			pts = slices.Clone(pts)
+			cloned = true
+		}
+		pts[k].P, pts[k].Vertex = v, true
+	}
+	return pts, left
+}
+
+// markHelixMates sets, for the Boolean of a and b about to be made, the
+// screw of each helix's patch of either whose screw a patch of the other
+// shares, and helixMates on a, b and into where there is one; the
+// function it gives back clears them. Two loops either side of a helix's
+// axis whose turns meet have such patches, on one helicoid or on one
+// cylinder, each operand's cut at its own angles: what lies on the other
+// is told with their fitted rise's stray allowed (lyingTol, alongTol),
+// where one's helicoid meets the other's cylinder, along a row of the
+// helicoid (intersectHelicalAndCylinder), and where it meets the
+// other's end cap, along a profile (intersectHelicalAndAxialPlane).
+// Patches with no mate, a
+// thread's ridges on a plain rod, are left to the Boolean's other rules.
+func markHelixMates(a, b, into *SShell) (unmark func()) {
+	fit := func(sh *SShell) []helicalPatch {
+		hs := make([]helicalPatch, len(sh.Surface))
+		for i := range sh.Surface {
+			if h, ok := fitHelical(&sh.Surface[i]); ok {
+				hs[i] = h
+			}
+		}
+		return hs
+	}
+	ha, hb := fit(a), fit(b)
+	mated := func(h helicalPatch, others []helicalPatch) bool {
+		return h.k != 0 && slices.ContainsFunc(others, func(o helicalPatch) bool { return o.k != 0 && h.sameScrew(o) })
+	}
+	found := false
+	for _, side := range []struct {
+		sh          *SShell
+		own, others []helicalPatch
+	}{{a, ha, hb}, {b, hb, ha}} {
+		for i := range side.own {
+			if mated(side.own[i], side.others) {
+				side.sh.Surface[i].helix = &side.own[i]
+				found = true
+			}
+		}
+	}
+	if !found {
+		return func() {}
+	}
+	a.helixMates, b.helixMates, into.helixMates = true, true, true
+	return func() {
+		for _, sh := range []*SShell{a, b, into} {
+			sh.helixMates = false
+			for i := range sh.Surface {
+				sh.Surface[i].helix = nil
+			}
+		}
+	}
+}
+
+// facesAlong reports whether own and srf, both through p, have one
+// tangent plane there. A helicoid meets the cylinder its edge lies on
+// square: a step of the classification's off the edge along the
+// cylinder, projected on the helicoid, comes back to the edge, on the
+// cylinder, and coincidesWith took the helicoid for lying on it (two
+// loops either side of a helix's axis touching turn on turn, the
+// cylinder's patch then dropped whole at a fine chord tolerance).
+func facesAlong(own, srf *SSurface, p geom.Vector) bool {
+	var ouv, suv geom.Point2d
+	own.ClosestPointTo(p, &ouv, false)
+	srf.ClosestPointTo(p, &suv, false)
+	return math.Abs(own.NormalAt(ouv.U, ouv.V).WithMagnitude(1).Dot(srf.NormalAt(suv.U, suv.V).WithMagnitude(1))) > 0.99
+}
+
+// helixMated reports whether sh is an operand of a Boolean being made
+// whose operands have patches of one helix (markHelixMates).
+func helixMated(sh *SShell) bool { return sh != nil && sh.helixMates }

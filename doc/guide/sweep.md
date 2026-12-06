@@ -196,9 +196,11 @@ Repeating a solid along a path, instead of sweeping a profile, is
   marks the axis where the profile crosses it.
 - Loops on both sides of the axis are made into one solid where they turn into the same space:
   a rectangle and its mirror image lathed give the one ring, and revolved more than half a turn
-  they give the ring too. A helix whose pitch brings one loop onto the other is refused where
-  they meet, and so are loops on a plane leaning to the axis revolved a little way; draw the
-  loops on one side of the axis.
+  they give the ring too. A helix whose pitch brings one loop into the other's turns, or onto
+  them, is made into one solid in some cases: a rectangle 6 high and its mirror image turned
+  one or two whole turns at a pitch of 10, each turn running 1 into the other's, or of 12,
+  touching. Others are still refused where the loops meet, as are loops on a plane leaning to the axis
+  revolved a little way; draw the loops on one side of the axis.
 - A helix whose turns run into one another is refused where they meet: a profile taller along
   the axis than the pitch, or exactly as tall with flat ends, so that each turn lies on the next.
   Make the pitch larger or the profile shorter. A profile whose turns touch only along a line, as

@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/check"
-	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -65,14 +64,20 @@ func (c mirroredCase) build(d *api.Doc) {
 // revolve of half a turn, whose halves meet at their ends; revolves past
 // half a turn, each loop's solid running into the other's (since
 // 2026-11-29: the ring, the rings touching, the torus, the leaning pair);
-// and, apart, rings and helices as before. Each is sound, agrees with
-// the oracle ray by ray and has the ring's volume. Before, they were
-// made as solids appended: the mirrored rectangles 452 mm³ where the
-// ring is 226, failing Check Solid; and the revolves past half a turn
-// were refused.
+// helices whose pitch brings each loop's turn into the other's, or onto
+// it, touching (since 2026-12-06); and, apart, rings and helices as
+// before. Each is sound, agrees with the oracle ray by ray and has the
+// ring's volume, or the helices' less what they share. Before, they
+// were made as solids appended: the mirrored rectangles 452 mm³ where
+// the ring is 226, failing Check Solid; and the revolves past half a
+// turn and the helices meeting were refused.
 func TestOracleMirroredLoopsUnited(t *testing.T) {
 	t.Parallel()
 	ring := func(r0, r1 float64) float64 { return math.Pi * (r1*r1 - r0*r0) * 6 }
+	// A turn of the helix at a pitch of 10 runs 1 into the other's,
+	// along all of each but half a turn at either end: a band 1 by 2
+	// carried round 3 from the axis, a turn in all.
+	band := 2 * 2 * math.Pi * 3
 	for name, c := range map[string]struct {
 		mirroredCase
 		want      float64
@@ -86,6 +91,8 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 		"half turn":            {mirroredCase{kind: "revolve", degrees: 180, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), false},
 		"apart":                {mirroredCase{kind: "lathe", a0: 2, a1: 4, b0: -8, b1: -6}, ring(2, 4) + ring(6, 8), false},
 		"helix apart":          {mirroredCase{kind: "helix", degrees: 360, pitch: 20, a0: 2, a1: 4, b0: -4, b1: -2}, 2 * ring(2, 4), false},
+		"helix":                {mirroredCase{kind: "helix", degrees: 360, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2}, 2*ring(2, 4) - band, false},
+		"helix touches":        {mirroredCase{kind: "helix", degrees: 720, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2}, 4 * ring(2, 4), false},
 		"revolve 270":          {mirroredCase{kind: "revolve", degrees: 270, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
 		"revolve 200 touching": {mirroredCase{kind: "revolve", degrees: 200, a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6) * 200 / 360, false},
 		"revolve 300 torus":    {mirroredCase{kind: "revolve", degrees: 300, a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
@@ -163,21 +170,20 @@ func TestOracleMirroredLoopInside(t *testing.T) {
 
 // Loops on opposite sides of the axis whose turned shapes overlap where
 // the Boolean can't unite them are refused by name, the problem marked
-// where they meet: a helix whose pitch brings one loop's turn into the
-// other's, or onto it, touching; a leaning pair revolved a quarter turn.
-// Before, each was made as two solids appended, which Check Solid
-// failed: the revolve of 270° 339 mm³ where the solid is 227 (united
-// since 2026-11-29).
+// where they meet: a helix whose pitch of 11 brings one loop's turn half
+// into the other's (at 10, 1 into it, they are united since 2026-12-06);
+// one of a turn and a half whose loops touch turn on turn (whole turns
+// are united); a leaning pair revolved a quarter turn. Before, each was made as two solids appended, which
+// Check Solid failed: the revolve of 270° 339 mm³ where the solid is
+// 227 (united since 2026-11-29).
 func TestOracleMirroredLoopsRefused(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]mirroredCase{
-		"helix":         {kind: "helix", degrees: 360, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2},
-		"helix touches": {kind: "helix", degrees: 720, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2},
-		"lean revolve":  {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
+		"helix half into":         {kind: "helix", degrees: 360, pitch: 11, a0: 2, a1: 4, b0: -4, b1: -2},
+		"helix touches half turn": {kind: "helix", degrees: 540, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2},
+		"lean revolve":            {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
 	} {
-		if testing.Short() && name != "lean revolve" || name == "helix touches" && !sweep.Full() {
-			// The touching helices' union, tried before the refusal,
-			// takes 25 s: in a full sweep only.
+		if testing.Short() && name != "lean revolve" {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {

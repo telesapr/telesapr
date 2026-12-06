@@ -75,7 +75,7 @@ func (s *SSurface) piecesAlongEdges(sb *SBezier, srfB *SSurface, agnstA, agnstB 
 		if !c.boxMeets(lo, hi) {
 			continue
 		}
-		if pc, ok := sb.runsAlong(c); ok && (own || c.roundOf(s, srfB, agnstA, agnstB)) {
+		if pc, ok := sb.runsAlong(c, helixMated(agnstA)); ok && (own || c.roundOf(s, srfB, agnstA, agnstB)) {
 			pieces = append(pieces, pc)
 		}
 	}
@@ -236,19 +236,20 @@ func (c *SCurve) pointsBetween(p0, p1 geom.Vector) []SCurvePt {
 
 // runsAlong tells whether sb and the edge c run along one another over
 // a stretch of some length, and where on sb. The stretch's ends are
-// ends of sb lying on c or ends of c lying on sb.
-func (sb *SBezier) runsAlong(c *SCurve) (alongPiece, bool) {
+// ends of sb lying on c or ends of c lying on sb; mated as for alongTol.
+func (sb *SBezier) runsAlong(c *SCurve, mated bool) (alongPiece, bool) {
 	ce := &c.Exact
+	tol := alongTol(sb, ce, mated)
 	onSb := func(p geom.Vector) (float64, bool) {
 		t, _ := sb.ClosestPointTo(p, true)
 		if t < -1e-9 || t > 1+1e-9 {
 			return 0, false
 		}
-		return max(0, min(1, t)), sb.PointAt(t).Equals(p)
+		return max(0, min(1, t)), sb.PointAt(t).EqualsTol(p, tol)
 	}
 	onC := func(p geom.Vector) bool {
 		t, _ := ce.ClosestPointTo(p, true)
-		return t >= -1e-9 && t <= 1+1e-9 && ce.PointAt(t).Equals(p)
+		return t >= -1e-9 && t <= 1+1e-9 && ce.PointAt(t).EqualsTol(p, tol)
 	}
 	var ts []float64
 	tc0, ok0 := onSb(ce.Start())
@@ -286,4 +287,20 @@ func (sb *SBezier) runsAlong(c *SCurve) (alongPiece, bool) {
 		pc.backwards = tc0 > tc1
 	}
 	return pc, true
+}
+
+// alongTol is how near two curves must keep to run along one another:
+// LengthEps, or for two helices more. A helix's rise is fitted to each
+// patch's turn (withHelicalRise), within a few millionths of its rise,
+// so the same helix cut at other angles, as where two loops either side
+// of a helix's axis touch turn on turn, strays from itself by a few
+// millionths of a millimetre between its ends, which lie on it exactly.
+// mated is whether the Boolean's operands have such helices
+// (SShell.helixMates); without, LengthEps.
+func alongTol(a, b *SBezier, mated bool) float64 {
+	if !mated || a.Degree != helixRiseDegree || b.Degree != helixRiseDegree {
+		return geom.LengthEps
+	}
+	span := max(a.Start().Minus(a.Finish()).Magnitude(), b.Start().Minus(b.Finish()).Magnitude())
+	return max(geom.LengthEps, 2*helixRiseStray*span)
 }

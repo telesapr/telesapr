@@ -228,6 +228,9 @@ func (s *SSurface) intersectAgainst(b *SSurface, agnstA, agnstB *SShell, into *c
 			if s.intersectPlaneThroughConeAxis(b, agnstA, agnstB, into) {
 				return
 			}
+			if s.intersectHelicalAndAxialPlane(b, agnstA, agnstB, into) {
+				return
+			}
 		}
 		if isExtdt && isExtdb && s.intersectEqualCylinders(b, agnstA, agnstB, into) {
 			return
@@ -237,12 +240,15 @@ func (s *SSurface) intersectAgainst(b *SSurface, agnstA, agnstB *SShell, into *c
 		// coincident (sameRoundSurface). Marched, turned off the axes,
 		// they gave a curve along a seam both share, a hair off it, which
 		// neither patch's trim could close on (roadmap K3, 2026-11-18).
-		if sameRoundSurface(s, b) {
+		if sameRoundSurface(s, b) || sameHelicalSurface(s, b) {
 			return
 		}
 		// Where they meet along an edge of either whose face across lies
 		// on the other's cylinder or cone, the edge is the curve, which
 		// the march can't follow where they touch tangent there.
+		if s.intersectHelicalAndCylinder(b, agnstA, agnstB, into) {
+			return
+		}
 		if s.alongRoundEdges(b, agnstA, agnstB, into) {
 			return
 		}
@@ -1251,13 +1257,15 @@ func (s *SShell) MakeCoincidentEdgesInto(proto *SSurface, sameNormal bool, el *S
 }
 
 // containsCurve reports whether the curve lies on s: its points at
-// eight places along it, each within LengthEps of s, unclamped.
+// eight places along it, each within LengthEps of s (lyingTol: more on a
+// helix's patch), unclamped.
 func (s *SSurface) containsCurve(sb *SBezier) bool {
+	tol := lyingTol(s)
 	for i := range 9 {
 		p := sb.PointAt(float64(i) / 8)
 		var puv geom.Point2d
 		s.ClosestPointTo(p, &puv, false)
-		if s.PointAt(puv.U, puv.V).Minus(p).Magnitude() > lengthEps {
+		if s.PointAt(puv.U, puv.V).Minus(p).Magnitude() > tol {
 			return false
 		}
 	}
