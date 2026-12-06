@@ -73,6 +73,7 @@ paths:
 | `TELESAPR_CACHE_DIR=dir` | Where tessellations of STEP files are kept; tests keep none unless it is set. |
 | `TELESAPR_SCRIPT_OUT=dir` | `TestScriptRoundTrip` (`pkg/script`) writes there the script of each fixture that fails to come back. |
 | `TELESAPR_TEST_AS_CLI=1` | Makes the `cmd/telesapr-cli` test binary run as the command, so `TestExamplesRun` runs each example in a process of its own. |
+| `TELESAPR_TEST_TRY_CHILD=mode`, `TELESAPR_TEST_UI_TRY_CHILD=1` | Make the `pkg/script/agent` and `pkg/ui` test binaries stand in for the `telesapr-cli run --report` a try of a script on a copy starts (`TestTryRunsTheChild`, `TestAgentTry`); set by those tests on the child only. |
 | `TELESAPR_BENCH_MODEL=file` | `BenchmarkRegenerateModel` (`pkg/persist/tlspr`) regenerates that model, one too large for `testdata` (`doc/dev-notes/performance.md`). |
 | `TELESAPR_CLI=file` | The `telesapr-cli` that `scripts/perf-fixture-hashes.sh` runs, in place of `bin/telesapr-cli`. |
 | `TELESAPR_SOLVESPACE_SRC=dir` | A SolveSpace source tree, for `scripts/gen-dxf-cptables.py`. Not needed to build or test. |

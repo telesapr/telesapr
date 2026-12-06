@@ -11,8 +11,9 @@
 //   tele.close();
 //
 // call(op, fields) sends any request of the protocol (pkg/script/agent,
-// wire.go): run, describe, render, help, measure, export, open, files;
-// onProgress, if given, is called with each progress line of a run.
+// wire.go): run, describe, render, help, measure, export, open, files,
+// try (which a browser answers with an error: it starts no programs);
+// onProgress, if given, is called with each progress line of a run or try.
 // Its answer has the drawing's revision, {drawing, change, own}: the
 // drawing changed by someone else since the last answer when change -
 // own differs from that answer's change.

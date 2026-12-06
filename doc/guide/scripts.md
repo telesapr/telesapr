@@ -298,7 +298,9 @@ remakes the solids after it. Before you run it on the whole model:
 
 - Time one item, with `t0 := time.Now()` before it and `fmt.Println(time.Since(t0))` after,
   and multiply. Try the whole on a copy of the file with `telesapr-cli run model.tlspr
-  edit.go` if it would take long.
+  edit.go` if it would take long. `telesapr-cli` has a chord tolerance of its own; to get the
+  window's, give it with `--settings` (see `telesapr-cli` with no arguments). An AI program
+  does the same with [`try_script`](ai.md#trying-a-script-on-a-copy).
 - Read what the script needs first, then change. A call that reads the model (a position,
   `Dof()`, `Analyze()`, `Problem()`) after a change remakes it first. That happens inside
   `doc.Batch` too, so a loop that reads between its changes remakes the model at every read.

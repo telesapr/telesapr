@@ -112,6 +112,12 @@ type Backend interface {
 	// Help is what the scripting interface's help says of name, as
 	// "Features.Extrude", "Group" or "Features > Extrude"; of "", the Primer.
 	Help(ctx context.Context, name string) (string, error)
+	// Try runs t.Code on a copy of the drawing, as it is now and with
+	// the settings it is regenerated with, in a child telesapr-cli, and
+	// says what came of it and what it cost; the drawing is left alone
+	// (Session.Try). report, if not nil, is told how far the script is,
+	// as ProgressRunner's is.
+	Try(ctx context.Context, t Trying, report func(Progress)) (Tried, error)
 }
 
 // Describing is what Describe tells of.
@@ -218,6 +224,10 @@ type Session struct {
 	mu     sync.Mutex
 	engine *script.Engine
 	out    *Capture
+	// child is the program a try starts, and tries holds the try that
+	// runs: one at a time.
+	child Child
+	tries chan struct{}
 }
 
 var (
@@ -229,7 +239,7 @@ var (
 // the engine was made with out as its Stdout and Stderr, or with
 // writers that pass what they get on to it.
 func NewSession(engine *script.Engine, out *Capture) *Session {
-	return &Session{engine: engine, out: out}
+	return &Session{engine: engine, out: out, tries: make(chan struct{}, 1)}
 }
 
 // Open makes an engine with opts for a session of its own. What the

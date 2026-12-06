@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Added
+
+- The MCP tool `try_script`: an AI program tries a script on a copy of the drawing, with its unsaved changes and the window's chord tolerance and other settings, and is told how long it took, how many times the model was remade, the slowest groups and whether the solid is sound. The drawing and its undo are left alone. It runs `telesapr-cli run` on the copy, which takes the new options `--settings`, `--as`, `--report` and `--save-as`; the window and `telesapr-cli` must be of the same version (protocol 9).
+
 ## [0.6.15] - 2026-12-05
 
 ### Added

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -28,6 +29,11 @@ type ScriptHost struct {
 	// Messages is where what the application would tell the user in a
 	// dialog goes while a script runs; nil drops it.
 	Messages io.Writer
+
+	// Original, if not "", is the file the drawing is a copy of, as in
+	// a try of a script (telesapr-cli run --as): Save refuses to write
+	// over it.
+	Original string
 
 	// poster is the event loop, nil when there is none.
 	poster platform.LoopPoster
@@ -324,6 +330,9 @@ func (h *ScriptHost) Load(path string) error {
 // Save saves the sketch as File > Save As does.
 func (h *ScriptHost) Save(path string) error {
 	ss := h.ss
+	if h.Original != "" && samePath(path, h.Original) {
+		return fmt.Errorf("saving %s: %w", path, ErrSaveOverOriginal)
+	}
 	var serr error
 	err := h.collect(func() { serr = ss.SaveToFile(path) })
 	if serr != nil {
@@ -337,6 +346,23 @@ func (h *ScriptHost) Save(path string) error {
 	ss.SK.Unsaved = false
 	ss.UpdateWindowTitles()
 	return err
+}
+
+// ErrSaveOverOriginal is Save's error for the file a copy of the
+// drawing was made from (ScriptHost.Original).
+var ErrSaveOverOriginal = errors.New("this drawing is a copy of that file, and a copy is not saved over it")
+
+// samePath reports whether a and b name the same file: the same
+// absolute path, or the same file on disk.
+func samePath(a, b string) bool {
+	absA, errA := filepath.Abs(a)
+	absB, errB := filepath.Abs(b)
+	if errA == nil && errB == nil && absA == absB {
+		return true
+	}
+	infoA, errA := os.Stat(a)
+	infoB, errB := os.Stat(b)
+	return errA == nil && errB == nil && os.SameFile(infoA, infoB)
 }
 
 // leaveExportMode regenerates the sketch for display after an export

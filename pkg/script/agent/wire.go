@@ -26,8 +26,9 @@ import (
 // describe; version 4 the caption of a picture; version 5 the solid
 // option of describe; version 6 the progress of a run and the data of
 // describe and measure; version 7 the old groups of describe and of a
-// run's status; version 8 the exploded view of a picture.
-const Protocol = 8
+// run's status; version 8 the exploded view of a picture; version 9
+// try, a script run on a copy of the drawing.
+const Protocol = 9
 
 // The operations of a request.
 const (
@@ -41,8 +42,9 @@ const (
 	opOpen     = "open"
 	opFiles    = "files"
 	opCancel   = "cancel"
+	opTry      = "try"
 	// opProgress is not a request but a line that comes before the
-	// response to a run.
+	// response to a run or a try.
 	opProgress = "progress"
 )
 
@@ -76,6 +78,8 @@ type request struct {
 	Name string `json:"name,omitempty"`
 	// Target is the id of the request cancel stops.
 	Target int `json:"target,omitempty"`
+	// Try is what try tries.
+	Try *Trying `json:"try,omitempty"`
 
 	// report, if not nil, is given the progress of a run that comes
 	// before its response; it is the caller's and isn't sent.
@@ -101,6 +105,8 @@ type response struct {
 	PNG     []byte          `json:"png,omitempty"`
 	Caption string          `json:"caption,omitempty"`
 	Listing *Listing        `json:"listing,omitempty"`
+	// Tried answers try.
+	Tried *Tried `json:"tried,omitempty"`
 	// Revision is what the request found of the drawing's revision,
 	// on the answer to any that reads or changes the drawing.
 	Revision *Seen `json:"revision,omitempty"`
@@ -218,6 +224,15 @@ func answer(ctx context.Context, b Backend, req request, report func(Progress)) 
 		var l Listing
 		if l, err = b.Files(ctx, req.Path); err == nil {
 			res.Listing = &l
+		}
+	case opTry:
+		var t Trying
+		if req.Try != nil {
+			t = *req.Try
+		}
+		var tr Tried
+		if tr, err = b.Try(ctx, t, report); err == nil {
+			res.Tried = &tr
 		}
 	default:
 		err = fmt.Errorf("no operation %q", req.Op)
@@ -451,26 +466,9 @@ func (r *Remote) Run(ctx context.Context, code string) (Result, error) {
 // how far the script is, on the goroutine that reads the connection.
 func (r *Remote) RunWithProgress(ctx context.Context, code string, report func(Progress)) (Result, error) {
 	req := request{Op: opRun, Code: code}
-	if report != nil {
-		// A run that was cancelled may return while a report is read:
-		// that one, and any after, is dropped.
-		var (
-			mu    sync.Mutex
-			ended bool
-		)
-		req.report = func(p Progress) {
-			mu.Lock()
-			defer mu.Unlock()
-			if !ended {
-				report(p)
-			}
-		}
-		defer func() {
-			mu.Lock()
-			ended = true
-			mu.Unlock()
-		}()
-	}
+	var end func()
+	req.report, end = untilReturn(report)
+	defer end()
 	res, err := r.call(ctx, req)
 	if err != nil {
 		return Result{}, err
@@ -479,6 +477,48 @@ func (r *Remote) RunWithProgress(ctx context.Context, code string, report func(P
 		return Result{}, errors.New("TeleSAPR answered a run with no result")
 	}
 	return *res.Result, nil
+}
+
+// untilReturn is report, nil if it is nil, passing on reports until
+// end is called: a call that was cancelled may return while a report
+// is read, and that one, and any after, is dropped.
+func untilReturn(report func(Progress)) (guarded func(Progress), end func()) {
+	if report == nil {
+		return nil, func() {}
+	}
+	var (
+		mu    sync.Mutex
+		ended bool
+	)
+	guarded = func(p Progress) {
+		mu.Lock()
+		defer mu.Unlock()
+		if !ended {
+			report(p)
+		}
+	}
+	return guarded, func() {
+		mu.Lock()
+		ended = true
+		mu.Unlock()
+	}
+}
+
+// Try is tried by the program with the drawing, which passes report
+// how far the script is, on the goroutine that reads the connection.
+func (r *Remote) Try(ctx context.Context, t Trying, report func(Progress)) (Tried, error) {
+	req := request{Op: opTry, Try: &t}
+	var end func()
+	req.report, end = untilReturn(report)
+	defer end()
+	res, err := r.call(ctx, req)
+	if err != nil {
+		return Tried{}, err
+	}
+	if res.Tried == nil {
+		return Tried{}, errors.New("TeleSAPR answered a try with no result")
+	}
+	return *res.Tried, nil
 }
 
 func (r *Remote) Describe(ctx context.Context, d Describing) (Described, error) {

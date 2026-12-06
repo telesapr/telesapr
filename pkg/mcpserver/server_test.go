@@ -117,7 +117,7 @@ func TestToolsAndInstructions(t *testing.T) {
 		t.Fatal(err)
 	}
 	readOnly := map[string]bool{ToolRun: false, ToolDescribe: true, ToolRender: true, ToolHelp: true,
-		ToolMeasure: true, ToolExport: false, ToolOpen: false, ToolFiles: true}
+		ToolMeasure: true, ToolExport: false, ToolOpen: false, ToolFiles: true, ToolTry: false}
 	if len(list.Tools) != len(readOnly) {
 		t.Errorf("%d tools are offered, want %d", len(list.Tools), len(readOnly))
 	}
@@ -140,6 +140,7 @@ func TestToolsAndInstructions(t *testing.T) {
 		// The tools whose text a program would otherwise parse say what
 		// their data holds.
 		fields := map[string][]string{ToolRun: {"output", "groups"}, ToolFiles: {"dir", "entries"},
+			ToolTry:      {"output", "groups", "wallSeconds", "regenerations", "slowest", "solid", "timedOut"},
 			ToolDescribe: {"unit", "groups", "requests", "constraints", "selected", "hover", "solid", "faces", "edges", "script"},
 			ToolMeasure:  {"group", "sound", "volume", "centerOfMass", "bounds", "gaps", "walls", "selection"},
 			ToolExport:   {"path", "bytes"}}[tool.Name]
@@ -301,7 +302,7 @@ func TestDescriptionsNameRealCalls(t *testing.T) {
 	texts := func(s ...string) string { return strings.Join(s, "\n") }
 	for name, text := range map[string]string{"run": runDescription, "describe": describeDescription,
 		"render": renderDescription, "measure": measureDescription, "export": exportDescription,
-		"open": openDescription, "files": filesDescription, "help": helpDescription,
+		"open": openDescription, "files": filesDescription, "help": helpDescription, "try": tryDescription,
 		"draw prompt":        texts(drawDescription, drawWhatDescription, drawWhat, drawAsk, drawInstruction),
 		"check prompt":       texts(checkDescription, checkGroupDescription, checkInstruction),
 		"explain prompt":     texts(explainDescription, explainInstruction),

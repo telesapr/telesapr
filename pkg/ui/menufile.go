@@ -136,6 +136,13 @@ func (ss *Application) load(filename string, useAutosave bool) error {
 // tell the user, errDeclined when they gave up at a missing linked
 // file. What was left out of the file is shown as it is read.
 func (ss *Application) LoadFromFile(filename string) error {
+	return ss.LoadCopy(filename, filename)
+}
+
+// LoadCopy is LoadFromFile for filename, a copy of the file as: its
+// links are read relative to as, as if the copy were there. A try of a
+// script on a copy of the drawing (telesapr-cli run --as) reads it so.
+func (ss *Application) LoadCopy(filename, as string) error {
 	ss.AllConsistent = false
 
 	if _, err := os.Stat(filename); err != nil {
@@ -146,7 +153,7 @@ func (ss *Application) LoadFromFile(filename string) error {
 			"convert, to convert it to a TeleSAPR model, which can then be opened", filename)
 	}
 
-	doc, err := tlspr.LoadFileWith(filename, ss.linkOptions(true))
+	doc, err := tlspr.LoadFileAs(filename, as, ss.linkOptions(true))
 	var ve *tlspr.VersionError
 	switch {
 	case errors.Is(err, tlspr.ErrCancelled):
