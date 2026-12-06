@@ -19,7 +19,7 @@ item is sized only after a two-day spike on its hardest fixture.
 |---|---|---|---|---|
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
-| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a circle across an earlier cut's edge, helical patches face to face |
+| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter nearly tangent to a bore, helical patches face to face |
 | 4 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
 | 5 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
@@ -93,16 +93,11 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   of `TestFittedTubeTouchingExact` with the seams at 0.3 and 1.1: trims assemble but the two sheets
   close to the touching points under the chord tolerance, so their meshes cross (K4's). A face
   pinched to a sliver beside an exact touch meshes open (the chamfer at 0.500 beside a ledge).
-- **A circle across an earlier cut's edge, not split there (2026-12-06):** the pen cap's slotted
-  gullies (`*-thru` lofts, a user's model) fail from `split-02-thru` on at a chord tolerance of
-  0.02 mm (sound at 0.1 and 0.05 since the loft sides beside an edge were fixed). The slot's end
-  plane meets the cap's cylinder in an exact circle, which crosses the edge an earlier gully left
-  (its side's curve with the cylinder, in chords) and is not split there: its chord across the
-  edge is classified whole, by its middle, outside the cylinder's face, and the end plane's
-  outline stays open 0.04 mm short. The split (`copySplitAgainst`) seems not to find the chord's
-  hit on the gully's side; not followed further. Also left: a cylinder cutting across a bore
-  whose side crosses the bore's at under 2.5°, nearly tangent (`TestCutterBesideEdgeSweep`
-  leaves it out; at 1.8° the Boolean fails).
+- **A cutter nearly tangent to a bore (2026-12-06):** a cylinder cutting across a bore whose side
+  crosses the bore's at under 2.5° (`TestCutterBesideEdgeSweep` leaves it out; at 1.8°, radius
+  3.5 with its top 0.01 mm under the bore's at 0.1, the Boolean fails: the rod's side quarters
+  lose the pieces of outline at the cutter's ends). Not the circle across an earlier cut's edge,
+  fixed the same day (`splitByTrimCurve`); not followed further.
 - **Helical patches:** no curve where a helicoid meets a coaxial cylinder along its own edge, and no
   rule for two patches of one helicoid face to face (see the turned-overlap row above).
 - **A lathed cone less a block whose side runs down its axis**, the block's side at 275° to 355°:

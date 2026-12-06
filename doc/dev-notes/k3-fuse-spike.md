@@ -1,5 +1,10 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-06 (k3-circle-across-edge): a curve whose chord crosses another face's side
+just off its curved edge is split where the curve itself meets the edge (`splitByTrimCurve`);
+the pen cap's slotted gullies are sound at 0.02 mm. See "A circle across an earlier cut's edge"
+at the end.
+
 Refreshed 2026-12-06 (k3-loft-near-edge): a cut whose side runs beside a curved edge, inside the
 face by less than the chord's sag, keeps its curve on the face (`sideByTrimCurve`), and a march
 started in the middle of its curve goes on the other way (`intersectByMarching`); the pen cap's
@@ -1272,7 +1277,7 @@ test fuses a pin 0.03 mm under instead. No golden moved.
 plane meets the cap's cylinder in an exact circle that crosses an earlier gully's edge (curve 530
 in that Boolean, between the cylinder and the gully's side) and is not split there, so its chord
 across the edge is classified whole by its middle, outside, and the end plane's outline stays
-0.04 mm open (ROADMAP K3).
+0.04 mm open. Fixed the same day: see "A circle across an earlier cut's edge" below.
 
 **The cap, after.** `telesapr-cli run` of a script that sets the tolerance and checks each gully
 group, on copies: the gully lofts (`cap_origin_triangle_gully`) all 15 sound at 0.1, 0.05 and
@@ -1282,3 +1287,55 @@ gullies (`cap_with_hollow_gullies`) all 15 sound at 0.1 (3 before) and 0.05; at 
 before. At 0.05 and 0.02 every group's volume is as before to the last digit printed, and the
 times are the same (4.9, 7.2, 8.9 s for the lofts at 0.1, 0.05, 0.02; 6.7, 9.5, 12.1 s for the
 slots).
+
+## A circle across an earlier cut's edge (k3-circle-across-edge, 2026-12-06)
+
+The slotted gullies at 0.02 (the cap's tolerance there is 0.0117 mm), left above. In
+`split-02-thru`'s Boolean the slot's end plane (surface 32 of the slot) meets the cap's inner
+cylinder (surface 23; the cap is hollow and the material lies outside it) in an exact circle.
+The circle crosses the edge an earlier gully's side (surface 187) left on the cylinder, a curve
+of chords. `copySplitAgainst` did find the circle's chord's hit on the gully's side: the ray
+cast is of the untrimmed surface. It dropped it as outside the side's face, 0.017 mm from the
+BSP's edge against a slop of the tolerance. It was right that the hit is outside: the chord lies
+inside the cylinder by its sag (0.0096 mm there), in the bore's air, and the gully's side runs
+from the cylinder outward into the material. The hit is that much off the face beside its edge;
+the true circle meets the side exactly on the edge. So the circle was not split at the edge, its
+chord across it was kept or dropped whole, and the end plane's outline stayed 0.04 mm short.
+
+**What failed first.** The previous lane's reading, that the hit lay inside the face and the
+BSP of the edge's chords put it outside, led to deciding the raw hit by the trim's curve
+(`sideByTrimCurve` on the hit, as the trim pass does since the morning): it said outside, by
+0.0096 mm, and nothing changed. The point to judge is not the hit but where the split would go:
+the hit refined onto the circle, which lies on the trim's curve.
+
+**What was built** (`splitByTrimCurve`, `pkg/srf/boolean_near_trim.go`). Where the BSP puts a
+hit outside by more than the tolerance, and the hit lies within a curved trim's band of its
+chords plus the chord's own sag off its curve (an exact curve's chord: the distance from its
+middle to the curve), the hit is refined onto the curve being split as a kept one is, and kept
+when the refined point lies on the trim's curve (within LengthEps of the point on both of its
+surfaces) or inside it by that curve (`trimCurveSide`, which `sideByTrimCurve` now wraps). The
+refined point is looked for a tolerance further off the trim's chords than their sag estimate
+(`chordSag`, from the turn at their ends): where the hole's side meets the bore at a grazing
+angle the chords sag more than it says, and the point on the curve was missed by 0.0016 mm. A
+split at a point on another face's edge costs nothing if no trim needs it.
+
+**The fixture.** `TestEndCircleAcrossEdgeSweep` (`pkg/srf/contact_near_edge_test.go`): a tube of
+radius 8 bored to 5, with a hole of radius 1.5, 3 or 4.5 across it along z, cut off by a plane
+at 14 places across the hole, at 0.1, 0.05, 0.02 and 0.01, turned 0 and 35°; volume against a
+quadrature of the drawn solid. The plane's circles on the bore and on the tube cross the hole's
+edges. Of the 336 cuts 28 failed before, at every tolerance (all four at radius 4.5, 0.9 mm past
+the hole's middle: `TestEndCircleSplitAtCurvedEdge`); 2 with the band without the further
+tolerance; none now. No golden moved.
+
+**Still left.** The nearly tangent cutter of `TestCutterBesideEdgeSweep` (under 2.5°) fails as
+before: its fault is elsewhere, the rod's side quarters losing pieces at the cutter's ends
+(ROADMAP K3).
+
+**The cap, after.** As above, on copies: the slotted gullies all 15 sound at 0.1, 0.05 and now
+0.02 (five before); at 0.1 and 0.05 every group's volume is as before to the last digit printed,
+and at 0.02 within the mesh's error of those at 0.05 (the solid after the last, `gully-03-thru`,
+2852.585 mm³ at 0.02 against 2852.814 at 0.05). The gully lofts are as before at all three, to
+the last digit. The times are the same within the noise of a loaded machine: run before and
+after one by one under a load of about 60, 18.7/21.1, 35.1/35.9 and 48.4/49.7 s for the slots
+at 0.1, 0.05, 0.02 (at 0.02 the earlier run stopped being sound at `split-02-thru`), and
+16.2/16.4, 24.6/22.3, 27.3/26.8 s for the lofts.

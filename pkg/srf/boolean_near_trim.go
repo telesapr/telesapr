@@ -46,41 +46,52 @@ func (s *SSurface) sideNearTrim(bsp *SBspUv, el *SEdgeList, curves, sha, shb *SS
 // xyz; curves names the shell their curves are in, and sha and shb the
 // operands the curves' surfaces are found in.
 func (s *SSurface) sideByTrimCurve(bsp *SBspUv, el *SEdgeList, curves, sha, shb *SShell, p geom.Vector) BspUvClass {
+	side, _ := s.trimCurveSide(bsp, el, curves, sha, shb, p, 0)
+	return side
+}
+
+// trimCurveSide is sideByTrimCurve, and whether p lies on the trim's
+// curve, within LengthEps of it; p is looked for within more than the
+// sag of a trim's chord.
+func (s *SSurface) trimCurveSide(bsp *SBspUv, el *SEdgeList, curves, sha, shb *SShell, p geom.Vector, more float64) (BspUvClass, bool) {
 	if bsp == nil || len(el.Edges) == 0 {
-		return 0
+		return 0, false
 	}
 	tol := s.Tol.ChordTolMm()
 	best, bestD := -1, veryPositive
 	for i := range el.Edges {
 		e := &el.Edges[i]
-		band := math.Max(tol, chordSag(el, i))
+		band := math.Max(tol, chordSag(el, i)) + more
 		if d := distanceToSegment(p, e.A, e.B); d < band && d < bestD {
 			best, bestD = i, d
 		}
 	}
 	if best < 0 {
-		return 0
+		return 0, false
 	}
 	e := &el.Edges[best]
 	sc := curves.FindCurve(core.HSCurve{V: uint32(e.AuxA)})
 	if sc == nil {
-		return 0
+		return 0, false
 	}
 	q, ok := pointOnTrimCurve(sc, sha, shb, p)
-	if !ok || q.Minus(p).Magnitude() > 2*math.Max(tol, chordSag(el, best)) {
-		return 0
+	if !ok || q.Minus(p).Magnitude() > 2*math.Max(tol, chordSag(el, best))+more {
+		return 0, false
+	}
+	if q.Minus(p).Magnitude() <= geom.LengthEps {
+		return 0, true
 	}
 	w, ok := s.inwardOfChord(bsp, e.A, e.B)
 	if !ok {
-		return 0
+		return 0, false
 	}
 	switch d := p.Minus(q).Dot(w); {
 	case d > geom.LengthEps:
-		return BspUvInside
+		return BspUvInside, false
 	case d < -geom.LengthEps:
-		return BspUvOutside
+		return BspUvOutside, false
 	}
-	return 0
+	return 0, true
 }
 
 // pointOnTrimCurve is the point of the curve sc nearest p: on its exact
@@ -155,4 +166,45 @@ func (s *SSurface) inwardOfChord(bsp *SBspUv, a, b geom.Vector) (geom.Vector, bo
 		return geom.Vector{}, false
 	}
 	return w.WithMagnitude(1), true
+}
+
+// splitByTrimCurve tells whether the split at p, where the chord from a
+// to b of the curve c being split crosses sf, a surface of agnstA or
+// agnstB, is kept though the BSP puts p outside sf by more than the
+// chord tolerance: p lies within the sags of the chord and of a curved
+// trim of sf, and taken onto c (refine) it lies on that trim's curve or
+// inside it. A slot's end circle on a bore crosses the edge an earlier
+// cut left there, a curve of chords; the circle's chord, inside the bore
+// by its sag, crosses the cut's side off its face, and the BSP of the
+// edge's chords put the hit further off than the tolerance. Not split
+// there, the chord was classified whole, by its middle, and the end
+// plane's outline stayed open by the piece across the edge.
+func splitByTrimCurve(c *SCurve, a, b geom.Vector, sf *SSurface, p geom.Vector, puv geom.Point2d,
+	refine func(*SSurface, *geom.Point2d), agnstA, agnstB *SShell) bool {
+	el := &sf.curvedEdges
+	if len(el.Edges) == 0 {
+		return false
+	}
+	tol := sf.Tol.ChordTolMm()
+	// How far the chord lies off c: the hit is that much further off the
+	// curve c crosses sf's edge at.
+	sag := tol
+	if c.IsExact {
+		mid := a.Plus(b).ScaledBy(0.5)
+		t, _ := c.Exact.ClosestPointTo(mid, true)
+		sag = max(sag, c.Exact.PointAt(t).Minus(mid).Magnitude())
+	}
+	if curvedClearance(p, el, tol) > sag+tol {
+		return false
+	}
+	sh := shellOf(sf, agnstA, agnstB)
+	if sh == nil {
+		return false
+	}
+	refine(sf, &puv)
+	// The trim's chords can sag past their estimate where its surfaces
+	// meet at a grazing angle: the point is looked for a tolerance
+	// further off them, which the test of lying on the curve makes safe.
+	side, on := sf.trimCurveSide(sf.Bsp, el, sh, sh, sh, sf.PointAt(puv.U, puv.V), tol)
+	return on || side == BspUvInside
 }
