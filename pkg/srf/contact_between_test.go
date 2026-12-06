@@ -106,14 +106,17 @@ func TestBetweenContactSweep(t *testing.T) {
 	}).Require(t)
 }
 
-// TestBetweenFusedSaysHowFar unites a pin 0.03 mm over a bore's size at a
-// chord tolerance of 0.1 mm: as drawn the Boolean fails, fused the pin
+// TestBetweenFusedSaysHowFar unites a pin 0.03 mm under a bore's size at
+// a chord tolerance of 0.1 mm: as drawn the Boolean fails, fused the pin
 // fills the bore, and the shell says by how much it moved (Fused); a pin
-// of the bore's size, or 0.2 mm over it, moves nothing.
+// of the bore's size, or 0.2 mm over it, moves nothing. Nor does one
+// 0.03 mm over it since 2026-12-06: the pin's circle on the ring's ends,
+// within the sag of the bore's chords, is put on the ends by the bore's
+// arc (sideByTrimCurve), and the union is made as drawn.
 func TestBetweenFusedSaysHowFar(t *testing.T) {
 	t.Parallel()
 	tol := Tol(0.1, 20)
-	for _, c := range []struct{ eps, fused float64 }{{0.03, 0.03}, {0, 0}, {0.2, 0}} {
+	for _, c := range []struct{ eps, fused float64 }{{-0.03, 0.03}, {0.03, 0}, {0, 0}, {0.2, 0}} {
 		a, b, _ := betweenPair("pin", c.eps, tol)
 		var out SShell
 		out.MakeFromBoolean(a, b, SurfaceUnion)

@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- A cut whose side runs beside an edge of a curved face, nearer it than the chord tolerance, no longer fails its Boolean: the face's edge is held by straight chords, and the cut's curve, though on the face, was taken for outside it where the chords bent away. Within a chord's sag of a curved edge the side is now told by the edge's curve itself. A second fault on the same models is fixed too: the curve where two faces meet was followed only one way from a point in its middle, and the rest lost. A pen cap's gully lofts failed from the sixth on at a chord tolerance of 0.1 mm and were sound only at 0.05; they are now sound at 0.1, 0.05 and 0.02, and the same cap's slotted gullies at 0.1 and 0.05. A pin drawn a few hundredths over a bore's size is now often united with its plate as drawn, where before it was always moved to fit the bore; where it is still moved, the group says so, as before.
+
 ## [0.6.15] - 2026-12-05
 
 ### Added

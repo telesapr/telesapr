@@ -94,14 +94,16 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   of `TestFittedTubeTouchingExact` with the seams at 0.3 and 1.1: trims assemble but the two sheets
   close to the touching points under the chord tolerance, so their meshes cross (K4's). A face
   pinched to a sliver beside an exact touch meshes open (the chamfer at 0.500 beside a ledge).
-- **Loft sides within a chord tolerance of an edge (2026-12-04):** a pen cap's loft cuts (a user's
-  model, too large for `testdata`) fail from `split-02` on at a chord tolerance of 0.1 mm and are
-  sound at 0.05. `split-02`'s side runs within 0.03 mm of the edge between the faces an earlier
-  gully left: its intersection curve with the face along that edge has every chord classified
-  outside the face's trim (`makeCopyTrimAgainst`, the `ss.Bsp` test), and the outline stays open.
-  Also: the march between two loft sides started from a seed in the middle of their curve went one
-  way only, losing the rest; reviving the start seed as `passesThrough` revives the end one fixed
-  that pair, but no test was written and it was left out.
+- **A circle across an earlier cut's edge, not split there (2026-12-06):** the pen cap's slotted
+  gullies (`*-thru` lofts, a user's model) fail from `split-02-thru` on at a chord tolerance of
+  0.02 mm (sound at 0.1 and 0.05 since the loft sides beside an edge were fixed). The slot's end
+  plane meets the cap's cylinder in an exact circle, which crosses the edge an earlier gully left
+  (its side's curve with the cylinder, in chords) and is not split there: its chord across the
+  edge is classified whole, by its middle, outside the cylinder's face, and the end plane's
+  outline stays open 0.04 mm short. The split (`copySplitAgainst`) seems not to find the chord's
+  hit on the gully's side; not followed further. Also left: a cylinder cutting across a bore
+  whose side crosses the bore's at under 2.5°, nearly tangent (`TestCutterBesideEdgeSweep`
+  leaves it out; at 1.8° the Boolean fails).
 - **Helical patches:** no curve where a helicoid meets a coaxial cylinder along its own edge, and no
   rule for two patches of one helicoid face to face (see the turned-overlap row above).
 - **A lathed cone less a block whose side runs down its axis**, the block's side at 275° to 355°:

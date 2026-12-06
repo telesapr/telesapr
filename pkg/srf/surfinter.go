@@ -799,6 +799,18 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 			}
 		}
 		spl.Points = kept
+		if left%2 == 1 && !slices.Contains(passed, start) && s.passesThrough(b, start) {
+			// The march started from a seed in the middle of its curve,
+			// where a trim inside both patches crosses it (a cutter's side
+			// across the edge an earlier cut left, the cutter's top just
+			// under the edge), and went one way: the curve goes on past
+			// the start the other way, to the seed left over, which alone
+			// starts no march. Lost, both faces' trims stayed open there.
+			// The start is where that rest starts, marched away from the
+			// way this march went (TestCutterBesideEdgeSweep).
+			spl.Points = append(spl.Points, SPoint{P: start, AuxV: sc.Points[1].P.Minus(sc.Points[0].P).WithMagnitude(1)})
+			passed = append(passed, start)
+		}
 
 		// A curve that ends at a seed where srfA's edge meets srfB's
 		// trim splits that trim there.

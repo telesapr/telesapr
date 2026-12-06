@@ -1,5 +1,10 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-06 (k3-loft-near-edge): a cut whose side runs beside a curved edge, inside the
+face by less than the chord's sag, keeps its curve on the face (`sideByTrimCurve`), and a march
+started in the middle of its curve goes on the other way (`intersectByMarching`); the pen cap's
+gully lofts are sound at 0.1 mm. See "A cut beside a curved edge" at the end.
+
 Refreshed 2026-11-29 (k3-turned-overlap-spike): loops on opposite sides of a revolve's axis
 revolved past half a turn are united (three causes in `pkg/srf`); the overlapping helices stay
 refused, diagnosed. See "Revolves past half a turn, helices diagnosed" under "Loops turned onto
@@ -1217,3 +1222,63 @@ curves, as `turnStraddle` does. A twist turns the profile about its path, a velo
 normal for a profile square to the path, so it barely moves the line; held frames likewise. Joined
 runs are checked run by run, the profile moved to each run's start (`sweepRuns.starts`). The oracle
 builds no runs; the refused run case is the same cubic followed by a line at 30°.
+
+## A cut beside a curved edge (k3-loft-near-edge, 2026-12-06)
+
+The pen cap (a user's model of about 330 groups, too large for `testdata`) is a lathed body with
+fifteen gullies cut by lofts of triangles. At a chord tolerance of 0.1 mm the cut `split-02` and
+every one after it failed; at 0.05 all were sound. Two faults, both where a cut's side runs beside
+an edge an earlier cut left.
+
+**The side of a curved trim, told by its chords.** `split-02`'s loft side crosses a face of
+`gully-04`'s side (a ruled cubic patch) 0.03 mm inside the patch's edge with the cap. That edge
+is a curve of chords (three points over 3.7 mm at 0.1), and so is the new curve (four points);
+their chords bend at different places and cross. The trim BSP is built of the edge's chords, so
+the new curve's 2.5 mm chord between 19.87 and 17.38 had its middle outside it, and was dropped
+both from the loft side (`ss.Bsp`) and from the cap's face (step 7, `origBsp`): two outlines open.
+Within the band about a curved trim's chords where the BSP can't be trusted (`curvedClearance`:
+the tolerance, or the chord's sag where that is more), the side is now told by the trim's curve
+(`pkg/srf/boolean_near_trim.go`): the chord's middle is taken onto both surfaces (p), the trim's
+curve at its nearest (q: the exact curve, or for a curve of chords the point on both of its
+surfaces), and p lies inside where p - q points the way the BSP puts inside. That way is told
+in uv, a little off the middle of the trim chord's uv segment, which is what the BSP is made of.
+`outsideExactTrim` (2026-11-27) told it in xyz, off the chord's middle; on a curved surface the
+chord's middle projects inside the face by more than the probe's step (0.0015 in u against
+0.0001), and the first try that way put every chord of a gully on the wrong side of the face's
+end arc: `gully-02` failed. `outsideExactTrim` now runs only where the new test decides nothing.
+
+**A march that went one way from the middle.** In the slotted gullies (`*-thru`, the newest
+file) at 0.1, `split-01-thru`'s loft side meets the cap's body along a curve with three seeds:
+its two ends and, at 21.37 mm, a crossing of the body face's trim inside both patches. The march
+started from that crossing, went to the near end, and left the far end's seed alone, which
+starts no march: 4 mm of curve lost, both outlines open. As `passesThrough` revives the seed a
+march stops at, the start is now revived where an odd seed is left and the start lies inside
+both patches, marched away from the way the first march went.
+
+**The fixture.** `TestCutterBesideEdgeSweep` (`pkg/srf/contact_near_edge_test.go`): a rod of
+radius 5 bored across by radius 3 (the bore's curve with the rod is marched, in chords), cut by a
+cylinder of radius 1 to 4.5 whose top lies -0.6 to 0.9 of the tolerance from the bore's, at 0.1
+and 0.05, turned 0 and 35°; volume against a quadrature of the drawn solid. Of 132 cuts, 28
+failed before, 8 with the side fix alone, 20 with the march fix alone, none with both
+(`TestMarchGoesOnPastItsStart` keeps one of the march's). A cutter inside the bore that crosses
+it at under 2.5° is nearly tangent, not beside an edge, and is left out: at 1.8° it fails.
+
+Two existing tests moved, for the better: a pin 0.03 mm over a bore at 0.1 (`TestBetweenFusedSaysHowFar`)
+and a pin 0.6 of the tolerance over a plate's bore (`TestPinOverBoreFused`) are now united as
+drawn, sound and of the drawn volume, rather than failing as drawn and being fused; the first
+test fuses a pin 0.03 mm under instead. No golden moved.
+
+**Left.** The slotted gullies at 0.02 fail from `split-02-thru` on, as before: the slot's end
+plane meets the cap's cylinder in an exact circle that crosses an earlier gully's edge (curve 530
+in that Boolean, between the cylinder and the gully's side) and is not split there, so its chord
+across the edge is classified whole by its middle, outside, and the end plane's outline stays
+0.04 mm open (ROADMAP K3).
+
+**The cap, after.** `telesapr-cli run` of a script that sets the tolerance and checks each gully
+group, on copies: the gully lofts (`cap_origin_triangle_gully`) all 15 sound at 0.1, 0.05 and
+0.02 (at 0.1 before: 5); the removed volumes at 0.1 within the mesh's error of those at 0.05
+(`split-02` takes 10.0 mm³ at 0.1, 10.7 at 0.05, 11.4 at 0.02, every gully alike). The slotted
+gullies (`cap_with_hollow_gullies`) all 15 sound at 0.1 (3 before) and 0.05; at 0.02 five, as
+before. At 0.05 and 0.02 every group's volume is as before to the last digit printed, and the
+times are the same (4.9, 7.2, 8.9 s for the lofts at 0.1, 0.05, 0.02; 6.7, 9.5, 12.1 s for the
+slots).

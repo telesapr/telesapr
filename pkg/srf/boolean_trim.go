@@ -449,10 +449,18 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			if ss.Bsp != nil {
 				c = ss.Bsp.ClassifyEdge(auv, buv, ss)
 			}
+			// Within the sag of the other face's curved trims, its BSP
+			// can put the chord on either side: the trim's curve does.
+			decided := false
+			if c == BspUvInside || c == BspUvOutside {
+				if side := ss.sideNearTrim(ss.Bsp, &ss.curvedEdges, into, sha, shb, ret, a, b); side != 0 {
+					c, decided = side, true
+				}
+			}
 			if c == BspUvOutside {
 				continue
 			}
-			if touchy && ss.outsideExactTrim(into, ret, a, b) {
+			if touchy && !decided && ss.outsideExactTrim(into, ret, a, b) {
 				continue
 			}
 			var tap, tbp geom.Point2d
@@ -587,6 +595,12 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		cThis := BspUvOutside
 		if origBsp != nil {
 			cThis = origBsp.ClassifyEdge(auv, buv, ret)
+		}
+		// So can this patch's own, the curve running beside its edge.
+		if cThis == BspUvInside || cThis == BspUvOutside {
+			if side := ret.sideByTrimCurve(origBsp, &ret.curvedEdges, into, sha, shb, pt); side != 0 {
+				cThis = side
+			}
 		}
 		if cThis == BspUvEdgeParallel && !final.hasSame(chain) && ret.offChord(auv, buv, pt) &&
 			agnst.keptAsEdge(ret, t, opA, auv, buv, pt, enin, enout, surfN) {
