@@ -21,9 +21,11 @@ import (
 // folded side by the other end (poleSides.mend): the closest point
 // there was a corner, the line's middle in the parameters off it on the
 // cone, and with exact lines the side at 5° to 10° from a quarter line
-// was unsound. Past 270° (the removed half over the lathe's start) the
-// Boolean is unsound, as it was before: the patch from 0° to 90° loses
-// its whole outline (ROADMAP).
+// was unsound. Past 270° (the removed half over the lathe's start) it
+// was unsound until 2026-12-08: the patch from 0° to 90°, wholly under
+// the block above its foot, kept its whole outline there, classified by
+// its folded side over the apex, a point on the block's side
+// (middleOffPoles).
 func TestPlaneThroughConeAxis(t *testing.T) {
 	t.Parallel()
 	tol := Tol(0.05, 64)
@@ -31,7 +33,7 @@ func TestPlaneThroughConeAxis(t *testing.T) {
 	rz := r * (h - z0) / h
 	want := math.Pi*r*r*h/3 - math.Pi*rz*rz*(h-z0)/3/2
 	apex := geom.Vector{Z: h}
-	for _, deg := range []float64{5, 30, 90, 135, 200, 250} {
+	for _, deg := range []float64{5, 30, 90, 135, 200, 250, 275, 300, 315, 330, 355} {
 		t.Run(fmt.Sprint(deg), func(t *testing.T) {
 			t.Parallel()
 			s, c := math.Sincos(deg * math.Pi / 180)

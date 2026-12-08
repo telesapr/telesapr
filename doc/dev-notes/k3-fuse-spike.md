@@ -1,5 +1,10 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-08 (k3-cone-less-block): a patch's outline is classified by an edge with a
+length on the surface whether or not a line was mended to its pole (`middleOffPoles`); the lathed
+cone less a block whose side runs down its axis is sound at every turn. See "A cone less a block
+over the lathe's start" at the end.
+
 Refreshed 2026-12-06 (k3-circle-across-edge): a curve whose chord crosses another face's side
 just off its curved edge is split where the curve itself meets the edge (`splitByTrimCurve`);
 the pen cap's slotted gullies are sound at 0.02 mm. See "A circle across an earlier cut's edge"
@@ -1419,3 +1424,34 @@ the last digit. The times are the same within the noise of a loaded machine: run
 after one by one under a load of about 60, 18.7/21.1, 35.1/35.9 and 48.4/49.7 s for the slots
 at 0.1, 0.05, 0.02 (at 0.02 the earlier run stopped being sound at `split-02-thru`), and
 16.2/16.4, 24.6/22.3, 27.3/26.8 s for the lofts.
+
+## A cone less a block over the lathe's start (k3-cone-less-block, 2026-12-08)
+
+`TestPlaneThroughConeAxis` (`pkg/srf/surfinter_cone_axis_test.go`): a lathed cone (radius 10,
+height 12, four quarter patches, the apex a folded side of each) less a block above z = 4 whose
+side runs down the axis, turned in 5° steps. Since the exact lines of `intersectPlaneThroughConeAxis`
+(2026-11-29) it was sound at 54 of 71 turns; at 275° to 355° every Boolean failed, the mesh open
+and 985 mm³ against 1070.47.
+
+**The cause.** At those turns the block covers the whole quarter from 0° to 90° above z = 4. The
+patch's outline is its base, its two seam lines split at z = 4, and its folded side at the apex;
+the only curve across it is the circle at z = 4. The outline's chain above the circle runs from
+one seam's cut up to the apex, along the folded side, and down the other seam: three edges, and
+step 6 of `makeCopyTrimAgainst` classified it by its middle edge, the folded side, which on the
+surface is the apex alone. The apex lies on the block's side plane, so the edge is on neither
+side of the block: its side came from normals taken at a point where the patch has no tangent
+along the side, and at these turns they said outside. The chain was kept with the circle, the
+outline had a point of three edges, and the trim did not assemble. At the other turns the same
+guess happened to come out right. `middleOffPoles`, which picks the nearest edge to the middle
+with a length on the surface, was used only where a line up a generator had been mended to the
+pole (`poleSides.mend`), and here none had: the circle is not a line.
+
+**What was built.** Step 6 classifies every chain by `middleOffPoles`. On a patch with no
+folded side it is the middle edge, as before, at the cost of two evaluations of the surface per
+chain. All 72 turns are sound, volumes 1066.6 to 1066.8 mm³ at a chord of 0.05 (the mesh's
+deficit against 1070.47, as at the other turns); the test takes 275°, 300°, 315°, 330° and 355°
+besides its earlier six. The ray-cast oracle of `pkg/check` cannot be used there (it imports
+`pkg/sketch`, which imports `pkg/srf`); the volume is checked against the closed form.
+
+**What failed first.** Nothing was tried before this: the debug dump of the failing patch's
+edges (orig, inter, final) showed the whole outline kept, and the chain's middle at the apex.

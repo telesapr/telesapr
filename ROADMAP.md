@@ -98,9 +98,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   3.5 with its top 0.01 mm under the bore's at 0.1, the Boolean fails: the rod's side quarters
   lose the pieces of outline at the cutter's ends). Not the circle across an earlier cut's edge,
   fixed the same day (`splitByTrimCurve`); not followed further.
-- **A lathed cone less a block whose side runs down its axis**, the block's side at 275° to 355°:
-  the patch from 0° to 90°, wholly under the block above its foot, loses its whole outline
-  (`TestPlaneThroughConeAxis` leaves those turns out).
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

@@ -556,10 +556,14 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		chain := &SEdgeList{}
 		findChainAvoiding(orig, chain, &choosing)
 
-		se := &chain.Edges[len(chain.Edges)/2]
-		if mendedPoles {
-			se = ret.middleOffPoles(chain)
-		}
+		// Classified by an edge with a length on the surface, whether
+		// or not a line was mended to a pole: a chain over a cone's apex
+		// from one side's cut to the other's has the folded side as its
+		// middle, the apex alone, and where the apex lies on the other
+		// shell's face (a block whose side runs down the axis) the point
+		// is on neither side of it, and the patch kept its outline
+		// wholly inside the block (2026-12-08).
+		se := ret.middleOffPoles(chain)
 		auv := geom.Point2d{U: se.A.X, V: se.A.Y}
 		buv := geom.Point2d{U: se.B.X, V: se.B.Y}
 		var surfN, pt, enin, enout geom.Vector
