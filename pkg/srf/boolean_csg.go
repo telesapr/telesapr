@@ -432,6 +432,16 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 				// to within EPS is important to match the ends of different chopped trim curves.
 				refine(pi.Srf, &puv)
 				pi.P = pi.Srf.PointAt(puv.U, puv.V)
+				if !c.IsExact && (offPatch(pi.Srf, pi.P, geom.LengthEps) || !onSurface(srfA, pi.P) || !onSurface(srfB, pi.P)) {
+					// The curve crosses pi.Srf at a grazing angle, and the
+					// refinement went to another crossing past the
+					// segment's end (surfinter_graze_seed.go).
+					if u, v, ok := pi.Srf.crossingAlongTrim(srfA, srfB, prev.P, p.P); ok {
+						if q := pi.Srf.PointAt(u, v); !offPatch(pi.Srf, q, geom.LengthEps) && onSurface(srfA, q) && onSurface(srfB, q) {
+							puv, pi.P = geom.Point2d{U: u, V: v}, q
+						}
+					}
+				}
 				pi.P = splitWhereGrazing(c, pi.Srf, puv, pi.P, tolOf(srfA), agnstA, agnstB)
 				// Where the curve crosses pi.Srf at a grazing angle, as a
 				// turned part's circle crosses a thread's flank, the

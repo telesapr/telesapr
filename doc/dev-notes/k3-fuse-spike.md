@@ -1,5 +1,11 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-08 (k3-tangent-cutter): a curve that crosses a surface at a grazing angle has
+the crossing bisected along the curve where refining its chord's hit ran off to the mirror-image
+crossing (`crossingAlongTrim`, `bisectCrossing`); the bored rod's cutters crossing the bore at
+1.25° to 2.5° are made, and under about a degree at 0.1 mm they are refused, by test. See "A
+cutter crossing a bore at a grazing angle" at the end.
+
 Refreshed 2026-12-06 (k3-circle-across-edge): a curve whose chord crosses another face's side
 just off its curved edge is split where the curve itself meets the edge (`splitByTrimCurve`);
 the pen cap's slotted gullies are sound at 0.02 mm. See "A circle across an earlier cut's edge"
@@ -1419,3 +1425,63 @@ the last digit. The times are the same within the noise of a loaded machine: run
 after one by one under a load of about 60, 18.7/21.1, 35.1/35.9 and 48.4/49.7 s for the slots
 at 0.1, 0.05, 0.02 (at 0.02 the earlier run stopped being sound at `split-02-thru`), and
 16.2/16.4, 24.6/22.3, 27.3/26.8 s for the lofts.
+
+## A cutter crossing a bore at a grazing angle (k3-tangent-cutter, 2026-12-08)
+
+`TestCutterBesideEdgeSweep` left out the 8 cuts whose cutter, inside the bore, crosses the bore's
+circle at under 2.5° (1.25° to 2.2°); 2 failed: radius 3.5, top 0.01 mm under the bore's, at 0.1,
+crossing at 1.8°, turned 0° and 35°. The cutter's circle meets the bore's at y = ±0.64, either
+side of the top, the cutter inside the bore between and a hair outside it beyond.
+
+**What failed first.** Three places, one fault: a crossing found from a chord's hit and refined
+onto the point on three surfaces (`PointOnSurfaces`, a Newton step on their tangent planes) went
+to the crossing's mirror image, on the far side of the top. At 0.1 the rod's trim along the
+bore (the curve where the rod's side meets the bore, thinned by `RemoveShortSegments`) has one
+chord from the top, y = 0, to y = 1.09, sagging 0.05 mm; it hits the cutter at y = 0.056, near
+its end, and the step from there, the surfaces nearly tangent, lands at y = -0.64, off the patch.
+So (1) `intersectByMarching` dropped the seed there: the curve where the cutter's upper quarter
+meets the rod's side had one seed, at its other end, and was never marched; (2)
+`copySplitAgainst` dropped the split of that trim at the cutter; (3) in
+`intersectCoaxialExtrusions` the bore's profile chord hit the cutter at y = 0.03 and the line
+along the shared axis was refined to y = -0.64 too, or at smaller angles not moved at all (the
+step not converging, the hit left off the bore), and the line where the cutter meets the bore
+was not made. The rod's side quarters and the cutter's upper quarters were left open. The first
+reading, that the rod's quarters lost pieces at the cutter's ends, was the march's missing curve.
+
+**What was built** (`pkg/srf/surfinter_graze_seed.go`). Where the refined point runs off (off
+the patch or a surface of the curve, in the seeds and splits; off the chord's span by more than
+the tolerance or off the profile's surface, in the coaxial lines), the crossing is bisected
+along the curve between the chord's ends by its side of the surface along the normal, the side
+taken off the whole surface past the patch (`bisectCrossing`); for a curve where two surfaces
+meet, each chord point is taken onto the curve (`crossingAlongTrim`), and for a profile the
+point of its exact curve; the result is refined onto the surfaces from there, kept as bisected
+if that runs off again. The profile's check is made with the point carried along the axis into
+the stretch both extrusions share: in the plane through the origin, where the hits are refined,
+an extrusion that doesn't reach the origin would have every hit bisected. Nothing changes where
+the refinement lands on the patch, so no golden moved. Each of the three is needed: with all,
+the 8 cuts are made, sound and of their volume as drawn; without the seed, the split or the
+coaxial line, 33, 36 and 24 of a wider probe of 378 near-tangent cuts failed, against 36 before
+and 18 with all three (radius 3.2, crossing under 0.85°).
+
+**Tried, not kept: the sides by the tangent.** The 18 left fail where the line where cutter and
+bore meet is classified: `edgeNormalsWithinSurface` takes each side's direction as a chord a
+tolerance long, which turns off a curved face by the tolerance over its diameter (1° for the
+bore at 0.1), and crossed at less, both sides read as the same side of the other face and the
+line is dropped. Laying those chords in the face's tangent plane, where the edge-on-surface test
+found the two sides alike but the tangent plane told them apart, made all 378. But a cutter of
+2.8 poking 0.0002 to 0.001 mm out of the bore's top, a lens thinner than the tolerance, went
+from refused to made with meshes that cross (the two faces nearer than their chords' sag): a
+refusal turned into a wrong solid, so it was taken out. Those crossings stay refused:
+`TestCutterNearlyTangentRefused` keeps two (0.83°, 0.56° at 0.1).
+
+**Found, not fixed.** A cutter wider than the bore with its top a hair over the bore's (0.0002 to
+0.001 mm at 0.02 to 0.1), meeting no crossing at all, gives an open or self-crossing mesh with no
+refusal, before and after this work (in ROADMAP K3). The sweep keeps its tops a tenth of the
+tolerance or more off the bore's.
+
+**The cap.** On copies, with the old and new `telesapr-cli`, a script setting the tolerance and
+checking every gully, split and join group: both caps sound in every such group at 0.1, 0.05 and
+0.02 (504 groups of the slotted cap, 323 of the lofted), no group with a problem, every volume as
+before to the last digit printed (the slotted cap's last, `gully-03-thru`, 2857.254, 2852.805 and
+2852.585 mm³). The times could not be compared: the machine ran at a load of 90 to 145, and the
+two runs' times differ either way by more than the whole regeneration takes unloaded.

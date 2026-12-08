@@ -19,7 +19,7 @@ item is sized only after a two-day spike on its hardest fixture.
 |---|---|---|---|---|
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
-| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter nearly tangent to a bore |
+| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter crossing a bore under 1°, a cutter a hair outside a bore |
 | 4 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
 | 5 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
 | 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
@@ -93,11 +93,18 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   of `TestFittedTubeTouchingExact` with the seams at 0.3 and 1.1: trims assemble but the two sheets
   close to the touching points under the chord tolerance, so their meshes cross (K4's). A face
   pinched to a sliver beside an exact touch meshes open (the chamfer at 0.500 beside a ledge).
-- **A cutter nearly tangent to a bore (2026-12-06):** a cylinder cutting across a bore whose side
-  crosses the bore's at under 2.5° (`TestCutterBesideEdgeSweep` leaves it out; at 1.8°, radius
-  3.5 with its top 0.01 mm under the bore's at 0.1, the Boolean fails: the rod's side quarters
-  lose the pieces of outline at the cutter's ends). Not the circle across an earlier cut's edge,
-  fixed the same day (`splitByTrimCurve`); not followed further.
+- **A cutter crossing a bore at under about a degree (2026-12-08):** a cylinder across a bore
+  whose circle crosses the bore's at less than the tolerance over the smaller diameter, in
+  radians (1° for a bore of 3 at 0.1 mm, 0.5° at 0.05, 2° for a cutter of 1.5 at 0.1), is
+  refused: the sides of the line where they meet are told by chords a tolerance long, which turn
+  off the faces by more than that (`TestCutterNearlyTangentRefused`). From 1.25° the sweep's
+  are made (`TestCutterBesideEdgeSweep`, all 140). Telling the sides by the tangent made more,
+  but turned refusals of a lens thinner than the tolerance into meshes that cross; not kept.
+- **A cutter's side within a hundredth of the tolerance outside a bore's, not crossing it**
+  (found 2026-12-08): a cylinder wider than the bore, its top 0.0002 to 0.001 mm over the
+  bore's at 0.02 to 0.1, gives an open or self-crossing mesh with no refusal (the two faces lie
+  nearer than their chords' sag; `TestCutterBesideEdgeSweep` keeps its tops a tenth of the
+  tolerance off).
 - **A lathed cone less a block whose side runs down its axis**, the block's side at 275° to 355°:
   the patch from 0° to 90°, wholly under the block above its foot, loses its whole outline
   (`TestPlaneThroughConeAxis` leaves those turns out).
