@@ -570,6 +570,8 @@ func (s *SSurface) intersectCoaxialExtrusions(b *SSurface, oft *SBezier, alongt 
 
 	oft.MakePwlIntoPoints(&lv, s.Tol, 0)
 
+	// The chord of oft each hit is of, by its first end's index in lv.
+	var chordOf []int
 	for i := range len(lv) - 1 {
 		pa, pb := lv[i], lv[i+1]
 		pa = pa.Minus(axis.ScaledBy(pa.Dot(axis)))
@@ -578,10 +580,16 @@ func (s *SSurface) intersectCoaxialExtrusions(b *SSurface, oft *SBezier, alongt 
 		pb = pb.Plus(axisc)
 
 		b.AllPointsIntersecting(pa, pb, &inters, true, false, false)
+		for len(chordOf) < len(inters) {
+			chordOf = append(chordOf, i)
+		}
 	}
+	// flat is a point in the plane across the axis through the origin,
+	// where the hits are refined.
+	flat := func(p geom.Vector) geom.Vector { return p.Minus(axis.ScaledBy(p.Dot(axis))) }
 
-	for _, si := range inters {
-		p := si.P.Minus(axis.ScaledBy(si.P.Dot(axis)))
+	for k, si := range inters {
+		p := flat(si.P)
 		var ub, vb float64
 		b.ClosestPointToUV(p, &ub, &vb, true)
 		plane := FromPlane(p, axis.NormalDir(0), axis.NormalDir(1))
@@ -589,6 +597,27 @@ func (s *SSurface) intersectCoaxialExtrusions(b *SSurface, oft *SBezier, alongt 
 		b.PointOnSurfaces(s, &plane, &ub, &vb)
 
 		p = b.PointAt(ub, vb)
+		// p is on s where, carried along the axis into the stretch both
+		// extrusions share, it lies on s's patch.
+		if pa, pb := flat(lv[chordOf[k]]), flat(lv[chordOf[k]+1]); !p.OnLineSegment(pa, pb, s.Tol.ChordTolMm()) || !onSurface(s, p.Plus(axisc)) {
+			// The profiles cross at a grazing angle, and the refinement
+			// went to another crossing past the chord's end, or nowhere
+			// (surfinter_graze_seed.go): the crossing is bisected along
+			// oft between the chord's ends, and refined from there.
+			ta, _ := oft.ClosestPointTo(lv[chordOf[k]], true)
+			tb, _ := oft.ClosestPointTo(lv[chordOf[k]+1], true)
+			if q, ok := b.bisectCrossing(func(t float64) geom.Vector {
+				return flat(oft.PointAt(ta + (tb-ta)*t))
+			}, pb.Minus(pa).Magnitude()); ok {
+				p = q
+				b.ClosestPointToUV(q, &ub, &vb, false)
+				plane := FromPlane(q, axis.NormalDir(0), axis.NormalDir(1))
+				b.PointOnSurfaces(s, &plane, &ub, &vb)
+				if r := b.PointAt(ub, vb); r.Minus(q).Magnitude() <= geom.LengthEps {
+					p = r
+				}
+			}
+		}
 
 		bezier := SBezierFrom2(p.Plus(axis0), p.Plus(axis1))
 		s.addExactIntersectionCurve(&bezier, b, agnstA, agnstB, into)
@@ -698,6 +727,14 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 					srfB.PointOnSurfaces(srfA, other, &u, &v)
 				}
 				p = srfB.PointAt(u, v)
+				if i < own && !sc.IsExact && other != nil && !seedOnPatch(srfB, srfA, other, p, true) {
+					// The chord crosses srfB at a grazing angle, and the
+					// refinement went to another crossing (surfinter_graze_seed.go).
+					if cu, cv, ok := srfB.crossingAlongTrim(srfA, other, se.A, se.B); ok {
+						u, v = cu, cv
+						p = srfB.PointAt(u, v)
+					}
+				}
 				if missesCurve(sc, p, s.Tol.ChordTolMm()) || !seedOnPatch(srfB, srfA, other, p, i < own) ||
 					i >= own && !(u > 0 && u < 1 && v > 0 && v < 1 && p.OnLineSegment(se.A, se.B, s.Tol.ChordTolMm())) {
 					continue

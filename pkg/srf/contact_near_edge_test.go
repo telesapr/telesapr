@@ -89,7 +89,12 @@ func crossesBoreAt(r, d float64) float64 {
 	return math.Acos(cos) * 180 / math.Pi
 }
 
-var errBesideEdge = errors.New("cut beside an edge")
+var (
+	errBesideEdge = errors.New("cut beside an edge")
+	// errRefused is a Boolean that says it failed, where a solid made
+	// wrong says nothing.
+	errRefused = errors.New("the Boolean failed")
+)
 
 // cutBesideBore cuts the cutter of radius r, its top d over the bore's,
 // from the bored rod, both turned by turn degrees, and checks the cut is
@@ -103,7 +108,7 @@ func cutBesideBore(r, d, turn float64, tol Tolerance) error {
 	var out SShell
 	out.MakeFromBoolean(nearTurn(a, turn), nearTurn(besideBoreCutter(r, d, tol), turn), SurfaceDiff)
 	if out.BooleanFailed {
-		return fmt.Errorf("%w: the Boolean failed", errBesideEdge)
+		return fmt.Errorf("%w: %w", errBesideEdge, errRefused)
 	}
 	got, sound := soundVolume(&out)
 	if !sound {
@@ -125,11 +130,12 @@ func cutBesideBore(r, d, turn float64, tol Tolerance) error {
 // above or below the bore's by a fraction of the tolerance, so that its
 // side meets the rod's within that of the bore's edge. On 2026-12-06,
 // before sideByTrimCurve and the march going on past its start, 28 of the
-// 132 cuts failed (8 with the first alone, 20 with the second); now every
-// one is made, sound, and of its volume as drawn. A cutter inside the bore
-// that crosses it at under 2.5° (8 of the grid's 140) meets it tangent
-// rather than beside an edge, and is left out: at 1.8°, a top 0.01 mm
-// under the bore's at a tolerance of 0.1 mm, it still fails.
+// 132 cuts failed (8 with the first alone, 20 with the second). A cutter
+// inside the bore that crosses it at under 2.5° (8 of the grid's 140, the
+// least at 1.25°) was left out then, 2 of them failing: a crossing that
+// grazing was refined onto its mirror image past the chord's end
+// (surfinter_graze_seed.go). Now all 140 are made, sound, and of their
+// volume as drawn.
 func TestCutterBesideEdgeSweep(t *testing.T) {
 	t.Parallel()
 	grid := sweep.Grid{
@@ -144,13 +150,51 @@ func TestCutterBesideEdgeSweep(t *testing.T) {
 		Parallel:    true,
 	}
 	grid.Run(func(p sweep.Point) error {
-		chord, r := p.Float("chord"), p.Float("r")
-		d := p.Float("f") * chord
-		if d < 0 && crossesBoreAt(r, d) < 2.5 {
-			return nil
-		}
-		return cutBesideBore(r, d, p.Float("turn"), Tol(chord, 20))
+		chord := p.Float("chord")
+		return cutBesideBore(p.Float("r"), p.Float("f")*chord, p.Float("turn"), Tol(chord, 20))
 	}).Require(t)
+}
+
+// TestCutterCrossingBoreGrazing cuts the bored rod with a cylinder of
+// radius 3.5 whose top lies 0.01 mm under the bore's, at 0.1 mm: its
+// circle crosses the bore's at 1.8°, a little either side of the top.
+// The rod's trim along the bore, its chord across the crossing hitting
+// the cutter near the chord's end, had the hit refined onto the crossing
+// on the far side of the top, off the patch: the seed of the curve where
+// the cutter meets the rod's side was dropped, and so was the split of
+// the bore's edge there, and the line where the cutter meets the bore;
+// the rod's and the cutter's sides were left open. Where the refinement
+// runs off, the crossing is bisected along the curve now
+// (crossingAlongTrim, bisectCrossing).
+func TestCutterCrossingBoreGrazing(t *testing.T) {
+	t.Parallel()
+	for _, turn := range []float64{0, 35} {
+		if err := cutBesideBore(3.5, -0.01, turn, Tol(0.1, 20)); err != nil {
+			t.Errorf("turned %g°: %v", turn, err)
+		}
+	}
+}
+
+// TestCutterNearlyTangentRefused cuts the bored rod with cylinders whose
+// circles cross the bore's at under a degree, at 0.1 mm: each Boolean
+// says it failed, rather than making a solid that is wrong. The sides of
+// the line where the cutter meets the bore are told by chords a
+// tolerance long across it on each face, which turn off the face by its
+// curvature, a step of 0.1 mm on a radius of 3 by about 1°: crossed at
+// less, both sides read as one, and the line is dropped from both faces'
+// outlines. Telling them by the tangent instead was tried and not kept
+// (doc/dev-notes/k3-fuse-spike.md, "A cutter crossing a bore at a
+// grazing angle").
+func TestCutterNearlyTangentRefused(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ r, d float64 }{{3.2, -0.005}, {3.5, -0.001}} {
+		if a := crossesBoreAt(c.r, c.d); a >= 1 {
+			t.Fatalf("r %g, top %g: crosses at %.2f°, not under 1°", c.r, c.d, a)
+		}
+		if err := cutBesideBore(c.r, c.d, 0, Tol(0.1, 20)); !errors.Is(err, errRefused) {
+			t.Errorf("r %g, top %g: %v, want the Boolean refused", c.r, c.d, err)
+		}
+	}
 }
 
 // TestMarchGoesOnPastItsStart cuts the bored rod with a cylinder of radius
