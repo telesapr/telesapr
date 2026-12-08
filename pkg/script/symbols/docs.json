@@ -11533,7 +11533,7 @@
 			},
 			"ErrHelixTurnsOverlap": {
 				"decl": "var ErrHelixTurnsOverlap",
-				"text": "ErrHelixTurnsOverlap is the problem of a helix whose turns sweep through the same space: a loop whose extent along the axis is more than the helix's advance over a turn meets its own next turn, or another loop's on the same side of the axis."
+				"text": "ErrHelixTurnsOverlap is the problem of a helix whose turns sweep through the same space and could not be united into one solid: a loop whose extent along the axis is more than twice the helix's advance over a turn lies over the turn after next too."
 			},
 			"ErrLinkFixed": {
 				"decl": "var ErrLinkFixed",
@@ -11701,7 +11701,7 @@
 			},
 			"ErrTurnedProfilesOverlap": {
 				"decl": "var ErrTurnedProfilesOverlap",
-				"text": "ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a helix of loops on opposite sides of the axis whose turned shapes overlap, or touch, and could not be united into one solid: some helices whose pitch brings one loop's turn into or onto the other's (rectangles 6 high at a pitch of 11, or touching at 12 over a turn and a half), a pair on a plane leaning to the axis revolved a little way."
+				"text": "ErrTurnedProfilesOverlap is the problem of a lathe, a revolve or a helix of loops on opposite sides of the axis whose turned shapes overlap, or touch, and could not be united into one solid: a pair on a plane leaning to the axis revolved a little way."
 			},
 			"FreedomFixed": {
 				"decl": "const FreedomFixed"

@@ -1,6 +1,6 @@
 # Roadmap
 
-What is left to build, as of 2026-12-06. Only open work is listed. What is built is described in
+What is left to build, as of 2026-12-08. Only open work is listed. What is built is described in
 `doc/guide`, `doc/guide/ai.md` and `doc/dev-notes/done-audit.md`; `doc/dev-notes/done-audit.md` also
 holds the definition of done. The history of each item, what was made and what was tried, is in
 the dev-notes it names and in the roadmaps before: `git show 08f4d702:ROADMAP.md` (to 2026-12-05)
@@ -63,8 +63,8 @@ fillet gained.
 | Shells of filleted and lofted solids | refused | Patch offsets (22.1) size faces whose offsets don't cross themselves; the general shell is E12, parked |
 | A lathe, revolve, helix or sweep of a profile moving forward through its own plane in one part and back in another (`ErrProfileStraddles`, `pkg/sketch/straddle*.go`) | refused | Sweep the two sides of that line apart and unite them, the line sweeping a face of its own |
 | A lathe, revolve or helix of a profile that crosses the axis (`ErrProfileCrossesAxis`) | refused | Fold the profile's two sides onto one and unite them for a lathe; a partial turn or a helix sweeps them apart |
-| Loops either side of a turn's axis meeting (`ErrTurnedProfilesOverlap`, `pkg/sketch/turned_overlap.go`): some helices whose pitch brings one loop into or onto the other's turn, the leaning pair revolved 30° and 90° | refused by name; lathes and revolves are united, and helices of whole turns at a pitch of 10 or 12 (rectangles 6 high) since 2026-12-06 (`srf.markHelixMates`, `k3-fuse-spike.md`) | Refused still, not followed: rectangles 6 high at a pitch of 11 (half a turn's height into each other), and at 12 over a turn and a half or three turns (the Boolean's trims fail); at 10, three turns are sound at a chord of 0.01 mm and not at 0.003, a turn and a half the other way about. The leaning pair's failures (trims of the flat ends where the leaning caps cross) not followed |
-| A helix whose own turns overlap or lie on each other (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`) | refused | Unite the helix turn by turn: the helix rules of the row above (`srf.markHelixMates`) apply to its turns cut apart, not tried |
+| Loops either side of a turn's axis meeting (`ErrTurnedProfilesOverlap`, `pkg/sketch/turned_overlap.go`): the leaning pair revolved 30° and 90° | refused by name; lathes, revolves and helices are united (helices since 2026-12-06 and 2026-12-08: rectangles 6 high at pitches 7 to 12, half a turn to three turns, chords 0.01 and 0.003 mm, all sound; `srf.markHelixMates`, `k3-fuse-spike.md`) | The leaning pair's failures (trims of the flat ends where the leaning caps cross) not followed |
+| A helix whose turns lie three deep (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`): a profile more than twice the pitch along the axis | refused by name before any Boolean (`helixTurnsDeep`); up to twice the pitch the helix is the union of its half turns since 2026-12-08 | The union of half turns at pitches 2.5, 2 and 1.5 (rectangle 6 high) leaves a cap's edge open where another cap's corner lies on the seam between two half turns, a vertex one side of the line keeps and the other has not; pieces of other sizes (0.4 turn) failed more. Not followed |
 
 ### OpenGL leftovers
 

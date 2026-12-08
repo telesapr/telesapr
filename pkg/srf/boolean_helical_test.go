@@ -12,7 +12,8 @@ import (
 )
 
 // TestBooleanMirroredHelicesSameAsSerial unites mirrored helices of
-// TestBooleanMirroredHelices on one goroutine and on eight: the screws
+// TestBooleanMirroredHelices, and the half turns of a helix whose turns
+// overlap (helixTurnPieces), on one goroutine and on eight: the screws
 // the Boolean sets on its operands' patches (markHelixMates) are read
 // by every goroutine, and the meshes are the same. It sets the
 // process's parallel mode, so it does not run in parallel.
@@ -27,16 +28,76 @@ func TestBooleanMirroredHelicesSameAsSerial(t *testing.T) {
 		if mode != ParallelOff {
 			par.SetWorkers(8)
 		}
-		out := SShell{Tol: tol}
-		out.MakeFromUnionOf(mirroredHelix(2, 4, turns, pitch, tol), mirroredHelix(-4, -2, turns, pitch, tol))
+		var out *SShell
+		if pitch < 6 {
+			out = helixTurnPieces(turns, pitch, tol)
+		} else {
+			out = &SShell{Tol: tol}
+			out.MakeFromUnionOf(mirroredHelix(2, 4, turns, pitch, tol), mirroredHelix(-4, -2, turns, pitch, tol))
+		}
 		var m SMesh
 		out.TriangulateInto(&m)
 		return m.Triangles
 	}
-	for _, c := range [][2]float64{{1, 10}, {2, 12}} {
+	for _, c := range [][2]float64{{1, 10}, {2, 12}, {1, 11}, {2, 4}} {
 		if !reflect.DeepEqual(run(ParallelOff, c[0], c[1]), run(ParallelOn, c[0], c[1])) {
 			t.Errorf("%g turns at a pitch of %g: on eight goroutines differs from one", c[0], c[1])
 		}
+	}
+}
+
+// helixTurnPieces is the helix of the rectangle from x 2 to 4, z 0 to
+// 6, about the z axis by turns whole turns rising pitch a turn, made as
+// the sketch makes a helix whose turns overlap: the union of its half
+// turns, in order.
+func helixTurnPieces(turns, pitch float64, tol Tolerance) *SShell {
+	var out *SShell
+	k := pitch / (2 * math.Pi)
+	for i := range int(2 * turns) {
+		a0, a1 := float64(i)*math.Pi, float64(i+1)*math.Pi
+		sh := &SShell{Tol: tol}
+		sh.MakeFromHelicalRevolutionOf(revolvedLoop(2, 4, 0), geom.Vector{}, geom.Vector{Z: 1}, core.RGBA{},
+			noFaces{}, a0, a1, k*a0, k*a1)
+		if out == nil {
+			out = sh
+			continue
+		}
+		joined := &SShell{Tol: tol}
+		joined.MakeFromUnionOf(out, sh)
+		out = joined
+	}
+	return out
+}
+
+// TestBooleanHelixTurnPieces unites the half turns of a helix of a
+// rectangle 6 high whose turns overlap, at a pitch of 4 (each turn 2
+// into the next) and of 3 (each turn's top on the foot of the turn after
+// next): the half turns a whole turn apart lie on one screw, and the
+// Boolean takes them as it takes loops either side of the axis
+// (markHelixMates). The union is sound and has the volume the turns
+// cover: the rectangle's moment about the axis, 6, times the height
+// covered in each direction, the pitch for each turn after the first's
+// 6.
+func TestBooleanHelixTurnPieces(t *testing.T) {
+	t.Parallel()
+	for _, pitch := range []float64{4, 3} {
+		t.Run(fmt.Sprintf("pitch %g", pitch), func(t *testing.T) {
+			t.Parallel()
+			if testing.Short() && pitch != 4 {
+				t.Skip("a second pitch")
+			}
+			out := helixTurnPieces(2, pitch, Tol(0.01, 20))
+			if out.BooleanFailed {
+				t.Fatal("the Boolean failed")
+			}
+			v, sound := soundVolume(out)
+			if !sound {
+				t.Error("the union is not sound")
+			}
+			if want := 6 * 2 * math.Pi * (6 + pitch); math.Abs(v-want) > 3e-3*want {
+				t.Errorf("volume %g, want %g", v, want)
+			}
+		})
 	}
 }
 
@@ -51,16 +112,19 @@ func mirroredHelix(x0, x1, turns, pitch float64, tol Tolerance) *SShell {
 
 // TestBooleanMirroredHelices unites two rectangles on opposite sides of
 // a helix's axis, x 2 to 4 and -4 to -2, 6 high, each swept by one
-// helix: at a pitch of 10 each loop's turn runs 1 into the other's, and
-// at 12 they touch, one's top on the other's bottom. The patches of the
-// two lie on one cylinder or one helicoid cut at other angles, the
-// helicoids' rows crossing the other's cylinders and end caps, and
-// every one of these Booleans failed or was not sound (roadmap K3,
-// 2026-12-06). Each union is sound at a coarse and a fine chord
-// tolerance and has the volume of the two helices less their overlap:
-// each is the rectangle, 12 mm², carried round its centre 3 from the
-// axis, and at a pitch of 10 they share a band 1 high where each turn
-// meets the other's, over all but half a turn at either end.
+// helix: at a pitch of 10 each loop's turn runs 1 into the other's, at
+// 11 half of 1, and at 12 they touch, one's top on the other's bottom.
+// The patches of the two lie on one cylinder or one helicoid cut at
+// other angles, the helicoids' rows crossing the other's cylinders and
+// end caps, and every one of these Booleans failed or was not sound
+// (roadmap K3, 2026-12-06); the pitch of 11, a turn and a half or three
+// turns at 12, and three turns at 10 at a chord of 0.003 or a turn and a
+// half at 0.01 still did until 2026-12-08. Each union is sound at a
+// coarse and a fine chord tolerance and has the volume of the two
+// helices less their overlap: each is the rectangle, 12 mm², carried
+// round its centre 3 from the axis, and below a pitch of 12 they share a
+// band 6 less half the pitch high where each turn meets the other's,
+// over all but half a turn at either end.
 func TestBooleanMirroredHelices(t *testing.T) {
 	t.Parallel()
 	helix := 12 * 2 * math.Pi * 3
@@ -70,11 +134,13 @@ func TestBooleanMirroredHelices(t *testing.T) {
 	}{
 		{1, 10, 0.01}, {2, 10, 0.01}, {1, 12, 0.01}, {2, 12, 0.01}, {0.5, 12, 0.01},
 		{1, 10, 0.003}, {2, 12, 0.003},
+		{3, 10, 0.003}, {1.5, 10, 0.01}, {1, 11, 0.01}, {1.5, 11, 0.003},
+		{1.5, 12, 0.01}, {3, 12, 0.01},
 	} {
 		t.Run(fmt.Sprintf("turns %g pitch %g chord %g", c.turns, c.pitch, c.chord), func(t *testing.T) {
 			t.Parallel()
 			if testing.Short() && c.turns > 1 {
-				t.Skip("two turns of helices")
+				t.Skip("more than a turn of helices")
 			}
 			tol := Tol(c.chord, 20)
 			a, b := mirroredHelix(2, 4, c.turns, c.pitch, tol), mirroredHelix(-4, -2, c.turns, c.pitch, tol)
@@ -88,8 +154,8 @@ func TestBooleanMirroredHelices(t *testing.T) {
 				t.Error("the union is not sound")
 			}
 			want := 2 * helix * c.turns
-			if c.pitch == 10 {
-				want -= 2 * 3 * 2 * (2*math.Pi*c.turns - math.Pi)
+			if band, turn := 6-c.pitch/2, 2*math.Pi*c.turns; band > 0 && turn > math.Pi {
+				want -= 2 * 3 * 2 * band * (turn - math.Pi)
 			}
 			if math.Abs(v-want) > 3e-3*want {
 				t.Errorf("volume %g, want %g", v, want)

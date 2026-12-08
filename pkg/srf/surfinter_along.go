@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 )
 
@@ -24,6 +25,7 @@ type alongPiece struct {
 type alongCut struct {
 	curve  SBezier
 	points []SCurvePt
+	edge   core.HSCurve // the edge points are from
 }
 
 // piecesAlongEdges cuts sb, the exact curve where s of the first
@@ -115,7 +117,7 @@ func (s *SSurface) piecesAlongEdges(sb *SBezier, srfB *SSurface, agnstA, agnstB 
 		if !at.Equals(p0) {
 			out = append(out, alongCut{curve: sub(t, pc.t0, at, p0)})
 		}
-		out = append(out, alongCut{curve: sub(pc.t0, pc.t1, p0, p1), points: pc.edge.pointsBetween(p0, p1)})
+		out = append(out, alongCut{curve: sub(pc.t0, pc.t1, p0, p1), points: pc.edge.pointsBetween(p0, p1), edge: pc.edge.H})
 		t, at = pc.t1, p1
 	}
 	if !at.Equals(sb.Finish()) {

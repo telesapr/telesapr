@@ -760,8 +760,7 @@ func (g *Group) generateHelixShell(sk *Sketch) {
 	pt, axis := g.revolveAxis(sk)
 	angles, anglef, dists, distf := g.helixRange(sk)
 	sets := sk.Group(g.OpA).BezierLoops.Sets
-	if g.refuseTurned(sets, pt, axis, anglef-angles, distf-dists) ||
-		g.refuseHelixTurns(sets, pt, axis, anglef-angles, distf-dists) {
+	if g.refuseTurned(sets, pt, axis, anglef-angles, distf-dists) {
 		return
 	}
 	g.sweepHelix(sk)
@@ -784,6 +783,9 @@ func (g *Group) sweepHelix(sk *Sketch) {
 	build := func(sh *srf.SShell, sbls *srf.SBezierLoopSet) {
 		sh.MakeFromHelicalRevolutionOf(sbls, pt, axis, g.Color,
 			shellGroup{g: g, sk: sk}, angles, anglef, dists, distf)
+	}
+	if g.uniteHelixTurns(sk, src.BezierLoops.Sets, pt, axis, angles, anglef, dists, distf) {
+		return
 	}
 	g.turnSets(sk, src.BezierLoops.Sets, pt, axis, anglef-angles, distf-dists, build)
 }

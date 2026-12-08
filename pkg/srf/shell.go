@@ -40,6 +40,10 @@ type SCurve struct {
 
 	// Source indicates where this curve came from during booleans.
 	Source CurveSource
+
+	// follows is, while a Boolean of helix mates is made, the curve
+	// whose points this one took (followThinned); zero for none.
+	follows core.HSCurve
 }
 
 // CurveSource tracks the provenance of a curve (used by
@@ -1087,7 +1091,7 @@ func (s *SSurface) trimPointsOff(shell *SShell) map[[2]float64]geom.Vector {
 		if sc == nil {
 			continue
 		}
-		for _, cp := range sc.Points {
+		for _, cp := range trimRangeOf(sc, &s.Trim[i]) {
 			var u, v float64
 			s.ClosestPointToUV(cp.P, &u, &v, true)
 			if s.SnapToTrims || s.PointAt(u, v).Minus(cp.P).Magnitude() > geom.LengthEps {
@@ -1096,6 +1100,29 @@ func (s *SSurface) trimPointsOff(shell *SShell) map[[2]float64]geom.Vector {
 				}
 				out[[2]float64{u, v}] = cp.P
 			}
+		}
+	}
+	return out
+}
+
+// trimRangeOf are the points of sc that the trim stb takes, from its
+// start to its finish, as makeTrimEdgesInto walks them. A point of the
+// curve past the trim lies off the patch, and its closest point, held
+// at the patch's side, can be a trim point's own parameters: listed as
+// a point the surface misses, it took that trim point's place in the
+// mesh (a line along a cap's edge through the seam of the other
+// operand's cylinder, two loops either side of a helix's axis at a
+// pitch of 11, put the cap's far corner on the cylinder's mesh).
+func trimRangeOf(sc *SCurve, stb *STrimBy) []SCurvePt {
+	in := false
+	var out []SCurvePt
+	for _, cp := range sc.Points {
+		at := cp.P.Equals(stb.StartP) || cp.P.Equals(stb.FinishP)
+		if in || at {
+			out = append(out, cp)
+		}
+		if at {
+			in = !in
 		}
 	}
 	return out

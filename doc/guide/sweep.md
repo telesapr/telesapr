@@ -197,14 +197,13 @@ Repeating a solid along a path, instead of sweeping a profile, is
 - Loops on both sides of the axis are made into one solid where they turn into the same space:
   a rectangle and its mirror image lathed give the one ring, and revolved more than half a turn
   they give the ring too. A helix whose pitch brings one loop into the other's turns, or onto
-  them, is made into one solid in some cases: a rectangle 6 high and its mirror image turned
-  one or two whole turns at a pitch of 10, each turn running 1 into the other's, or of 12,
-  touching. Others are still refused where the loops meet, as are loops on a plane leaning to the axis
-  revolved a little way; draw the loops on one side of the axis.
-- A helix whose turns run into one another is refused where they meet: a profile taller along
-  the axis than the pitch, or exactly as tall with flat ends, so that each turn lies on the next.
-  Make the pitch larger or the profile shorter. A profile whose turns touch only along a line, as
-  a thread's ridges a pitch wide at their feet, is made.
+  them, is made into one solid as well. Loops on a plane leaning to the axis and revolved a
+  little way are still refused where they meet; draw the loops on one side of the axis.
+- A helix whose turns run into one another, a profile taller along the axis than the pitch, is
+  made into one solid: its half turns are united. So is a profile exactly as tall as the pitch,
+  each turn lying on the next. A profile more than twice as tall as the pitch, so that three
+  turns lie over one another, is refused where they meet: make the pitch at least half the
+  profile's height, or the profile shorter.
 - A path that comes back over itself is refused about half the time round lines and arcs, and
   more often along a twisted, held or cubic path: a round profile held to a direction, a twisted
   closed path, a sharp corner beside an arc or a cubic.

@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 )
 
@@ -152,3 +153,28 @@ func facesAlong(own, srf *SSurface, p geom.Vector) bool {
 // helixMated reports whether sh is an operand of a Boolean being made
 // whose operands have patches of one helix (markHelixMates).
 func helixMated(sh *SShell) bool { return sh != nil && sh.helixMates }
+
+// followThinned gives each curve that took another's points (SCurve.follows)
+// the points the other kept through the thinning, between its own ends,
+// and forgets what it followed. The two run along one another bounding
+// faces on either side of one edge, as one loop's helicoid edge on the
+// other's cylinder, either side of a helix's axis, and the cylinder's
+// curve where the helicoid meets it; thinned each against its own pair
+// of patches, which are cut at other angles, they dropped other points,
+// and the meshes either side of the edge did not meet: which points went
+// turned on the chord tolerance (three turns at a pitch of 10 sound at
+// 0.01 mm and not at 0.003, a turn and a half the other way about).
+// Curves in order, as a curve follows one already in the shell: one that
+// follows a follower takes what that one was given.
+func (s *SShell) followThinned() {
+	for i := range s.Curve {
+		c := &s.Curve[i]
+		if c.follows.V == 0 {
+			continue
+		}
+		if e := s.FindCurve(c.follows); e != nil && e.IsExact && len(c.Points) >= 2 {
+			c.Points = e.pointsBetween(c.Points[0].P, c.Points[len(c.Points)-1].P)
+		}
+		c.follows = core.HSCurve{}
+	}
+}

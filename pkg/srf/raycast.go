@@ -105,8 +105,8 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 	var interEdgeN [2]geom.Vector
 	var interSrf [2]*SSurface
 	var buf [16]int
-	near := s.surfacesNear(ea, eb, true, buf[:])
 	tol := lyingTol(own)
+	near := s.surfacesNearWithin(ea, eb, tol, buf[:])
 	onEdge := func(se *SEdge) bool {
 		return (ea.EqualsTol(se.A, tol) && eb.EqualsTol(se.B, tol)) ||
 			(eb.EqualsTol(se.A, tol) && ea.EqualsTol(se.B, tol)) ||
@@ -412,7 +412,13 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		var puv geom.Point2d
 		srf.ClosestPointTo(p, &puv, false)
 		pp := srf.PointAt(puv.U, puv.V)
-		if pp.Minus(p).Magnitude() > lengthEps {
+		// A helix's patch strays from the true helicoid by its fitted
+		// rise (lyingTol): the end cap of one loop either side of a
+		// helix's axis stands on the other's helicoid, its edge a few
+		// millionths off the patch in the middle of the patch's turn,
+		// and was classified by rays, which read inside both ways
+		// (a turn and a half at a pitch of 12).
+		if pp.Minus(p).Magnitude() > max(lengthEps, lyingTol(srf)) {
 			continue
 		}
 		c := BspUvOutside

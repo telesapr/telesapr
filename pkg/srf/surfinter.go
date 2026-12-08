@@ -21,14 +21,15 @@ func (s *SSurface) AddExactIntersectionCurve(sb *SBezier, srfB *SSurface, agnstA
 
 func (s *SSurface) addExactIntersectionCurve(sb *SBezier, srfB *SSurface, agnstA, agnstB *SShell, into *curveSink) {
 	for _, piece := range s.piecesAlongEdges(sb, srfB, agnstA, agnstB, into) {
-		s.addExactIntersectionPiece(&piece.curve, piece.points, srfB, agnstA, agnstB, into)
+		s.addExactIntersectionPiece(&piece, srfB, agnstA, agnstB, into)
 	}
 }
 
 // addExactIntersectionPiece is addExactIntersectionCurve for a piece of
 // the curve that runs along no operand's edge, or along part of one,
 // whose points it follows (piecesAlongEdges).
-func (s *SSurface) addExactIntersectionPiece(sb *SBezier, along []SCurvePt, srfB *SSurface, agnstA, agnstB *SShell, into *curveSink) {
+func (s *SSurface) addExactIntersectionPiece(piece *alongCut, srfB *SSurface, agnstA, agnstB *SShell, into *curveSink) {
+	sb, along := &piece.curve, piece.points
 	// Important to keep the order of (surfA, surfB) consistent; when we later
 	// rewrite the identifiers, we rewrite surfA from A and surfB from B.
 	sc := SCurve{
@@ -52,11 +53,20 @@ func (s *SSurface) addExactIntersectionPiece(sb *SBezier, along []SCurvePt, srfB
 				sc.Points[i], sc.Points[j] = sc.Points[j], sc.Points[i]
 			}
 		}
+		// Between helix mates it keeps following them through the
+		// thinning (SShell.followThinned); a curve the sink has yet to
+		// add has no handle, and is thinned as before.
+		if existing.own < 0 && helixMated(agnstA) {
+			sc.follows = existing.curve.H
+		}
 		split = sc
 	case along != nil:
 		// The edge was split against the other operand already, and
 		// bounds a face of its own: its points are the split ones.
 		sc.Points = along
+		if helixMated(agnstA) {
+			sc.follows = piece.edge
+		}
 		split = sc
 	default:
 		sc.Points = makePwlSCurvePoints(sb, s.Tol, 0)

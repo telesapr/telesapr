@@ -82,8 +82,12 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 			// and the meshes part with them (roadmap K3).
 			continue
 		}
+		if sc.follows.V != 0 {
+			continue
+		}
 		sc.RemoveShortSegments(sA, sB)
 	}
+	s.followThinned()
 	s.paced()
 	s.fuseVertices(a, b)
 	s.paced()

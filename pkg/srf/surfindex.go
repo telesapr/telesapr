@@ -372,3 +372,28 @@ func (s *SShell) surfacesNear(a, b geom.Vector, asSegment bool, buf []int) []int
 	}
 	return all
 }
+
+// surfacesNearWithin is surfacesNear for the segment (a, b), but where
+// tol is past LengthEps, the surfaces whose box grown by tol the
+// segment meets, by testing every surface. An edge of a helix's patch,
+// taken back from the patch's parameters, strays from the true helicoid
+// by the fitted rise (lyingTol): the edge where one loop's end cap,
+// either side of a helix's axis, stands on the other's helicoid lay a
+// millionth and a half off the cap's plane, outside the flat cap's box,
+// and neither the cap nor the helicoid was found beside it (three turns
+// at a pitch of 12).
+func (s *SShell) surfacesNearWithin(a, b geom.Vector, tol float64, buf []int) []int {
+	if tol <= geom.LengthEps {
+		return s.surfacesNear(a, b, true, buf)
+	}
+	all := buf[:0]
+	grow := geom.Vector{X: tol, Y: tol, Z: tol}
+	for i := range s.Surface {
+		var amax, amin geom.Vector
+		s.Surface[i].AxisAlignedBounding(&amax, &amin)
+		if !lineOutsideBox(amax.Plus(grow), amin.Minus(grow), a, b, true) {
+			all = append(all, i)
+		}
+	}
+	return all
+}
