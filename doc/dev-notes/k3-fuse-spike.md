@@ -1,5 +1,11 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-08 (helix-leftovers): the chord tolerance's flip on the mirrored helices was the
+thinning, which left one side of an edge points the other had dropped; with it and two more causes
+fixed, the helices are made at every pitch and turn tried, and a helix whose own turns overlap is
+the union of its half turns where no point lies in three. See "Helices, the leftovers" under
+"Loops turned onto each other".
+
 Refreshed 2026-12-06 (k3-circle-across-edge): a curve whose chord crosses another face's side
 just off its curved edge is split where the curve itself meets the edge (`splitByTrimCurve`);
 the pen cap's slotted gullies are sound at 0.02 mm. See "A circle across an earlier cut's edge"
@@ -1274,6 +1280,63 @@ Boolean's trims fail), 10 over three turns at 0.003 (sound at 0.01) and over a t
 0.01 (sound at 0.003). Runtimes: a turn at a pitch of 10, 0.3 s; two turns at 12, under a second
 (was 42 s of processor, failing). No golden moved. A helix meeting its own turns
 (`ErrHelixTurnsOverlap`) was not tried: the same rules would apply to its turns cut apart.
+
+### Helices, the leftovers (helix-leftovers, 2026-12-08)
+
+Same fixture (`TestBooleanMirroredHelices`, `TestOracleMirroredLoopsUnited`). Three causes, each
+diagnosed from the naked edges of the mesh and the trims near them, all in `pkg/srf`:
+
+1. **The chord tolerance's flip was the thinning.** At a pitch of 10, three turns at 0.003 mm, the
+   holes were triangles of three points on one helix: B's top edge (an operand's curve, on B's
+   cylinder) and the curve where A's cylinder meets B's top helicoid (taken along that edge's
+   points, `piecesAlongEdges`) left the intersection stage with the same points, then
+   `RemoveShortSegments` thinned each against its own pair of patches, A's cylinder cut at other
+   angles than B's, and they dropped different points (29.2° kept on one, gone from the other).
+   Whether a point goes turns on the chord tolerance, hence the flip. Skipping the thinning of
+   degree-5 curves between helix mates made every case sound and confirmed it; what was kept: a
+   curve that took another's points in a Boolean of helix mates records it (`SCurve.follows`,
+   the edge piecesAlongEdges followed, or the identical curve findExact gave, if in the shell),
+   is not thinned, and takes the thinned points of what it follows between its own ends after
+   (`followThinned`). A curve following one the deferred sink has yet to add has no handle and is
+   thinned as before; none of the cases needed it.
+2. **Pitch 11: a curve's points past the trim in `trimPointsOff`.** The holes were on A's
+   cylinder by B's end cap at 180°: the mesh of A's patch had a vertex at z = 17, the cap's far
+   corner, nowhere on the patch. `trimPointsOff` took every point of a trim's curve, the line
+   along B's cap edge from z 11 to 17, though the trim used 11 to 11.5; the point 17, off the
+   patch, came back clamped to the parameters of the trim's own point at 11.5, and as a point the
+   surface misses it replaced that vertex in the mesh. Now only the points the trim walks
+   (`trimRangeOf`, as `makeTrimEdgesInto`). Not gated: it moved no golden.
+3. **Pitch 12, a turn and a half and three turns: an edge on a helicoid a millionth and a half
+   off.** The end caps' trims did not close. (a) At a turn and a half the cap's edge where it
+   stands on the other's helicoid was classified by rays (inside both ways) for the part of it
+   whose middle lay 1.01e-6 from the patch, past LengthEps, in `classifyEdgeOn`'s edge-on-surface
+   step; the patch's stray is allowed there now (`lyingTol` of the other's patch, only between
+   helix mates). (b) At three turns the edge, taken back from the helicoid's own parameters,
+   lay 1.4e-6 off the flat cap's plane, outside the cap's box, so neither the cap nor the
+   helicoid was among the surfaces near it; `surfacesNearWithin` grows the boxes by the own
+   patch's `lyingTol` (LengthEps, and the index, for everything but a mated helix's patch).
+
+Measured after (`pkg/srf`, union of the two helices, sound and the closed-form volume within
+2.2e-3, all chord-loss): pitches 7, 8, 9, 10, 10.5, 11, 11.5 and 12, turns 0.5, 1, 1.25, 1.5, 2,
+2.5 and 3, chords 0.01 and 0.003: 112 of 112. Through the sketch at 0.01 with the oracle: the
+pitch of 11 a turn, 10 and 12 a turn and a half added to `TestOracleMirroredLoopsUnited`.
+
+**A helix meeting its own turns, united by half turns.** `uniteHelixTurns` (`pkg/sketch`) cuts a
+helix whose turns meet (`helixTurnsMeet`) into pieces of at most half a turn, none meeting
+itself, and unites them in order (`joinStretches`, which refuses a union not sound). The pieces
+a turn apart share the screw and the Boolean takes them as it takes the mirrored loops; no new
+rule was needed. Measured in `pkg/srf` (rectangle x 2 to 4, 6 high, turns 1, 1.5, 2 and 3, chords
+0.01 and 0.003): pitches 3, 4, 5 and 5.5 all sound with the covered volume (32 of 32); pitch 2
+sound at a turn and a half or less, not at 2 and 3 turns; 2.5 and 1.5 not at 2 turns. Where it
+fails, three turns lie over one another: the line where two half turns meet on the cylinder,
+at 0° from z 5 to 8.5, kept a vertex at 6, the corner of the first piece's start cap, on one
+side and not the other. Pieces of 0.4 turn, so that no seam lies at the start's angle, failed
+at more pitches (4 still sound). So a profile more than twice the pitch along the axis is
+refused before any Boolean (`helixTurnsDeep`); up to twice (each turn's top on the foot of the
+turn after next, pitch 3) it is made. Through the sketch with the oracle:
+`TestOracleHelixTurnsUnited` (the four cases `TestOracleHelixTurnsRefused` had, and pitch 3);
+`TestOracleHelixTurnsRefused` keeps 2.5 and 2. One goroutine and eight give the same meshes for
+the half turns at a pitch of 4 and the mirrored pitch of 11 (`TestBooleanMirroredHelicesSameAsSerial`).
 
 ## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
 

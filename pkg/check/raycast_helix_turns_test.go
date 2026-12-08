@@ -1,7 +1,9 @@
 package check_test
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -43,22 +45,94 @@ func (c helixTurnsCase) build(d *api.Doc) {
 	d.Features.Helix(axis, 720, 2*c.pitch, "")
 }
 
-// A helix whose turns overlap one another is refused by name, the
-// problem marked where they meet: a rectangle 6 high at a pitch of 4,
-// whose next turn comes 2 into it; one exactly 4 high, each turn's top
-// lying on the next one's foot; two rectangles 2 high, 0.5 apart, the
-// lower's next turn reaching into the upper; and a rectangle 4.2 high
-// on a plane leaning to the axis. Before, each was made as one sweep
-// crossing or lying on itself, which Check Solid failed: the first 452
-// mm³ where the oracle's solid is 377, the two loops 302 where it is
-// 283.
+// turnsVolume is the volume of the helix of two turns at the pitch of
+// rectangles on XY from x 2 to 4, each from y lo to hi: in each
+// direction about the axis, the length the rectangles' turns cover
+// along it, their overlaps once, times the rectangle's moment about the
+// axis, 6.
+func turnsVolume(pitch float64, ys [][2]float64) float64 {
+	const n, turns = 3600, 2
+	v := 0.0
+	for s := range n {
+		psi := 2 * math.Pi * (float64(s) + 0.5) / n
+		var iv [][2]float64
+		for th := psi; th < turns*2*math.Pi; th += 2 * math.Pi {
+			for _, y := range ys {
+				z := pitch * th / (2 * math.Pi)
+				iv = append(iv, [2]float64{z + y[0], z + y[1]})
+			}
+		}
+		slices.SortFunc(iv, func(a, b [2]float64) int { return cmp.Compare(a[0], b[0]) })
+		covered, top := 0.0, math.Inf(-1)
+		for _, x := range iv {
+			if lo := math.Max(x[0], top); x[1] > lo {
+				covered += x[1] - lo
+			}
+			top = math.Max(top, x[1])
+		}
+		v += 6 * covered * 2 * math.Pi / n
+	}
+	return v
+}
+
+// A helix whose turns overlap one another, no point in more than two of
+// them, is the union of its pieces of half a turn (since 2026-12-08),
+// sound, agreeing with the oracle ray by ray and of the volume the turns
+// cover: a rectangle 6 high at a pitch of 4, whose next turn comes 2
+// into it; one exactly 4 high, each turn's top lying on the next one's
+// foot; two rectangles 2 high, 0.5 apart, the lower's next turn reaching
+// into the upper; a rectangle 6 high at a pitch of 3, each turn's top on
+// the foot of the turn after next; and a rectangle 4.2 high on a plane
+// leaning to the axis. They were refused since 2026-11-29; before, each
+// was made as one sweep crossing or lying on itself, which Check Solid
+// failed: the first 452 mm³ where the oracle's solid is 377, the two
+// loops 302 where it is 283.
+func TestOracleHelixTurnsUnited(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		helixTurnsCase
+		onlyShort bool
+	}{
+		"one loop":  {helixTurnsCase{pitch: 4, ys: [][2]float64{{0, 6}}}, true},
+		"on itself": {helixTurnsCase{pitch: 4, ys: [][2]float64{{0, 4}}}, false},
+		"two loops": {helixTurnsCase{pitch: 4, ys: [][2]float64{{0, 2}, {2.5, 4.5}}}, false},
+		"two deep":  {helixTurnsCase{pitch: 3, ys: [][2]float64{{0, 6}}}, false},
+		"lean":      {helixTurnsCase{pitch: 4, ys: [][2]float64{{0, 4.2}}, lean: true}, false},
+	} {
+		if testing.Short() && !c.onlyShort {
+			continue
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			d := api.New()
+			c.build(d)
+			if p := d.Active().Problem(); p != "" {
+				t.Fatalf("the kernel refused it: %s", p)
+			}
+			sk := d.Host().Sketch()
+			if r := check.Group(sk, sk.Group(sk.ActiveGroup())); !r.Sound() {
+				t.Errorf("not sound: %s", r.Summary())
+			}
+			if want := turnsVolume(c.pitch, c.ys); !c.lean && !near(meshVolume(d), want, 3e-3) {
+				t.Errorf("the mesh's volume %g, want %g", meshVolume(d), want)
+			}
+			if diffs := oracleOf(t, d).Diff(meshOf(d), 24, 0.03); len(diffs) != 0 {
+				t.Errorf("%d rays disagree with the mesh, as %+v", len(diffs), diffs[0])
+			}
+		})
+	}
+}
+
+// A helix whose turns lie three deep over one another is refused by
+// name, the problem marked where they meet: a rectangle 6 high at a
+// pitch of 2.5, or of 2, its top on the foot of the third turn on. The
+// union of its pieces of half a turn left a cap's edge open where the
+// corner of another cap lay on it (2026-12-08), and is not tried.
 func TestOracleHelixTurnsRefused(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]helixTurnsCase{
-		"one loop":  {pitch: 4, ys: [][2]float64{{0, 6}}},
-		"on itself": {pitch: 4, ys: [][2]float64{{0, 4}}},
-		"two loops": {pitch: 4, ys: [][2]float64{{0, 2}, {2.5, 4.5}}},
-		"lean":      {pitch: 4, ys: [][2]float64{{0, 4.2}}, lean: true},
+		"three deep": {pitch: 2.5, ys: [][2]float64{{0, 6}}},
+		"on itself":  {pitch: 2, ys: [][2]float64{{0, 6}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

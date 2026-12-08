@@ -65,7 +65,8 @@ func (c mirroredCase) build(d *api.Doc) {
 // half a turn, each loop's solid running into the other's (since
 // 2026-11-29: the ring, the rings touching, the torus, the leaning pair);
 // helices whose pitch brings each loop's turn into the other's, or onto
-// it, touching (since 2026-12-06); and, apart, rings and helices as
+// it, touching (since 2026-12-06), and half into it, or over a turn and
+// a half (since 2026-12-08); and, apart, rings and helices as
 // before. Each is sound, agrees with the oracle ray by ray and has the
 // ring's volume, or the helices' less what they share. Before, they
 // were made as solids appended: the mirrored rectangles 452 mm³ where
@@ -78,6 +79,12 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 	// along all of each but half a turn at either end: a band 1 by 2
 	// carried round 3 from the axis, a turn in all.
 	band := 2 * 2 * math.Pi * 3
+	// Below a pitch of 12 each turn shares with the other's a band 6
+	// less half the pitch high, along all of each but half a turn at
+	// either end.
+	shared := func(pitch, degrees float64) float64 {
+		return 2 * 2 * 3 * (6 - pitch/2) * (degrees - 180) * math.Pi / 180
+	}
 	for name, c := range map[string]struct {
 		mirroredCase
 		want      float64
@@ -93,6 +100,9 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 		"helix apart":          {mirroredCase{kind: "helix", degrees: 360, pitch: 20, a0: 2, a1: 4, b0: -4, b1: -2}, 2 * ring(2, 4), false},
 		"helix":                {mirroredCase{kind: "helix", degrees: 360, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2}, 2*ring(2, 4) - band, false},
 		"helix touches":        {mirroredCase{kind: "helix", degrees: 720, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2}, 4 * ring(2, 4), false},
+		"helix half into":      {mirroredCase{kind: "helix", degrees: 360, pitch: 11, a0: 2, a1: 4, b0: -4, b1: -2}, 2*ring(2, 4) - shared(11, 360), false},
+		"helix 10 turn a half": {mirroredCase{kind: "helix", degrees: 540, pitch: 10, a0: 2, a1: 4, b0: -4, b1: -2}, 3*ring(2, 4) - shared(10, 540), false},
+		"helix touches 1.5":    {mirroredCase{kind: "helix", degrees: 540, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2}, 3 * ring(2, 4), false},
 		"revolve 270":          {mirroredCase{kind: "revolve", degrees: 270, a0: 2, a1: 4, b0: -4, b1: -2}, ring(2, 4), true},
 		"revolve 200 touching": {mirroredCase{kind: "revolve", degrees: 200, a0: 2, a1: 4, b0: -6, b1: -4}, ring(2, 6) * 200 / 360, false},
 		"revolve 300 torus":    {mirroredCase{kind: "revolve", degrees: 300, a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
@@ -170,22 +180,16 @@ func TestOracleMirroredLoopInside(t *testing.T) {
 
 // Loops on opposite sides of the axis whose turned shapes overlap where
 // the Boolean can't unite them are refused by name, the problem marked
-// where they meet: a helix whose pitch of 11 brings one loop's turn half
-// into the other's (at 10, 1 into it, they are united since 2026-12-06);
-// one of a turn and a half whose loops touch turn on turn (whole turns
-// are united); a leaning pair revolved a quarter turn. Before, each was made as two solids appended, which
+// where they meet: a leaning pair revolved a quarter turn (the helices
+// whose loops run into or onto each other's turns are united, since
+// 2026-12-06 and 2026-12-08). Before, each was made as two solids appended, which
 // Check Solid failed: the revolve of 270° 339 mm³ where the solid is
 // 227 (united since 2026-11-29).
 func TestOracleMirroredLoopsRefused(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]mirroredCase{
-		"helix half into":         {kind: "helix", degrees: 360, pitch: 11, a0: 2, a1: 4, b0: -4, b1: -2},
-		"helix touches half turn": {kind: "helix", degrees: 540, pitch: 12, a0: 2, a1: 4, b0: -4, b1: -2},
-		"lean revolve":            {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
+		"lean revolve": {kind: "revolve", degrees: 90, a0: 1, a1: 3, lean: true},
 	} {
-		if testing.Short() && name != "lean revolve" {
-			continue
-		}
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			d := api.New()

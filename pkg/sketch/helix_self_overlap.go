@@ -11,18 +11,20 @@ import (
 )
 
 // ErrHelixTurnsOverlap is the problem of a helix whose turns sweep
-// through the same space: a loop whose extent along the axis is more
-// than the helix's advance over a turn meets its own next turn, or
-// another loop's on the same side of the axis. The turns are one
-// helical sweep, not solids to unite, and the overlap would be counted
-// twice; turns lying on each other over a face, as those of a
-// rectangle exactly a pitch high, leave faces on faces. Turns touching
-// along a curve, as a thread's ridges a pitch wide at their feet do,
-// are made.
+// through the same space and could not be united into one solid: a
+// loop whose extent along the axis is more than twice the helix's
+// advance over a turn lies over the turn after next too. A helix whose
+// turns meet no deeper, a loop longer along the axis than the advance
+// meeting its own next turn or another loop's on the same side, is made
+// as the union of its half turns; swept in one piece, the overlap would
+// be counted twice, and turns lying on each other over a face, as those
+// of a rectangle exactly a pitch high, would leave faces on faces.
+// Turns touching along a curve, as a thread's ridges a pitch wide at
+// their feet do, are made in one piece.
 var ErrHelixTurnsOverlap = errors.New("the helix's turns sweep through the same space")
 
 // turnsAdvice is what that problem tells the user to do about it.
-const turnsAdvice = "make the pitch at least the profile's extent along the axis, or the profile shorter"
+const turnsAdvice = "make the pitch at least half the profile's extent along the axis, or the profile shorter"
 
 // foldedSet is a loop set folded into the half-plane at its reference
 // direction ref, out from the axis: each point is at its distance r
@@ -249,12 +251,79 @@ func helixTurnsMeet(sets []srf.SBezierLoopSet, pt, axis geom.Vector, da, dx floa
 	return geom.Vector{}, false
 }
 
-// refuseHelixTurns refuses a helix whose turns meet one another, the
-// problem marked where they do.
-func (g *Group) refuseHelixTurns(sets []srf.SBezierLoopSet, pt, axis geom.Vector, da, dx float64) bool {
-	at, ok := helixTurnsMeet(sets, pt, axis, da, dx)
-	if ok {
-		g.setProblem(&at, "%v: %s", ErrHelixTurnsOverlap, turnsAdvice)
+// uniteHelixTurns makes the helix of the loop sets whose turns meet one
+// another as the union of its pieces of at most half a turn, none of
+// which meets itself, into the group's shell, or sets the group's
+// problem where the union fails or is not sound; and reports whether
+// the turns meet, so that the group was dealt with here. Each piece's
+// turn a whole turn on lies on the same screw: the Boolean takes them
+// as it takes loops either side of the axis whose turns meet
+// (srf.markHelixMates), along the helicoid's rows where one's flat
+// end crosses the other's cylinder.
+func (g *Group) uniteHelixTurns(sk *Sketch, sets []srf.SBezierLoopSet, pt, axis geom.Vector, angles, anglef, dists, distf float64) bool {
+	at, ok := helixTurnsMeet(sets, pt, axis, anglef-angles, distf-dists)
+	if !ok {
+		return false
 	}
-	return ok
+	if helixTurnsDeep(sets, pt, axis, anglef-angles, distf-dists) {
+		g.setProblem(&at, "%v: %s", ErrHelixTurnsOverlap, turnsAdvice)
+		return true
+	}
+	n := int(math.Ceil(math.Abs(anglef-angles)/math.Pi - 1e-9))
+	tol := g.ThisShell.Tol
+	parts := make([]*srf.SShell, 0, n*len(sets))
+	for i := range n {
+		f0, f1 := float64(i)/float64(n), float64(i+1)/float64(n)
+		a0, a1 := angles+f0*(anglef-angles), angles+f1*(anglef-angles)
+		d0, d1 := dists+f0*(distf-dists), dists+f1*(distf-dists)
+		for j := range sets {
+			sh := &srf.SShell{Tol: tol}
+			sh.MakeFromHelicalRevolutionOf(&sets[j], pt, axis, g.Color, shellGroup{g: g, sk: sk}, a0, a1, d0, d1)
+			parts = append(parts, sh)
+		}
+	}
+	if sh := joinStretches(parts, tol); sh != nil {
+		g.ThisShell = *sh
+		return true
+	}
+	g.ThisShell.Clear()
+	g.ThisShell.Tol = tol
+	g.setProblem(&at, "%v: %s", ErrHelixTurnsOverlap, turnsAdvice)
+	return true
+}
+
+// helixTurnsDeep reports whether the loop sets on one side of the axis,
+// swept by the helix, reach past the turn after next: their extent along
+// the axis, folded (foldSet), is more than twice the advance over a
+// turn. Where three turns lie over one another, the Boolean of the
+// helix's pieces leaves the trims of the caps between them open (a
+// rectangle 6 high at a pitch of 2.5, 2 or 1.5, two turns: 2026-12-08),
+// and the union is not tried.
+func helixTurnsDeep(sets []srf.SBezierLoopSet, pt, axis geom.Vector, da, dx float64) bool {
+	if da == 0 || dx == 0 {
+		return false
+	}
+	k := dx / da
+	lead := math.Abs(2 * math.Pi * k)
+	type extent struct{ z0, z1, reach float64 }
+	sides := map[float64]*extent{}
+	for i := range sets {
+		f, ok := foldSet(&sets[i], pt, axis, k)
+		if !ok {
+			continue
+		}
+		e := sides[f.side]
+		if e == nil {
+			e = &extent{z0: f.z0, z1: f.z1}
+			sides[f.side] = e
+		}
+		e.z0, e.z1 = math.Min(e.z0, f.z0), math.Max(e.z1, f.z1)
+		e.reach = math.Max(e.reach, math.Max(f.r1, math.Max(math.Abs(f.z0), math.Abs(f.z1))))
+	}
+	for _, e := range sides {
+		if e.z1-e.z0 > 2*lead+overlapPad*math.Max(1, e.reach)+core.LengthEps {
+			return true
+		}
+	}
+	return false
 }
