@@ -1114,18 +1114,39 @@ func (s *SSurface) trimPointsOff(shell *SShell) map[[2]float64]geom.Vector {
 // operand's cylinder, two loops either side of a helix's axis at a
 // pitch of 11, put the cap's far corner on the cylinder's mesh).
 func trimRangeOf(sc *SCurve, stb *STrimBy) []SCurvePt {
-	in := false
 	var out []SCurvePt
-	for _, cp := range sc.Points {
-		at := cp.P.Equals(stb.StartP) || cp.P.Equals(stb.FinishP)
-		if in || at {
-			out = append(out, cp)
+	walkTrim(sc, stb, func(i int, edge, start bool) {
+		if edge || start {
+			out = append(out, sc.Points[i])
 		}
-		if at {
-			in = !in
+	})
+	return out
+}
+
+// walkTrim calls visit with the index of each point of sc in the order
+// the trim stb takes them, backwards along the curve for a Backwards
+// trim, with edge set where the chord ending at the point is the trim's
+// and start where the point is the trim's StartP. The trim
+// starts at StartP and stops at FinishP, and runs on to the curve's end
+// where its FinishP is not among the points. makeTrimEdgesInto and
+// trimRangeOf both walk so, and so take the same points.
+func walkTrim(sc *SCurve, stb *STrimBy, visit func(i int, edge, start bool)) {
+	first, last, increment := 0, len(sc.Points)-1, 1
+	if stb.Backwards {
+		first, last, increment = len(sc.Points)-1, 0, -1
+	}
+	in := false
+	for i := first; i != last+increment; i += increment {
+		pt := sc.Points[i].P
+		atStart, atFinish := pt.Equals(stb.StartP), pt.Equals(stb.FinishP)
+		visit(i, in, atStart)
+		if atStart {
+			in = true
+		}
+		if atFinish {
+			in = false
 		}
 	}
-	return out
 }
 
 // displayFace is what the triangles of srf carry as their face: its
@@ -1304,17 +1325,11 @@ func (s *SSurface) foldsSide(k int) bool {
 // (backwards if stb says so), emitting edges in uv or xyz.
 func (s *SSurface) makeTrimEdgesInto(sel *SEdgeList, asUV bool, sc *SCurve, stb *STrimBy, uvOf map[geom.Vector]geom.Vector) {
 	var prev geom.Vector
-	inCurve := false
-
-	first, last, increment := 0, len(sc.Points)-1, 1
-	if stb.Backwards {
-		first, last, increment = len(sc.Points)-1, 0, -1
-	}
 	backwards := 0
 	if stb.Backwards {
 		backwards = 1
 	}
-	for i := first; i != last+increment; i += increment {
+	walkTrim(sc, stb, func(i int, edge, _ bool) {
 		pt := sc.Points[i].P
 		tpt := pt
 		if asUV {
@@ -1329,20 +1344,11 @@ func (s *SSurface) makeTrimEdgesInto(sel *SEdgeList, asUV bool, sc *SCurve, stb 
 				}
 			}
 		}
-
-		if inCurve {
+		if edge {
 			sel.AddEdge(prev, tpt, int(sc.H.V), backwards, 0)
 		}
-
 		prev = tpt // either uv or xyz, depending on flags
-
-		if pt.Equals(stb.StartP) {
-			inCurve = true
-		}
-		if pt.Equals(stb.FinishP) {
-			inCurve = false
-		}
-	}
+	})
 }
 
 // MakeSectionEdgesInto reports the trim curves of the shell's planar

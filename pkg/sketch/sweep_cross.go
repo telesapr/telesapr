@@ -3,9 +3,11 @@ package sketch
 import (
 	"errors"
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/par"
 	"github.com/telesapr/telesapr/pkg/srf"
 )
 
@@ -409,6 +411,49 @@ func joinStretches(parts []*srf.SShell, tol srf.Tolerance) *srf.SShell {
 		}
 		out = &joined
 	}
+	return soundJoin(out, tol)
+}
+
+// joinPairwise is joinStretches with the parts united as a balanced
+// tree, neighbours with neighbours level by level, in order. A helix's
+// half turns (uniteHelixTurns) united one at a time into the shell so
+// far made a chain of Booleans none of which could start before the
+// last: forty turns took 35 s. A level's unions share no shell, so they
+// run at once (par), each into its own slot, and the tree is the same
+// whether they do or not; forty turns take 11 s on 32 processors, as
+// long as before on one, since the work is the Booleans of patches a
+// turn apart, as many either way.
+func joinPairwise(parts []*srf.SShell, tol srf.Tolerance) *srf.SShell {
+	for _, p := range parts {
+		p.Tol = tol
+	}
+	level := parts
+	for len(level) > 1 {
+		next := make([]*srf.SShell, (len(level)+1)/2)
+		failed := make([]bool, len(next))
+		par.For(len(next), func(i int) {
+			if 2*i+1 == len(level) {
+				next[i] = level[2*i]
+				return
+			}
+			joined := &srf.SShell{Tol: tol}
+			joined.MakeFromUnionOf(level[2*i], level[2*i+1])
+			next[i], failed[i] = joined, joined.BooleanFailed
+		})
+		if slices.Contains(failed, true) {
+			return nil
+		}
+		level = next
+	}
+	if len(level) == 0 {
+		return nil
+	}
+	return soundJoin(level[0], tol)
+}
+
+// soundJoin is out, the union of a sweep's stretches, or nil where the
+// solid the group makes of it would not be sound.
+func soundJoin(out *srf.SShell, tol srf.Tolerance) *srf.SShell {
 	if out == nil {
 		return nil
 	}

@@ -38,7 +38,7 @@ TestFilletPastSideSolidBeyond TestFilletRodThroughPlate TestFilletRodJustPastSid
 TestChamferRunsOffPastRoundTop TestBlendRunsOffPastRingTop TestFilletRunsOffOntoCylinder TestFilletRunsOffOntoCylinderBetween \
 TestShellDraftedInsideCornerBesideHollow TestSweepCrossesItselfFittedOrClosed \
 TestThreadSolids TestEditThreadShape TestThreadCrests TestThreadRoundRootSweep \
-TestCachesSameAsWithout TestExamplesRun}
+TestCachesSameAsWithout TestExamplesRun TestOracleHelixManyTurnsUnited}
 TESTS=${TESTS:-all}
 # The heavy names as one regular expression, for -run and -skip. A
 # name matches in every package, so a HEAVY name is defined in one

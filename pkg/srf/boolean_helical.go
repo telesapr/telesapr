@@ -62,14 +62,26 @@ func (s *SSurface) snapTrimEndsToCurves(sh *SShell) {
 // this one's) lay a few millionths of a millimetre from a chord point,
 // too near to split at and too far to be it, and the trims meeting there
 // did not close. Curves other than a helix are left as they were.
+//
+// The curve's own ends are never moved: the trims of the other surfaces
+// sharing c end on them, and a moved end, no longer their StartP or
+// FinishP, left those trims running on to the curve's end and their
+// outlines open. alongTol, a few ten-thousandths of a millimetre on a
+// curve 30 long, is wider than the parameter findVertsOnCurve keeps a
+// vertex from an end by, so a vertex within it of an end is taken for
+// that end and dropped: splitting there would leave a sliver of a piece.
 func snapToHelixVertices(c *SCurve, pts []SCurvePt, verts []geom.Vector, mated bool) ([]SCurvePt, []geom.Vector) {
 	tol := alongTol(&c.Exact, &c.Exact, mated)
-	if tol <= geom.LengthEps || len(verts) == 0 {
+	if tol <= geom.LengthEps || len(verts) == 0 || len(pts) < 2 {
 		return pts, verts
 	}
 	var left []geom.Vector
 	cloned := false
+	last := len(pts) - 1
 	for _, v := range verts {
+		if v.EqualsTol(pts[0].P, tol) || v.EqualsTol(pts[last].P, tol) {
+			continue
+		}
 		k := slices.IndexFunc(pts, func(q SCurvePt) bool { return q.P.EqualsTol(v, tol) })
 		if k < 0 {
 			left = append(left, v)

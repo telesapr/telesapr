@@ -1,5 +1,9 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-10 (review-helix-kernel): a helix whose own turns meet unites its half turns
+as a balanced tree, a level's unions at once (`joinPairwise`); forty turns in 11 s where they
+took 35. See "Half turns united as a tree" under "Loops turned onto each other".
+
 Refreshed 2026-12-08 (k3-cone-less-block): a patch's outline is classified by an edge with a
 length on the surface whether or not a line was mended to its pole (`middleOffPoles`); the lathed
 cone less a block whose side runs down its axis is sound at every turn. See "A cone less a block
@@ -1334,7 +1338,8 @@ pitch of 11 a turn, 10 and 12 a turn and a half added to `TestOracleMirroredLoop
 
 **A helix meeting its own turns, united by half turns.** `uniteHelixTurns` (`pkg/sketch`) cuts a
 helix whose turns meet (`helixTurnsMeet`) into pieces of at most half a turn, none meeting
-itself, and unites them in order (`joinStretches`, which refuses a union not sound). The pieces
+itself, and unites them in order (`joinPairwise`, which refuses a union not sound; until
+2026-12-10 `joinStretches`, one piece at a time into the shell so far, see below). The pieces
 a turn apart share the screw and the Boolean takes them as it takes the mirrored loops; no new
 rule was needed. Measured in `pkg/srf` (rectangle x 2 to 4, 6 high, turns 1, 1.5, 2 and 3, chords
 0.01 and 0.003): pitches 3, 4, 5 and 5.5 all sound with the covered volume (32 of 32); pitch 2
@@ -1348,6 +1353,24 @@ turn after next, pitch 3) it is made. Through the sketch with the oracle:
 `TestOracleHelixTurnsUnited` (the four cases `TestOracleHelixTurnsRefused` had, and pitch 3);
 `TestOracleHelixTurnsRefused` keeps 2.5 and 2. One goroutine and eight give the same meshes for
 the half turns at a pitch of 4 and the mirrored pitch of 11 (`TestBooleanMirroredHelicesSameAsSerial`).
+
+**Half turns united as a tree (2026-12-10).** Each half turn was united into the shell so far, one
+Boolean after another, so none could run beside another. `joinPairwise` (`pkg/sketch/sweep_cross.go`) unites neighbours with neighbours, level by
+level and in order, a level's unions at once through `pkg/internal/par`, each into its own slot,
+then makes the same soundness check as `joinStretches` (`soundJoin`). Each union still joins
+pieces that are neighbours along the helix, and the pieces a whole turn apart meet inside the
+same unions as before, a level later. Measured, rectangle 6 high at a pitch of 4, chord 0.01,
+`GenerateAll` wall time on 32 processors: twenty turns 16 to 20 s before, 7 s after; forty
+turns 35 s before, 11 to 12 s after. On one processor the two are the same within the noise
+(forty turns 1 min 54 s and 2 min 7 s side by side): the cost is not the operands' size but the
+Booleans between the patches of pieces a whole turn apart on one screw
+(`intersectHelicalAndCylinder`, half of the processor time), as many in the tree as in turn;
+the levels of two and four half turns, where those first meet, take most of it, and the levels
+above, with shells of a hundred and two hundred surfaces, a few seconds. So the gain is the
+processors, and a faster helicoid-cylinder intersection is what would cut the work. `TestHelixTurnsUnitedSameAsSerial` checks one goroutine and
+eight give the same mesh and curves at three turns, `TestOracleHelixManyTurnsUnited` (`HEAVY`)
+twenty turns sound with the oracle and the covered volume. Sweeps in stretches keep
+`joinStretches`: their stretches are few.
 
 ## Fitted sweeps straddling (solid-silent-wrong, 2026-11-29)
 

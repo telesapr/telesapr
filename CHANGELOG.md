@@ -13,6 +13,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 - The MCP tool `try_script`: an AI program tries a script on a copy of the drawing, with its unsaved changes and the window's chord tolerance and other settings, and is told how long it took, how many times the model was remade, the slowest groups and whether the solid is sound. The drawing and its undo are left alone. It runs `telesapr-cli run` on the copy, which takes the new options `--settings`, `--as`, `--report`, `--save-as` and `--timeout`; the window and `telesapr-cli` must be of the same version (protocol 9).
 
+### Changed
+
+- A helix whose own turns run into one another is regenerated faster, more so the more turns it has: its half turns are united in pairs, then the pairs in pairs, on all the processors, rather than one at a time into the solid so far. A rectangle 6 high at a pitch of 4 took 16 s at twenty turns and 35 s at forty on a machine of 32 processors; it now takes 7 s and 11 s. On one processor it takes as long as before.
+
 ### Fixed
 
 - `try_script` now tells what loading the copy of the drawing said: a linked file that is missing, a damaged file, expressions that could not be evaluated. A copy that couldn't be loaded was reported only as declined, and the messages of one that loaded were lost.

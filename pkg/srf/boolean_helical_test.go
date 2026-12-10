@@ -215,3 +215,41 @@ func TestHelicalPatchesFaceToFace(t *testing.T) {
 		}
 	}
 }
+
+// TestSnapToHelixVerticesKeepsEnds snaps the other operand's vertices
+// onto a helix's chord points 30 long, where alongTol allows nearly two
+// ten-thousandths of a millimetre: a vertex that near an end of the
+// curve is taken for the end, which stays where it was, since the trims
+// of other surfaces on the curve end there; one near an interior point
+// moves that point onto it; one near none is left to split at.
+func TestSnapToHelixVerticesKeepsEnds(t *testing.T) {
+	t.Parallel()
+	c := &SCurve{IsExact: true}
+	c.Exact.Degree = helixRiseDegree
+	for i := range helixRiseDegree + 1 {
+		c.Exact.Ctrl[i] = geom.Vector{X: 30 * float64(i) / helixRiseDegree}
+		c.Exact.Weight[i] = 1
+	}
+	var pts []SCurvePt
+	for i := range 4 {
+		pts = append(pts, SCurvePt{P: geom.Vector{X: 10 * float64(i)}, Vertex: i == 0 || i == 3})
+	}
+	off := geom.Vector{Y: 5e-5}
+	verts := []geom.Vector{pts[0].P.Plus(off), pts[1].P.Plus(off), pts[3].P.Minus(off), {X: 15}}
+	got, left := snapToHelixVertices(c, pts, verts, true)
+	if !got[0].P.Equals(pts[0].P) || !got[3].P.Equals(pts[3].P) {
+		t.Errorf("an end moved: %v, %v", got[0].P, got[3].P)
+	}
+	if !got[1].P.Equals(verts[1]) || !got[1].Vertex {
+		t.Errorf("the interior point is %v, want the vertex %v", got[1].P, verts[1])
+	}
+	if !pts[1].P.Equals(geom.Vector{X: 10}) {
+		t.Error("the curve's own points were changed")
+	}
+	if len(left) != 1 || !left[0].Equals(verts[3]) {
+		t.Errorf("left to split at %v, want only %v", left, verts[3])
+	}
+	if _, left := snapToHelixVertices(c, pts, verts, false); len(left) != len(verts) {
+		t.Error("vertices snapped without a helix mate")
+	}
+}

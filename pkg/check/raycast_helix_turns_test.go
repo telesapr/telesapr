@@ -123,6 +123,40 @@ func TestOracleHelixTurnsUnited(t *testing.T) {
 	}
 }
 
+// A helix of twenty turns whose turns overlap, a rectangle 6 high at a
+// pitch of 4, is the union of its forty half turns, sound, agreeing
+// with the oracle ray by ray and of the volume the turns cover: the
+// rectangle's moment about the axis, 6, times 6 for the first turn and
+// the pitch for each after it, in each direction. The half turns were
+// united one at a time into the shell so far, 16 s of wall time at
+// twenty turns and 35 at forty on 32 processors (2026-12-10); they are
+// united as a balanced tree now, a level's unions at once (joinPairwise,
+// pkg/sketch). In HEAVY.
+func TestOracleHelixManyTurnsUnited(t *testing.T) {
+	t.Parallel()
+	const turns, pitch = 20, 4.0
+	d := api.New()
+	d.Edit.SetChordTolerance(0.01)
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	axis := d.Sketch.Line(api.V(0, -8, 0), api.V(0, 10, 0))
+	axis.SetConstruction(true)
+	d.Sketch.Rect(api.V(2, 0, 0), api.V(4, 6, 0))
+	d.Features.Helix(axis, 360*turns, turns*pitch, "")
+	if p := d.Active().Problem(); p != "" {
+		t.Fatalf("the kernel refused it: %s", p)
+	}
+	sk := d.Host().Sketch()
+	if r := check.Group(sk, sk.Group(sk.ActiveGroup())); !r.Sound() {
+		t.Errorf("not sound: %s", r.Summary())
+	}
+	if want := 6 * 2 * math.Pi * (6 + pitch*(turns-1)); !near(meshVolume(d), want, 3e-3) {
+		t.Errorf("the mesh's volume %g, want %g", meshVolume(d), want)
+	}
+	if diffs := oracleOf(t, d).Diff(meshOf(d), 24, 0.03); len(diffs) != 0 {
+		t.Errorf("%d rays disagree with the mesh, as %+v", len(diffs), diffs[0])
+	}
+}
+
 // A helix whose turns lie three deep over one another is refused by
 // name, the problem marked where they meet: a rectangle 6 high at a
 // pitch of 2.5, or of 2, its top on the foot of the third turn on. The

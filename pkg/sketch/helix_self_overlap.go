@@ -255,7 +255,10 @@ func helixTurnsMeet(sets []srf.SBezierLoopSet, pt, axis geom.Vector, da, dx floa
 // another as the union of its pieces of at most half a turn, none of
 // which meets itself, into the group's shell, or sets the group's
 // problem where the union fails or is not sound; and reports whether
-// the turns meet, so that the group was dealt with here. Each piece's
+// the turns meet, so that the group was dealt with here. The pieces
+// are united as a balanced tree (joinPairwise), neighbours first, the
+// unions of a level at once, not one after another into the shell so
+// far. Each piece's
 // turn a whole turn on lies on the same screw: the Boolean takes them
 // as it takes loops either side of the axis whose turns meet
 // (srf.markHelixMates), along the helicoid's rows where one's flat
@@ -282,7 +285,7 @@ func (g *Group) uniteHelixTurns(sk *Sketch, sets []srf.SBezierLoopSet, pt, axis 
 			parts = append(parts, sh)
 		}
 	}
-	if sh := joinStretches(parts, tol); sh != nil {
+	if sh := joinPairwise(parts, tol); sh != nil {
 		g.ThisShell = *sh
 		return true
 	}
