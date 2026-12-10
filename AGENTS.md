@@ -94,10 +94,14 @@ screen; a method on `pkg/script/api` with a doc comment, `make generate` run; an
 ## Branches and commits
 
 - One branch per work package or step, cut from `devel` and named for it. `make test` passes
-  after each commit, `make ci` before the merge; the branch is merged into `devel` and deleted
-  (the `finish-branch` skill). `devel` is merged into `master` to push or release.
-- A commit does one thing and says why in its message. Regenerated goldens are a commit of their
-  own. Never `git stash` in this repository: the user keeps stash entries of their own.
+  after each commit, `make ci` before the merge; the branch is squashed into `devel` as one
+  commit and deleted (the `finish-branch` skill). `devel` is merged into `master` to push or
+  release.
+- A branch's commits are for working on it; `devel` keeps one commit per branch, made with
+  `git merge --squash`, whose message says what the branch did and why, part by part.
+- A commit on a branch does one thing and says why in its message. Regenerated goldens are a
+  commit of their own, on the branch and on `devel`. Never `git stash` in this repository: the
+  user keeps stash entries of their own.
 - A change a user would notice (a feature, a changed behaviour, a fix, a removal) adds a line to
   `## [Unreleased]` in `CHANGELOG.md`, in the same commit. Internal work does not.
 - A change in code brings the documents that describe it up to date in the same commit:
