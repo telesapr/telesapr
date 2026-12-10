@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -97,6 +99,10 @@ func TestAgentTry(t *testing.T) {
 				got, a.ss.SK.Revision().Change, requests, revision)
 		}
 		unsaved = a.ss.SK.Unsaved
+		// Held busy till the copy was taken, the console is let go.
+		if a.ss.Console().Busy() {
+			t.Error("the console is busy after a try")
+		}
 	})
 	if !unsaved {
 		t.Error("the try saved the drawing")
@@ -110,7 +116,25 @@ func TestAgentTry(t *testing.T) {
 		a.ss.AgentConfirm = true
 		a.p.DialogResponses = []platform.Response{platform.ResponseNo}
 	})
-	if _, err := a.r.Try(ctx, agent.Trying{Code: "1"}, nil); err == nil || !strings.Contains(err.Error(), "refused") {
+	if _, err := a.r.Try(ctx, agent.Trying{Code: "1", SaveAs: "tried.tlspr"}, nil); err == nil || !strings.Contains(err.Error(), "refused") {
 		t.Errorf("a refused try: %v", err)
 	}
+	// The user was asked of a try on a copy, and where it is saved.
+	abs, _ := filepath.Abs("tried.tlspr")
+	a.on(func() {
+		shown := a.p.DialogsShown
+		if len(shown) == 0 {
+			t.Error("the user wasn't asked")
+			return
+		}
+		d := shown[len(shown)-1]
+		if !strings.Contains(d.Message, "try this script on a copy of the drawing") ||
+			!strings.Contains(d.Description, "The copy is then saved as "+abs+".") ||
+			!slices.Contains(d.Labels, "&Try") {
+			t.Errorf("the user was asked %q, %q, %q", d.Message, d.Description, d.Labels)
+		}
+		if a.ss.Console().Busy() {
+			t.Error("the console is busy after a refused try")
+		}
+	})
 }

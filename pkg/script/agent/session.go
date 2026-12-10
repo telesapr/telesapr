@@ -292,6 +292,14 @@ func (s *Session) Run(ctx context.Context, code string) (Result, error) {
 // (RegenerationWatcher), each group regenerated, at most a few times a
 // second; the last report is sent before it returns.
 func (s *Session) RunWithProgress(ctx context.Context, code string, report func(Progress)) (Result, error) {
+	return s.run(ctx, code, report, true)
+}
+
+// run is RunWithProgress, which takes back what a script that failed
+// changed only with rollback: a try's copy, thrown away after, keeps
+// it, so that what is said of it is of the script's failure, and its
+// costs are not those of taking it back.
+func (s *Session) run(ctx context.Context, code string, report func(Progress), rollback bool) (Result, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if strings.TrimSpace(code) == "" {
@@ -320,7 +328,7 @@ func (s *Session) RunWithProgress(ctx context.Context, code string, report func(
 			res.Error = "the script was stopped"
 		}
 		doc := s.engine.Doc()
-		if rb, ok := s.engine.Host().(rollbacker); ok {
+		if rb, ok := s.engine.Host().(rollbacker); ok && rollback {
 			if rerr := try(func() { doc.Batch(func() { res.RolledBack = rb.Rollback() }) }); rerr != nil {
 				res.Error += "\n" + rerr.Error()
 			}

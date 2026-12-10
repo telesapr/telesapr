@@ -50,11 +50,21 @@ const (
 	MaxTryTimeout     = time.Hour
 )
 
+// TryGrace is how long past its time limit d a try's child, given the
+// limit (run --timeout), may take to stop and report before it ends
+// itself; the program that started it kills it twice as long past. A
+// tenth of the limit, at least 1 s, for the state of the copy read
+// after a script stopped, and at most 5 s.
+func TryGrace(d time.Duration) time.Duration {
+	return min(5*time.Second, max(time.Second, d/10))
+}
+
 // Tried is what came of a try: what Run would have returned, had the
 // script run on the drawing, and what it cost.
 type Tried struct {
-	// Result is as Run gives it, of the copy. RolledBack is never set:
-	// the copy is thrown away.
+	// Result is as Run gives it, of the copy, but RolledBack is never
+	// set: the copy is thrown away, and so what a script that failed
+	// changed is kept, and Status and Groups tell of it.
 	Result
 	// LoadSeconds is how long the child took to read the copy and
 	// regenerate it, ScriptSeconds how long the script ran, and
@@ -216,6 +226,22 @@ func (s *Session) snapshot() (c drawingCopy, err error) {
 // of a try that couldn't be made at all; a script that failed, ran out
 // of time or was stopped is a Tried.
 func (s *Session) Try(ctx context.Context, t Trying, report func(Progress)) (Tried, error) {
+	return s.TryCopied(ctx, t, nil, report)
+}
+
+// TryCopied is Try that calls copied, if not nil, once the drawing is
+// copied, or once it is clear it won't be: a caller that holds off
+// changes to the drawing, so that the copy isn't of one half changed,
+// lets them go there, before the try runs. The copy is the drawing as
+// it is when the try is asked for, also of a try that waits for
+// another.
+func (s *Session) TryCopied(ctx context.Context, t Trying, copied func(), report func(Progress)) (Tried, error) {
+	release := sync.OnceFunc(func() {
+		if copied != nil {
+			copied()
+		}
+	})
+	defer release()
 	if strings.TrimSpace(t.Code) == "" {
 		return Tried{}, errors.New("no code to try")
 	}
@@ -232,21 +258,22 @@ func (s *Session) Try(ctx context.Context, t Trying, report func(Progress)) (Tri
 		}
 		t.SaveAs = abs
 	}
-	select {
-	case s.tries <- struct{}{}:
-		defer func() { <-s.tries }()
-	case <-ctx.Done():
-		return Tried{Result: Result{Error: "the try was stopped before it began"}}, nil
-	}
 
 	s.mu.Lock()
 	end := s.track(ctx, false)
 	c, err := s.snapshot()
 	child := s.child
 	s.mu.Unlock()
+	release()
 	defer end()
 	if err != nil {
 		return Tried{}, err
+	}
+	select {
+	case s.tries <- struct{}{}:
+		defer func() { <-s.tries }()
+	case <-ctx.Done():
+		return Tried{Result: Result{Error: "the try was stopped before it began"}}, nil
 	}
 	return runChild(ctx, child, c, t, report)
 }
@@ -280,7 +307,8 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 			return Tried{}, fmt.Errorf("writing the try's %s: %w", name, err)
 		}
 	}
-	args := []string{"run", "--settings", filepath.Join(dir, trySettings), "--report", filepath.Join(dir, tryReport)}
+	args := []string{"run", "--settings", filepath.Join(dir, trySettings), "--report", filepath.Join(dir, tryReport),
+		"--timeout", t.Timeout.String()}
 	if c.as != "" {
 		args = append(args, "--as", c.as)
 	}
@@ -289,7 +317,10 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 	}
 	args = append(args, filepath.Join(dir, tryCopy), filepath.Join(dir, tryScript))
 
-	runCtx, cancel := context.WithTimeout(ctx, t.Timeout)
+	// The child keeps the time limit itself, and reports what it did
+	// by then; it is killed only if it doesn't stop, and dies with
+	// this program where the system can say so (runProcess).
+	runCtx, cancel := context.WithTimeout(ctx, t.Timeout+2*TryGrace(t.Timeout))
 	defer cancel()
 	cmd := exec.CommandContext(runCtx, program, args...)
 	// What the child puts in temporary folders, its guard's own among
@@ -309,7 +340,7 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 	cmd.WaitDelay = 2 * time.Second
 
 	start := time.Now()
-	runErr := cmd.Run()
+	runErr := runProcess(cmd)
 	wall := g3(time.Since(start).Seconds())
 	lines.end()
 

@@ -27,7 +27,7 @@ Scripting commands:
         is saved unless the script does it. --set gives a field of the form
         the script declares (api.Form) a value, as the window's dialog does.
     run [--settings <file.json>] [--as <original.tlspr>] [--report <file.json>
-        [--save-as <file.tlspr>]] <sketch.tlspr> <script.go>
+        [--save-as <file.tlspr>] [--timeout <time>]] <sketch.tlspr> <script.go>
         What the window's AI connection runs to try a script on a copy of the
         drawing (the MCP tool try_script), and a way to run a script as the
         window would. --settings gives the window's settings, as JSON: the
@@ -36,11 +36,13 @@ Scripting commands:
         script's files. --as reads <sketch.tlspr> as a copy of
         <original.tlspr>: its links are found from the original's folder, and
         a save over the original is refused. --report runs the script as the
-        AI connection's run_script does, prints how far it is as a line of
-        JSON at a time, and writes what came of it to <file.json>: the
-        script's output and status, the time it took to load and to run, the
-        regenerations, the slowest groups and the solid. --save-as saves the
-        copy there after a script that ran to its end.
+        AI connection's run_script does, but keeps what a script that fails
+        changed, prints how far it is as a line of JSON at a time, and writes
+        what came of it to <file.json>: the script's output and status, the
+        time it took to load and to run, the regenerations, the slowest
+        groups and the solid. --save-as saves the copy there after a script
+        that ran to its end. --timeout stops the script after so long (30s,
+        5m) and reports that it was stopped.
     repl [--lib <dir>] [<sketch.tlspr>]
         Reads Go statements and expressions from standard input and runs each
         on the sketch, printing the values of the expressions. At a terminal it
@@ -148,11 +150,17 @@ func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 		case rest[0] != "--set" && args[1] != "run":
 			fmt.Fprintf(stderr, "%s is for run: it tries a script on a copy of a drawing.\n", rest[0])
 			return exitUsage
+		case rest[0] == "--timeout" && len(rest) < 2:
+			fmt.Fprintln(stderr, "--timeout needs a time, as 30s or 5m.")
+			return exitUsage
 		case rest[0] != "--set" && len(rest) < 2:
 			fmt.Fprintf(stderr, "%s needs a file.\n", rest[0])
 			return exitUsage
 		case rest[0] != "--set":
-			cf.set(rest[0], rest[1])
+			if err := cf.set(rest[0], rest[1]); err != nil {
+				fmt.Fprintf(stderr, "%s.\n", capitalized(err.Error()))
+				return exitUsage
+			}
 		case args[1] != "run":
 			fmt.Fprintln(stderr, "--set is for run: it fills a script's form.")
 			return exitUsage
@@ -188,6 +196,9 @@ func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 		return exitUsage
 	case cf.saveAs != "" && cf.report == "":
 		fmt.Fprintln(stderr, "--save-as is for a try, with --report.")
+		return exitUsage
+	case cf.timeout != 0 && cf.report == "":
+		fmt.Fprintln(stderr, "--timeout is for a try, with --report.")
 		return exitUsage
 	}
 

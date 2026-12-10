@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/script/agent"
 )
@@ -128,6 +130,109 @@ fmt.Println("made")`)
 	}
 	if tr := readReport(t, report); !strings.Contains(tr.Error, "undefined: nothing") || tr.SolidData != nil {
 		t.Errorf("the report of a script that fails is %+v", tr)
+	}
+}
+
+// What loading the copy says is a try's too: a linked file missing is
+// in what the child says when it can't load the copy, and a damaged
+// file's report is at the start of the report's output.
+func TestRunReportLoadMessages(t *testing.T) {
+	t.Parallel()
+	_, lone := linkedModel(t)
+	dir := filepath.Dir(lone)
+	report := filepath.Join(dir, "report.json")
+	script := writeFile(t, dir, "s.go", `fmt.Println("ran")`)
+	status, _, stderr := runScripting(t, "", "run", "--report", report, lone, script)
+	if status != exitLoad || !strings.Contains(stderr, "box.stl") || !strings.Contains(stderr, "is not present") {
+		t.Errorf("run --report of a copy whose link is missing: status %d, stderr %q", status, stderr)
+	}
+
+	damaged := filepath.Join(dir, "damaged.tlspr")
+	copyFile(t, filepath.Join("..", "..", "testdata", "tlspr", "damaged", "group_missing_workplane.tlspr"), damaged)
+	status, stdout, stderr := runScripting(t, "", "run", "--report", report, damaged, script)
+	if status != exitOK {
+		t.Fatalf("run --report of a damaged copy: status %d, stderr %q", status, stderr)
+	}
+	tr := readReport(t, report)
+	if !strings.Contains(tr.Output, "is damaged") || !strings.HasSuffix(tr.Output, "ran\n") {
+		t.Errorf("the report's output is %q", tr.Output)
+	}
+	if !strings.Contains(stdout, "is damaged") {
+		t.Errorf("the progress didn't tell the damage: %q", stdout)
+	}
+}
+
+// A try's script that fails is not taken back on the copy: the report
+// lists the group in trouble it made, and counts no regeneration of
+// taking it back.
+func TestRunReportFailureKept(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	report := filepath.Join(dir, "report.json")
+	made := `doc.Features.SketchIn(doc.Workplane("XY"), "top")
+doc.Sketch.Line(V(0, 0, 0), V(10, 0, 0))
+doc.Sketch.Line(V(10, 0, 0), V(10, 10, 0))
+doc.Features.Extrude(5, "plate")
+`
+	ends := writeFile(t, dir, "ends.go", made)
+	fails := writeFile(t, dir, "fails.go", made+`panic("stopped here")`)
+	if status, _, stderr := runScripting(t, "", "run", "--report", report, ends); status != exitOK {
+		t.Fatalf("run --report: status %d, stderr %q", status, stderr)
+	}
+	whole := readReport(t, report)
+	if status, _, stderr := runScripting(t, "", "run", "--report", report, fails); status != exitOK {
+		t.Fatalf("run --report of a script that fails: status %d, stderr %q", status, stderr)
+	}
+	tr := readReport(t, report)
+	if !strings.Contains(tr.Error, "stopped here") || tr.RolledBack {
+		t.Errorf("the report of a script that fails is %+v", tr)
+	}
+	trouble := false
+	for _, g := range tr.Groups {
+		trouble = trouble || (g.Name == "plate" && strings.Contains(g.Problem, "not closed"))
+	}
+	if !trouble {
+		t.Errorf("the plate's problem isn't in %+v", tr.Groups)
+	}
+	if tr.Regenerations != whole.Regenerations {
+		t.Errorf("a script that fails had %d regenerations, the same that ends %d", tr.Regenerations, whole.Regenerations)
+	}
+}
+
+// A try's child keeps its time limit itself, as when the program that
+// started it is gone: a script that loops is stopped, and the report
+// says so with what it printed.
+func TestRunReportTimeout(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	report := filepath.Join(dir, "report.json")
+	loops := writeFile(t, dir, "loops.go", `fmt.Println("looping")
+n := 0
+for { n++ }`)
+	// A process of its own, as the child is: one that doesn't stop
+	// ends itself.
+	start := time.Now()
+	cmd := exec.Command(os.Args[0], "run", "--report", report, "--timeout", "300ms", loops)
+	cmd.Env = append(os.Environ(), asCLI+"=1")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("run --report --timeout: %v: %s", err, out)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Errorf("the try took %s", took)
+	}
+	tr := readReport(t, report)
+	if !tr.TimedOut || !strings.Contains(tr.Error, "time limit of 300ms") || tr.Output != "looping\n" {
+		t.Errorf("the report of a try past its time is %+v", tr)
+	}
+	for _, bad := range []string{"soon", "-1s"} {
+		if status, _, stderr := runScripting(t, "", "run", "--report", report, "--timeout", bad, loops); status != exitUsage ||
+			!strings.Contains(stderr, "--timeout needs a time") {
+			t.Errorf("--timeout %s: status %d, stderr %q", bad, status, stderr)
+		}
+	}
+	if status, _, stderr := runScripting(t, "", "run", "--timeout", "1s", loops); status != exitUsage ||
+		!strings.Contains(stderr, "with --report") {
+		t.Errorf("--timeout without --report: status %d, stderr %q", status, stderr)
 	}
 }
 

@@ -69,9 +69,9 @@ func fakeChild(mode string, args []string) int {
 	}
 	code, _ := os.ReadFile(files[1])
 	fmt.Println(`{"message":"regenerating g002, 1 of 1","done":1,"total":1}`)
-	out := Tried{Result: Result{Value: filepath.Dir(files[0]), Output: fmt.Sprintf("%s chord %g segments %d guarded %v folders %v groups %d as %q save %q code %q tmp %v\n",
+	out := Tried{Result: Result{Value: filepath.Dir(files[0]), Output: fmt.Sprintf("%s chord %g segments %d guarded %v folders %v groups %d as %q save %q timeout %s code %q tmp %v\n",
 		args[0], set.ChordTolPct, set.MaxSegments, set.Guarded, set.Folders, len(doc.Sketch.GroupOrder),
-		flags["--as"], flags["--save-as"], code, strings.HasPrefix(os.TempDir(), filepath.Dir(files[0])))},
+		flags["--as"], flags["--save-as"], flags["--timeout"], code, strings.HasPrefix(os.TempDir(), filepath.Dir(files[0])))},
 		LoadSeconds: 0.5, Regenerations: 3}
 	data, _ = json.Marshal(out)
 	if err := os.WriteFile(flags["--report"], data, 0o600); err != nil {
@@ -131,7 +131,7 @@ func TestTryRunsTheChild(t *testing.T) {
 	}
 	abs, _ := filepath.Abs("out.tlspr")
 	for _, want := range []string{"run chord 0.02 segments 33 guarded true", "groups 2",
-		fmt.Sprintf("as %q", filepath.Join(dir, "model.tlspr")), fmt.Sprintf("save %q", abs),
+		fmt.Sprintf("as %q", filepath.Join(dir, "model.tlspr")), fmt.Sprintf("save %q", abs), "timeout 5m0s",
 		`code "fmt.Println(1)"`, "tmp true"} {
 		if !strings.Contains(tr.Output, want) {
 			t.Errorf("the child was told %q, want %q in it", tr.Output, want)
@@ -184,6 +184,30 @@ func TestTryStops(t *testing.T) {
 	s.SetChild(Child{Path: filepath.Join(t.TempDir(), "none")})
 	if _, err := s.Try(context.Background(), Trying{Code: "1"}, nil); err == nil {
 		t.Error("a child that isn't there was started")
+	}
+}
+
+// TryCopied tells its caller once the copy is taken, before the child
+// runs: what changes the drawing from then on isn't in the copy. It
+// tells it, once, of a try that isn't made too.
+func TestTryCopied(t *testing.T) {
+	t.Parallel()
+	s := newSession(t)
+	s.SetChild(tryChild(t, "report"))
+	copies := 0
+	tr, err := s.TryCopied(context.Background(), Trying{Code: "1"}, func() {
+		copies++
+		run(t, s, `doc.Features.SketchIn(doc.Workplane("XY"), "later")`)
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copies != 1 || !strings.Contains(tr.Output, "groups 2") {
+		t.Errorf("told of the copy %d times; the child was given %q", copies, tr.Output)
+	}
+	copies = 0
+	if _, err := s.TryCopied(context.Background(), Trying{Code: " "}, func() { copies++ }, nil); err == nil || copies != 1 {
+		t.Errorf("a try of no code: %v, told %d times", err, copies)
 	}
 }
 

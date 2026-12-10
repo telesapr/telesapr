@@ -93,7 +93,8 @@ without touching your drawing:
 4. It removes the temporary file.
 
 The console shows the script after an `ai try>` prompt, and a line with the time it took. With
-the confirmation setting on you are asked first, as for a script.
+the confirmation setting on you are asked first, as for a script: the dialog says the script runs on
+a copy, and names the file it is saved to with `save_as`.
 
 - The try stops after 300 seconds unless the model asks for more (`timeout_s`, at most 3600).
 - `save_as` saves the copy to a `.tlspr` file instead of throwing it away. It is kept to the

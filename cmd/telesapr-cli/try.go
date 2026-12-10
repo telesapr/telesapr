@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
 	"os"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/telesapr/telesapr/pkg/script"
@@ -26,20 +29,29 @@ type copyFlags struct {
 	// sketch is a copy of, report the file a try reports to and saveAs
 	// where it saves the copy.
 	settings, as, report, saveAs string
+	// timeout, if not 0, stops the try after so long: the child's own
+	// limit, which holds when the program that started it is gone.
+	timeout time.Duration
 }
 
 // takes reports whether arg is one of the options.
 func (cf *copyFlags) takes(arg string) bool {
 	switch arg {
-	case "--settings", "--as", "--report", "--save-as":
+	case "--settings", "--as", "--report", "--save-as", "--timeout":
 		return true
 	}
 	return false
 }
 
 // set gives the option arg its value.
-func (cf *copyFlags) set(arg, value string) {
+func (cf *copyFlags) set(arg, value string) error {
 	switch arg {
+	case "--timeout":
+		d, err := time.ParseDuration(value)
+		if err != nil || d <= 0 {
+			return fmt.Errorf("--timeout needs a time, as 30s or 5m, not %q", value)
+		}
+		cf.timeout = d
 	case "--settings":
 		cf.settings = value
 	case "--as":
@@ -49,6 +61,7 @@ func (cf *copyFlags) set(arg, value string) {
 	case "--save-as":
 		cf.saveAs = value
 	}
+	return nil
 }
 
 // readSettings reads the settings file, nil for none.
@@ -93,15 +106,41 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 		return exitLoad
 	}
 	start := time.Now()
+	rep := &tryReport{path: cf.report}
+	if cf.timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, cf.timeout)
+		defer cancel()
+		// The context stops a script at its next statement, but not a
+		// statement that runs on, a long Boolean, nor the copy's load:
+		// a while after the limit the child ends itself, as the
+		// program that started it would have killed it, had it been
+		// there to.
+		end := time.AfterFunc(cf.timeout+agent.TryGrace(cf.timeout), func() {
+			_ = rep.write(agent.Tried{Result: agent.Result{Error: timedOut(cf.timeout)}, TimedOut: true})
+			os.Exit(exitScript)
+		})
+		defer end.Stop()
+	}
 	// What the scripts print, and what the program has to say while
 	// they run, is the report's: standard output is the progress's.
+	// What loading the copy has to say, of a linked file missing or a
+	// damaged file, is kept for the report: the script's run starts
+	// the capture again.
 	out := &agent.Capture{}
+	out.Start()
 	host, err := copySession(sketchFile, cf.as, set, out)
+	said := out.Stop()
 	if err != nil {
-		fmt.Fprintf(stderr, "%s\n", capitalized(err.Error()))
+		fmt.Fprintf(stderr, "%s%s\n", said, capitalized(err.Error()))
 		return exitLoad
 	}
 	loaded := time.Since(start)
+	progress := agent.ProgressWriter(stdout)
+	if said != "" {
+		// Told as progress too, for a try stopped before its report.
+		progress(agent.Progress{Message: strings.TrimSpace(said), Output: said})
+	}
 	opts := script.Options{
 		Host:    host,
 		Stdout:  out,
@@ -127,19 +166,48 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 		fmt.Fprintln(stderr, err)
 		return exitScript
 	}
-	tried, err := agent.NewSession(engine, out).TryHere(ctx, string(code), cf.saveAs, agent.ProgressWriter(stdout))
+	tried, err := agent.NewSession(engine, out).TryHere(ctx, string(code), cf.saveAs, progress)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return exitScript
 	}
-	tried.LoadSeconds = math.Round(loaded.Seconds()*1000) / 1000
-	data, err := json.Marshal(tried)
-	if err == nil {
-		err = os.WriteFile(cf.report, data, 0o600)
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		tried.Error, tried.TimedOut = timedOut(cf.timeout), true
 	}
-	if err != nil {
+	tried.Output = said + tried.Output
+	tried.LoadSeconds = math.Round(loaded.Seconds()*1000) / 1000
+	if err := rep.write(tried); err != nil {
 		fmt.Fprintf(stderr, "Cannot write the report: %v\n", err)
 		return exitScript
 	}
 	return exitOK
+}
+
+// timedOut is the error of a try stopped at its time limit d, as the
+// program that started it says it.
+func timedOut(d time.Duration) string {
+	return fmt.Sprintf("the try was stopped at its time limit of %s", d)
+}
+
+// tryReport writes a try's report, once: the try's end and its time
+// limit's may both come.
+type tryReport struct {
+	path    string
+	mu      sync.Mutex
+	written bool
+}
+
+// write writes tr to the report's file, unless a report was written.
+func (r *tryReport) write(tr agent.Tried) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.written {
+		return nil
+	}
+	r.written = true
+	data, err := json.Marshal(tr)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(r.path, data, 0o600)
 }

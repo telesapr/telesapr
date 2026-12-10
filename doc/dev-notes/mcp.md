@@ -228,8 +228,8 @@ snapshot on the sketch's own goroutine (`Host.Run`): `tlspr.Encode` of the sketc
 the chord tolerance, `MaxSegments`, `CheckClosedContour` and the export options, and from the
 engine the script library and the guard's folders. It writes the copy, `settings.json` and the
 code to a temporary folder and starts
-`telesapr-cli run --settings <s> --report <r> [--as <file>] [--save-as <p>] copy.tlspr try.go`
-with `exec.CommandContext` on a context with the time limit. Reasons, as designed:
+`telesapr-cli run --settings <s> --report <r> --timeout <t> [--as <file>] [--save-as <p>] copy.tlspr try.go`
+with `exec.CommandContext` on a context with the time limit and a grace (`TryGrace`). Reasons, as designed:
 - A script runs its changes through the window's loop (`ScriptHost.Run`), so a copy in the
   window would either queue behind the user or need a second host and engine beside the first.
 - A run that loops or exhausts memory takes down only the child. The time limit kills the
@@ -239,7 +239,10 @@ with `exec.CommandContext` on a context with the time limit. Reasons, as designe
 
 The window and `mcp --headless` run the same `Session.Try`; `consoleBackend.Try` (`pkg/ui/agent.go`)
 adds the user's confirmation, refuses while a script runs in the console (the copy would be of a
-drawing half changed), and shows the code after `ai try>` and a line with the time. The child's
+drawing half changed), and shows the code after `ai try>` and a line with the time. The check is
+made in one turn of the loop and the copy taken in a later one, so the console is held busy from
+the check until the copy is taken (`Session.TryCopied` says when), and no console script starts
+between them; Script > Stop then stops the try (`TestTryCopied`). The child's
 side is `Session.TryHere` (`try_child.go`), called by `run --report` (`cmd/telesapr-cli/try.go`).
 
 **Settings the copy carries.** A `.tlspr` file does not hold the application's settings. The
@@ -268,10 +271,23 @@ What was decided where the design was silent or was changed:
   A try stopped at it, or by the client, is a result with `timedOut` or "the try was stopped", not
   an error; a child that couldn't run or left no report is the tool's error, with its standard
   error.
+- The child keeps the time limit too (`run --timeout`, a context deadline in `runTry`), so a
+  window closed or killed during a try leaves no script looping: at the limit the script stops
+  at its next statement and the child reports `timedOut` with what it printed
+  (`TestRunReportTimeout`); a statement that runs on, or a load, is ended by the child itself
+  `TryGrace` (a tenth of the limit, 1 s to 5 s) after it, and the parent kills it at twice
+  that. On Linux the child also gets `SIGKILL` when the thread that started it ends
+  (`Pdeathsig`, `try_process_linux.go`, the thread held until the child ends). The try's
+  folder is the parent's, removed when the try returns, at its limit too; a parent killed
+  outright leaves it in the temporary directory.
 - The child's temporary folders (`TMPDIR`, `TMP`, `TEMP`) are inside the try's, so what it
   leaves, its guard's folder among it, is removed with the copy even when it is killed.
 - The guard's folders are taken at the snapshot, the drawing's folder (`Files.Folder()`) among
   them: the copy's own folder is the temporary one, and a new drawing's is the working directory.
+- A script that fails is not taken back in the child (`Session.run` without rollback): the copy
+  is thrown away, so the status and groups tell of what the script left, its group in trouble
+  among them, and the undo's regeneration is not counted as the script's
+  (`TestRunReportFailureKept`).
 - The copy is a fresh interpreter: the variables of earlier `run_script` calls are not there. The
   tool's description says so. Giving the child the session's variables would need the history of
   the session's scripts, and a script that drew something would draw it twice.
@@ -280,12 +296,13 @@ What was decided where the design was silent or was changed:
 - `try_script` is not read-only (a script or `save_as` may write files) and is idempotent. It
   is in the instructions a client reads first, which stay under 2000 bytes.
 - One try runs at a time per session (`Session.tries`); a second waits, and one whose client gives
-  up while it waits is "stopped before it began".
+  up while it waits is "stopped before it began". A try copies the drawing before it waits, as it
+  is when the try is asked for, so that the console isn't held for the length of another try.
 
-Tests: `TestTryRunsTheChild`, `TestTryStops`, `TestTryOneAtATime`, `TestTryHere`
+Tests: `TestTryRunsTheChild`, `TestTryCopied`, `TestTryStops`, `TestTryOneAtATime`, `TestTryHere`
 (`pkg/script/agent`, the test binary standing in for the child), `TestRemoteTry`,
 `TestTryScript`, `TestTryScriptNoCode` (`pkg/mcpserver`), `TestAgentTry` (`pkg/ui`, the window's
-snapshot through the socket), `TestRunAsCopy`, `TestRunReport` and `TestMCPTry`
+snapshot through the socket), `TestRunAsCopy`, `TestRunReport`, `TestRunReportLoadMessages`, `TestRunReportFailureKept`, `TestRunReportTimeout` and `TestMCPTry`
 (`cmd/telesapr-cli`, which replays `testdata/mcp/try.jsonl` headless with the test binary as a
 real child).
 

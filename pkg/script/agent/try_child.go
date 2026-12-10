@@ -11,10 +11,11 @@ import (
 )
 
 // TryHere is the child's side of a try (telesapr-cli run --report): it
-// runs code on the session's drawing, the copy, as RunWithProgress does,
-// and says what came of it and what it cost. After a script that ran to
-// its end it measures the solid at the active group and, with saveAs,
-// saves the copy there. LoadSeconds is the caller's to fill in.
+// runs code on the session's drawing, the copy, as RunWithProgress does
+// but without taking back what a script that failed changed, and says
+// what came of it and what it cost. After a script that ran to its end
+// it measures the solid at the active group and, with saveAs, saves the
+// copy there. LoadSeconds is the caller's to fill in.
 func (s *Session) TryHere(ctx context.Context, code, saveAs string, report func(Progress)) (Tried, error) {
 	h := s.engine.Host()
 	timings := &sketch.Timings{}
@@ -31,7 +32,7 @@ func (s *Session) TryHere(ctx context.Context, code, saveAs string, report func(
 		return Tried{}, fmt.Errorf("timing the copy: %w", err)
 	}
 	start := time.Now()
-	res, err := s.RunWithProgress(ctx, code, report)
+	res, err := s.run(ctx, code, report, false)
 	if err != nil {
 		return Tried{}, err
 	}

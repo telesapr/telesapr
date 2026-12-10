@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/platform"
@@ -151,6 +152,29 @@ func (b consoleBackend) onLoop(fn func() error) error {
 // confirmed asks the user whether a program's script may run, if the
 // setting says to ask.
 func (b consoleBackend) confirmed(code string) bool {
+	return b.asked("An AI program wants to run this script on the drawing:", code, "", "Run")
+}
+
+// confirmedTry asks the user whether a program may try its script on a
+// copy of the drawing, if the setting says to ask: the script may write
+// files, and with saveAs the copy is saved there.
+func (b consoleBackend) confirmedTry(code, saveAs string) bool {
+	if saveAs == "" {
+		return b.asked("An AI program wants to try this script on a copy of the drawing, which is then thrown away:",
+			code, "", "Try")
+	}
+	// As the try takes it.
+	if abs, err := filepath.Abs(saveAs); err == nil {
+		saveAs = abs
+	}
+	return b.asked("An AI program wants to try this script on a copy of the drawing:",
+		code, "\n\nThe copy is then saved as "+saveAs+".", "Try")
+}
+
+// asked asks the user, if the setting says to ask, whether a program's
+// script may run, with message above it and after below; verb is
+// what its buttons do.
+func (b consoleBackend) asked(message, code, after, verb string) bool {
 	ss := b.c.ss
 	if !ss.AgentConfirm {
 		return true
@@ -165,10 +189,10 @@ func (b consoleBackend) confirmed(code string) bool {
 	dialog := ss.Platform.CreateMessageDialog(ss.GW.window)
 	dialog.SetType(platform.DialogQuestion)
 	dialog.SetTitle("AI Script")
-	dialog.SetMessage("An AI program wants to run this script on the drawing:")
-	dialog.SetDescription(strings.Join(shown, "\n"))
-	dialog.AddButton("&Run", platform.ResponseYes, true)
-	dialog.AddButton("Do&n't Run", platform.ResponseNo, false)
+	dialog.SetMessage(message)
+	dialog.SetDescription(strings.Join(shown, "\n") + after)
+	dialog.AddButton("&"+verb, platform.ResponseYes, true)
+	dialog.AddButton("Do&n't "+verb, platform.ResponseNo, false)
 	return dialog.RunModal() == platform.ResponseYes
 }
 
@@ -345,12 +369,14 @@ const agentTryPrompt = "ai try> "
 
 // Try runs a program's script on a copy of the drawing, in a child
 // telesapr-cli (agent.Session.Try): the drawing is left alone, so
-// another script may run in the console meanwhile. The user is asked
+// once it is copied another script may run in the console. The user is asked
 // first if the setting says to, since the script may write files, and
 // the console shows it and what it cost.
 func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(agent.Progress)) (agent.Tried, error) {
 	c := b.c
 	var s *agent.Session
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	err := b.onLoop(func() (err error) {
 		if s, err = c.agentSession(); err != nil {
 			return err
@@ -359,18 +385,27 @@ func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(age
 		if c.busy {
 			return errors.New("another script is running in TeleSAPR; wait for it to end, or ask the user to stop it with Script > Stop")
 		}
-		if !b.confirmed(t.Code) {
+		if !b.confirmedTry(t.Code, t.SaveAs) {
 			c.print(platform.ConsoleInfo, "A script an AI program wanted to try on a copy of the drawing was refused.\n")
 			return errors.New("the user refused to try the script; ask what to do instead")
 		}
 		shown := strings.ReplaceAll(strings.TrimRight(t.Code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentTryPrompt)))
 		c.print(platform.ConsoleInput, agentTryPrompt+shown+"\n")
+		// The copy is taken on the loop later: till then the console
+		// is busy, so that no script starts there in between, and
+		// Script > Stop stops the try.
+		c.busy, c.cancel = true, cancel
 		return nil
 	})
 	if err != nil {
 		return agent.Tried{}, err
 	}
-	tr, err := s.Try(ctx, t, report)
+	tr, err := s.TryCopied(ctx, t, func() {
+		_ = b.onLoop(func() error {
+			c.busy, c.cancel = false, nil
+			return nil
+		})
+	}, report)
 	_ = b.onLoop(func() error {
 		switch {
 		case err != nil:
