@@ -16,7 +16,8 @@ import (
 // open where its faces, SolidFaces, are taken away (topo.ShellSolid):
 // solids of flat faces, and prisms of lines and arcs open at their ends;
 // and when the solid so far is one lathe or revolve, by its profile
-// (topo.ShellRevolved).
+// (topo.ShellRevolved). Fillets made last are made again on the inside
+// (topo.ShellFilleted).
 // It works on a copy of the solid
 // so far, so its running shell is that solid hollowed, with the Boolean
 // done inside; the cavity's faces are named from the group
@@ -96,22 +97,59 @@ func (sk *Sketch) SetShellFaces(hg core.HGroup, faces []srf.FaceID) error {
 
 // solidMade is how a solid was made, when a shell can hollow it by
 // that: a revolution, a drafted extrusion, or parts a shell hollows
-// alone, joined. All nil when none.
+// alone, joined. All nil when none. fillets are the fillets that are the
+// solid's last features, the others being of the solid before them.
 type solidMade struct {
-	rev   *topo.Revolution
-	draft *topo.DraftedSolid
-	parts []topo.ShellPart
+	rev     *topo.Revolution
+	draft   *topo.DraftedSolid
+	parts   []topo.ShellPart
+	fillets []topo.FilletStep
 }
 
-// madeAt is how the solid at group g was made (revolutionAt,
-// draftedAt, unionPartsAt).
+// madeAt is how the solid at group g was made (filletsAt,
+// revolutionAt, draftedAt, unionPartsAt).
 func (sk *Sketch) madeAt(g *Group) solidMade {
-	return solidMade{rev: sk.revolutionAt(g), draft: sk.draftedAt(g), parts: sk.unionPartsAt(g)}
+	fillets, g := sk.filletsAt(g)
+	return solidMade{rev: sk.revolutionAt(g), draft: sk.draftedAt(g), parts: sk.unionPartsAt(g), fillets: fillets}
+}
+
+// filletsAt is the fillets that are the last features of the solid at
+// group g, in the order they were made, and the group of the solid
+// before them; none and g when the last feature is another. A fillet
+// with a problem passed the solid through, and is none.
+func (sk *Sketch) filletsAt(g *Group) ([]topo.FilletStep, *Group) {
+	var steps []topo.FilletStep
+	base := g
+	for cur := g; cur != nil; cur = cur.PreviousGroup(sk) {
+		if cur.Suppress || cur.SuppressedBy.V != 0 {
+			continue
+		}
+		if cur.Type != GroupFillet {
+			if cur.IsMeshGroup() || cur.IsCopyGroup() || cur.Type == GroupLinked {
+				break
+			}
+			continue
+		}
+		prev := cur.PreviousGroup(sk)
+		if prev == nil || len(prev.RunningShell.Surface) == 0 {
+			break
+		}
+		if cur.Problem.Msg == "" {
+			segs, err := sk.chamferSegments(prev, cur.Edges, cur.SolidEdges)
+			if err != nil {
+				break
+			}
+			steps = append(steps, topo.FilletStep{Before: &prev.RunningShell, Picks: filletPicks(segs, cur.EdgeRadii), R: cur.ValB})
+		}
+		base = prev
+	}
+	slices.Reverse(steps)
+	return steps, base
 }
 
 // shellOf hollows sh, taking away the faces with identities faces. A
 // solid of flat faces or a prism is hollowed as such; failing that, by
-// how it was made. note says how the shell differs from what was asked,
+// how it was made, its last fillets made again on its inside. note says how the shell differs from what was asked,
 // or is empty.
 func shellOf(sh *srf.SShell, faces []srf.FaceID, thick float64, origin uint32, made solidMade) (out *srf.SShell, note string, err error) {
 	t, err := topo.Build(sh)
@@ -129,6 +167,10 @@ func shellOf(sh *srf.SShell, faces []srf.FaceID, thick float64, origin uint32, m
 	out, err = topo.ShellSolid(sh, open, thick, origin)
 	if err == nil {
 		return out, "", nil
+	}
+	if len(made.fillets) > 0 {
+		return topo.ShellFilleted(sh, topo.ShellBase{Rev: made.rev, Draft: made.draft, Parts: made.parts},
+			made.fillets, faces, thick, origin)
 	}
 	if made.rev != nil {
 		out, rerr := topo.ShellRevolved(sh, *made.rev, open, thick, origin)

@@ -1,0 +1,20 @@
+# A circle extruded, the edge of its top picked with the mouse and
+# rounded at a radius of 3, and the solid hollowed open at that top: the
+# wall curls in under the rounding. The same as path_shell_fillet.go
+# makes (TestPathEquivalence/shell_fillet).
+key c
+move 290 265
+down L 290 265
+up L 290 265
+move 340 265
+down L 340 265
+up L 340 265
+key esc
+key x shift
+click-entity 80030005
+menu Features|Fillet Edges
+click-tw [change]
+edit 3
+key esc
+click-face top face of g003-extrude
+menu Features|Shell Solid

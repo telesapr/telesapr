@@ -58,6 +58,42 @@ func ShellRevolved(sh *srf.SShell, rev Revolution, open []int, thick float64, or
 	if err != nil {
 		return nil, err
 	}
+	inner, err := revolvedInsideOf(t, sh, rev, opened, thick)
+	if err != nil {
+		return nil, err
+	}
+	for i := range inner.Surface {
+		inner.Surface[i].Origin = origin + uint32(i)
+	}
+	out := &srf.SShell{Tol: sh.Tol}
+	out.MakeFromDifferenceOf(sh, inner)
+	if out.BooleanFailed {
+		again, err := revolvedAgain(sh, t, rev)
+		if err != nil {
+			return nil, err
+		}
+		out = &srf.SShell{Tol: sh.Tol}
+		out.MakeFromDifferenceOf(again, inner)
+	}
+	if out.BooleanFailed {
+		return nil, errors.New("the Boolean that takes the inside away failed")
+	}
+	// The inside can touch the solid, as where it steps round an inside
+	// corner (shellrevolve_step.go): a result that is no closed solid,
+	// from one that was, is refused, never made.
+	if unsound(out) && !unsound(sh) {
+		return nil, errors.New("the Boolean that takes the inside away left no closed solid")
+	}
+	return out, nil
+}
+
+// revolvedInsideOf is the inside of sh, of topology t, which is rev:
+// walls thick, open at the faces opened. It is ErrNotRevolution when the
+// faces of sh are not those of rev.
+func revolvedInsideOf(t *Topology, sh *srf.SShell, rev Revolution, opened map[int]bool, thick float64) (*srf.SShell, error) {
+	if rev.Profile == nil || len(rev.Profile.Sets) == 0 {
+		return nil, ErrNotRevolution
+	}
 	seen := map[int]bool{}
 	modeAt := func(p geom.Vector) (faceMode, bool) {
 		f, d := t.FaceAt(p)
@@ -87,33 +123,7 @@ func ShellRevolved(sh *srf.SShell, rev Revolution, open []int, thick float64, or
 		}
 		return mode, nil
 	}
-	inner, err := revolvedInside(rev, modeAt, ends, thick, sh.Tol, sh.Surface[0].Color)
-	if err != nil {
-		return nil, err
-	}
-	for i := range inner.Surface {
-		inner.Surface[i].Origin = origin + uint32(i)
-	}
-	out := &srf.SShell{Tol: sh.Tol}
-	out.MakeFromDifferenceOf(sh, inner)
-	if out.BooleanFailed {
-		again, err := revolvedAgain(sh, t, rev)
-		if err != nil {
-			return nil, err
-		}
-		out = &srf.SShell{Tol: sh.Tol}
-		out.MakeFromDifferenceOf(again, inner)
-	}
-	if out.BooleanFailed {
-		return nil, errors.New("the Boolean that takes the inside away failed")
-	}
-	// The inside can touch the solid, as where it steps round an inside
-	// corner (shellrevolve_step.go): a result that is no closed solid,
-	// from one that was, is refused, never made.
-	if unsound(out) && !unsound(sh) {
-		return nil, errors.New("the Boolean that takes the inside away left no closed solid")
-	}
-	return out, nil
+	return revolvedInside(rev, modeAt, ends, thick, sh.Tol, sh.Surface[0].Color)
 }
 
 // revolvedInside is the inside of rev, walls thick: its profile offset

@@ -596,6 +596,26 @@ func TestSolidGoldens(t *testing.T) {
 			lathe := d.Features.Lathe(axis, "")
 			d.Features.ShellSolid([]api.SolidFace{lathe.Solid().FaceAt(api.V(1, 1, 8))}, 1, "")
 		},
+		"shell-fillet": func(d *api.Doc) {
+			// A block with a round boss, the boss's foot filled and its top's
+			// edge rounded, open at the bottom: the inside of the solid
+			// before the fillet, rounded at its radius and the walls'
+			// thickness, and left sharp where the radius is no more than that.
+			block(d, -15, -15, 15, 15, 5)
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Circle(api.V(0, 0, 0), 7)
+			s := d.Features.Extrude(12, "").Solid()
+			f := d.Features.FilletSolid([]api.SolidEdge{s.EdgeAt(api.V(7, 0, 5)), s.EdgeAt(api.V(7, 0, 12))}, 1, "")
+			d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(12, 12, 0))}, 1, "")
+		},
+		"shell-fillet-rim": func(d *api.Doc) {
+			// Every edge rounded by more than the walls' thickness, open at
+			// the top: the wall curls in over the inside.
+			block(d, 0, 0, 30, 20, 10)
+			s := d.Group("extrude").Solid()
+			f := d.Features.FilletSolid(s.Edges(), 2, "")
+			d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(15, 10, 10))}, 1, "")
+		},
 		"shell-step": func(d *api.Doc) {
 			// A stepped shaft turned by a lathe, open at the narrow part's
 			// side and its end: the side meets the step at an inside corner,
@@ -956,6 +976,16 @@ func BenchmarkShellLathe(b *testing.B) {
 		d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(10, 0, 0), api.V(6, 0, 8), api.V(0, 0, 8))
 		lathe := d.Features.Lathe(axis, "")
 		d.Features.ShellSolid([]api.SolidFace{lathe.Solid().FaceAt(api.V(1, 1, 8))}, 1, "")
+	})
+}
+
+// A block with every edge rounded, hollowed open at the top.
+func BenchmarkShellFilleted(b *testing.B) {
+	benchRegen(b, func(d *api.Doc) {
+		d.Sketch.Rect(api.V(0, 0, 0), api.V(30, 20, 0))
+		s := d.Features.Extrude(10, "").Solid()
+		f := d.Features.FilletSolid(s.Edges(), 2, "")
+		d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(15, 10, 10))}, 1, "")
 	})
 }
 

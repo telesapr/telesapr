@@ -13,6 +13,8 @@ Examples:
   zone of a sphere.
 - [`examples/scripts/housing`](../../examples/scripts/housing/housing.go): a turned housing
   with a square boss out of its side, hollowed as one.
+- [`examples/scripts/canister`](../../examples/scripts/canister/canister.go): a turned canister,
+  the edge of its foot rounded, hollowed after that.
 
 ## Step by step
 
@@ -96,10 +98,19 @@ thickness.
 | A drafted extrusion with round sides (a drafted cylinder, ring or slot), one-sided or two-sided | its ends, or a round side |
 | A union of such parts (a turned body with a boss out of its side, a block with a round post) | any of the parts' faces |
 | Such parts taken away from a solid or intersected with it (a round pocket, a groove, a ball cut flat) | any face, including a pocket's floor |
+| Any of these with [fillets](fillet.md) made last, in one group or several | the same faces, but not a fillet's own |
 
 Details:
 
 - A round corner smaller than the thickness becomes a sharp corner inside.
+- Inside, a rounded edge has a radius smaller by the thickness, so the wall is as thick at the
+  rounding as beside it; an inside corner's fillet has one larger by the thickness. Where the
+  radius is no more than the thickness the inside stays sharp.
+- A flat face whose own edges are rounded can be taken away too. Up to the thickness, the fillet
+  rounds the rim's outer edge. With a larger radius the wall curls in over the inside, and the
+  opening is the flat that the fillets leave of the face.
+- Where fillets of unlike radii meet, the wall can be a little thicker at the corner than asked;
+  the group's note says how much.
 - In a union, the insides of the parts run into each other with no wall between them, and the
   walls round the joint keep the thickness.
 - A part taken away leaves a wall of the thickness round the pocket and over its floor.
@@ -114,8 +125,15 @@ Details:
 ## Not yet
 
 - A solid with curved faces must be one of the kinds above. A solid with a helix, or with a
-  feature after those parts, is refused.
-- Filleted and lofted solids can't be shelled yet.
+  feature after those parts other than fillets, is refused: make the shell before the hole or the
+  chamfer.
+- Where fillets of unlike radii meet at a corner and the wall would come out thinner than asked,
+  the shell is refused. That is a block whose bottom edges are rounded by more than its uprights:
+  give them one radius, or the uprights the larger.
+- A fillet along part of a circle, as on a revolve of less than a full turn, is refused at some
+  sizes: inside, it ends on a face at a slant to it.
+- A curved face can't be taken away where its edge is rounded by more than the thickness.
+- Lofted solids can't be shelled yet.
 - A profile of curves other than lines and arcs is refused.
 - Where two parts' insides would touch along a line or at a point (a round post sunk just
   beside a block's side), or a prism's inside outline would touch itself, it is refused: move the

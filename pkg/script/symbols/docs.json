@@ -13096,6 +13096,10 @@
 						"decl": "func (m *SMesh) Clear()",
 						"text": "Clear drops the triangles; it keeps the flags."
 					},
+					"DistanceFrom": {
+						"decl": "func (m *SMesh) DistanceFrom(p geom.Vector, limit float64) float64",
+						"text": "DistanceFrom is how far p is from the mesh's nearest triangle, or the distance to one no farther than limit, once one is found."
+					},
 					"ExactCopy": {
 						"decl": "func (m *SMesh) ExactCopy() SMesh",
 						"text": "ExactCopy is a copy of the mesh that shares no triangles with it."

@@ -73,23 +73,9 @@ func ShellJoined(sh *srf.SShell, parts []ShellPart, open []int, thick float64, o
 	if err != nil {
 		return nil, err
 	}
-	inner, buried, err := joinedInside(t, sh, parts, opened, buriedFace, thick, false)
+	inner, buried, err := checkedJoinedInside(t, sh, parts, opened, thick)
 	if err != nil {
 		return nil, err
-	}
-	if buried {
-		// The parts' insides with every face a wall, so that none lies on
-		// a face taken away, and the faces moved out moved out by twice
-		// the thickness: what of them lies outside the solid is where the
-		// wall beyond a face moved out is thinner than the thickness, or
-		// where it came out of the solid.
-		check, _, err := joinedInside(t, sh, parts, nil, probedFace, thick, false)
-		if err != nil {
-			return nil, err
-		}
-		if err := insideOf(check, sh, thick); err != nil {
-			return nil, err
-		}
 	}
 	out, err := takeInside(sh, inner, origin)
 	if !errors.Is(err, errInsideLeftOpen) {
@@ -121,6 +107,31 @@ func ShellJoined(sh *srf.SShell, parts []ShellPart, open []int, thick float64, o
 	}
 	out, err = takeInside(sh, inner, origin)
 	return out, refusedOpen(err)
+}
+
+// checkedJoinedInside is joinedInside of a solid with the faces of its
+// parts lying inside others moved out, and whether it has any; it is an
+// error where they come out of the solid or leave too thin a wall.
+func checkedJoinedInside(t *Topology, sh *srf.SShell, parts []ShellPart, opened map[int]bool, thick float64) (*srf.SShell, bool, error) {
+	inner, buried, err := joinedInside(t, sh, parts, opened, buriedFace, thick, false)
+	if err != nil {
+		return nil, false, err
+	}
+	if buried {
+		// The parts' insides with every face a wall, so that none lies on
+		// a face taken away, and the faces moved out moved out by twice
+		// the thickness: what of them lies outside the solid is where the
+		// wall beyond a face moved out is thinner than the thickness, or
+		// where it came out of the solid.
+		check, _, err := joinedInside(t, sh, parts, nil, probedFace, thick, false)
+		if err != nil {
+			return nil, false, err
+		}
+		if err := insideOf(check, sh, thick); err != nil {
+			return nil, false, err
+		}
+	}
+	return inner, buried, nil
 }
 
 // refusedOpen is err, said to the user when the inside leaves no closed
