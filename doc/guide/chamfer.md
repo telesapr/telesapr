@@ -56,6 +56,8 @@ smoothly, as round the corners of a rounded rectangle. You can select:
 - edges of the solid itself, picked on the model, including edges no entity draws (where a
   pocket's wall meets the block's face) and edges between curved faces.
 
+An edge is cut from end to end, also one that two blocks united side by side share.
+
 To take every edge round a face at once, right-click the face and choose Select Face Edges
 ([`examples/scripts/face_edges`](../../examples/scripts/face_edges/face_edges.go);
 `Edit.SelectFaceEdges` in a script).

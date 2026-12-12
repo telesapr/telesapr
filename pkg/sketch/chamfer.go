@@ -146,7 +146,7 @@ func (sk *Sketch) chamferTrial(solid *Group, hg core.HGroup, edges []core.HEntit
 			arcs = append(arcs, picks[i])
 			continue
 		}
-		if _, _, err := chamferWedge(&mesh, seg, pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
+		if _, _, err := chamferWedge(&mesh, wholeRun(solid, seg), pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
 			return editReason(err, editErr)
 		}
 	}
@@ -191,6 +191,20 @@ type chamferSegment struct {
 // distance d2, or 0.
 func (s chamferSegment) pick(d2 float64) topo.FilletPick {
 	return topo.FilletPick{A: s.a, B: s.b, At: s.at, Arc: s.arc, D2: d2}
+}
+
+// wholeRun is the segment a wedge cuts for seg, an edge of solid: all of
+// it where the edge comes in pieces (topo.Topology.StraightRun). A
+// segment that is no edge, as a line along a part of one, is cut as it
+// is, and so is any on a triangle mesh, which has no edges to ask.
+func wholeRun(solid *Group, seg chamferSegment) chamferSegment {
+	if seg.arc || len(solid.RunningShell.Surface) == 0 {
+		return seg
+	}
+	if tp, err := solid.Topology(); err == nil {
+		seg.a, seg.b = tp.StraightRun(seg.a, seg.b)
+	}
+	return seg
 }
 
 // firstFaces is, for each straight segment of a chamfer cut with two
@@ -562,6 +576,7 @@ func (g *Group) generateChamferShell(sk *Sketch) (done bool) {
 	}
 	var wedges []srf.SShell
 	for i, seg := range straight {
+		seg = wholeRun(prev, seg)
 		tri, along, err := chamferWedge(&mesh, seg, pickDistance(pickOf[i], d), pickOf[i].D2, firstOf[i])
 		if err != nil {
 			m := seg.a.Plus(seg.b).ScaledBy(0.5)

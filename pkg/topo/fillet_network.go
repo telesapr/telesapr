@@ -273,6 +273,15 @@ func FilletPicksMade(sh *srf.SShell, picks []FilletPick, r float64, origin uint3
 			return made, nil
 		}
 	}
+	if err != nil {
+		// An edge in pieces, as two flush blocks united leave: joined
+		// (join_pieces.go). What is said of the edges as they are joined
+		// is what a person sees, so its refusal goes before the first.
+		if made, ok, jerr := filletPicksJoined(&before, picks, r, origin, flat); ok {
+			*sh = before
+			return made, jerr
+		}
+	}
 	return made, err
 }
 
@@ -1074,7 +1083,8 @@ func (t *Topology) curvedEdgeAt(p geom.Vector) int {
 	return best
 }
 
-// wholeEdge is the edge from a to b, which must be a whole edge.
+// wholeEdge is the edge from a to b, which must be a whole edge; for one
+// that comes in pieces (straight_run.go), the piece at its middle.
 func (t *Topology) wholeEdge(a, b geom.Vector) (int, error) {
 	m := a.Plus(b).ScaledBy(0.5)
 	e := t.edgeAtPoint(m)
@@ -1084,6 +1094,10 @@ func (t *Topology) wholeEdge(a, b geom.Vector) (int, error) {
 	va, vb := t.vertexNear(a), t.vertexNear(b)
 	ed := &t.Edges[e]
 	whole := ed.V[0] == va && ed.V[1] == vb || ed.V[0] == vb && ed.V[1] == va
+	if va >= 0 && vb >= 0 && !whole {
+		ra, rb := t.runEnds(e)
+		whole = ra == va && rb == vb || ra == vb && rb == va
+	}
 	if va < 0 || vb < 0 || !whole {
 		return -1, filletErr(m, "the segment is not a whole edge of the solid")
 	}
