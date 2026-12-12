@@ -13,12 +13,15 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 - The MCP tool `try_script`: an AI program tries a script on a copy of the drawing, with its unsaved changes and the window's chord tolerance and other settings, and is told how long it took, how many times the model was remade, the slowest groups and whether the solid is sound. The drawing and its undo are left alone. It runs `telesapr-cli run` on the copy, which takes the new options `--settings`, `--as`, `--report`, `--save-as` and `--timeout`; the window and `telesapr-cli` must be of the same version (protocol 9).
 
+- Appearances in `.glb` files: a material for each colour and appearance, matte, plastic, glossy or metal as the group or the face has it, so that Blender and viewers render them as such. A linked part takes its link's appearance, or the ones set in its own file.
+
 ### Changed
 
 - A helix whose own turns run into one another is regenerated faster, more so the more turns it has: its half turns are united in pairs, then the pairs in pairs, on all the processors, rather than one at a time into the solid so far. A rectangle 6 high at a pitch of 4 took 16 s at twenty turns and 35 s at forty on a machine of 32 processors; it now takes 7 s and 11 s. On one processor it takes as long as before.
 
 ### Fixed
 
+- A `.glb` of an assembly linked twice over, with a colour given to the outer link and another to a link inside it, now has the outer link's colour, as the window draws it.
 - `try_script` now tells what loading the copy of the drawing said: a linked file that is missing, a damaged file, expressions that could not be evaluated. A copy that couldn't be loaded was reported only as declined, and the messages of one that loaded were lost.
 - `try_script` of a script that fails now tells the groups in trouble the script left on the copy, and its time and count of regenerations are those of the script alone: what the script changed was taken back on the copy, which was then described as it was before the script, at the cost of a regeneration counted as the script's.
 - A `try_script` whose window was closed or killed no longer leaves `telesapr-cli` running the script: the child keeps the time limit itself (`telesapr-cli run --timeout`) and stops at it, and on Linux it ends with the window.

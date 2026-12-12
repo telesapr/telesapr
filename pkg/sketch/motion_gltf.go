@@ -98,15 +98,17 @@ func (sk *Sketch) ExportMotionTo(filename string, mt *MotionTrack, es ExportSett
 	}()
 	sk.GenerateAllTyped(GenerateAll)
 	meshes := make([]srf.SMesh, len(mt.parts))
+	looks := make([]appearanceOf, len(mt.parts))
 	for i, hg := range mt.parts {
 		g := sk.Group(hg)
 		if g == nil || len(g.ImpShell.Surface) == 0 {
 			return ErrNotAnimatable
 		}
-		sk.partMeshInto(g, &meshes[i])
+		in, last := sk.gltfLinkedModel(g)
+		looks[i] = sk.gltfPartMeshInto(g, in, last, &meshes[i])
 	}
 	var buf bytes.Buffer
-	if err := writeMotionGltf(&buf, mt, meshes, glb, sk.gltfNodeName); err != nil {
+	if err := writeMotionGltf(&buf, mt, meshes, looks, glb, sk.gltfNodeName); err != nil {
 		return err
 	}
 	return os.WriteFile(filename, buf.Bytes(), 0o644)
@@ -149,8 +151,8 @@ type gltfAnimSampler struct {
 }
 
 // writeMotionGltf writes the animation: meshes[i] is part i's mesh in
-// its own frame, name names a part's group.
-func writeMotionGltf(w io.Writer, mt *MotionTrack, meshes []srf.SMesh, glb bool, name func(core.HGroup) string) error {
+// its own frame, looks[i] its faces' appearances, name names a part's group.
+func writeMotionGltf(w io.Writer, mt *MotionTrack, meshes []srf.SMesh, looks []appearanceOf, glb bool, name func(core.HGroup) string) error {
 	b := newGltfBuilder()
 	scene := gltfScene{}
 	// A turn's sign is free; a viewer interpolates each pair of
@@ -166,7 +168,7 @@ func writeMotionGltf(w io.Writer, mt *MotionTrack, meshes []srf.SMesh, glb bool,
 	}
 	for i, hg := range mt.parts {
 		n := gltfNode{Name: name(hg)}
-		if mi, ok := b.addMesh(&meshes[i]); ok {
+		if mi, ok := b.addMesh(&meshes[i], looks[i]); ok {
 			n.Mesh = new(mi)
 		}
 		n.Translation, n.Rotation = gltfPlacement(mt.at[0][i])

@@ -116,29 +116,44 @@ type gltfBuffer struct {
 }
 
 // gltfVertex is a corner as glTF holds it: a position and a normal,
-// shared between the triangles of one colour that have both the same.
+// shared between the triangles of one look that have both the same.
 type gltfVertex struct {
 	p, n [3]float32
 }
 
-// gltfPrim is the triangles of one colour.
+// gltfLook is how a face looks, which is a material of its own: its
+// colour and its appearance, "" for plastic.
+type gltfLook struct {
+	color      core.RGBA
+	appearance string
+}
+
+// appearanceOf is the appearance of a mesh's face, by name; nil for a
+// mesh with none.
+type appearanceOf func(srf.FaceID) string
+
+// gltfPrim is the triangles of one look.
 type gltfPrim struct {
-	color   core.RGBA
+	look    gltfLook
 	index   map[gltfVertex]uint32
 	verts   []gltfVertex
 	indices []uint32
 }
 
 // ExportMeshAsGlbTo writes the mesh as binary glTF (.glb): one
-// primitive and one material per colour, in the order the colours first
-// appear, lengths in metres as glTF asks. An empty mesh is a scene with
+// primitive and one plain material per colour, in the order the colours
+// first appear, lengths in metres as glTF asks. An empty mesh is a scene with
 // one empty node, which glTF allows where it does not allow a mesh of
 // no primitives or a buffer of no bytes.
-func ExportMeshAsGlbTo(w io.Writer, m *srf.SMesh) error {
+func ExportMeshAsGlbTo(w io.Writer, m *srf.SMesh) error { return exportMeshAsGlbTo(w, m, nil) }
+
+// exportMeshAsGlbTo is ExportMeshAsGlbTo with a material per colour and
+// appearance.
+func exportMeshAsGlbTo(w io.Writer, m *srf.SMesh, of appearanceOf) error {
 	b := newGltfBuilder()
 	b.doc.Scenes = []gltfScene{{Nodes: []int{0}}}
 	b.doc.Nodes = []gltfNode{{}}
-	if mi, ok := b.addMesh(m); ok {
+	if mi, ok := b.addMesh(m, of); ok {
 		b.doc.Nodes[0].Mesh = new(mi)
 	}
 	return b.writeGlb(w)
@@ -148,15 +163,15 @@ func ExportMeshAsGlbTo(w io.Writer, m *srf.SMesh) error {
 type gltfBuilder struct {
 	doc gltfDoc
 	bin bytes.Buffer
-	// material is the index of each colour's material, shared by the
-	// meshes that have the colour.
-	material map[core.RGBA]int
+	// material is the index of each look's material, shared by the
+	// meshes that have the look.
+	material map[gltfLook]int
 }
 
 // newGltfBuilder is an empty document.
 func newGltfBuilder() *gltfBuilder {
 	return &gltfBuilder{doc: gltfDoc{Asset: gltfAsset{Version: "2.0", Generator: "TeleSAPR"}},
-		material: map[core.RGBA]int{}}
+		material: map[gltfLook]int{}}
 }
 
 // view appends data to the buffer as a view of it, for target (0 for
@@ -168,10 +183,10 @@ func (b *gltfBuilder) view(data []byte, target int) int {
 	return len(b.doc.BufferViews) - 1
 }
 
-// addMesh adds mesh m, a primitive per colour, and returns its index;
+// addMesh adds mesh m, a primitive per colour and appearance, and returns its index;
 // false, with nothing added, when m has no triangles glTF would keep.
-func (b *gltfBuilder) addMesh(m *srf.SMesh) (int, bool) {
-	prims := gltfPrims(m)
+func (b *gltfBuilder) addMesh(m *srf.SMesh, of appearanceOf) (int, bool) {
+	prims := gltfPrims(m, of)
 	if len(prims) == 0 {
 		return 0, false
 	}
@@ -202,11 +217,11 @@ func (b *gltfBuilder) addMesh(m *srf.SMesh) (int, bool) {
 				Count: len(pr.verts), Type: "VEC3"},
 			gltfAccessor{BufferView: view(idx, gltfElementArray), ComponentType: gltfUnsignedInt,
 				Count: len(pr.indices), Type: "SCALAR"})
-		mat, ok := b.material[pr.color]
+		mat, ok := b.material[pr.look]
 		if !ok {
 			mat = len(doc.Materials)
-			b.material[pr.color] = mat
-			doc.Materials = append(doc.Materials, gltfMaterialOf(pr.color, mat))
+			b.material[pr.look] = mat
+			doc.Materials = append(doc.Materials, gltfMaterialOf(pr.look, mat))
 		}
 		doc.Meshes[mi].Primitives = append(doc.Meshes[mi].Primitives, gltfPrimitive{
 			Attributes: map[string]int{"POSITION": a, "NORMAL": a + 1},
@@ -264,21 +279,33 @@ func (b *gltfBuilder) writeGlb(w io.Writer) error {
 	return err
 }
 
-// gltfPrims splits the mesh by colour and shares the corners that have
+// gltfPrims splits the mesh by colour and appearance and shares the corners that have
 // the same position and normal. Triangles with no area are left out:
 // viewers draw them as cracks.
-func gltfPrims(m *srf.SMesh) []*gltfPrim {
+func gltfPrims(m *srf.SMesh, of appearanceOf) []*gltfPrim {
 	var prims []*gltfPrim
-	byColor := map[core.RGBA]*gltfPrim{}
+	byLook := map[gltfLook]*gltfPrim{}
+	appearance := map[srf.FaceID]string{}
 	for i := range m.Triangles {
 		t := &m.Triangles[i]
 		if t.A.Equals(t.B) || t.B.Equals(t.C) || t.A.Equals(t.C) {
 			continue
 		}
-		pr := byColor[t.Meta.RGBA]
+		look := gltfLook{color: t.Meta.RGBA}
+		if of != nil {
+			name, ok := appearance[t.Meta.Face]
+			if !ok {
+				if name = of(t.Meta.Face); name == "plastic" {
+					name = "" // The default by its name.
+				}
+				appearance[t.Meta.Face] = name
+			}
+			look.appearance = name
+		}
+		pr := byLook[look]
 		if pr == nil {
-			pr = &gltfPrim{color: t.Meta.RGBA, index: map[gltfVertex]uint32{}}
-			byColor[t.Meta.RGBA] = pr
+			pr = &gltfPrim{look: look, index: map[gltfVertex]uint32{}}
+			byLook[look] = pr
 			prims = append(prims, pr)
 		}
 		face := t.Normal().WithMagnitude(1)
@@ -306,9 +333,25 @@ func gltfPrims(m *srf.SMesh) []*gltfPrim {
 	return prims
 }
 
-// gltfMaterialOf is a plain dielectric of the colour. glTF's colour
-// factors are linear, the model's sRGB.
-func gltfMaterialOf(c core.RGBA, i int) gltfMaterial {
+// gltfSurfaces are the appearances as glTF has them, how rough a surface
+// is and whether it is a metal's. They follow the highlights the window
+// shades (render.Materials): none for matte, a soft one for plastic, "",
+// and a sharp one for glossy; a metal's reflection takes its colour.
+var gltfSurfaces = map[string]struct{ roughness, metallic float64 }{
+	"":       {roughness: 0.5},
+	"matte":  {roughness: 1},
+	"glossy": {roughness: 0.15},
+	"metal":  {roughness: 0.3, metallic: 1},
+}
+
+// gltfMaterialOf is material i, of the look: plastic for an appearance
+// it doesn't know. glTF's colour factors are linear, the model's sRGB.
+func gltfMaterialOf(look gltfLook, i int) gltfMaterial {
+	c := look.color
+	surface, ok := gltfSurfaces[look.appearance]
+	if !ok {
+		surface = gltfSurfaces[""]
+	}
 	lin := func(v uint8) float64 {
 		s := float64(v) / 255
 		if s <= 0.04045 {
@@ -320,8 +363,12 @@ func gltfMaterialOf(c core.RGBA, i int) gltfMaterial {
 		Name: fmt.Sprintf("color %d", i),
 		PBRMetallicRoughness: gltfPBR{
 			BaseColorFactor: [4]float64{lin(c.Red), lin(c.Green), lin(c.Blue), round6(float64(c.Alpha) / 255)},
-			RoughnessFactor: 0.5,
+			MetallicFactor:  surface.metallic,
+			RoughnessFactor: surface.roughness,
 		},
+	}
+	if look.appearance != "" {
+		mat.Name += " " + look.appearance
 	}
 	if c.Alpha < 255 {
 		mat.AlphaMode = "BLEND"

@@ -82,7 +82,7 @@ pin.AsLink().ClearColor() // the part's own colours again
 ## glTF
 
 Example: [`examples/scripts/gltf`](../../examples/scripts/gltf/gltf.go), a see-through block
-with a pin beside it, each in its own colour.
+with a metal pin beside it, each in its own colour.
 
 File > Export > Triangle Mesh writes binary glTF 2.0 when the file name ends in `.glb`. Blender,
 a three.js viewer or a web page can open it. The file holds:
@@ -94,7 +94,9 @@ a three.js viewer or a web page can open it. The file holds:
   model makes before the parts is one more node, `model`. Here the block is `model`
   and the pin `pin`; [`examples/scripts/partcolors`](../../examples/scripts/partcolors/partcolors.go)
   has two linked parts;
-- one material for each colour;
+- one material for each colour and appearance. Matte, plastic, glossy and metal become the
+  roughness and the metal factor of the material, so that Blender renders them as such. A linked
+  part takes the appearance set on its link, or else those set in its own file;
 - a see-through colour (a group with opacity below 1) as a blended material;
 - lengths in metres, as glTF asks.
 
@@ -106,8 +108,8 @@ From a script, call `doc.File.Export("model.glb")`. A motion study can save its 
 ## Not yet
 
 - No textures, no reflections of an environment, and no appearances of your own beyond the four.
-- Drawings and exports use the plain colours, not the appearances.
-- A glTF file's materials are plain colours, not matte, glossy or metal.
+- Drawings and the other exports use the plain colours, not the appearances.
+- The window doesn't show the appearances set in a linked part's own file, only the link's.
 - The parts of an assembly are nodes of their own only when nothing comes after the first part
   but more parts and sketches. A part joined by a union, or a fillet or a step and repeat over the whole
   assembly, makes the file one mesh again.

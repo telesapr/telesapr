@@ -12,7 +12,9 @@
 // File.Export picks the format from the extension: ".glb" writes the
 // mesh of the active group as glTF 2.0, one material for each colour,
 // a colour seen through (here the block, at half opacity) as a
-// blended one, and lengths in metres, which is what glTF asks for. The
+// blended one, and lengths in metres, which is what glTF asks for. A
+// group's appearance goes with its colour: the pin is a metal's
+// material, the block a plastic's. The
 // pin is assembled onto the block, so each is a node of its own, "model"
 // and "pin", which a viewer lists apart. The script writes gltf.glb and prints its size and glTF header, unless
 // given "-".
@@ -37,6 +39,7 @@ func main() {
 	pin := doc.Features.Extrude(40, "pin")
 	pin.SetCombine(api.Assemble)
 	pin.SetColor(180, 180, 190)
+	pin.SetAppearance("metal")
 	if !write {
 		return
 	}

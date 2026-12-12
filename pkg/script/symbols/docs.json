@@ -11373,7 +11373,7 @@
 			},
 			"ExportMeshAsGlbTo": {
 				"decl": "func ExportMeshAsGlbTo(w io.Writer, m *srf.SMesh) error",
-				"text": "ExportMeshAsGlbTo writes the mesh as binary glTF (.glb): one primitive and one material per colour, in the order the colours first appear, lengths in metres as glTF asks."
+				"text": "ExportMeshAsGlbTo writes the mesh as binary glTF (.glb): one primitive and one plain material per colour, in the order the colours first appear, lengths in metres as glTF asks."
 			},
 			"ExportMeshAsStlTo": {
 				"decl": "func ExportMeshAsStlTo(w io.Writer, m *srf.SMesh, scale float64) error",
