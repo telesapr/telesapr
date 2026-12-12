@@ -263,7 +263,9 @@ A bolt and its nut are two parts linked into one model. **Assembly > Mate Screw*
 each, fits them. When both carry threads of one size, pitch, starts and hand, one a screw's and
 one a nut's, the mate takes the threads' lead. It first moves the nut along the axis, by less
 than half a pitch, so that its ridges lie between the bolt's. Turning it by the mate's `turn`
-parameter keeps them there.
+parameter keeps them there. A nut moved along by hand rarely fits: with a clearance of 0, half a
+pitch from where the ridges meet head on is a few hundredths of a millimetre off, and Show
+Interfering Parts reports it.
 
 Refused: mismatched threads (M8 on M10, or two screws), and two buttress threads whose load
 flanks face the same way (make one with **load flank back**). A cosmetic thread gives the mate

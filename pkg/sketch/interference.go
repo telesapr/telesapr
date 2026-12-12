@@ -24,9 +24,10 @@ type Interference struct {
 	A, B   core.HGroup
 	Volume float64
 	Mesh   srf.SMesh
-	// Approximate is set when the Boolean of the shells failed and the
-	// volume is that of their meshes' intersection instead, within the
-	// chord tolerance times the parts' area of the true one.
+	// Approximate is set when the Boolean of the shells failed: that the
+	// parts overlap is then told by their surfaces, and the volume is that
+	// of their meshes' intersection, within the chord tolerance times the
+	// parts' area of the true one.
 	Approximate bool
 	// Failed is set when the Boolean failed, of the meshes too, and
 	// nothing is known.
@@ -53,6 +54,9 @@ type piece struct {
 	volume float64
 	area   float64
 	lo, hi geom.Vector
+	// bySurface is the mesh with the surface of each triangle, made when
+	// the Boolean fails (interference_witness.go).
+	bySurface *clearancePart
 }
 
 // newPiece is sh with its box, mesh, volume and area.
@@ -268,24 +272,24 @@ func pieceOverlap(a, b *piece) (v float64, m srf.SMesh, approximate, ok bool) {
 		// Surfaces that lie on each other, as a shank in its nut or a
 		// screw's flanks on its nut's, the Boolean can't always follow,
 		// moved a little or not: the meshes, within the chord tolerance
-		// of the shells, say instead, quickly where moving them cost two
-		// Booleans more, each as slow as the first and as likely to
-		// fail.
+		// of the shells, and the surfaces say instead, quickly where
+		// moving them cost two Booleans more, each as slow as the first
+		// and as likely to fail.
 		m, v, ok = meshOverlap(a, b)
 		return v, m, ok, ok
 	}
 	// Faces that lie on each other, as of a part placed twice at one
 	// place, can also leave the Boolean with nothing: where the boxes share
-	// volume, again with the second part moved a ten-thousandth of a
+	// volume and the solids may (mayShare), again with the second part moved a ten-thousandth of a
 	// millimetre each way. A part placed twice overlaps itself either
 	// way; parts that only touch come apart one way, or share a sliver
 	// no thicker than the move, and a sliver is too thin for the
-	// Boolean to be sure of: the result moved apart stands, and
-	// nothing stands when both moved fail.
+	// Boolean to be sure of: the result moved apart stands, and the
+	// meshes and surfaces say when both moved fail.
 	box := (math.Min(a.hi.X, b.hi.X) - math.Max(a.lo.X, b.lo.X)) *
 		(math.Min(a.hi.Y, b.hi.Y) - math.Max(a.lo.Y, b.lo.Y)) *
 		(math.Min(a.hi.Z, b.hi.Z) - math.Max(a.lo.Z, b.lo.Z))
-	if v <= 0 && box > 1e-6*math.Min(a.volume, b.volume) {
+	if v <= 0 && box > 1e-6*math.Min(a.volume, b.volume) && mayShare(a, b) {
 		retried := false
 		var least float64
 		var leastMesh srf.SMesh
@@ -297,7 +301,11 @@ func pieceOverlap(a, b *piece) (v float64, m srf.SMesh, approximate, ok bool) {
 				least, leastMesh, retried = mv, mm, true
 			}
 		}
-		if retried && least > nudge.Magnitude()*math.Min(a.area, b.area) {
+		if !retried {
+			m, v, ok = meshOverlap(a, b)
+			return v, m, ok, ok
+		}
+		if least > nudge.Magnitude()*math.Min(a.area, b.area) {
 			v, m = least, leastMesh
 		}
 	}
@@ -314,18 +322,23 @@ func pieceOverlap(a, b *piece) (v float64, m srf.SMesh, approximate, ok bool) {
 //
 // Where surfaces lie on each other, as a shank in its nut or a screw's
 // flanks on its nut's, the meshes, each within the chord tolerance
-// inside or outside its surface, share a skin no thicker than twice
-// that tolerance over where the parts touch. What they share counts as
-// touching when it is no thicker on average, its volume no more than
-// the tolerance times its area; a whole part's area, the measure this
-// once was, is ten times a nut's flanks, and a nut in phase on its
-// screw, their ridges colliding, was found touching. A small overlap beside a large
-// touching skin of one pair of parts is lost so.
+// inside or outside its surface, share skins where the parts touch. A
+// thin overlap, as of two threads a twentieth of a millimetre too
+// large for each other, is no thicker than such a skin, and no measure
+// of the meshes tells the two apart: the surfaces do, piece by piece of
+// what the meshes share (sharedPieces). Where no piece is found shared,
+// and the skins are thicker than the chord tolerance makes them, its
+// volume more than the tolerance times its area, it counts as shared
+// all the same: better a clash too many than one lost.
 func meshOverlap(a, b *piece) (m srf.SMesh, v float64, ok bool) {
 	m.MakeFromIntersectionOf(&a.mesh, &b.mesh)
 	v = m.CalculateVolume()
 	if math.IsNaN(v) || v < -1e-9 {
 		return srf.SMesh{}, 0, false
+	}
+	shared := sharedPieces(a, b, &m)
+	if sv := shared.CalculateVolume(); sv > 0 {
+		return shared, sv, true
 	}
 	var area float64
 	for i := range m.Triangles {

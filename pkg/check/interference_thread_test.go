@@ -29,15 +29,16 @@ func sharedByOracles(a, b *check.Oracle, dz float64, lo, hi geom.Vector, n int) 
 
 // An M8 screw and its nut, of clearance 0, linked side by side, as
 // Assembly.Interferences sees them, against the oracles of the two:
-// in phase their ridges collide, by the volume the oracles share, and
-// half a pitch along the flanks only touch. The Boolean of their
-// shells fails, their helical flanks lying on each other, and the
-// volume is their meshes'; a whole part's area once set the skin the
-// meshes may share where parts only touch, and the collision was lost
-// in it.
+// in phase their ridges collide, by the volume the oracles share; 0.45
+// of a pitch along the flanks only touch, and half a pitch along they
+// run a twentieth of a pitch into each other, a collision 0.05 mm
+// thick. The Boolean of their shells fails, their helical flanks lying
+// on each other, and the volume is their meshes'; the collisions were
+// once lost in the skin the meshes of parts that only touch share, the
+// thin one until the surfaces told them apart (2026-12-12).
 func TestInterferencesOfAThreadByOracle(t *testing.T) {
 	if testing.Short() {
-		t.Skip("samples the oracles of a screw and a nut at 60000 points twice")
+		t.Skip("samples the oracles of a screw and a nut at 60000 points three times")
 	}
 	t.Parallel()
 	const screwFile, nutFile = "../../testdata/thread/screw_m8.tlspr", "../../testdata/thread/nut_m8.tlspr"
@@ -69,9 +70,26 @@ func TestInterferencesOfAThreadByOracle(t *testing.T) {
 	if len(found) != 1 || found[0].Failed || math.Abs(found[0].Volume-inPhase) > 0.15*inPhase {
 		t.Errorf("in phase: %+v, the oracles share %g mm³", found, inPhase)
 	}
-	link.AsLink().Move(api.V(0, 0, pitch/2))
-	apart := sharedByOracles(so, no, pitch/2, lo, hi, 60000)
-	if found, _ := d.Assembly.Interferences(); len(found) != 0 || apart > 0.2*inPhase {
-		t.Errorf("half a pitch along: %+v, the oracles share %g mm³", found, apart)
+	// The links move on from where they are.
+	for _, at := range []struct {
+		name     string
+		along    float64
+		by       float64
+		collides bool
+	}{
+		{"0.45 of a pitch along", 0.45 * pitch, 0.45 * pitch, false},
+		{"half a pitch along", pitch / 2, 0.05 * pitch, true},
+	} {
+		link.AsLink().Move(api.V(0, 0, at.by))
+		shared := sharedByOracles(so, no, at.along, lo, hi, 60000)
+		found, _ := d.Assembly.Interferences()
+		switch {
+		case at.collides:
+			if len(found) != 1 || found[0].Failed || math.Abs(found[0].Volume-shared) > 0.2*shared {
+				t.Errorf("%s: %+v, the oracles share %g mm³", at.name, found, shared)
+			}
+		case len(found) != 0 || shared > 0.01*inPhase:
+			t.Errorf("%s: %+v, the oracles share %g mm³", at.name, found, shared)
+		}
 	}
 }

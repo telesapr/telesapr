@@ -50,3 +50,38 @@ func TestOverlapByPieces(t *testing.T) {
 		}
 	}
 }
+
+// An empty Boolean is doubted only where the solids may share volume:
+// two bars crossing with their tops and bottoms flush do, and so does a
+// block with one at its place; blocks side by side, one on the other,
+// or a notch's filler don't, though their boxes may.
+func TestMayShare(t *testing.T) {
+	t.Parallel()
+	box := func(x0, y0, z0, x1, y1, z1 float64) [2]geom.Vector {
+		return [2]geom.Vector{{X: x0, Y: y0, Z: z0}, {X: x1, Y: y1, Z: z1}}
+	}
+	var notched, filler part
+	{
+		var l, f srf.SShell
+		l.MakePrism([]geom.Vector{{}, {X: 10}, {X: 10, Y: 5}, {X: 5, Y: 5}, {X: 5, Y: 10}, {Y: 10}},
+			geom.Vector{}, geom.Vector{Z: 10}, core.RGBA{})
+		f.MakePrism([]geom.Vector{{X: 10, Y: 5}, {X: 10, Y: 10}, {X: 5, Y: 10}, {X: 5, Y: 5}},
+			geom.Vector{}, geom.Vector{Z: 10}, core.RGBA{})
+		notched.whole, filler.whole = newPiece(&l), newPiece(&f)
+	}
+	for _, c := range []struct {
+		name string
+		a, b *part
+		want bool
+	}{
+		{"crossing bars", boxPart(box(0, 0, 0, 100, 1, 1)), boxPart(box(40, -50, 0, 41, 50, 1)), true},
+		{"one place", boxPart(box(0, 0, 0, 10, 10, 10)), boxPart(box(0, 0, 0, 10, 10, 10)), true},
+		{"side by side", boxPart(box(0, 0, 0, 10, 10, 10)), boxPart(box(10, 0, 0, 20, 10, 10)), false},
+		{"on top", boxPart(box(0, 0, 0, 10, 10, 10)), boxPart(box(2, 2, 10, 8, 8, 20)), false},
+		{"a notch filled", &notched, &filler, false},
+	} {
+		if got := mayShare(c.a.whole, c.b.whole); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}

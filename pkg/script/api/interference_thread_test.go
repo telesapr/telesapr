@@ -7,11 +7,11 @@ import (
 
 // An M10 rod threaded along its length, and a nut of a Ø20 disc 8 mm
 // high threaded through, both of clearance 0, the nut linked onto the
-// rod: the threads start in phase at whole pitches from the rod's end,
-// where the flanks touch and nothing interferes, and half a pitch on
-// from there the ridges collide, as Assembly.Interferences says by the
-// parts' meshes, the Boolean of their shells failing on the flanks
-// lying on each other.
+// rod: a sixteenth of a millimetre short of four pitches from the rod's
+// end the flanks touch and nothing interferes, and half a pitch on from
+// four pitches the ridges collide, as Assembly.Interferences says by
+// the parts' surfaces and meshes, the Boolean of their shells failing
+// on the flanks lying on each other.
 func TestInterferencesOfANutOnARod(t *testing.T) {
 	t.Parallel()
 	nut := New()
@@ -49,8 +49,8 @@ func TestInterferencesOfANutOnARod(t *testing.T) {
 		found, _ := d.Assembly.Interferences()
 		return found
 	}
-	if found := at(6); len(found) != 0 {
-		t.Errorf("four pitches up the rod: %+v", found)
+	if found := at(5.9375); len(found) != 0 {
+		t.Errorf("where the flanks touch: %+v", found)
 	}
 	// The nut's bore is taken a little past its hole (thread on a face),
 	// so the Boolean may succeed; by it or by the meshes, about 39 mm³.

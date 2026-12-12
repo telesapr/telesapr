@@ -310,8 +310,9 @@ func (m AssemblyMenu) MotionStudy(param string, from, to float64, steps int, fra
 // overlap, not those that only touch. A cut made after the parts cuts
 // each one it reaches. Where the Boolean of two parts' shells fails, as
 // of surfaces lying on each other, their meshes are intersected
-// instead and the pair marked Approximate; a pair whose meshes fail too
-// is listed as Failed. A part is checked by its pieces, the solids its
+// instead, their surfaces tell whether what those share is an overlap
+// or a touch, and the pair is marked Approximate; a pair whose meshes
+// fail too is listed as Failed. A part is checked by its pieces, the solids its
 // shell holds, so that a linked assembly's own parts may stand in each
 // other. A part with no shell, as a
 // linked mesh or STEP file, can't be checked so; meshOnly lists them.

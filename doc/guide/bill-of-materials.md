@@ -430,8 +430,9 @@ solid is outlined on the model.
 - A group that cuts the assembly after a part cuts that part too. So a screw through a hole cut
   after the bracket doesn't interfere with the bracket.
 - Where the exact check of two parts fails, as for a screw's flanks on its nut's, their meshes
-  are compared instead and the volume is marked "about". Meshes that only lie on each other
-  count as touching.
+  are compared instead, and the parts' surfaces say whether what the meshes share is a real
+  overlap or only a touch. The volume is then marked "about". An overlap thicker than about
+  0.002 mm is found at any chord tolerance; a finer tolerance gives a better volume.
 - A volume summed over several solids of one part is marked "about" too.
 - A pair that can't be checked either way is listed as failed.
 - A part linked from a mesh or a STEP file read as a mesh has no exact surfaces. With such a part
