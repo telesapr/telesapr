@@ -1607,3 +1607,73 @@ checking every gully, split and join group: both caps sound in every such group 
 before to the last digit printed (the slotted cap's last, `gully-03-thru`, 2857.254, 2852.805 and
 2852.585 mm³). The times could not be compared: the machine ran at a load of 90 to 145, and the
 two runs' times differ either way by more than the whole regeneration takes unloaded.
+
+## Threads screwed into each other (k3-thread-flanks, 2026-12-12)
+
+A cap and a barrel with triple-start threads, M12xPh4.5P1.5 with level starts, linked and joined
+by a screw mate, the cap turned by 180° to 360° (`pkg/script/api/thread_engaged_test.go`).
+
+**Overlapping by 0.05 mm, refused at 0.1 %.** At a chord tolerance of 0.0625 mm the intersection
+failed at 225° to 360°; at 0.0137 mm it was sound. Its trims are right at either. The two threads
+share a ring between the cap's bore (5.2) and the barrel's root (5.238): two cylinders 0.038 mm
+apart, less than the tolerance, so their chords sag past each other, and the mesh crossed itself
+along 27 to 104 edges. `snapBetween`'s retry, for faces nearer than the tolerance that should have
+been one, fused the two and lost the ring.
+
+Built: `retryFiner` (`boolean_finer.go`). Where the Boolean as drawn and the fused one both fail
+and `snapBetween` found faces that close, it is made again at half their distance, then at half
+that. The operands' curves get points at the finer tolerance between those they have
+(`followedAt`), since the sag of the old chords is what crossed. The result keeps that tolerance
+(`SShell.finer`), and so does what is made of it: meshed at the old one it would cross again. It
+is not saved in the file: a linked model is followed at the tolerance of the drawing that links it,
+as before. All five turns are sound, at 0.1 % within 2 to 3 % of the volumes at 0.02 %, and so are
+the union and both differences.
+
+**Lying on each other (clearance 0).** The flanks lie on one helicoid, the crests on the roots.
+Where the time went, 5 to 11 s a check:
+
+- `sameHelicalSurface` asked that one profile lie along the whole of the other. A nut's flank runs
+  5.188 to 6.0, its screw's 5.188 to 6.08 the other way about: neither does, so coincident flanks
+  were marched along each other, every closest point restarted from a dozen places. It now asks
+  for a shared stretch whose ends are ends of a profile (`sharesProfile`).
+- The fused retry turned the flanks 0.008 mm off each other and marched them again, 8 s, and
+  failed; the finer ones ran past two minutes. None is tried where helicoids of the two meet
+  (`helicoidsMeet`).
+- A third of the rest was `closestPointRestarts` sorting a whole grid for its nearest dozen.
+
+Those brought it to 1 to 2 s, still refused. What then made the intersection sound
+(`SShell.helixFaces`, set for an intersection of such operands alone):
+
+- A thread's own edges where flanks meet the blank's cylinder are marched, points with no curve,
+  on the same helix as the other's exact crest edge but with other points. They get the flank's
+  row as their exact curve (`exactHelixRows`), and a flank's meeting with a plain cylinder about
+  its axis is its row too, not marched.
+- Two patches of one helix cut at other angles stray by a few millionths of a millimetre, above
+  `LengthEps`. Points that near are one point in `piecesAlongEdges` and `pointsBetween`, stretches
+  that short are dropped, and trim points that near a patch's side are put on it (`toOutline`):
+  edges along the side were classified as inside it.
+- Three or four curves run along one helix, each on its own patches; none is thinned
+  (`RemoveShortSegments`), as each was thinned its own way.
+- The circle where a crest meets an end face runs on past the crest, and its closest points there
+  run along the crest's side: segments wholly off the patch are dropped (`holds`).
+- A linked part keeps the points it was saved with. In a drawing with a finer tolerance its chords
+  sag by twice that, and a seed sought within the tolerance of a chord was not found: the operands
+  are brought to their own tolerance first (`engagedOperand`).
+
+Eight of ten cases are sound (five turns, two tolerances). The volumes, 0.07, 2.94, 9.5 and
+16.3 mm³, are where those of overlaps of 0.02 and 0.01 mm tend to (225°: 7.40, 4.96; 315°: 20.05,
+17.89). Estimates by the meshes came out up to 1 mm³ larger: the chords of two faces lying on each
+other cross. Clearances of 0.005, refused before after 26 to 32 s, are now sound in 11 to 12 s on
+the same loaded machine.
+
+**Left.**
+
+- At 360° a seam of one's crest lies 0.003 mm from one of the other's, and the strip between is
+  classified as neither. Refused at both tolerances.
+- The union and the differences. The gap between bore (5.2) and root (5.188) would stay as a
+  helical void 0.012 mm thick, closed where crest meets root along edges both parts share; with
+  the rules above 17 faces lose their outlines at 180°. The rules were also tried for every Boolean:
+  they broke the union of two loops touching turn on turn (`TestOracleMirroredLoopsUnited`,
+  `helix_touches_1.5`), which is why only an intersection has them.
+- A nut on a screw at a phase that no mate gives, crests on roots but flanks crossing, is still
+  refused: no helicoid is shared, so none of this applies.

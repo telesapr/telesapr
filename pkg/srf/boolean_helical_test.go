@@ -197,7 +197,7 @@ func TestHelicalPatchesFaceToFace(t *testing.T) {
 		if fitted == 0 {
 			t.Fatalf("pitch %g: no patch fitted", c.pitch)
 		}
-		unmark := markHelixMates(a, b, &SShell{})
+		unmark := markHelixMates(a, b, &SShell{}, SurfaceUnion)
 		same := 0
 		for i := range a.Surface {
 			for j := range b.Surface {

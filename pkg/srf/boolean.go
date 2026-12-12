@@ -19,21 +19,36 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	s.parts = nil
 	s.Touch = unionTouch(a.Touch, b.Touch)
 	s.Tol = s.Tol.Or(a.Tol).Or(b.Tol)
+	s.takeFiner(a, b)
 	if s.pace == nil {
 		s.pace = a.pace
 	}
 	if s.pace == nil {
 		s.pace = b.pace
 	}
-	b = snapTangent(a, snapToSpheres(a, snapToCones(a, snapToCylinders(a, snapToPlanes(a, b), 0), 0), 0), 0)
-	unmark := markHelixMates(a, b, s)
-	b = fuseCoincidentEdges(a, b)
+	drawn := b
+	unmark := markHelixMates(a, b, s, op)
+	if s.helixFaces {
+		a, b = engagedOperand(a), engagedOperand(b)
+	}
+	engaged := s.helixFaces
 	unmark()
+	b = snapOperands(a, b, op)
 	wide := snapBetween(a, b)
 	s.makeBoolean(a, b, op)
-	if wide != b {
-		s.retryFused(a, b, wide, op)
+	if wide != b || engaged {
+		// An engaged thread's result is checked even where no radii were
+		// fused: nothing in regeneration meshes it to tell.
+		s.retryFused(a, b, drawn, wide, op)
 	}
+}
+
+// snapOperands is b with the faces and edges that lie within a tenth of
+// the chord tolerance of a's fused to them, or b itself where none do.
+func snapOperands(a, b *SShell, op SurfaceCombineAs) *SShell {
+	b = snapTangent(a, snapToSpheres(a, snapToCones(a, snapToCylinders(a, snapToPlanes(a, b), 0), 0), 0), 0)
+	defer markHelixMates(a, b, &SShell{}, op)()
+	return fuseCoincidentEdges(a, b)
 }
 
 // makeBoolean is MakeFromBoolean once its operands are fused.
@@ -45,7 +60,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	a.forgetGuesses()
 	b.forgetGuesses()
 	s.touchFound = nil
-	defer markHelixMates(a, b, s)()
+	defer markHelixMates(a, b, s, op)()
 	end := stage("classifying bsps")
 	a.MakeClassifyingBsps(nil)
 	s.paced()
@@ -82,7 +97,11 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 			// and the meshes part with them (roadmap K3).
 			continue
 		}
-		if sc.follows.V != 0 {
+		if sc.follows.V != 0 || s.helixFaces && sc.IsExact && sc.Exact.Degree == helixRiseDegree {
+			// Where helicoids of the two lie on each other, three and
+			// four curves run along one helix (each one's flank and
+			// crest, the other's flank and root), each on its own
+			// patches: none is thinned.
 			continue
 		}
 		sc.RemoveShortSegments(sA, sB)
@@ -193,6 +212,7 @@ func (s *SShell) dropUntrimmed() {
 func (s *SShell) MakeFromAssemblyOf(a, b *SShell) {
 	s.BooleanFailed = false
 	s.Tol = s.Tol.Or(a.Tol).Or(b.Tol)
+	s.takeFiner(a, b)
 	if s.pace == nil {
 		s.pace = a.pace
 	}

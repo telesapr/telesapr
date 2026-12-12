@@ -3,7 +3,6 @@ package srf
 import (
 	"cmp"
 	"math"
-	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -537,7 +536,14 @@ func (s *SSurface) closestPointRestarts(p geom.Vector, u, v *float64) bool {
 	type start struct{ u, v, d float64 }
 	res := s.guessResolution()
 	pts := s.guessPoints()
-	var starts []start
+	// The nearest grid points in order, earlier ones first among equals,
+	// as a stable sort of them all would give: a sort of the whole grid
+	// for the dozen used was a third of a Boolean's time where many
+	// points lie off their patch (two mating threads' flanks). The
+	// nearest of all was tried already.
+	const tries = 12
+	var nearest [tries + 1]start
+	n := 0
 	for i := range res {
 		for j := range res {
 			su, sv := guessU(i, res), guessU(j, res)
@@ -547,13 +553,22 @@ func (s *SSurface) closestPointRestarts(p geom.Vector, u, v *float64) bool {
 			} else {
 				q = s.PointAt(su, sv)
 			}
-			starts = append(starts, start{su, sv, q.Minus(p).Magnitude()})
+			d := q.Minus(p).Magnitude()
+			if n == len(nearest) && cmp.Compare(d, nearest[n-1].d) >= 0 {
+				continue
+			}
+			if n < len(nearest) {
+				n++
+			}
+			k := n - 1
+			for ; k > 0 && cmp.Compare(d, nearest[k-1].d) < 0; k-- {
+				nearest[k] = nearest[k-1]
+			}
+			nearest[k] = start{su, sv, d}
 		}
 	}
-	slices.SortStableFunc(starts, func(a, b start) int { return cmp.Compare(a.d, b.d) })
-	// The nearest was tried already.
-	const tries = 12
-	starts = starts[1:min(len(starts), tries+1)]
+	var buf [tries + 8]start
+	starts := append(buf[:0], nearest[1:n]...)
 	for _, c := range [][2]float64{{0, 0}, {1, 0}, {0, 1}, {1, 1}, {0.5, 0}, {0.5, 1}, {0, 0.5}, {1, 0.5}} {
 		starts = append(starts, start{u: c[0], v: c[1]})
 	}

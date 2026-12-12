@@ -64,7 +64,7 @@ func fuseCoincidentEdges(a, b *SShell) *SShell {
 		if ends == nil {
 			ends = vertexPoints(b)
 		}
-		pts, ok := followAlong(cb, along, ends)
+		pts, ok := followAlong(a, cb, along, ends)
 		if !ok || samePoints(pts, cb.Points) {
 			// Chorded alike already, as the outline a feature was drawn
 			// on mostly is: the curve keeps its own points to the bit.
@@ -100,11 +100,11 @@ func vertexPoints(sh *SShell) []geom.Vector {
 }
 
 // followAlong is c's points with each stretch of along, the edges of
-// the other operand running along it, taken over from that edge: c's
+// a, the other operand, running along it, taken over from that edge: c's
 // points within a stretch are dropped but for those in ends, and the
 // edge's points between the stretch's ends put in their place. It
 // reports false if the stretches overlap.
-func followAlong(c *SCurve, along []alongPiece, ends []geom.Vector) ([]SCurvePt, bool) {
+func followAlong(a *SShell, c *SCurve, along []alongPiece, ends []geom.Vector) ([]SCurvePt, bool) {
 	slices.SortFunc(along, func(x, y alongPiece) int { return cmp.Compare(x.t0, y.t0) })
 	for i := 1; i < len(along); i++ {
 		if along[i].t0 < along[i-1].t1-1e-9 {
@@ -142,8 +142,9 @@ func followAlong(c *SCurve, along []alongPiece, ends []geom.Vector) ([]SCurvePt,
 		if pc.t1 >= 1-1e-9 {
 			p1 = last.P
 		}
-		p0, p1 = pc.edge.endAt(p0), pc.edge.endAt(p1)
-		for k, q := range pc.edge.pointsBetween(p0, p1) {
+		tol := pc.edge.endTol(a)
+		p0, p1 = pc.edge.endAt(p0, tol), pc.edge.endAt(p1, tol)
+		for k, q := range pc.edge.pointsBetween(p0, p1, tol) {
 			t := tOf(q.P)
 			if t <= 1e-9 || t >= 1-1e-9 {
 				continue

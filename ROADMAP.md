@@ -105,6 +105,13 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   bore's at 0.02 to 0.1, gives an open or self-crossing mesh with no refusal (the two faces lie
   nearer than their chords' sag; `TestCutterBesideEdgeSweep` keeps its tops a tenth of the
   tolerance off).
+- **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
+  on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
+  or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,
+  closed turn by turn along edges both share: refused, in about a second. Their intersection is
+  refused too where a seam of one's crest falls a few thousandths of a millimetre from the
+  other's (the M12xPh4.5P1.5 pair at a turn of 360°), and where the crests lie on the roots but
+  the flanks cross (a nut at a phase no screw mate gives).
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

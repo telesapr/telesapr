@@ -405,6 +405,12 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 	orig := &SEdgeList{}
 	ret.MakeEdgesInto(into, orig, true, nil)
 	ret.Trim = nil
+	if into.helixFaces {
+		for i := range orig.Edges {
+			ret.toOutline(&orig.Edges[i].A)
+			ret.toOutline(&orig.Edges[i].B)
+		}
+	}
 	origBsp := SBspUvFrom(orig, ret)
 
 	// Step 4: build the inter edge list from the intersection curves in
@@ -468,6 +474,13 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			ret.ClosestPointTo(b, &tbp, true)
 			ta := geom.Vector{X: tap.U, Y: tap.V}
 			tb := geom.Vector{X: tbp.U, Y: tbp.V}
+			if into.helixFaces {
+				if !ret.holds(a, ta) && !ret.holds(b, tb) {
+					continue
+				}
+				ret.toOutline(&ta)
+				ret.toOutline(&tb)
+			}
 			// An end at a pole takes the other's parameter along it,
 			// as a trim's does when the patch is meshed (openPoles):
 			// a generator up to a cone's apex (a plane through its

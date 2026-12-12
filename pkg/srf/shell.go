@@ -71,6 +71,11 @@ type SShell struct {
 	// at; unset, it is the tolerance of the shells it is made from, or
 	// the process-wide setting.
 	Tol Tolerance
+	// finer is the tolerance a Boolean had to make the shell, or one it
+	// was made from, at, finer than the one asked for, because two of
+	// its faces lie closer than that (retryFiner): what is made of the
+	// shell is followed as finely. Unset for none.
+	finer Tolerance
 
 	BooleanFailed bool
 
@@ -95,6 +100,10 @@ type SShell struct {
 	// its result where both operands have patches of helices about one
 	// axis at one rise (markHelixMates).
 	helixMates bool
+	// helixFaces is set with helixMates where a helicoid of one operand
+	// lies on one of the other's, as a nut's flanks on its screw's
+	// (helicoidsMeet).
+	helixFaces bool
 
 	// parts are where the parts of an assembly (MakeFromAssemblyOf)
 	// start among the surfaces, in order, the first at 0; none for a
@@ -148,6 +157,7 @@ func (s *SShell) Clear() {
 	s.Curve = nil
 	s.Surface = nil
 	s.BooleanFailed = false
+	s.finer = Tolerance{}
 	s.Fused = 0
 	s.index = nil
 	s.parts = nil
@@ -841,6 +851,7 @@ func (s *SShell) MakeFromTransformationOf(a *SShell, t geom.Vector, q geom.Quate
 	}
 	s.BooleanFailed = false
 	s.Tol = s.Tol.Or(a.Tol)
+	s.takeFiner(a)
 	if s.pace == nil {
 		s.pace = a.pace
 	}
@@ -1601,7 +1612,7 @@ func (s *SShell) FindCurveBySurface(h core.HSSurface) []*SCurve {
 // a triangulation (the trims' BSPs and edge lists) is left for the copy
 // to build again.
 func (s *SShell) Clone() SShell {
-	out := SShell{Tol: s.Tol, BooleanFailed: s.BooleanFailed, Fused: s.Fused, Touch: slices.Clone(s.Touch), pace: s.pace}
+	out := SShell{Tol: s.Tol, finer: s.finer, BooleanFailed: s.BooleanFailed, Fused: s.Fused, Touch: slices.Clone(s.Touch), pace: s.pace}
 	out.Surface = make([]SSurface, len(s.Surface))
 	for i := range s.Surface {
 		ss := s.Surface[i]

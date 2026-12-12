@@ -193,8 +193,8 @@ func (h helicalPatch) lead() float64 { return math.Abs(h.k) * 2 * math.Pi }
 // sameHelicalSurface reports whether patches a and b lie on one surface
 // swept by one screw: both helical about the same line, rising alike,
 // and the profile of one, folded into the half plane, lying along the
-// other's, within a few millionths of the lead (foldTol), whole
-// leads apart allowed. Two loops either side of a helix's axis whose
+// other's or a stretch of it, within a few millionths of the lead
+// (foldTol), whole leads apart allowed. Two loops either side of a helix's axis whose
 // turns touch, one's top on the other's bottom, have such patches face
 // to face, cut at other angles; as for sameRevolvedSurface, their edges
 // run across the inside of each other's patches, where the
@@ -211,7 +211,36 @@ func sameHelicalSurface(a, b *SSurface) bool {
 	if !ok || !ha.sameScrew(hb) {
 		return false
 	}
-	return ha.onProfileOf(a, b) || ha.onProfileOf(b, a)
+	return ha.sharesProfile(a, b) || ha.sharesProfile(b, a)
+}
+
+// helicoidsMeet reports whether a patch of a and one of b lie on one
+// helicoid, not a cylinder, their boxes meeting.
+func helicoidsMeet(a, b *SShell) bool {
+	onCylinder := func(s *SSurface) bool {
+		_, ok := RoundFaceOf(s)
+		return ok
+	}
+	for i := range a.Surface {
+		sa := &a.Surface[i]
+		if sa.helix == nil || onCylinder(sa) {
+			continue
+		}
+		var amax, amin geom.Vector
+		sa.AxisAlignedBounding(&amax, &amin)
+		for j := range b.Surface {
+			sb := &b.Surface[j]
+			if sb.helix == nil || onCylinder(sb) {
+				continue
+			}
+			var bmax, bmin geom.Vector
+			sb.AxisAlignedBounding(&bmax, &bmin)
+			if !amax.BoundingBoxesDisjoint(amax, amin, bmax, bmin) && sameHelicalSurface(sa, sb) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // sameScrew reports whether h and o turn about one axis at one rise.
@@ -220,9 +249,14 @@ func (h helicalPatch) sameScrew(o helicalPatch) bool {
 		math.Abs(h.k-o.k) <= 1e-9*max(1, math.Abs(h.k))
 }
 
-// onProfileOf reports whether every sampled point of b's profile, the
-// curve at v = 0 folded by h, lies near a's, by whole leads either way.
-func (h helicalPatch) onProfileOf(a, b *SSurface) bool {
+// sharesProfile reports whether b's profile, the curve at v = 0 folded
+// by h, lies along a's, by whole leads either way: two or more of its
+// sampled points lie near a's, and every other lies past an end of it,
+// nothing of a's nearer it than that end. A nut's flank runs from its
+// crest, at the screw's root, to past the screw's crest, and the
+// screw's the other way about, so neither lies along the whole of the
+// other.
+func (h helicalPatch) sharesProfile(a, b *SSurface) bool {
 	lead := h.lead()
 	tol := h.foldTol()
 	type rw struct {
@@ -246,6 +280,7 @@ func (h helicalPatch) onProfileOf(a, b *SSurface) bool {
 	for k := range coarse {
 		coarse[k] = at(a, float64(k)/meridianSearch)
 	}
+	on := 0
 	for k := range meridianSamples {
 		p := at(b, float64(k)/(meridianSamples-1))
 		best := 0
@@ -257,11 +292,15 @@ func (h helicalPatch) onProfileOf(a, b *SSurface) bool {
 		lo := float64(max(best-1, 0)) / meridianSearch
 		hi := float64(min(best+1, meridianSearch)) / meridianSearch
 		f := func(v float64) float64 { return dist(at(a, v), p) }
-		if min(goldenMin(f, lo, hi), dist(coarse[best], p)) > tol {
+		d := min(goldenMin(f, lo, hi), dist(coarse[best], p))
+		switch {
+		case d <= tol:
+			on++
+		case d < min(dist(coarse[0], p), dist(coarse[meridianSearch], p))-tol:
 			return false
 		}
 	}
-	return true
+	return on >= 2
 }
 
 // offProfile is how far p folds from s's profile, by whole leads either

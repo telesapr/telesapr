@@ -25,21 +25,36 @@ func snapBetween(a, b *SShell) *SShell {
 
 // retryFused makes the Boolean of a and wide, b fused by snapBetween,
 // where the Boolean of a and b made into s failed or left its mesh open,
-// and keeps it if it is sound, saying how far b moved (Fused). Where
-// neither is sound and a and b are, the Boolean fails: its mesh open
-// along the meeting, the solid was not what was drawn, and nothing in
+// and keeps it if it is sound, saying how far b moved (Fused). Where it
+// isn't either, the Boolean of a and drawn, b before anything of it was
+// fused, is made at a finer chord tolerance (retryFiner). Where none is
+// sound and a and b are, the Boolean fails: its mesh open along the
+// meeting, the solid was not what was drawn, and nothing in
 // regeneration meshes it to tell.
-func (s *SShell) retryFused(a, b, wide *SShell, op SurfaceCombineAs) {
+//
+// Where helicoids of the two lie on each other, a nut's flanks on its
+// screw's, neither is tried: a radius moved turns the flanks a hair off
+// each other, where marching along them all took ten times what the
+// Boolean as drawn does and failed, and finer chords took longer still.
+func (s *SShell) retryFused(a, b, drawn, wide *SShell, op SurfaceCombineAs) {
 	if !s.BooleanFailed && !s.meshUnsound() {
 		return
 	}
-	var w SShell
-	w.Tol, w.pace = s.Tol, s.pace
-	w.makeBoolean(a, wide, op)
-	if !w.BooleanFailed && !w.meshUnsound() {
-		w.Fused = largestMove(b, wide)
-		*s = w
-		return
+	unmark := markHelixMates(a, b, &SShell{}, op)
+	faces := helicoidsMeet(a, b)
+	unmark()
+	if !faces {
+		var w SShell
+		w.Tol, w.pace = s.Tol, s.pace
+		w.makeBoolean(a, wide, op)
+		if !w.BooleanFailed && !w.meshUnsound() {
+			w.Fused = largestMove(b, wide)
+			*s = w
+			return
+		}
+		if s.retryFiner(a, drawn, largestMove(b, wide), op) {
+			return
+		}
 	}
 	if !s.BooleanFailed && !a.meshUnsound() && !b.meshUnsound() {
 		s.BooleanFailed = true

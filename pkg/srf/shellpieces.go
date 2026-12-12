@@ -43,7 +43,7 @@ func (s *SShell) Pieces() []*SShell {
 		if !ok {
 			k = len(out)
 			piece[r] = k
-			out = append(out, &SShell{Tol: s.Tol})
+			out = append(out, &SShell{Tol: s.Tol, finer: s.finer})
 		}
 		of[i] = k
 	}

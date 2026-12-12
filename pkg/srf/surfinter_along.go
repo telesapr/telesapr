@@ -87,6 +87,12 @@ func (s *SSurface) piecesAlongEdges(sb *SBezier, srfB *SSurface, agnstA, agnstB 
 	pieces = oneAlongEach(pieces)
 	var out []alongCut
 	t, at := 0.0, sb.Start()
+	// A stretch shorter than the points of two helices stray from each
+	// other by is none.
+	none := geom.LengthEps
+	if agnstA != nil && agnstA.helixFaces {
+		none = 2 * max(lyingTol(s), lyingTol(srfB))
+	}
 	sub := func(t0, t1 float64, p0, p1 geom.Vector) SBezier {
 		piece := sb.Sub(t0, t1)
 		piece.Ctrl[0], piece.Ctrl[piece.Degree] = p0, p1
@@ -100,7 +106,7 @@ func (s *SSurface) piecesAlongEdges(sb *SBezier, srfB *SSurface, agnstA, agnstB 
 				c.Reverse()
 			}
 			p0, p1 = c.Start(), c.Finish()
-			if !at.Equals(p0) {
+			if !at.EqualsTol(p0, none) {
 				out = append(out, alongCut{curve: sub(t, pc.t0, at, p0)})
 			}
 			out = append(out, alongCut{curve: c})
@@ -113,14 +119,18 @@ func (s *SSurface) piecesAlongEdges(sb *SBezier, srfB *SSurface, agnstA, agnstB 
 		if pc.t1 >= 1-1e-9 {
 			p1 = sb.Finish()
 		}
-		p0, p1 = pc.edge.endAt(p0), pc.edge.endAt(p1)
-		if !at.Equals(p0) {
+		tol := pc.edge.endTol(agnstA)
+		p0, p1 = pc.edge.endAt(p0, tol), pc.edge.endAt(p1, tol)
+		if none > geom.LengthEps && p0.EqualsTol(p1, none) {
+			continue
+		}
+		if !at.EqualsTol(p0, none) {
 			out = append(out, alongCut{curve: sub(t, pc.t0, at, p0)})
 		}
-		out = append(out, alongCut{curve: sub(pc.t0, pc.t1, p0, p1), points: pc.edge.pointsBetween(p0, p1), edge: pc.edge.H})
+		out = append(out, alongCut{curve: sub(pc.t0, pc.t1, p0, p1), points: pc.edge.pointsBetween(p0, p1, tol), edge: pc.edge.H})
 		t, at = pc.t1, p1
 	}
-	if !at.Equals(sb.Finish()) {
+	if !at.EqualsTol(sb.Finish(), none) {
 		out = append(out, alongCut{curve: sub(t, 1, at, sb.Finish())})
 	}
 	return out
@@ -202,10 +212,10 @@ func (c *SCurve) boxMeets(lo, hi geom.Vector) bool {
 	return slices.ContainsFunc(c.Points, func(p SCurvePt) bool { return !p.P.OutsideAndNotOn(hi, lo) })
 }
 
-// endAt is p, or the end of c's points it is.
-func (c *SCurve) endAt(p geom.Vector) geom.Vector {
+// endAt is p, or the one of c's points it is, within tol.
+func (c *SCurve) endAt(p geom.Vector, tol float64) geom.Vector {
 	for _, q := range c.Points {
-		if q.P.Equals(p) {
+		if q.P.EqualsTol(p, tol) {
 			return q.P
 		}
 	}
@@ -213,14 +223,15 @@ func (c *SCurve) endAt(p geom.Vector) geom.Vector {
 }
 
 // pointsBetween are c's points from p0 to p1, both on c, in that
-// order: p0, the points of c between them, p1.
-func (c *SCurve) pointsBetween(p0, p1 geom.Vector) []SCurvePt {
+// order: p0, the points of c between them, p1. A point of c within tol
+// of either is that one.
+func (c *SCurve) pointsBetween(p0, p1 geom.Vector, tol float64) []SCurvePt {
 	t0, _ := c.Exact.ClosestPointTo(p0, true)
 	t1, _ := c.Exact.ClosestPointTo(p1, true)
 	lo, hi := min(t0, t1), max(t0, t1)
 	var mid []SCurvePt
 	for _, q := range c.Points {
-		if q.P.Equals(p0) || q.P.Equals(p1) {
+		if q.P.EqualsTol(p0, tol) || q.P.EqualsTol(p1, tol) {
 			continue
 		}
 		if t, _ := c.Exact.ClosestPointTo(q.P, true); t > lo && t < hi {
@@ -289,6 +300,17 @@ func (sb *SBezier) runsAlong(c *SCurve, mated bool) (alongPiece, bool) {
 		pc.backwards = tc0 > tc1
 	}
 	return pc, true
+}
+
+// endTol is how near one of c's points a point of a curve along c must
+// be to be that point, in a Boolean of which sh is an operand or the
+// result: LengthEps, or for a helix where helicoids of the operands lie
+// on each other, alongTol. A nut's flank edge, its screw's crest, ends
+// where the nut's bore is cut into patches, a few millionths off the
+// screw's own edge's point there; both kept, the curve came back on
+// itself between them.
+func (c *SCurve) endTol(sh *SShell) float64 {
+	return alongTol(&c.Exact, &c.Exact, sh != nil && sh.helixFaces)
 }
 
 // alongTol is how near two curves must keep to run along one another:

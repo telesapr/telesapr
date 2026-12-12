@@ -39,11 +39,17 @@ func (s *SSurface) intersectHelicalAndCylinder(b *SSurface, agnstA, agnstB *SShe
 		}
 	}
 	f, ok := RoundFaceOf(cyl)
-	if !ok || max(cyl.DegM, cyl.DegN) != helixRiseDegree || f.IsCone() || math.Abs(f.Axis.Dot(h.axis)) < 1-1e-9 ||
-		f.Point.DistanceToLine(h.pt, h.axis) > geom.LengthEps {
+	if !ok || !f.coaxialCylinder(h) || max(cyl.DegM, cyl.DegN) != helixRiseDegree && !agnstA.helixFaces {
 		return false
 	}
 	tol := max(lyingTol(hs), lyingTol(cyl))
+	// Most of a row lies off the patch, farther than its control points
+	// reach, where the closest point is sought from many starts.
+	var cmax, cmin geom.Vector
+	cyl.AxisAlignedBounding(&cmax, &cmin)
+	grow := geom.Vector{X: 2 * tol, Y: 2 * tol, Z: 2 * tol}
+	cmax, cmin = cmax.Plus(grow), cmin.Minus(grow)
+	offBox := func(p geom.Vector) bool { return p.OutsideAndNotOn(cmax, cmin) }
 	for _, u := range profileCrossings(hs, h, f.Radius) {
 		row := rowAt(hs, u)
 		// On the cylinder's patch: within its turn, and along the axis
@@ -51,12 +57,18 @@ func (s *SSurface) intersectHelicalAndCylinder(b *SSurface, agnstA, agnstB *SShe
 		// crest, another start's) rise with the turn.
 		onPatch := func(t float64) bool {
 			p := row.PointAt(t)
+			if offBox(p) {
+				return false
+			}
 			var cu, cv float64
 			cyl.ClosestPointToUV(p, &cu, &cv, true)
 			const e = 1e-9
 			return cu >= -e && cu <= 1+e && cv >= -e && cv <= 1+e && cyl.PointAt(cu, cv).EqualsTol(p, tol)
 		}
 		for _, piece := range piecesWhere(row, onPatch) {
+			if agnstA.helixFaces && piece.Start().EqualsTol(piece.Finish(), 2*tol) {
+				continue
+			}
 			if cylSh != nil && alongTrimOf(&piece, cyl, cylSh) {
 				continue
 			}
