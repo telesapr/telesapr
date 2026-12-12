@@ -1,0 +1,2 @@
+filedialog open
+dialog 0 The volume of the solid model is:|11.16 cm³\nThe volume of current group mesh is:\n\n    843.43 mm³\n\nThe mass of the model is:\n\n    31.94 g\n\ncentered at (0.000004, 0.0001, 15.00).\n\nIts materials:\n\n    g003-extrude  10.34 g, 8.62 cm³ at 1.2 g/cm³\n    g005-extrude  21.6 g, 2.54 cm³ at 8.5 g/cm³\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
