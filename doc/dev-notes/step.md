@@ -132,6 +132,12 @@ the joints, knots of multiplicity the degree at each joint spaced by the control
 lengths. Each span is its piece exactly, whatever the knots. The other face's run is the same
 pieces the other way, the same points, and the curve and edge aliases find it.
 
+Two faces of the solid can lie on the same patches, as the two pieces of a ball cut through by a slab
+do. A sheet therefore owns trims, not patches (`stepSheet.trims`): `stepSheets` lists every sheet on a
+patch, and a face that only shares a patch with one written as one surface is written a patch at a
+time with its own trims (`patchJobs`). Until 2026-12-12 sheets were kept by patch, and the last one took
+every trim on it (`TestStepFacesSharingPatches`).
+
 Written as patches (`StepOneSurfacePerFace` off) a joint is mostly where a third patch meets, and
 little is joined. A loop with a T-junction, one face's piece running past the other's joint,
 keeps its vertex: its sides don't match. Without that check the wrapped text fixture was read

@@ -884,8 +884,8 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 // marchFrom marches along the curve where s meets b from start, a seed
 // whose edge has the normal startv within its surface, into the side
 // that normal points away from (or, back, towards), until it reaches
-// one of seeds or a sink, or has taken as many steps as the tolerance
-// allows. It tags the seeds it reached, and tells whether it reached
+// one of seeds or a sink, has left both patches far behind (marchReach),
+// or has taken as many steps as the tolerance allows. It tags the seeds it reached, and tells whether it reached
 // any or a sink.
 func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPoint, sinks []geom.Vector, back bool) ([]SCurvePt, bool) {
 	for k := range seeds {
@@ -904,6 +904,7 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 	// Better to start with a too-small step, so that we don't miss
 	// features of the curve entirely.
 	step := maxtol
+	origin, reach := start, marchReach(s, b)
 	for a := 0; a < maxsteps; a++ {
 		var pa, pb geom.Point2d
 		s.ClosestPointTo(start, &pa, true)
@@ -978,6 +979,10 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 			npc = end
 			reached = true
 		}
+		// Written so that a step to no number at all ends it too.
+		if !reached && !(npc.Minus(origin).Magnitude() <= reach) {
+			break
+		}
 
 		padd.P = npc
 		padd.Vertex = a == maxsteps
@@ -986,6 +991,24 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		start = npc
 	}
 	return pts, reached
+}
+
+// marchReach is how far from its seed a march along the curve where a
+// meets b is followed. The seed lies on both patches, and every other
+// seed on one at least, so a curve of theirs stays within the larger
+// patch's size; ten times the two leaves the marches that go a little
+// way off the patches as they were. Past it the surfaces' extensions can
+// meet in nearly a straight line, where the chord's error puts no bound
+// on the step: it grew eightfold each time, and a march off the flank of
+// one thread along another's had points 1e13 mm away.
+func marchReach(a, b *SSurface) float64 {
+	size := 0.0
+	for _, s := range []*SSurface{a, b} {
+		var hi, lo geom.Vector
+		s.AxisAlignedBounding(&hi, &lo)
+		size += hi.Minus(lo).Magnitude()
+	}
+	return 10 * size
 }
 
 // beyondSeed tells whether the seed p lies further along the step from

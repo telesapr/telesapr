@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -814,64 +815,135 @@ func (w *stepFileWriter) writeFace(srfid int, sense bool, loops []*srf.SBezierLo
 	w.id++
 }
 
-// stepSheet is a face of several patches that STEP export writes as
-// one B-spline surface.
+// stepSheet is a face of the solid that STEP export writes apart from
+// the others on its patches: one of several patches that make a grid,
+// as one surface, or one that only shares a patch with such a face, a
+// patch at a time.
 type stepSheet struct {
+	// grid is nil for a face written a patch at a time.
 	grid    *topo.Grid
 	patches []core.HSSurface
-	// seamTrims are the trims, by surface and index, along the seams
-	// between the patches, which bound no face.
+	// trims are the trims that bound the face or run along its seams,
+	// by surface and index. Another face may lie on the same patch, as
+	// the two caps of a ball that comes out of both sides of a plate:
+	// its trims are not among them.
+	trims map[core.HSSurface]map[int]bool
+	// seamTrims are those along the seams between the patches, which
+	// bound no face.
 	seamTrims map[core.HSSurface]map[int]bool
 }
 
-// stepSheets are the faces of several patches of the shell whose
-// patches make a grid, by the handles of their patches.
-func stepSheets(shell *srf.SShell) map[core.HSSurface]*stepSheet {
-	out := map[core.HSSurface]*stepSheet{}
+// patch is the part of patch h that is the sheet's: the surface with the
+// sheet's own trims.
+func (sh *stepSheet) patch(shell *srf.SShell, h core.HSSurface) *srf.SSurface {
+	p := *shell.FindSurface(h)
+	var own []srf.STrimBy
+	for ti := range p.Trim {
+		if sh.trims[h][ti] {
+			own = append(own, p.Trim[ti])
+		}
+	}
+	p.Trim = own
+	return &p
+}
+
+// stepSheets are the faces to write apart, by the handles of their
+// patches: those of several patches that make a grid, and every other
+// face on one of their patches. None where a trim is of two faces, which
+// then can't be told apart by their trims.
+func stepSheets(shell *srf.SShell) map[core.HSSurface][]*stepSheet {
 	tp, err := topo.Build(shell)
 	if err != nil {
-		return out
+		return nil
 	}
+	sheets := make([]*stepSheet, len(tp.Sheets))
+	on := map[core.HSSurface][]int{}
 	for s := range tp.Sheets {
+		sh := &stepSheet{trims: map[core.HSSurface]map[int]bool{}, seamTrims: map[core.HSSurface]map[int]bool{}}
+		for _, f := range tp.Sheets[s].Faces {
+			if h := tp.Faces[f].Surface; !slices.Contains(sh.patches, h) {
+				sh.patches = append(sh.patches, h)
+				on[h] = append(on[h], s)
+			}
+		}
+		sheets[s] = sh
+	}
+	// The faces written as one surface, and from them, patch by patch,
+	// the ones beside them.
+	var todo []int
+	taken := make([]bool, len(sheets))
+	for s, sh := range sheets {
 		if len(tp.Sheets[s].Faces) < 2 {
 			continue
 		}
-		grid, err := tp.SheetSpline(s)
-		if err != nil {
+		if grid, err := tp.SheetSpline(s); err == nil {
+			sh.grid = grid
+			taken[s] = true
+			todo = append(todo, s)
+		}
+	}
+	for len(todo) > 0 {
+		s := todo[0]
+		todo = todo[1:]
+		for _, h := range sheets[s].patches {
+			for _, o := range on[h] {
+				if !taken[o] {
+					taken[o] = true
+					todo = append(todo, o)
+				}
+			}
+		}
+	}
+	// A trim is a seam's when every piece of it is.
+	type trim struct {
+		h core.HSSurface
+		t int
+	}
+	owner, bounds := map[trim]int{}, map[trim]bool{}
+	for ce := range tp.CoEdges {
+		c := &tp.CoEdges[ce]
+		if c.Loop < 0 {
 			continue
 		}
-		sh := &stepSheet{grid: grid, seamTrims: map[core.HSSurface]map[int]bool{}}
-		inSheet := map[core.HSSurface]bool{}
-		for _, f := range tp.Sheets[s].Faces {
-			h := tp.Faces[f].Surface
-			if !inSheet[h] {
-				inSheet[h] = true
-				sh.patches = append(sh.patches, h)
-			}
+		s := tp.Faces[tp.Loops[c.Loop].Face].Sheet
+		if !taken[s] {
+			continue
 		}
-		// A trim is a seam's when every piece of it is.
-		mixed := map[core.HSSurface]map[int]bool{}
-		for ce := range tp.CoEdges {
-			c := &tp.CoEdges[ce]
-			if !inSheet[c.Surface] {
-				continue
-			}
-			m := sh.seamTrims
-			if !tp.Edges[c.Edge].Seam {
-				m = mixed
-			}
-			if m[c.Surface] == nil {
-				m[c.Surface] = map[int]bool{}
-			}
-			m[c.Surface][c.Trim] = true
+		k := trim{c.Surface, c.Trim}
+		if o, ok := owner[k]; ok && o != s {
+			return nil
 		}
-		for h, ts := range mixed {
-			for t := range ts {
-				delete(sh.seamTrims[h], t)
-			}
+		owner[k] = s
+		bounds[k] = bounds[k] || !tp.Edges[c.Edge].Seam
+	}
+	for k, s := range owner {
+		sh := sheets[s]
+		if sh.trims[k.h] == nil {
+			sh.trims[k.h], sh.seamTrims[k.h] = map[int]bool{}, map[int]bool{}
+		}
+		sh.trims[k.h][k.t] = true
+		if !bounds[k] {
+			sh.seamTrims[k.h][k.t] = true
+		}
+	}
+	out := map[core.HSSurface][]*stepSheet{}
+	for s, sh := range sheets {
+		if !taken[s] {
+			continue
 		}
 		for _, h := range sh.patches {
-			out[h] = sh
+			out[h] = append(out[h], sh)
+			if len(on[h]) > 1 {
+				continue
+			}
+			// A patch of one face alone gives it all its trims, the
+			// slivers too, which the topology has no edge for.
+			if sh.trims[h] == nil {
+				sh.trims[h] = map[int]bool{}
+			}
+			for ti := range shell.FindSurface(h).Trim {
+				sh.trims[h][ti] = true
+			}
 		}
 	}
 	return out
@@ -881,8 +953,11 @@ func stepSheets(shell *srf.SShell) map[core.HSSurface]*stepSheet {
 // face on one B-spline surface, bounded by the trims of all its patches
 // but those along its seams, joined into loops, each trim running as
 // the face's patches run it. When they don't join, the patches are
-// written one by one after all.
+// written one by one after all, as is a face with no grid.
 func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float64) []stepFaceJob {
+	if sh.grid == nil {
+		return w.patchJobs(shell, sh, scale)
+	}
 	var pieces []srf.SBezier
 	var cols []int
 	column := map[core.HSSurface]int{}
@@ -896,7 +971,7 @@ func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float
 			color = p.Color
 		}
 		for ti := range p.Trim {
-			if sh.seamTrims[h][ti] {
+			if !sh.trims[h][ti] || sh.seamTrims[h][ti] {
 				continue
 			}
 			one := *p
@@ -941,16 +1016,7 @@ func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float
 		}
 	}
 	if !ok {
-		var jobs []stepFaceJob
-		for _, h := range sh.patches {
-			p := shell.FindSurface(h)
-			var sbl srf.SBezierList
-			p.MakeSectionEdgesInto(shell, nil, &sbl)
-			p.ScaleSelfBy(scale)
-			sbl.ScaleSelfBy(scale)
-			jobs = append(jobs, w.surfaceJob(p, &sbl))
-		}
-		return jobs
+		return w.patchJobs(shell, sh, scale)
 	}
 	bs := sh.grid.Surface
 	// The loops run as the kernel's trims do, clockwise about the face;
@@ -991,6 +1057,21 @@ func (w *stepFileWriter) sheetJobs(shell *srf.SShell, sh *stepSheet, scale float
 		return w.writeSurface(bs.DegU, bs.DegV, bs.KnotsU, bs.KnotsV, ctrl, bs.Weight, sh.grid.ClosedU), true
 	}
 	return []stepFaceJob{job}
+}
+
+// patchJobs are the jobs of a sheet written a patch at a time. The
+// patches are scaled in copies: another sheet may lie on them too.
+func (w *stepFileWriter) patchJobs(shell *srf.SShell, sh *stepSheet, scale float64) []stepFaceJob {
+	var jobs []stepFaceJob
+	for _, h := range sh.patches {
+		p := sh.patch(shell, h)
+		var sbl srf.SBezierList
+		p.MakeSectionEdgesInto(shell, nil, &sbl)
+		p.ScaleSelfBy(scale)
+		sbl.ScaleSelfBy(scale)
+		jobs = append(jobs, w.surfaceJob(p, &sbl))
+	}
+	return jobs
 }
 
 // stepLoop is a loop of a face's trims, as SolveSpace runs them, and
@@ -1187,7 +1268,8 @@ func (w *stepFileWriter) exportShellFaces(shell *srf.SShell, scale float64) {
 // order they are written.
 func (w *stepFileWriter) shellJobs(shell *srf.SShell, scale float64) []stepFaceJob {
 	var jobs []stepFaceJob
-	sheets := map[core.HSSurface]*stepSheet{}
+	var sheets map[core.HSSurface][]*stepSheet
+	written := map[*stepSheet]bool{}
 	if w.o.StepOneSurfacePerFace {
 		sheets = stepSheets(shell)
 	}
@@ -1198,13 +1280,13 @@ func (w *stepFileWriter) shellJobs(shell *srf.SShell, scale float64) []stepFaceJ
 		if len(srfc.Trim) == 0 {
 			continue
 		}
-		if sh, ok := sheets[srfc.H]; ok {
-			// A face of several patches, written as one surface where
-			// its first patch comes.
-			if sh != nil {
-				jobs = append(jobs, w.sheetJobs(shell, sh, scale)...)
-				for _, h := range sh.patches {
-					sheets[h] = nil
+		if on := sheets[srfc.H]; len(on) > 0 {
+			// Each face on the patch, written where its first patch
+			// comes.
+			for _, sh := range on {
+				if !written[sh] {
+					written[sh] = true
+					jobs = append(jobs, w.sheetJobs(shell, sh, scale)...)
 				}
 			}
 			continue

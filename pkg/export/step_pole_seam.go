@@ -167,7 +167,7 @@ func (sh *stepSheet) poleSeams(shell *srf.SShell, a analytic, chained, joined []
 		if mesh == nil {
 			mesh = &srf.SMesh{}
 			for _, h := range sh.patches {
-				shell.FindSurface(h).TriangulateInto(shell, mesh)
+				sh.patch(shell, h).TriangulateInto(shell, mesh)
 			}
 		}
 		if meshReaches(mesh, pl.p) {

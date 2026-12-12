@@ -20,7 +20,8 @@ import "github.com/telesapr/telesapr/pkg/geom"
 
 // bisectCrossing finds where the curve at(t), t from 0 to 1, crosses s,
 // its ends on either side of it, by the side of s along its normal,
-// until the step along the curve is under a tenth of LengthEps; span is
+// until the step along the curve is under a tenth of LengthEps, or t
+// can't be halved any more, as on a chord of 1e9 mm or longer; span is
 // the length of the curve's chord. The side is taken off s's whole
 // surface, past the patch: the crossing may lie a hair beyond the
 // patch's edge, as a trim crossing at its corner does. It gives the
@@ -38,6 +39,9 @@ func (s *SSurface) bisectCrossing(at func(float64) geom.Vector, span float64) (g
 	}
 	for (hi-lo)*span > geom.LengthEps/10 {
 		mid := (lo + hi) / 2
+		if mid == lo || mid == hi {
+			break
+		}
 		f := side(at(mid))
 		if f == 0 {
 			lo, hi = mid, mid
