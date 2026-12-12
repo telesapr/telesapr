@@ -32,16 +32,20 @@ row 7 GROUP  g005-wrap [rename/del] [active/hide/↑/↓]
  44-44 64 64 0
  45-45 6c 64 100 5 1 0
  46-99 64 64 0
-row 10  wrap the sketch onto a face
+row 10  wrap the sketch onto a face  g004-sketch-in-plane [change source]
  0-0 64 64 0
  1-27 74 64 0
- 28-99 64 64 0
-row 12    on face 4 of g003-lathe
+ 28-50 64 64 0
+ 51-65 6c 64 108 5 1 0
+ 66-99 64 64 0
+row 12    on face 4 of g003-lathe [change]
  0-2 64 64 0
  3-4 74 64 0
  5-5 64 64 0
  6-25 6c 64 108 0 1 1
- 26-99 64 64 0
+ 26-26 64 64 0
+ 27-34 6c 64 108 5 1 0
+ 35-99 64 64 0
 row 14    height 1.00 [change]
  0-2 64 61 0
  3-8 74 61 0
@@ -159,16 +163,20 @@ row 7 GROUP  g005-wrap [rename/del] [active/hide/↑/↓]
  44-44 64 64 0
  45-45 6c 64 100 5 1 0
  46-99 64 64 0
-row 10  wrap the sketch onto a face
+row 10  wrap the sketch onto a face  g004-sketch-in-plane [change source]
  0-0 64 64 0
  1-27 74 64 0
- 28-99 64 64 0
-row 12    on face 4 of g003-lathe
+ 28-50 64 64 0
+ 51-65 6c 64 108 5 1 0
+ 66-99 64 64 0
+row 12    on face 4 of g003-lathe [change]
  0-2 64 64 0
  3-4 74 64 0
  5-5 64 64 0
  6-25 6c 64 108 0 1 1
- 26-99 64 64 0
+ 26-26 64 64 0
+ 27-34 6c 64 108 5 1 0
+ 35-99 64 64 0
 row 14    height 2.00 (= 1+1) [change]
  0-2 64 61 0
  3-8 74 61 0
@@ -286,16 +294,20 @@ row 7 GROUP  g005-wrap [rename/del] [active/hide/↑/↓]
  44-44 64 64 0
  45-45 6c 64 100 5 1 0
  46-99 64 64 0
-row 10  wrap the sketch onto a face
+row 10  wrap the sketch onto a face  g004-sketch-in-plane [change source]
  0-0 64 64 0
  1-27 74 64 0
- 28-99 64 64 0
-row 12    on face 4 of g003-lathe
+ 28-50 64 64 0
+ 51-65 6c 64 108 5 1 0
+ 66-99 64 64 0
+row 12    on face 4 of g003-lathe [change]
  0-2 64 64 0
  3-4 74 64 0
  5-5 64 64 0
  6-25 6c 64 108 0 1 1
- 26-99 64 64 0
+ 26-26 64 64 0
+ 27-34 6c 64 108 5 1 0
+ 35-99 64 64 0
 row 14    height 2.00 (= 1+1) [change]
  0-2 64 61 0
  3-8 74 61 0

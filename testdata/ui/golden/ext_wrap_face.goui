@@ -1,0 +1,402 @@
+filedialog open
+row 0  home › g006-label   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-20 64 64 0
+ 21-48 74 64 0
+ 49-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g006-label [rename/del] [active/hide/↑/↓]
+ 0-6 74 64 0
+ 7-18 64 64 0
+ 19-24 6c 64 108 6 1 0
+ 25-25 64 64 0
+ 26-28 6c 64 108 6 1 0
+ 29-31 64 64 0
+ 32-37 73 64 0
+ 38-38 64 64 0
+ 39-42 6c 64 115 6 1 0
+ 43-43 64 64 0
+ 44-44 6c 64 117 6 1 0
+ 45-45 64 64 0
+ 46-46 6c 64 100 6 1 0
+ 47-99 64 64 0
+row 10  wrap the sketch onto a face  g005-mark [change source]
+ 0-0 64 64 0
+ 1-27 74 64 0
+ 28-39 64 64 0
+ 40-54 6c 64 108 6 1 0
+ 55-99 64 64 0
+row 12    on face 8 of g004-body [change]
+ 0-2 64 64 0
+ 3-4 74 64 0
+ 5-5 64 64 0
+ 6-24 6c 64 108 0 1 1
+ 25-25 64 64 0
+ 26-33 6c 64 108 6 1 0
+ 34-99 64 64 0
+row 14    height 1.00 [change]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-14 64 61 0
+ 15-22 6c 61 108 6 1 0
+ 23-99 64 61 0
+row 16     raised   sunk
+ 0-2 64 64 0
+ 3-10 64 64 99 0 1 0
+ 11-12 64 64 0
+ 13-18 64 64 99 1 1 0
+ 19-99 64 64 0
+row 18 
+ 0-99 64 64 0
+row 20    appearance   matte   plastic   glossy   metal   density not set [change]
+ 0-2 64 64 0
+ 3-12 74 64 0
+ 13-14 64 64 0
+ 15-21 64 64 97 0 1 0
+ 22-23 64 64 0
+ 24-32 64 64 97 1 1 0
+ 33-34 64 64 0
+ 35-42 64 64 97 2 1 0
+ 43-44 64 64 0
+ 45-51 64 64 97 3 1 0
+ 52-54 64 64 0
+ 55-61 74 64 0
+ 62-70 64 64 0
+ 71-78 6c 64 102 0 1 0
+ 79-99 64 64 0
+row 22    color      (0.39, 0.39, 0.39) [change]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-12 64 7a 646464ff 0
+ 13-32 64 64 0
+ 33-40 6c 64 102 16 1 0
+ 41-99 64 64 0
+row 24    opacity 1.00 [change]
+ 0-2 64 64 0
+ 3-9 74 64 0
+ 10-15 64 64 0
+ 16-23 6c 64 102 0 1 0
+ 24-99 64 64 0
+row 26      suppress this group's solid model
+ 0-2 64 64 0
+ 3-38 64 64 80 0 1 0
+ 39-99 64 64 0
+row 28 
+ 0-99 64 64 0
+row 30    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
+row 32    suppress this group and the groups that use it
+ 0-0 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 34    force NURBS surfaces to triangle mesh
+ 0-0 64 64 0
+ 1-40 64 64 102 0 1 0
+ 41-99 64 64 0
+row 37    relax constraints and dimensions
+ 0-0 64 64 0
+ 1-35 64 64 114 0 1 0
+ 36-99 64 64 0
+row 39    allow redundant constraints
+ 0-0 64 64 0
+ 1-30 64 64 101 0 1 0
+ 31-99 64 64 0
+row 41    suppress dof calculation (improves solver performance)
+ 0-0 64 64 0
+ 1-57 64 64 68 0 1 0
+ 58-99 64 64 0
+row 43    treat all dimensions as reference
+ 0-0 64 64 0
+ 1-36 64 64 100 0 1 0
+ 37-99 64 64 0
+row 45 
+ 0-99 64 64 0
+row 47  requests in group
+ 0-99 74 64 0
+row 49    (none)
+ 0-99 64 61 0
+row 51 
+ 0-99 64 64 0
+row 53  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 55    (none)
+ 0-99 64 61 0
+row 57 
+ 0-99 64 64 0
+dialog 3 Select one cylinder or cone of the solid before the wrap (View -> Show -> Selectable Faces, to pick faces while sketching), then click [take the selection].|
+row 0  home › g006-label   in plane: g005-mark
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-20 64 64 0
+ 21-30 74 64 0
+ 31-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g006-label [rename/del] [activate/hide/↑/↓]
+ 0-6 74 64 0
+ 7-18 64 64 0
+ 19-24 6c 64 108 6 1 0
+ 25-25 64 64 0
+ 26-28 6c 64 108 6 1 0
+ 29-31 64 64 0
+ 32-39 6c 64 97 6 1 0
+ 40-40 64 64 0
+ 41-44 6c 64 115 6 1 0
+ 45-45 64 64 0
+ 46-46 6c 64 117 6 1 0
+ 47-47 64 64 0
+ 48-48 6c 64 100 6 1 0
+ 49-99 64 64 0
+row 10  wrap the sketch onto a face  g005-mark [change source]
+ 0-0 64 64 0
+ 1-27 74 64 0
+ 28-39 64 64 0
+ 40-54 6c 64 108 6 1 0
+ 55-99 64 64 0
+row 12    on face 8 of g004-body [take the selection]
+ 0-2 64 64 0
+ 3-4 74 64 0
+ 5-5 64 64 0
+ 6-24 6c 64 108 0 1 1
+ 25-25 64 64 0
+ 26-45 6c 64 108 6 1 0
+ 46-99 64 64 0
+row 14    height 1.00 [change]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-14 64 61 0
+ 15-22 6c 61 108 6 1 0
+ 23-99 64 61 0
+row 16     raised   sunk
+ 0-2 64 64 0
+ 3-10 64 64 99 0 1 0
+ 11-12 64 64 0
+ 13-18 64 64 99 1 1 0
+ 19-99 64 64 0
+row 18 
+ 0-99 64 64 0
+row 20    appearance   matte   plastic   glossy   metal   density not set [change]
+ 0-2 64 64 0
+ 3-12 74 64 0
+ 13-14 64 64 0
+ 15-21 64 64 97 0 1 0
+ 22-23 64 64 0
+ 24-32 64 64 97 1 1 0
+ 33-34 64 64 0
+ 35-42 64 64 97 2 1 0
+ 43-44 64 64 0
+ 45-51 64 64 97 3 1 0
+ 52-54 64 64 0
+ 55-61 74 64 0
+ 62-70 64 64 0
+ 71-78 6c 64 102 0 1 0
+ 79-99 64 64 0
+row 22    color      (0.39, 0.39, 0.39) [change]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-12 64 7a 646464ff 0
+ 13-32 64 64 0
+ 33-40 6c 64 102 16 1 0
+ 41-99 64 64 0
+row 24    opacity 1.00 [change]
+ 0-2 64 64 0
+ 3-9 74 64 0
+ 10-15 64 64 0
+ 16-23 6c 64 102 0 1 0
+ 24-99 64 64 0
+row 26      suppress this group's solid model
+ 0-2 64 64 0
+ 3-38 64 64 80 0 1 0
+ 39-99 64 64 0
+row 28 
+ 0-99 64 64 0
+row 30    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
+row 32    suppress this group and the groups that use it
+ 0-0 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 34    force NURBS surfaces to triangle mesh
+ 0-0 64 64 0
+ 1-40 64 64 102 0 1 0
+ 41-99 64 64 0
+row 37    relax constraints and dimensions
+ 0-0 64 64 0
+ 1-35 64 64 114 0 1 0
+ 36-99 64 64 0
+row 39    allow redundant constraints
+ 0-0 64 64 0
+ 1-30 64 64 101 0 1 0
+ 31-99 64 64 0
+row 41    suppress dof calculation (improves solver performance)
+ 0-0 64 64 0
+ 1-57 64 64 68 0 1 0
+ 58-99 64 64 0
+row 43    treat all dimensions as reference
+ 0-0 64 64 0
+ 1-36 64 64 100 0 1 0
+ 37-99 64 64 0
+row 45 
+ 0-99 64 64 0
+row 47  requests in group
+ 0-99 74 64 0
+row 49    (none)
+ 0-99 64 61 0
+row 51 
+ 0-99 64 64 0
+row 53  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 55    (none)
+ 0-99 64 61 0
+row 57 
+ 0-99 64 64 0
+dialog 3 Can't change what g006-label is built from:|the face is neither a cylinder nor a cone: a sketch wraps onto those.
+row 0  home › g006-label   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-20 64 64 0
+ 21-48 74 64 0
+ 49-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g006-label [rename/del] [active/hide/↑/↓]
+ 0-6 74 64 0
+ 7-18 64 64 0
+ 19-24 6c 64 108 6 1 0
+ 25-25 64 64 0
+ 26-28 6c 64 108 6 1 0
+ 29-31 64 64 0
+ 32-37 73 64 0
+ 38-38 64 64 0
+ 39-42 6c 64 115 6 1 0
+ 43-43 64 64 0
+ 44-44 6c 64 117 6 1 0
+ 45-45 64 64 0
+ 46-46 6c 64 100 6 1 0
+ 47-99 64 64 0
+row 10  wrap the sketch onto a face  g005-mark [change source]
+ 0-0 64 64 0
+ 1-27 74 64 0
+ 28-39 64 64 0
+ 40-54 6c 64 108 6 1 0
+ 55-99 64 64 0
+row 12    on face 4 of g004-body [change]
+ 0-2 64 64 0
+ 3-4 74 64 0
+ 5-5 64 64 0
+ 6-24 6c 64 108 0 1 1
+ 25-25 64 64 0
+ 26-33 6c 64 108 6 1 0
+ 34-99 64 64 0
+row 14    height 1.00 [change]
+ 0-2 64 61 0
+ 3-8 74 61 0
+ 9-14 64 61 0
+ 15-22 6c 61 108 6 1 0
+ 23-99 64 61 0
+row 16     raised   sunk
+ 0-2 64 64 0
+ 3-10 64 64 99 0 1 0
+ 11-12 64 64 0
+ 13-18 64 64 99 1 1 0
+ 19-99 64 64 0
+row 18 
+ 0-99 64 64 0
+row 20    appearance   matte   plastic   glossy   metal   density not set [change]
+ 0-2 64 64 0
+ 3-12 74 64 0
+ 13-14 64 64 0
+ 15-21 64 64 97 0 1 0
+ 22-23 64 64 0
+ 24-32 64 64 97 1 1 0
+ 33-34 64 64 0
+ 35-42 64 64 97 2 1 0
+ 43-44 64 64 0
+ 45-51 64 64 97 3 1 0
+ 52-54 64 64 0
+ 55-61 74 64 0
+ 62-70 64 64 0
+ 71-78 6c 64 102 0 1 0
+ 79-99 64 64 0
+row 22    color      (0.39, 0.39, 0.39) [change]
+ 0-2 64 64 0
+ 3-10 74 64 0
+ 11-12 64 7a 646464ff 0
+ 13-32 64 64 0
+ 33-40 6c 64 102 16 1 0
+ 41-99 64 64 0
+row 24    opacity 1.00 [change]
+ 0-2 64 64 0
+ 3-9 74 64 0
+ 10-15 64 64 0
+ 16-23 6c 64 102 0 1 0
+ 24-99 64 64 0
+row 26      suppress this group's solid model
+ 0-2 64 64 0
+ 3-38 64 64 80 0 1 0
+ 39-99 64 64 0
+row 28 
+ 0-99 64 64 0
+row 30    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
+row 32    suppress this group and the groups that use it
+ 0-0 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 34    force NURBS surfaces to triangle mesh
+ 0-0 64 64 0
+ 1-40 64 64 102 0 1 0
+ 41-99 64 64 0
+row 37    relax constraints and dimensions
+ 0-0 64 64 0
+ 1-35 64 64 114 0 1 0
+ 36-99 64 64 0
+row 39    allow redundant constraints
+ 0-0 64 64 0
+ 1-30 64 64 101 0 1 0
+ 31-99 64 64 0
+row 41    suppress dof calculation (improves solver performance)
+ 0-0 64 64 0
+ 1-57 64 64 68 0 1 0
+ 58-99 64 64 0
+row 43    treat all dimensions as reference
+ 0-0 64 64 0
+ 1-36 64 64 100 0 1 0
+ 37-99 64 64 0
+row 45 
+ 0-99 64 64 0
+row 47  requests in group
+ 0-99 74 64 0
+row 49    (none)
+ 0-99 64 61 0
+row 51 
+ 0-99 64 64 0
+row 53  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 55    (none)
+ 0-99 64 61 0
+row 57 
+ 0-99 64 64 0
+dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 10, of 16 patches\nTriangles: 834\nVolume: 10.39 cm³\nCenter of mass: (-0.00, 0.02, 17.24)\nExtent: 20.00 x 23.37 x 40.00
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 6 0
+camera 13.464129589760121 -2.7736623621495942 -10.437238764572466 -8.01836793989394 0.8295613557843402 -0.51847584736521257 0.20739033894608505 0.22216001430660143 0.6471617808061868 0.72926439478906124
+counts 6 13 109 13 61
+editor 0 "" 0 ""
+tw 1 unsaved 1 cursor 0 tooltip ""
