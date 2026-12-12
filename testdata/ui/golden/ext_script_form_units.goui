@@ -1,0 +1,55 @@
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 40 [] "mm, 10 to 100"
+  entry depth "Depth" 12.5 [] "mm, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+console 4 run $testdata/ui/scriptform/wedge.go\n
+console 0 1 of width 50 mm, depth 12.5 mm, lean 45 degrees\n
+console 3 wedge.go done.\n
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+console 4 run $testdata/ui/scriptform/wedge.go\n
+console 0 3 of width 50.8 mm, depth 12.5 mm, lean 30 degrees\n
+console 3 wedge.go done.\n
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+console 4 run $testdata/ui/scriptform/wedge.go\n
+console 0 1 of width 50 mm, depth 12.5 mm, lean 20 degrees\n
+console 3 wedge.go done.\n
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+dialog 3 The script can't run with those values:|width is a length from 0.393701 to 3.937 in, not "10".
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+dialog 3 The script can't run with those values:|width is a length from 10 to 100 mm, not "120mm".
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+dialog 3 The script can't run with those values:|lean is an angle from 5 to 60 degrees, not "90".
+filedialog open
+formdialog Wedge|&Run|Cancel
+  entry width "Width" 1.5748 [] "in, 0.393701 to 3.937"
+  entry depth "Depth" 0.492126 [] "in, at least 0"
+  entry lean "Lean" 30 [] "degrees, 5 to 60"
+  entry count "Wedges" 1 [] "a whole number, 1 to 8"
+dialog 3 The script can't run with those values:|depth is a length of at least 0 in, not "deep".
