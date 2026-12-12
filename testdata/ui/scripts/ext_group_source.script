@@ -1,0 +1,29 @@
+# What a feature is made from changed on its screen (ROADMAP F7): an
+# extrusion of a rectangle from testdata/ui/group_source.tlspr. [change
+# source] with nothing selected says what to select and waits for it; an
+# open sketch's line is refused, saying why; the circle's sketch is
+# taken, and the extrusion is round, as deep as before. Check Solid finds
+# it sound, and one undo brings the rectangle's back.
+file $testdata/ui/group_source.tlspr
+menu File|Open...
+view iso
+menu View|Zoom To Fit
+click-tw g006-body
+tw
+answer ok
+click-tw [change source]
+tw
+click-entity 50000
+answer ok
+click-tw [take the selection]
+menu Edit|Unselect All
+click-entity 40000
+click-tw [take the selection]
+click-tw activate
+tw
+answer ok
+menu Analyze|Check Solid
+dump
+menu Edit|Undo
+click-tw g006-body
+tw

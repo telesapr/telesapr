@@ -1026,6 +1026,18 @@ var pathEquivalences = map[string]pathCheck{
 				ui.GroupName(g.OpA), ui.GroupName(g.OpB), len(g.LoftThrough))
 		}
 	},
+	"group_source": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		if g.Type != sketch.GroupExtrude || g.Problem.Msg != "" || ui.GroupName(g.OpA) != "g003-round" {
+			t.Errorf("the extrusion: type %d, problem %q, of %s", g.Type, g.Problem.Msg, ui.GroupName(g.OpA))
+		}
+	},
+	"wrap_face": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		if g.Type != sketch.GroupWrap || g.Problem.Msg != "" || len(g.SolidFaces) != 1 || ui.FaceName(g.SolidFaces[0]) != "face 4 of g004-body" {
+			t.Errorf("the wrap: type %d, problem %q, faces %x", g.Type, g.Problem.Msg, g.SolidFaces)
+		}
+	},
 	// What a damaged file's load left out, mended in the window and by
 	// a script (ROADMAP D5): an extrusion's sketch the file lacks, a
 	// diameter's circle, and a lathe's axis.

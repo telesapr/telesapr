@@ -15,7 +15,9 @@
 // bottom edge and then along another, chamfered and the chamfer moved,
 // and mirrored in one plane and then another; a second block is swept and
 // re-pathed, patterned and re-pathed, and three circles lofted and the
-// loft cut to two. Each change is one step of undo, and each solid is
+// loft cut to two. An extrusion is then made from another sketch, its
+// reflection from another group, and a square raised on a cylinder is
+// moved onto a cone. Each change is one step of undo, and each solid is
 // checked. The script saves rework.tlspr, unless given "-".
 package main
 
@@ -134,6 +136,39 @@ func main() {
 	check(loft, "loft through three circles")
 	loft.AsLoft().SetProfiles([]api.Group{profiles[0], profiles[2]})
 	check(loft, "loft between two")
+
+	// A round boss made from a square instead, as high; then a bar
+	// beside it, and a mirror of the boss made to reflect the bar.
+	square := doc.Features.SketchIn(doc.Workplane("XY"), "square")
+	doc.Sketch.Rect(api.V(116, -4, 0), api.V(124, 4, 0))
+	doc.Features.SketchIn(doc.Workplane("XY"), "round")
+	doc.Sketch.Circle(api.V(120, 0, 0), 4)
+	boss := doc.Features.Extrude(10, "boss")
+	check(boss, "a round boss")
+	boss.SetSource(square)
+	check(boss, "the boss made square")
+	doc.Features.SketchIn(doc.Workplane("XY"), "bar sketch")
+	doc.Sketch.Rect(api.V(130, 20, 0), api.V(150, 24, 0))
+	bar := doc.Features.Extrude(4, "bar")
+	round2 := doc.Features.SketchIn(doc.Workplane("XY"), "pin sketch")
+	doc.Sketch.Circle(api.V(140, 40, 0), 3)
+	reflected := doc.Features.Mirror(doc.Workplane("ZX"), "reflected")
+	reflected.SetSource(bar)
+	check(reflected, "the bar reflected")
+	fmt.Println("made from:", reflected.Source().Name(), "not", round2.Name())
+
+	// A square raised on a turned body's cylinder, then on its cone.
+	doc.Features.SketchIn(doc.Workplane("ZX"), "half")
+	doc.Sketch.Polyline(true, api.V(170, 0, 0), api.V(180, 0, 0), api.V(180, 0, 20), api.V(176, 0, 40), api.V(170, 0, 40))
+	axis := doc.Sketch.Line(api.V(170, 0, 0), api.V(170, 0, 40))
+	axis.SetConstruction(true)
+	body := doc.Features.Lathe(axis, "body")
+	doc.Features.SketchIn(doc.Workplane("ZX"), "mark")
+	doc.Sketch.Rect(api.V(168, 0, 8), api.V(172, 0, 12))
+	label := doc.Features.Emboss(body.Solid().FaceAt(api.V(180, 0, 10)), 1, "label")
+	check(label, "a mark on the cylinder")
+	label.AsWrap().SetFace(body.Solid().FaceAt(api.V(178, 0, 30)))
+	check(label, "moved onto the cone")
 
 	if write {
 		if err := doc.File.Save("rework.tlspr"); err != nil {

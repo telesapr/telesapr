@@ -171,10 +171,14 @@ func (sk *Sketch) sourceName(in core.HEntity, depth int) string {
 	return ""
 }
 
-// remapKey is the key in group hg's remap table that made he.
+// remapKey is the key in group hg's remap table that made he, its copy
+// number the one it had where a former source's copy (formerCopy).
 func remapKey(remap core.EntityMap, hg core.HGroup, he core.HEntity) (core.EntityKey, bool) {
 	for key, id := range remap {
 		if hg.Entity(int(id.V)) == he {
+			if isFormerCopy(key.CopyNumber) {
+				key.CopyNumber %= formerCopy
+			}
 			return key, true
 		}
 	}

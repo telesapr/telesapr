@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -69,6 +70,42 @@ func (sk *Sketch) NewWrap(face srf.FaceID, height float64, engrave bool, name st
 		return g, err
 	}
 	return g, nil
+}
+
+// SetWrapFace lays the wrap hg onto face, a cylinder or a cone of the
+// solid before it, instead of the face it lies on now: a wrap's face can
+// be changed after it is made. The wrap is tried as NewWrap tries it, at
+// its height, so a face it can't lie on is an error here and nothing
+// changes. The caller remembers the undo state.
+func (sk *Sketch) SetWrapFace(hg core.HGroup, face srf.FaceID) error {
+	g, err := sk.inputGroup(hg, GroupWrap, "face")
+	if err != nil {
+		return err
+	}
+	if slices.Equal(g.SolidFaces, []srf.FaceID{face}) {
+		return nil
+	}
+	if err := sk.inputBefore(hg, faceGroup(face), sk.FaceName(face)); err != nil {
+		return err
+	}
+	trial := *g
+	trial.SolidFaces = []srf.FaceID{face}
+	if err := trial.tryWrap(sk); err != nil {
+		return err
+	}
+	g.SolidFaces = trial.SolidFaces
+	sk.MarkGroupDirty(hg, false)
+	return nil
+}
+
+// tryWrap says why the wrap g can't be made on the solid before it.
+func (g *Group) tryWrap(sk *Sketch) error {
+	w, sets, err := g.wrapOf(sk, sk.solidBefore(g))
+	if err != nil {
+		return err
+	}
+	_, err = g.bandOf(sk, w, sets, wrapOverlaps[0])
+	return err
 }
 
 // wrapOf is the wrap of the group's profile onto its face of the solid

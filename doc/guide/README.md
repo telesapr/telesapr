@@ -37,11 +37,13 @@ Go, one line at a time. `help()` there lists what a script can call.
 - **The property browser** on the right shows the groups, and the screen of the group or
   selection you click.
 
-**Changing what a feature is built from.** A fillet, chamfer, shell, sweep, pattern, loft or
-mirror can be given other edges, faces, a path, profiles or a plane after it is made. On the
-group's screen, [change] takes the current selection. From a script, the typed group has
-`SetEdges`, `SetFaces`, `SetPath`, `SetProfiles` and `SetPlane`. See
-[`examples/scripts/rework`](../../examples/scripts/rework/rework.go).
+**Changing what a feature is built from.** A fillet, chamfer, shell, sweep, pattern, loft,
+mirror or wrap can be given other edges, faces, a path, profiles or a plane after it is made. On
+the group's screen, [change] takes the current selection. From a script, the typed group has
+`SetEdges`, `SetFaces`, `SetPath`, `SetProfiles`, `SetPlane` and `SetFace`. See
+[`examples/scripts/rework`](../../examples/scripts/rework/rework.go). [change source] makes an
+extrusion from another sketch, or a mirror of another group: see
+[History](history.md#making-a-feature-from-another-group).
 
 **Menu entries from a script.** Every menu entry has a script call, unless it belongs to the
 window itself (its view and its panels). The [menu reference](reference/menus.md) names the
@@ -100,8 +102,8 @@ A few examples show things no page is about:
 - [`imported`](../../examples/scripts/imported/imported.go): what a DXF import draws and the
   window does not.
 - [`measure`](../../examples/scripts/measure): the Edit and Analyze menu entries from a script.
-- [`rework`](../../examples/scripts/rework/rework.go): a feature given other edges, faces or a
-  path after it is made.
+- [`rework`](../../examples/scripts/rework/rework.go): a feature given other edges, faces, a
+  path or a source after it is made.
 
 ## Files
 

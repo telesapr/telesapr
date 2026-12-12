@@ -265,7 +265,8 @@ var windowActions = map[string]string{
 	"ScreenLoftClosed":                "LoftGroup.SetClosed",
 	"ScreenChangeLoftProfileTangency": "LoftGroup.SetProfileTangency",
 	"ScreenDraftAllSides":             "ExtrudeGroup.SetDraftFaces",
-	"ScreenChangeInputs":              "FilletGroup.SetEdges ChamferGroup.SetEdges ShellGroup.SetFaces SweepGroup.SetPath RepeatGroup.SetPath LoftGroup.SetProfiles MirrorGroup.SetPlane",
+	"ScreenChangeInputs":              "FilletGroup.SetEdges ChamferGroup.SetEdges ShellGroup.SetFaces SweepGroup.SetPath RepeatGroup.SetPath LoftGroup.SetProfiles MirrorGroup.SetPlane WrapGroup.SetFace",
+	"ScreenChangeSource":              "Group.SetSource",
 	"ScreenRemoveInput":               "FilletGroup.SetEdges ChamferGroup.SetEdges ShellGroup.SetFaces SweepGroup.SetPath RepeatGroup.SetPath",
 	"ScreenChangeLoftStart":           "LoftGroup.SetTangency",
 	"ScreenChangePitchOption":         "Group.SetExpr",
@@ -800,6 +801,8 @@ Face                  -q
 Conflicts             ScreenHowGroupSolved
 Redundancies          ScreenHowGroupSolved
 Implied               -q
+Source                -q
+SetSource             ScreenChangeSource
 History               -an accessor for GroupHistory
 Analyze               -an accessor for GroupAnalysis
 AsExtrude             -an accessor for the typed group
@@ -1065,6 +1068,8 @@ Faces         -q
 SetFaces      ScreenChangeInputs; ScreenRemoveInput
 `,
 	"WrapGroup": `
+Face       -q
+SetFace    ScreenChangeInputs
 Height     -q
 SetHeight  ScreenChangeHelixPitch; editHelixPitch
 Engraved   -q

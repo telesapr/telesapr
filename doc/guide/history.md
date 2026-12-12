@@ -124,6 +124,56 @@ right click has the second as Suppress with What Uses It.
 From a script: `group.SetSuppress(api.SuppressWhole)`, `api.SuppressSolid` or
 `api.Unsuppressed`.
 
+## Making a feature from another group
+
+The first line of a feature's screen names the group it is made from, its source: the sketch of
+an extrusion, or the group a mirror reflects. To make the feature from another group:
+
+1. Click "[change source]". The group before the feature becomes active, and the link reads
+   "[take the selection]".
+2. Select a line, a curve or a point of the other sketch. For copies, select a line, a point or
+   a face of the other group.
+3. Click "[take the selection]". It is one step of undo.
+
+| Feature | Its source |
+|---|---|
+| Extrude, lathe, revolve, helix, sweep, wrap | a sketch with closed loops, in a workplane |
+| Step and repeat, mirror | any group |
+| Pattern along a path | a group with a solid |
+
+Everything else stays: the depth, the axis, the path, the plane, the height, the steps of the
+copies. An extrusion goes along the normal of the new sketch's workplane. The axis of a lathe, a
+revolve or a helix stays where it was, even when it is a line of the old sketch.
+
+The source must come before the feature and must not be made from it. A source that does not fit
+is refused with the reason, and nothing changes.
+
+What later groups used of the old source is never taken for something else:
+
+- A constraint or a sketch on an edge or a point the feature copied from the old source is
+  deleted, and listed in Broken References.
+- A fillet, a chamfer or a shell of such an edge or face says that the solid no longer has it.
+- A round side has no name of its own, only a place among the feature's faces. What was picked
+  on one is taken away, and listed in Broken References.
+
+Undo puts all of it back. Going back to the old source brings back the edges and points copied
+from it, so a fillet of one works again; what was deleted or taken away stays so.
+
+From a script, `Group.Source()` and `Group.SetSource(group)`:
+
+```go
+boss := doc.Features.Extrude(10, "boss")
+boss.SetSource(doc.Group("square"))
+```
+
+These have no source to change. A fillet, a chamfer and a shell work on the whole solid before
+them: move them in the history. A loft has [profiles](loft.md), and a linked part has a file. The
+groups of a [thread](threads.md) are made from each other.
+
+A group between the new source and its copies may not change the solid. Copies are joined to the
+solid as it was before their source, so the group between would be lost. It is refused, and the
+message names that group.
+
 ## Broken references
 
 Deleting a group deletes the groups that use it. A constraint goes with the entities it held.

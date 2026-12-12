@@ -46,6 +46,40 @@ func (g Group) AsWrap() WrapGroup {
 	return WrapGroup{g}
 }
 
+// Face is the cylinder or cone, of the solid before the wrap, that it
+// lies on.
+func (v WrapGroup) Face() (f SolidFace) {
+	g := v.g
+	g.d.read(func(sk *sketch.Sketch) {
+		group := g.get(sk)
+		g.mustBe(group, sketch.GroupWrap, "Face")
+		if len(group.SolidFaces) == 0 {
+			fail("%s has lost its face", groupDescription(group))
+		}
+		f = SolidFace{s: Solid{d: g.d}, id: group.SolidFaces[0]}
+		if prev := group.PreviousGroup(sk); prev != nil {
+			f.s.g = prev.H
+		}
+	})
+	return f
+}
+
+// SetFace lays the wrap onto face, a cylinder or a cone of the solid
+// before it as Features.Emboss takes it, instead of the face it lies on
+// now. Its sketch, its height and whether it is raised or sunk stay. The
+// wrap is tried first, so a face it can't lie on fails and nothing
+// changes.
+func (v WrapGroup) SetFace(face SolidFace) {
+	g := v.g
+	g.d.changeFrom(g, func(sk *sketch.Sketch) {
+		group := g.get(sk)
+		g.mustBe(group, sketch.GroupWrap, "SetFace")
+		if err := sk.SetWrapFace(group.H, face.id); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
 // Height is how far a wrap raises its profile above the face, or sinks
 // it into the face, in mm.
 func (v WrapGroup) Height() (mm float64) {

@@ -59,6 +59,9 @@ func faceGroup(id srf.FaceID) core.HGroup {
 	return core.HEntity{V: uint32(id)}.Group()
 }
 
+// FaceGroup is the group that made the face id of the model.
+func FaceGroup(id srf.FaceID) core.HGroup { return faceGroup(id) }
+
 // GroupDependencies lists the groups group h refers to, each once, in
 // history order: through its operand, its workplane and predefined
 // entities, the entities its requests and constraints name, and the
@@ -139,7 +142,11 @@ func (sk *Sketch) dependenciesOf(g *Group, skip map[core.HConstraint]bool) []Dep
 	if g.Type != GroupLinked {
 		keys := make([]core.EntityKey, 0, len(g.Remap))
 		for k := range g.Remap {
-			keys = append(keys, k)
+			// What was made of a source the group had before is no
+			// reference to it.
+			if !isFormerCopy(k.CopyNumber) {
+				keys = append(keys, k)
+			}
 		}
 		sort.Slice(keys, func(i, j int) bool {
 			if keys[i].Input != keys[j].Input {

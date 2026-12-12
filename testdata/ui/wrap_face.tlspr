@@ -1,0 +1,1849 @@
+telesapr 2
+
+units mm
+
+group 0x1 sketch-3d "#references" {
+  color 0 0 0 0
+  visible
+}
+
+group 0x2 sketch-in-plane "sketch-in-plane" {
+  order 1
+  subtype point-ortho
+  workplane 0x80020000
+  color 0 0 0 0
+  predef {
+    q 1 0 0 0
+    origin 0x10001
+  }
+  visible
+}
+
+group 0x3 sketch-in-plane "half" {
+  order 2
+  subtype point-ortho
+  workplane 0x80030000
+  color 100 100 100 255
+  predef {
+    q 0.5 -0.5 -0.5 -0.5
+    origin 0x30001
+  }
+  visible
+}
+
+group 0x4 lathe "body" {
+  order 3
+  op-a 0x3
+  color 100 100 100 255
+  predef {
+    origin 0x90001
+    entity-b 0x90000
+  }
+  visible
+  remap {
+    map 1 0x40000 1006
+    map 2 0x40001 1006
+    map 3 0x40002 1006
+    map 4 0x40000 1004
+    map 5 0x40001 1010
+    map 6 0x40001 1008
+    map 7 0x40001 1009
+    map 8 0x40002 1010
+    map 9 0x40002 1008
+    map 10 0x40002 1009
+    map 11 0x50000 1006
+    map 12 0x50001 1006
+    map 13 0x50002 1006
+    map 14 0x50001 1010
+    map 15 0x50001 1008
+    map 16 0x50001 1009
+    map 17 0x50002 1010
+    map 18 0x50002 1008
+    map 19 0x50002 1009
+    map 20 0x60000 1006
+    map 21 0x60001 1006
+    map 22 0x60002 1006
+    map 23 0x60001 1010
+    map 24 0x60001 1008
+    map 25 0x60001 1009
+    map 26 0x60002 1010
+    map 27 0x60002 1008
+    map 28 0x60002 1009
+    map 29 0x70000 1006
+    map 30 0x70001 1006
+    map 31 0x70002 1006
+    map 32 0x70000 1004
+    map 33 0x70001 1010
+    map 34 0x70001 1008
+    map 35 0x70001 1009
+    map 36 0x70002 1010
+    map 37 0x70002 1008
+    map 38 0x70002 1009
+    map 39 0x80000 1006
+    map 40 0x80001 1006
+    map 41 0x80002 1006
+    map 42 0x80001 1010
+    map 43 0x80001 1008
+    map 44 0x80001 1009
+    map 45 0x80002 1010
+    map 46 0x80002 1008
+    map 47 0x80002 1009
+    map 48 0x90000 1006
+    map 49 0x90001 1006
+    map 50 0x90002 1006
+    map 51 0x90001 1010
+    map 52 0x90001 1008
+    map 53 0x90001 1009
+    map 54 0x90002 1010
+    map 55 0x90002 1008
+    map 56 0x90002 1009
+    map 57 0x80030000 1006
+    map 58 0x80030001 1006
+    map 59 0x80030002 1006
+    map 60 0x80030002 1010
+    map 61 0x80030002 1008
+    map 62 0x80030002 1009
+    map 63 0x60000 1004
+    map 64 0x50000 1004
+  }
+}
+
+group 0x5 sketch-in-plane "mark" {
+  order 4
+  subtype point-ortho
+  workplane 0x80050000
+  color 100 100 100 255
+  predef {
+    q 0.5 -0.5 -0.5 -0.5
+    origin 0x30001
+  }
+  visible
+}
+
+group 0x6 wrap "label" {
+  order 5
+  op-a 0x5
+  height = 1
+  color 100 100 100 255
+  solid-face 0x40040008
+  visible
+}
+
+request 0x1 workplane {
+  group 0x1
+}
+
+request 0x2 workplane {
+  group 0x1
+}
+
+request 0x3 workplane {
+  group 0x1
+}
+
+request 0x4 line-segment {
+  group 0x3
+  workplane 0x80030000
+}
+
+request 0x5 line-segment {
+  group 0x3
+  workplane 0x80030000
+}
+
+request 0x6 line-segment {
+  group 0x3
+  workplane 0x80030000
+}
+
+request 0x7 line-segment {
+  group 0x3
+  workplane 0x80030000
+}
+
+request 0x8 line-segment {
+  group 0x3
+  workplane 0x80030000
+}
+
+request 0x9 line-segment {
+  group 0x3
+  workplane 0x80030000
+  construction
+}
+
+request 0xa line-segment {
+  group 0x5
+  workplane 0x80050000
+}
+
+request 0xb line-segment {
+  group 0x5
+  workplane 0x80050000
+}
+
+request 0xc line-segment {
+  group 0x5
+  workplane 0x80050000
+}
+
+request 0xd line-segment {
+  group 0x5
+  workplane 0x80050000
+}
+
+constraint 0x1 pts-coincident {
+  group 0x3
+  workplane 0x80030000
+  pt-a 0x40002
+  pt-b 0x50001
+}
+
+constraint 0x2 pts-coincident {
+  group 0x3
+  workplane 0x80030000
+  pt-a 0x50002
+  pt-b 0x60001
+}
+
+constraint 0x3 pts-coincident {
+  group 0x3
+  workplane 0x80030000
+  pt-a 0x60002
+  pt-b 0x70001
+}
+
+constraint 0x4 pts-coincident {
+  group 0x3
+  workplane 0x80030000
+  pt-a 0x70002
+  pt-b 0x80001
+}
+
+constraint 0x5 pts-coincident {
+  group 0x3
+  workplane 0x80030000
+  pt-a 0x80002
+  pt-b 0x40001
+}
+
+constraint 0x6 pts-coincident {
+  group 0x5
+  workplane 0x80050000
+  pt-a 0xa0001
+  pt-b 0xb0002
+}
+
+constraint 0x7 pts-coincident {
+  group 0x5
+  workplane 0x80050000
+  pt-a 0xb0001
+  pt-b 0xc0002
+}
+
+constraint 0x8 pts-coincident {
+  group 0x5
+  workplane 0x80050000
+  pt-a 0xc0001
+  pt-b 0xd0002
+}
+
+constraint 0x9 pts-coincident {
+  group 0x5
+  workplane 0x80050000
+  pt-a 0xd0001
+  pt-b 0xa0002
+}
+
+constraint 0xa vertical {
+  group 0x5
+  workplane 0x80050000
+  entity-a 0xa0000
+}
+
+constraint 0xb horizontal {
+  group 0x5
+  workplane 0x80050000
+  entity-a 0xb0000
+}
+
+constraint 0xc vertical {
+  group 0x5
+  workplane 0x80050000
+  entity-a 0xc0000
+}
+
+constraint 0xd horizontal {
+  group 0x5
+  workplane 0x80050000
+  entity-a 0xd0000
+}
+
+value 0x10010 0
+value 0x10011 0
+value 0x10012 0
+value 0x10020 1
+value 0x10021 0
+value 0x10022 0
+value 0x10023 0
+value 0x20010 0
+value 0x20011 0
+value 0x20012 0
+value 0x20020 0.5
+value 0x20021 0.5
+value 0x20022 0.5
+value 0x20023 0.5
+value 0x30010 0
+value 0x30011 0
+value 0x30012 0
+value 0x30020 0.5
+value 0x30021 -0.5
+value 0x30022 -0.5
+value 0x30023 -0.5
+value 0x40010 0
+value 0x40011 0
+value 0x40013 0
+value 0x40014 10
+value 0x50010 0
+value 0x50011 10
+value 0x50013 20
+value 0x50014 10
+value 0x60010 20
+value 0x60011 10
+value 0x60013 40
+value 0x60014 6
+value 0x70010 40
+value 0x70011 6
+value 0x70013 40
+value 0x70014 0
+value 0x80010 40
+value 0x80011 0
+value 0x80013 0
+value 0x80014 0
+value 0x90010 0
+value 0x90011 0
+value 0x90013 40
+value 0x90014 0
+value 0xa0010 12
+value 0xa0011 -2
+value 0xa0013 12
+value 0xa0014 2
+value 0xb0010 8
+value 0xb0011 -2
+value 0xb0013 12
+value 0xb0014 -2
+value 0xc0010 8
+value 0xc0011 2
+value 0xc0013 8
+value 0xc0014 -2
+value 0xd0010 12
+value 0xd0011 2
+value 0xd0013 8
+value 0xd0014 2
+
+entity 0x10000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  normal 0x10020
+  act-visible
+}
+
+entity 0x10001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x10020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x20000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  normal 0x20020
+  act-visible
+}
+
+entity 0x20001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x20020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  act-normal 0.5 0.5 0.5 0.5
+  act-visible
+}
+
+entity 0x30000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  normal 0x30020
+  act-visible
+}
+
+entity 0x30001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x30020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x40000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  points 0x40001 0x40002
+  act-visible
+}
+
+entity 0x40001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-visible
+}
+
+entity 0x40002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 10 0 0
+  act-visible
+}
+
+entity 0x50000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  points 0x50001 0x50002
+  act-visible
+}
+
+entity 0x50001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 10 0 0
+  act-visible
+}
+
+entity 0x50002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 10 0 20
+  act-visible
+}
+
+entity 0x60000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  points 0x60001 0x60002
+  act-visible
+}
+
+entity 0x60001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 10 0 20
+  act-visible
+}
+
+entity 0x60002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 6 0 40
+  act-visible
+}
+
+entity 0x70000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  points 0x70001 0x70002
+  act-visible
+}
+
+entity 0x70001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 6 0 40
+  act-visible
+}
+
+entity 0x70002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  points 0x80001 0x80002
+  act-visible
+}
+
+entity 0x80001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  act-visible
+}
+
+entity 0x90000 line-segment {
+  group 0x3
+  workplane 0x80030000
+  construction
+  points 0x90001 0x90002
+  act-visible
+}
+
+entity 0x90001 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  construction
+  act-visible
+}
+
+entity 0x90002 point-in-2d {
+  group 0x3
+  workplane 0x80030000
+  construction
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0xa0000 line-segment {
+  group 0x5
+  workplane 0x80050000
+  points 0xa0001 0xa0002
+  act-visible
+}
+
+entity 0xa0001 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point -2 0 12
+  act-visible
+}
+
+entity 0xa0002 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point 2 0 12
+  act-visible
+}
+
+entity 0xb0000 line-segment {
+  group 0x5
+  workplane 0x80050000
+  points 0xb0001 0xb0002
+  act-visible
+}
+
+entity 0xb0001 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point -2 0 8
+  act-visible
+}
+
+entity 0xb0002 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point -2 0 12
+  act-visible
+}
+
+entity 0xc0000 line-segment {
+  group 0x5
+  workplane 0x80050000
+  points 0xc0001 0xc0002
+  act-visible
+}
+
+entity 0xc0001 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point 2 0 8
+  act-visible
+}
+
+entity 0xc0002 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point -2 0 8
+  act-visible
+}
+
+entity 0xd0000 line-segment {
+  group 0x5
+  workplane 0x80050000
+  points 0xd0001 0xd0002
+  act-visible
+}
+
+entity 0xd0001 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point 2 0 12
+  act-visible
+}
+
+entity 0xd0002 point-in-2d {
+  group 0x5
+  workplane 0x80050000
+  act-point 2 0 8
+  act-visible
+}
+
+entity 0x80020000 workplane {
+  group 0x2
+  points 0x80020002
+  normal 0x80020001
+}
+
+entity 0x80020001 normal-n-copy {
+  group 0x2
+  points 0x80020002
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020002 point-n-copy {
+  group 0x2
+  construction
+  act-visible
+}
+
+entity 0x80030000 workplane {
+  group 0x3
+  points 0x80030002
+  normal 0x80030001
+}
+
+entity 0x80030001 normal-n-copy {
+  group 0x3
+  points 0x80030002
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x80030002 point-n-copy {
+  group 0x3
+  construction
+  act-visible
+}
+
+entity 0x80040001 line-segment {
+  group 0x4
+  points 0x80040002 0x80040003
+  act-visible
+}
+
+entity 0x80040002 point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x80040003 point-n-copy {
+  group 0x4
+  act-point 10 0 0
+  act-visible
+}
+
+entity 0x80040004 face-normal-pt {
+  group 0x4
+  points 0x80040002
+  act-normal 0 0 0 -1
+  act-visible
+}
+
+entity 0x80040005 point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x80040006 arc-of-circle {
+  group 0x4
+  points 0x80040005 0x80040002 0x80040002
+  normal 0x80040007
+  act-visible
+}
+
+entity 0x80040007 normal-n-copy {
+  group 0x4
+  points 0x80040005
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80040008 point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x80040009 arc-of-circle {
+  group 0x4
+  points 0x80040008 0x80040003 0x80040003
+  normal 0x8004000a
+  act-visible
+}
+
+entity 0x8004000a normal-n-copy {
+  group 0x4
+  points 0x80040008
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x8004000b line-segment {
+  group 0x4
+  points 0x8004000c 0x8004000d
+  act-visible
+}
+
+entity 0x8004000c point-n-copy {
+  group 0x4
+  act-point 10 0 0
+  act-visible
+}
+
+entity 0x8004000d point-n-copy {
+  group 0x4
+  act-point 10 0 20
+  act-visible
+}
+
+entity 0x8004000e point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x8004000f arc-of-circle {
+  group 0x4
+  points 0x8004000e 0x8004000c 0x8004000c
+  normal 0x80040010
+  act-visible
+}
+
+entity 0x80040010 normal-n-copy {
+  group 0x4
+  points 0x8004000e
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x80040011 point-n-copy {
+  group 0x4
+  act-point 0 0 20
+  act-visible
+}
+
+entity 0x80040012 arc-of-circle {
+  group 0x4
+  points 0x80040011 0x8004000d 0x8004000d
+  normal 0x80040013
+  act-visible
+}
+
+entity 0x80040013 normal-n-copy {
+  group 0x4
+  points 0x80040011
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x80040014 line-segment {
+  group 0x4
+  points 0x80040015 0x80040016
+  act-visible
+}
+
+entity 0x80040015 point-n-copy {
+  group 0x4
+  act-point 10 0 20
+  act-visible
+}
+
+entity 0x80040016 point-n-copy {
+  group 0x4
+  act-point 6 0 40
+  act-visible
+}
+
+entity 0x80040017 point-n-copy {
+  group 0x4
+  act-point 0 0 20
+  act-visible
+}
+
+entity 0x80040018 arc-of-circle {
+  group 0x4
+  points 0x80040017 0x80040015 0x80040015
+  normal 0x80040019
+  act-visible
+}
+
+entity 0x80040019 normal-n-copy {
+  group 0x4
+  points 0x80040017
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x8004001a point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x8004001b arc-of-circle {
+  group 0x4
+  points 0x8004001a 0x80040016 0x80040016
+  normal 0x8004001c
+  act-visible
+}
+
+entity 0x8004001c normal-n-copy {
+  group 0x4
+  points 0x8004001a
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x8004001d line-segment {
+  group 0x4
+  points 0x8004001e 0x8004001f
+  act-visible
+}
+
+entity 0x8004001e point-n-copy {
+  group 0x4
+  act-point 6 0 40
+  act-visible
+}
+
+entity 0x8004001f point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040020 face-normal-pt {
+  group 0x4
+  points 0x8004001e
+  act-point 6 0 40
+  act-normal 0 0 0 -1
+  act-visible
+}
+
+entity 0x80040021 point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040022 arc-of-circle {
+  group 0x4
+  points 0x80040021 0x8004001e 0x8004001e
+  normal 0x80040023
+  act-visible
+}
+
+entity 0x80040023 normal-n-copy {
+  group 0x4
+  points 0x80040021
+  act-normal 0 0.7071067811865475 0.7071067811865476 0
+  act-visible
+}
+
+entity 0x80040024 point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040025 arc-of-circle {
+  group 0x4
+  points 0x80040024 0x8004001f 0x8004001f
+  normal 0x80040026
+  act-visible
+}
+
+entity 0x80040026 normal-n-copy {
+  group 0x4
+  points 0x80040024
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80040027 line-segment {
+  group 0x4
+  points 0x80040028 0x80040029
+  act-visible
+}
+
+entity 0x80040028 point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040029 point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x8004002a point-n-copy {
+  group 0x4
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x8004002b arc-of-circle {
+  group 0x4
+  points 0x8004002a 0x80040028 0x80040028
+  normal 0x8004002c
+  act-visible
+}
+
+entity 0x8004002c normal-n-copy {
+  group 0x4
+  points 0x8004002a
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x8004002d point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x8004002e arc-of-circle {
+  group 0x4
+  points 0x8004002d 0x80040029 0x80040029
+  normal 0x8004002f
+  act-visible
+}
+
+entity 0x8004002f normal-n-copy {
+  group 0x4
+  points 0x8004002d
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80040030 line-segment {
+  group 0x4
+  construction
+  points 0x80040031 0x80040032
+  act-visible
+}
+
+entity 0x80040031 point-n-copy {
+  group 0x4
+  construction
+  act-visible
+}
+
+entity 0x80040032 point-n-copy {
+  group 0x4
+  construction
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040033 point-n-copy {
+  group 0x4
+  construction
+  act-visible
+}
+
+entity 0x80040034 arc-of-circle {
+  group 0x4
+  construction
+  points 0x80040033 0x80040031 0x80040031
+  normal 0x80040035
+  act-visible
+}
+
+entity 0x80040035 normal-n-copy {
+  group 0x4
+  points 0x80040033
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80040036 point-n-copy {
+  group 0x4
+  construction
+  act-point 0 0 40
+  act-visible
+}
+
+entity 0x80040037 arc-of-circle {
+  group 0x4
+  construction
+  points 0x80040036 0x80040032 0x80040032
+  normal 0x80040038
+  act-visible
+}
+
+entity 0x80040038 normal-n-copy {
+  group 0x4
+  points 0x80040036
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x8004003a normal-n-copy {
+  group 0x4
+  points 0x8004003b
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x8004003b point-n-copy {
+  group 0x4
+  construction
+  act-visible
+}
+
+entity 0x8004003c point-n-copy {
+  group 0x4
+  construction
+  act-visible
+}
+
+entity 0x8004003d arc-of-circle {
+  group 0x4
+  construction
+  points 0x8004003c 0x8004003b 0x8004003b
+  normal 0x8004003e
+  act-visible
+}
+
+entity 0x8004003e normal-n-copy {
+  group 0x4
+  points 0x8004003c
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80050000 workplane {
+  group 0x5
+  points 0x80050002
+  normal 0x80050001
+}
+
+entity 0x80050001 normal-n-copy {
+  group 0x5
+  points 0x80050002
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x80050002 point-n-copy {
+  group 0x5
+  construction
+  act-visible
+}
+
+shell {
+  surface 0x1 {
+    color 100 100 100 255
+    face 0x80040020
+    sheet 0x70000
+    degree 1 1
+    ctrl 0 0 -6.3571875 6.3571875 40 1
+    ctrl 0 1 6.3571875 6.3571875 40 1
+    ctrl 1 0 -6.3571875 -6.3571875 40 1
+    ctrl 1 1 6.3571875 -6.3571875 40 1
+    trim 0xa backward 0 -6.0000000000000036 40 -6 -2.7755575615628914e-17 40
+    trim 0x8 backward -6 -2.7755575615628914e-17 40 1.817990202823694e-15 6 40
+    trim 0x6 backward 1.817990202823694e-15 6 40 6.000000000000003 -1.7763568394002505e-15 40
+    trim 0xc backward 6.000000000000003 -3.552713678800501e-15 40 0 -6.0000000000000036 40
+  }
+  surface 0x2 {
+    color 100 100 100 255
+    sheet 0x60000
+    degree 1 2
+    ctrl 0 0 6 0 40 1
+    ctrl 0 1 5.999999999999998 5.999999999999998 40 0.7071067811865476
+    ctrl 0 2 3.6739403974420594e-16 6 40 1
+    ctrl 1 0 10 0 20 1
+    ctrl 1 1 9.999999999999998 9.999999999999998 20 0.7071067811865476
+    ctrl 1 2 6.123233995736766e-16 10 20 1
+    trim 0x6 forward 6 0 40 3.6739403974420594e-16 6 40
+    trim 0xe backward 6.123233995736766e-16 10 20 10 0 20
+    trim 0x5 backward 10 0 20 6 0 40
+    trim 0x7 forward 3.6739403974420594e-16 6 40 6.123233995736766e-16 10 20
+  }
+  surface 0x3 {
+    color 100 100 100 255
+    sheet 0x60000
+    degree 1 2
+    ctrl 0 0 3.6739403974420594e-16 6 40 1
+    ctrl 0 1 -5.999999999999998 5.999999999999999 40 0.7071067811865476
+    ctrl 0 2 -6 7.347880794884119e-16 40 1
+    ctrl 1 0 6.123233995736766e-16 10 20 1
+    ctrl 1 1 -9.999999999999998 10 20 0.7071067811865476
+    ctrl 1 2 -10 1.2246467991473533e-15 20 1
+    trim 0x8 forward 3.6739403974420594e-16 6 40 -6 7.347880794884119e-16 40
+    trim 0x10 backward -10 1.2246467991473533e-15 20 6.123233995736766e-16 10 20
+    trim 0x7 backward 6.123233995736766e-16 10 20 3.6739403974420594e-16 6 40
+    trim 0x9 forward -6 7.347880794884119e-16 40 -10 1.2246467991473533e-15 20
+  }
+  surface 0x4 {
+    color 100 100 100 255
+    sheet 0x60000
+    degree 1 2
+    ctrl 0 0 -6 7.347880794884119e-16 40 1
+    ctrl 0 1 -5.999999999999999 -5.999999999999998 40 0.7071067811865476
+    ctrl 0 2 -1.102182119232618e-15 -6 40 1
+    ctrl 1 0 -10 1.2246467991473533e-15 20 1
+    ctrl 1 1 -10 -9.999999999999996 20 0.7071067811865476
+    ctrl 1 2 -1.8369701987210296e-15 -10 20 1
+    trim 0xa forward -6 7.347880794884119e-16 40 -1.102182119232618e-15 -6 40
+    trim 0x12 backward -1.8369701987210296e-15 -10 20 -10 1.2246467991473533e-15 20
+    trim 0x9 backward -10 1.2246467991473533e-15 20 -6 7.347880794884119e-16 40
+    trim 0xb forward -1.102182119232618e-15 -6 40 -1.8369701987210296e-15 -10 20
+  }
+  surface 0x5 {
+    color 100 100 100 255
+    sheet 0x60000
+    degree 1 2
+    ctrl 0 0 -1.102182119232618e-15 -6 40 1
+    ctrl 0 1 5.999999999999998 -6 40 0.7071067811865476
+    ctrl 0 2 6 -1.4695761589768238e-15 40 1
+    ctrl 1 0 -1.8369701987210296e-15 -10 20 1
+    ctrl 1 1 9.999999999999996 -10 20 0.7071067811865476
+    ctrl 1 2 10 -2.4492935982947065e-15 20 1
+    trim 0xb backward -1.8369701987210296e-15 -10 20 -1.102182119232618e-15 -6 40
+    trim 0xc forward -1.102182119232618e-15 -6 40 6 -1.4695761589768238e-15 40
+    trim 0x5 forward 6 -1.4695761589768238e-15 40 10 -2.4492935982947065e-15 20
+    trim 0x14 backward 10 -2.4492935982947065e-15 20 -1.8369701987210296e-15 -10 20
+  }
+  surface 0x6 {
+    color 100 100 100 255
+    sheet 0x50000
+    degree 2 1
+    ctrl 0 0 10 0 0 1
+    ctrl 0 1 10 0 20 1
+    ctrl 1 0 9.999999999999998 9.999999999999998 0 0.7071067811865476
+    ctrl 1 1 9.999999999999998 9.999999999999998 20 0.7071067811865476
+    ctrl 2 0 6.123233995736766e-16 10 0 1
+    ctrl 2 1 6.123233995736766e-16 10 20 1
+    trim 0xf forward 3.2926388828826074e-15 10 7.999999999999998 6.123233995736766e-16 10 0
+    trim 0x16 backward 6.123233995736766e-16 10 0 10 0 0
+    trim 0xd backward 10 0 0 10 0 20
+    trim 0xe forward 10 0 20 6.123233995736766e-16 10 20
+    trim 0xf forward 6.123233995736766e-16 10 20 6.129483822862349e-13 9.999999999999998 12
+    trim 0x2b forward 3.1026815317353946e-10 10.000000000000002 12.000000000000004 1.986693307950918 9.800665778412354 12
+    trim 0x29 backward 1.9866933079509186 9.800665778412355 7.999999999999998 3.2926388828826074e-15 10 7.999999999999998
+    trim 0x2a forward 1.9866933079509181 9.800665778412354 11.999999999999998 1.9866933079509184 9.800665778412354 7.999999999999997
+  }
+  surface 0x7 {
+    color 100 100 100 255
+    sheet 0x50000
+    degree 2 1
+    ctrl 0 0 6.123233995736766e-16 10 0 1
+    ctrl 0 1 6.123233995736766e-16 10 20 1
+    ctrl 1 0 -9.999999999999998 10 0 0.7071067811865476
+    ctrl 1 1 -9.999999999999998 10 20 0.7071067811865476
+    ctrl 2 0 -10 1.2246467991473533e-15 0 1
+    ctrl 2 1 -10 1.2246467991473533e-15 20 1
+    trim 0xf backward 6.123233995736766e-16 10 12.000000000000002 6.123233995736766e-16 10 20
+    trim 0x18 backward -10 1.2246467991473533e-15 0 6.123233995736766e-16 10 0
+    trim 0xf backward 6.123233995736766e-16 10 0 6.123233995736765e-16 10 7.999999999999997
+    trim 0x11 forward -10 1.2246467991473533e-15 20 -10 1.2246467991473533e-15 0
+    trim 0x10 forward 6.123233995736766e-16 10 20 -10 1.2246467991473533e-15 20
+    trim 0x2d forward -3.102638790265672e-10 9.999999999999998 7.999999999999999 -1.986693307950917 9.800665778412354 8
+    trim 0x2c forward -1.9866933080090086 9.80066577840058 8 -1.986693307950917 9.800665778412355 11.999999999999993
+    trim 0x2e backward -1.9866933079509173 9.800665778412354 11.99999999999999 -3.102637107955301e-10 9.999999999999996 12.000000000000002
+  }
+  surface 0x8 {
+    color 100 100 100 255
+    sheet 0x50000
+    degree 2 1
+    ctrl 0 0 -10 1.2246467991473533e-15 0 1
+    ctrl 0 1 -10 1.2246467991473533e-15 20 1
+    ctrl 1 0 -10 -9.999999999999996 0 0.7071067811865476
+    ctrl 1 1 -10 -9.999999999999996 20 0.7071067811865476
+    ctrl 2 0 -1.8369701987210296e-15 -10 0 1
+    ctrl 2 1 -1.8369701987210296e-15 -10 20 1
+    trim 0x12 forward -10 1.2246467991473533e-15 20 -1.8369701987210296e-15 -10 20
+    trim 0x1a backward -1.8369701987210296e-15 -10 0 -10 1.2246467991473533e-15 0
+    trim 0x11 backward -10 1.2246467991473533e-15 0 -10 1.2246467991473533e-15 20
+    trim 0x13 forward -1.8369701987210296e-15 -10 20 -1.8369701987210296e-15 -10 0
+  }
+  surface 0x9 {
+    color 100 100 100 255
+    sheet 0x50000
+    degree 2 1
+    ctrl 0 0 -1.8369701987210296e-15 -10 0 1
+    ctrl 0 1 -1.8369701987210296e-15 -10 20 1
+    ctrl 1 0 9.999999999999996 -10 0 0.7071067811865476
+    ctrl 1 1 9.999999999999996 -10 20 0.7071067811865476
+    ctrl 2 0 10 -2.4492935982947065e-15 0 1
+    ctrl 2 1 10 -2.4492935982947065e-15 20 1
+    trim 0x13 backward -1.8369701987210296e-15 -10 0 -1.8369701987210296e-15 -10 20
+    trim 0x14 forward -1.8369701987210296e-15 -10 20 10 -2.4492935982947065e-15 20
+    trim 0xd forward 10 -2.4492935982947065e-15 20 10 -2.4492935982947065e-15 0
+    trim 0x1c backward 10 -2.4492935982947065e-15 0 -1.8369701987210296e-15 -10 0
+  }
+  surface 0xa {
+    color 100 100 100 255
+    face 0x80040004
+    sheet 0x40000
+    degree 1 1
+    ctrl 0 0 -10.5171875 -10.5171875 -0 1
+    ctrl 0 1 10.5171875 -10.5171875 0 1
+    ctrl 1 0 -10.5171875 10.5171875 0 1
+    ctrl 1 1 10.5171875 10.5171875 0 1
+    trim 0x1a forward -10.000000000000002 3.1363800445660672e-15 0 -2.7478019859472624e-15 -10 0
+    trim 0x1c forward -2.7478019859472624e-15 -10 0 9.999999999999998 -1.7763568394002505e-15 0
+    trim 0x16 forward 9.999999999999998 0 0 0 9.999999999999998 0
+    trim 0x18 forward 0 9.999999999999998 0 -10.000000000000002 3.1363800445660672e-15 0
+  }
+  surface 0xb {
+    color 100 100 100 255
+    degree 1 2
+    ctrl 0 0 2.2930588983070948 10.75834006196563 12.081 1
+    ctrl 0 1 -7.881551899727837e-16 11.247088240664178 12.081 0.9780309147241483
+    ctrl 0 2 -2.293058898307096 10.75834006196563 12.081 1
+    ctrl 1 0 2.2930588983070948 10.75834006196563 7.919 1
+    ctrl 1 1 -7.881551899727837e-16 11.247088240664178 7.919 0.9780309147241483
+    ctrl 1 2 -2.293058898307096 10.75834006196563 7.919 1
+    trim 0x26 forward 2.1853626387456733 10.780732356253655 12 -2.1853626387456733 10.780732356253655 12
+    trim 0x1d forward -2.1853626387456733 10.780732356253655 12 -2.1853626387456733 10.780732356253658 8.000000000000002
+    trim 0x20 forward -2.1853626387456733 10.780732356253658 8.000000000000002 2.185362638745673 10.780732356253656 7.999999999999999
+    trim 0x23 forward 2.185362638745673 10.780732356253656 7.999999999999999 2.1853626387456733 10.780732356253655 12
+  }
+  surface 0xd {
+    color 100 100 100 255
+    sheet 0xb0000
+    degree 2 1
+    ctrl 0 0 -2.1853626387456737 10.780732356253656 12 1
+    ctrl 0 1 -1.9370259752518468 9.555649133952103 12 1
+    ctrl 1 0 -2.1853626387456737 10.780732356253656 10 1
+    ctrl 1 1 -1.9370259752518468 9.555649133952103 10 1
+    ctrl 2 0 -2.1853626387456737 10.780732356253656 8 1
+    ctrl 2 1 -1.9370259752518468 9.555649133952103 8 1
+    trim 0x1f backward -1.9866933079506124 9.800665778412414 8 -2.1853626387456737 10.780732356253656 8
+    trim 0x1d backward -2.1853626387456737 10.780732356253656 8 -2.1853626387456737 10.780732356253656 12
+    trim 0x28 forward -2.1853626387456737 10.780732356253656 12 -1.9866933079506133 9.80066577841242 11.999999999999995
+    trim 0x2c backward -1.9866933079506124 9.800665778412412 11.999999999999991 -1.9866933079506117 9.800665778412412 8
+  }
+  surface 0xe {
+    color 100 100 100 255
+    sheet 0xc0000
+    degree 2 1
+    ctrl 0 0 -2.1853626387456737 10.780732356253656 8 1
+    ctrl 0 1 -1.9370259752518468 9.555649133952103 8 1
+    ctrl 1 0 -4.970594720985076e-16 11.223727294353118 8 0.9800665778412416
+    ctrl 1 1 -3.685797767816536e-17 9.948303738176627 8 0.9800665778412416
+    ctrl 2 0 2.1853626387456733 10.780732356253658 8 1
+    ctrl 2 1 1.9370259752518468 9.555649133952105 8 1
+    trim 0x22 backward 1.9866933079506124 9.800665778412418 8 2.1853626387456733 10.780732356253658 8
+    trim 0x20 backward 2.1853626387456733 10.780732356253658 8 -2.1853626387456737 10.780732356253656 8
+    trim 0x1f forward -2.1853626387456737 10.780732356253656 8 -1.9866933079506124 9.800665778412416 8
+    trim 0x2d backward -1.9866933060641407 9.800665769106159 8 3.8756919012802464e-11 10.000000000000002 8
+    trim 0x29 forward 2.130659413571423e-15 9.999999999999996 7.999999999999999 1.98669330606414 9.800665769106157 8
+  }
+  surface 0xf {
+    color 100 100 100 255
+    sheet 0xd0000
+    degree 2 1
+    ctrl 0 0 2.1853626387456733 10.780732356253658 8 1
+    ctrl 0 1 1.9370259752518468 9.555649133952105 8 1
+    ctrl 1 0 2.1853626387456733 10.780732356253658 10 1
+    ctrl 1 1 1.9370259752518468 9.555649133952105 10 1
+    ctrl 2 0 2.1853626387456733 10.780732356253658 12 1
+    ctrl 2 1 1.9370259752518468 9.555649133952105 12 1
+    trim 0x25 backward 1.9866933079506126 9.800665778412418 12 2.1853626387456733 10.780732356253658 12
+    trim 0x23 backward 2.1853626387456733 10.780732356253658 12 2.1853626387456733 10.780732356253658 8
+    trim 0x22 forward 2.1853626387456733 10.780732356253658 8 1.9866933079506128 9.80066577841242 8
+    trim 0x2a backward 1.9866933079506117 9.800665778412414 8 1.9866933079506122 9.800665778412416 12
+  }
+  surface 0x10 {
+    color 100 100 100 255
+    sheet 0xa0000
+    degree 2 1
+    ctrl 0 0 2.1853626387456733 10.780732356253658 12 1
+    ctrl 0 1 1.9370259752518468 9.555649133952105 12 1
+    ctrl 1 0 -4.970594720985076e-16 11.223727294353118 12 0.9800665778412416
+    ctrl 1 1 -3.685797767816536e-17 9.948303738176627 12 0.9800665778412416
+    ctrl 2 0 -2.1853626387456737 10.780732356253656 12 1
+    ctrl 2 1 -1.9370259752518468 9.555649133952103 12 1
+    trim 0x28 backward -1.9866933079506128 9.800665778412418 12 -2.1853626387456737 10.780732356253656 12
+    trim 0x26 backward -2.1853626387456737 10.780732356253656 12 2.1853626387456733 10.780732356253658 12
+    trim 0x25 forward 2.1853626387456733 10.780732356253658 12 1.9866933079506126 9.80066577841242 12
+    trim 0x2b backward 1.9866933060641403 9.800665769106157 12 2.3549393518420988e-15 10 11.999999999999998
+    trim 0x2e forward 3.8757367572678996e-11 10 12 -1.9866933060641403 9.800665769106155 12
+  }
+  curve 0x1 {
+    exact
+    degree 1
+    surfaces 0x1 0x1
+    ctrl 0 0 0 40 1
+    ctrl 1 6 0 40 1
+    vertex 0 0 40
+    vertex 6 0 40
+  }
+  curve 0x2 {
+    exact
+    degree 1
+    surfaces 0x1 0x1
+    ctrl 0 0 0 40 1
+    ctrl 1 1.3322676295501878e-15 6 40 1
+    vertex 0 0 40
+    vertex 1.3322676295501878e-15 6 40
+  }
+  curve 0x3 {
+    exact
+    degree 1
+    surfaces 0x1 0x1
+    ctrl 0 0 0 40 1
+    ctrl 1 -6 7.347880794884119e-16 40 1
+    vertex 0 0 40
+    vertex -6 7.347880794884119e-16 40
+  }
+  curve 0x4 {
+    exact
+    degree 1
+    surfaces 0x1 0x1
+    ctrl 0 0 0 40 1
+    ctrl 1 -1.3322676295501878e-15 -6 40 1
+    vertex 0 0 40
+    vertex -1.3322676295501878e-15 -6 40
+  }
+  curve 0x5 {
+    exact
+    degree 1
+    surfaces 0x2 0x5
+    ctrl 0 6 0 40 1
+    ctrl 1 10 0 20 1
+    vertex 6 0 40
+    vertex 10 0 20
+  }
+  curve 0x6 {
+    exact
+    degree 2
+    surfaces 0x2 0x1
+    ctrl 0 6 0 40 1
+    ctrl 1 5.999999999999998 5.999999999999998 40 0.7071067811865476
+    ctrl 2 3.6739403974420594e-16 6 40 1
+    vertex 6 0 40
+    point 5.899832210499445 1.091778314472868 40
+    point 5.578729806374581 2.2085682573712364 40
+    point 5.021973067311906 3.283258520310854 40
+    point 4.242640687119285 4.242640687119285 40
+    point 3.283258520310854 5.021973067311906 40
+    point 2.2085682573712364 5.578729806374581 40
+    point 1.0917783144728683 5.899832210499445 40
+    vertex 3.6739403974420594e-16 6 40
+  }
+  curve 0x7 {
+    exact
+    degree 1
+    surfaces 0x3 0x2
+    ctrl 0 1.3322676295501878e-15 6 40 1
+    ctrl 1 2.220446049250313e-15 10 20 1
+    vertex 1.3322676295501878e-15 6 40
+    vertex 2.220446049250313e-15 10 20
+  }
+  curve 0x8 {
+    exact
+    degree 2
+    surfaces 0x3 0x1
+    ctrl 0 3.6739403974420594e-16 6 40 1
+    ctrl 1 -5.999999999999998 5.999999999999999 40 0.7071067811865476
+    ctrl 2 -6 7.347880794884119e-16 40 1
+    vertex 3.6739403974420594e-16 6 40
+    point -1.0917783144728677 5.899832210499445 40
+    point -2.208568257371236 5.578729806374582 40
+    point -3.283258520310854 5.021973067311907 40
+    point -4.242640687119285 4.242640687119285 40
+    point -5.021973067311906 3.2832585203108557 40
+    point -5.578729806374581 2.208568257371237 40
+    point -5.899832210499445 1.091778314472869 40
+    vertex -6 7.347880794884119e-16 40
+  }
+  curve 0x9 {
+    exact
+    degree 1
+    surfaces 0x4 0x3
+    ctrl 0 -6 7.347880794884119e-16 40 1
+    ctrl 1 -10 1.2246467991473533e-15 20 1
+    vertex -6 7.347880794884119e-16 40
+    vertex -10 1.2246467991473533e-15 20
+  }
+  curve 0xa {
+    exact
+    degree 2
+    surfaces 0x4 0x1
+    ctrl 0 -6 7.347880794884119e-16 40 1
+    ctrl 1 -5.999999999999999 -5.999999999999998 40 0.7071067811865476
+    ctrl 2 -1.102182119232618e-15 -6 40 1
+    vertex -6 7.347880794884119e-16 40
+    point -5.899832210499445 -1.0917783144728672 40
+    point -5.578729806374582 -2.2085682573712355 40
+    point -5.021973067311907 -3.283258520310854 40
+    point -4.242640687119286 -4.242640687119285 40
+    point -3.2832585203108557 -5.021973067311906 40
+    point -2.2085682573712373 -5.578729806374581 40
+    point -1.0917783144728692 -5.899832210499445 40
+    vertex -1.102182119232618e-15 -6 40
+  }
+  curve 0xb {
+    exact
+    degree 1
+    surfaces 0x5 0x4
+    ctrl 0 -1.3322676295501878e-15 -6 40 1
+    ctrl 1 -2.220446049250313e-15 -10 20 1
+    vertex -1.3322676295501878e-15 -6 40
+    vertex -2.220446049250313e-15 -10 20
+  }
+  curve 0xc {
+    exact
+    degree 2
+    surfaces 0x5 0x1
+    ctrl 0 -1.102182119232618e-15 -6 40 1
+    ctrl 1 5.999999999999998 -6 40 0.7071067811865476
+    ctrl 2 6 -1.4695761589768238e-15 40 1
+    vertex -1.102182119232618e-15 -6 40
+    point 1.091778314472867 -5.899832210499447 40
+    point 2.2085682573712355 -5.578729806374582 40
+    point 3.283258520310854 -5.021973067311907 40
+    point 4.242640687119284 -4.242640687119286 40
+    point 5.021973067311906 -3.2832585203108557 40
+    point 5.578729806374581 -2.2085682573712377 40
+    point 5.899832210499445 -1.0917783144728694 40
+    vertex 6 -1.4695761589768238e-15 40
+  }
+  curve 0xd {
+    exact
+    degree 1
+    surfaces 0x6 0x9
+    ctrl 0 10 0 20 1
+    ctrl 1 10 0 0 1
+    vertex 10 0 20
+    vertex 10 0 0
+  }
+  curve 0xe {
+    exact
+    degree 2
+    surfaces 0x6 0x2
+    ctrl 0 10 0 20 1
+    ctrl 1 9.999999999999998 9.999999999999998 20 0.7071067811865476
+    ctrl 2 6.123233995736766e-16 10 20 1
+    vertex 10 0 20
+    point 9.959549086128785 0.8985443789770463 19.999999999999996
+    point 9.833053684165744 1.819630524121447 20
+    point 9.613989581870316 2.7515821484536933 20
+    point 9.297883010624304 3.680947095618727 20
+    point 8.882840068297527 4.592945930560033 19.999999999999996
+    point 8.369955112186513 5.472097533851425 20
+    point 7.763531875748431 6.302981263992304 20.000000000000004
+    point 7.0710678118654755 7.0710678118654755 20
+    point 6.302981263992304 7.763531875748431 20.000000000000004
+    point 5.472097533851425 8.369955112186513 20
+    point 4.592945930560033 8.882840068297527 19.999999999999996
+    point 3.680947095618728 9.297883010624304 20
+    point 2.7515821484536938 9.613989581870316 20
+    point 1.8196305241214474 9.833053684165744 20
+    point 0.898544378977047 9.959549086128785 19.999999999999996
+    vertex 6.123233995736766e-16 10 20
+  }
+  curve 0xf {
+    exact
+    degree 1
+    surfaces 0x7 0x6
+    ctrl 0 2.220446049250313e-15 10 20 1
+    ctrl 1 2.220446049250313e-15 10 0 1
+    vertex 2.220446049250313e-15 10 20
+    vertex 2.2988693672744307e-15 10 12.000000000000002
+    vertex 2.130659413571423e-15 10.000000000000002 7.999999999999999
+    vertex 2.220446049250313e-15 10 0
+  }
+  curve 0x10 {
+    exact
+    degree 2
+    surfaces 0x7 0x3
+    ctrl 0 6.123233995736766e-16 10 20 1
+    ctrl 1 -9.999999999999998 10 20 0.7071067811865476
+    ctrl 2 -10 1.2246467991473533e-15 20 1
+    vertex 6.123233995736766e-16 10 20
+    point -0.8985443789770458 9.959549086128785 19.999999999999996
+    point -1.8196305241214465 9.833053684165744 20
+    point -2.751582148453693 9.613989581870316 20
+    point -3.6809470956187265 9.297883010624304 20
+    point -4.592945930560033 8.882840068297527 19.999999999999996
+    point -5.472097533851424 8.369955112186513 20
+    point -6.302981263992304 7.7635318757484315 20.000000000000004
+    point -7.0710678118654755 7.0710678118654755 20
+    point -7.763531875748431 6.302981263992305 20.000000000000004
+    point -8.369955112186513 5.472097533851426 20
+    point -8.882840068297527 4.592945930560034 19.999999999999996
+    point -9.297883010624304 3.6809470956187287 20
+    point -9.613989581870316 2.7515821484536946 20
+    point -9.833053684165744 1.819630524121448 20
+    point -9.959549086128785 0.8985443789770476 19.999999999999996
+    vertex -10 1.2246467991473533e-15 20
+  }
+  curve 0x11 {
+    exact
+    degree 1
+    surfaces 0x8 0x7
+    ctrl 0 -10 1.2246467991473533e-15 20 1
+    ctrl 1 -10 1.2246467991473533e-15 0 1
+    vertex -10 1.2246467991473533e-15 20
+    vertex -10 1.2246467991473533e-15 0
+  }
+  curve 0x12 {
+    exact
+    degree 2
+    surfaces 0x8 0x4
+    ctrl 0 -10 1.2246467991473533e-15 20 1
+    ctrl 1 -10 -9.999999999999996 20 0.7071067811865476
+    ctrl 2 -1.8369701987210296e-15 -10 20 1
+    vertex -10 1.2246467991473533e-15 20
+    point -9.959549086128785 -0.898544378977045 19.999999999999996
+    point -9.833053684165744 -1.8196305241214457 20
+    point -9.613989581870316 -2.7515821484536924 20
+    point -9.297883010624304 -3.6809470956187256 20
+    point -8.882840068297527 -4.592945930560032 19.999999999999996
+    point -8.369955112186513 -5.472097533851423 20
+    point -7.7635318757484315 -6.3029812639923035 20.000000000000004
+    point -7.071067811865476 -7.071067811865474 20
+    point -6.302981263992307 -7.76353187574843 20.000000000000004
+    point -5.472097533851426 -8.36995511218651 20
+    point -4.592945930560034 -8.882840068297527 19.999999999999996
+    point -3.6809470956187287 -9.297883010624304 20
+    point -2.7515821484536955 -9.613989581870316 20
+    point -1.8196305241214485 -9.833053684165744 20
+    point -0.8985443789770482 -9.959549086128785 19.999999999999996
+    vertex -1.8369701987210296e-15 -10 20
+  }
+  curve 0x13 {
+    exact
+    degree 1
+    surfaces 0x9 0x8
+    ctrl 0 -2.220446049250313e-15 -10 20 1
+    ctrl 1 -2.220446049250313e-15 -10 0 1
+    vertex -2.220446049250313e-15 -10 20
+    vertex -2.220446049250313e-15 -10 0
+  }
+  curve 0x14 {
+    exact
+    degree 2
+    surfaces 0x9 0x5
+    ctrl 0 -1.8369701987210296e-15 -10 20 1
+    ctrl 1 9.999999999999996 -10 20 0.7071067811865476
+    ctrl 2 10 -2.4492935982947065e-15 20 1
+    vertex -1.8369701987210296e-15 -10 20
+    point 0.8985443789770444 -9.959549086128785 19.999999999999996
+    point 1.819630524121445 -9.833053684165744 20
+    point 2.751582148453692 -9.613989581870316 20
+    point 3.6809470956187256 -9.297883010624304 20
+    point 4.592945930560031 -8.882840068297527 19.999999999999996
+    point 5.472097533851423 -8.369955112186513 20
+    point 6.3029812639923035 -7.763531875748433 20.000000000000004
+    point 7.071067811865474 -7.071067811865476 20
+    point 7.76353187574843 -6.302981263992307 20.000000000000004
+    point 8.36995511218651 -5.472097533851426 20
+    point 8.882840068297527 -4.592945930560034 19.999999999999996
+    point 9.297883010624304 -3.680947095618729 20
+    point 9.613989581870316 -2.751582148453696 20
+    point 9.833053684165744 -1.8196305241214492 20
+    point 9.959549086128785 -0.8985443789770486 19.999999999999996
+    vertex 10 -2.4492935982947065e-15 20
+  }
+  curve 0x15 {
+    exact
+    degree 1
+    surfaces 0xa 0xa
+    ctrl 0 10 0 0 1
+    ctrl 1 0 0 0 1
+    vertex 10 0 0
+    vertex 0 0 0
+  }
+  curve 0x16 {
+    exact
+    degree 2
+    surfaces 0xa 0x6
+    ctrl 0 10 0 0 1
+    ctrl 1 9.999999999999998 9.999999999999998 0 0.7071067811865476
+    ctrl 2 6.123233995736766e-16 10 0 1
+    vertex 10 0 0
+    point 9.959549086128785 0.8985443789770463 0
+    point 9.833053684165744 1.819630524121447 0
+    point 9.613989581870316 2.7515821484536933 0
+    point 9.297883010624304 3.680947095618727 0
+    point 8.882840068297527 4.592945930560033 0
+    point 8.369955112186513 5.472097533851425 0
+    point 7.763531875748431 6.302981263992304 0
+    point 7.0710678118654755 7.0710678118654755 0
+    point 6.302981263992304 7.763531875748431 0
+    point 5.472097533851425 8.369955112186513 0
+    point 4.592945930560033 8.882840068297527 0
+    point 3.680947095618728 9.297883010624304 0
+    point 2.7515821484536938 9.613989581870316 0
+    point 1.8196305241214474 9.833053684165744 0
+    point 0.898544378977047 9.959549086128785 0
+    vertex 6.123233995736766e-16 10 0
+  }
+  curve 0x17 {
+    exact
+    degree 1
+    surfaces 0xa 0xa
+    ctrl 0 2.220446049250313e-15 10 0 1
+    ctrl 1 0 0 0 1
+    vertex 2.220446049250313e-15 10 0
+    vertex 0 0 0
+  }
+  curve 0x18 {
+    exact
+    degree 2
+    surfaces 0xa 0x7
+    ctrl 0 6.123233995736766e-16 10 0 1
+    ctrl 1 -9.999999999999998 10 0 0.7071067811865476
+    ctrl 2 -10 1.2246467991473533e-15 0 1
+    vertex 6.123233995736766e-16 10 0
+    point -0.8985443789770458 9.959549086128785 0
+    point -1.8196305241214465 9.833053684165744 0
+    point -2.751582148453693 9.613989581870316 0
+    point -3.6809470956187265 9.297883010624304 0
+    point -4.592945930560033 8.882840068297527 0
+    point -5.472097533851424 8.369955112186513 0
+    point -6.302981263992304 7.7635318757484315 0
+    point -7.0710678118654755 7.0710678118654755 0
+    point -7.763531875748431 6.302981263992305 0
+    point -8.369955112186513 5.472097533851426 0
+    point -8.882840068297527 4.592945930560034 0
+    point -9.297883010624304 3.6809470956187287 0
+    point -9.613989581870316 2.7515821484536946 0
+    point -9.833053684165744 1.819630524121448 0
+    point -9.959549086128785 0.8985443789770476 0
+    vertex -10 1.2246467991473533e-15 0
+  }
+  curve 0x19 {
+    exact
+    degree 1
+    surfaces 0xa 0xa
+    ctrl 0 -10 1.2246467991473533e-15 0 1
+    ctrl 1 0 0 0 1
+    vertex -10 1.2246467991473533e-15 0
+    vertex 0 0 0
+  }
+  curve 0x1a {
+    exact
+    degree 2
+    surfaces 0xa 0x8
+    ctrl 0 -10 1.2246467991473533e-15 0 1
+    ctrl 1 -10 -9.999999999999996 0 0.7071067811865476
+    ctrl 2 -1.8369701987210296e-15 -10 0 1
+    vertex -10 1.2246467991473533e-15 0
+    point -9.959549086128785 -0.898544378977045 0
+    point -9.833053684165744 -1.8196305241214457 0
+    point -9.613989581870316 -2.7515821484536924 0
+    point -9.297883010624304 -3.6809470956187256 0
+    point -8.882840068297527 -4.592945930560032 0
+    point -8.369955112186513 -5.472097533851423 0
+    point -7.7635318757484315 -6.3029812639923035 0
+    point -7.071067811865476 -7.071067811865474 0
+    point -6.302981263992307 -7.76353187574843 0
+    point -5.472097533851426 -8.36995511218651 0
+    point -4.592945930560034 -8.882840068297527 0
+    point -3.6809470956187287 -9.297883010624304 0
+    point -2.7515821484536955 -9.613989581870316 0
+    point -1.8196305241214485 -9.833053684165744 0
+    point -0.8985443789770482 -9.959549086128785 0
+    vertex -1.8369701987210296e-15 -10 0
+  }
+  curve 0x1b {
+    exact
+    degree 1
+    surfaces 0xa 0xa
+    ctrl 0 -2.220446049250313e-15 -10 0 1
+    ctrl 1 0 0 0 1
+    vertex -2.220446049250313e-15 -10 0
+    vertex 0 0 0
+  }
+  curve 0x1c {
+    exact
+    degree 2
+    surfaces 0xa 0x9
+    ctrl 0 -1.8369701987210296e-15 -10 0 1
+    ctrl 1 9.999999999999996 -10 0 0.7071067811865476
+    ctrl 2 10 -2.4492935982947065e-15 0 1
+    vertex -1.8369701987210296e-15 -10 0
+    point 0.8985443789770444 -9.959549086128785 0
+    point 1.819630524121445 -9.833053684165744 0
+    point 2.751582148453692 -9.613989581870316 0
+    point 3.6809470956187256 -9.297883010624304 0
+    point 4.592945930560031 -8.882840068297527 0
+    point 5.472097533851423 -8.369955112186513 0
+    point 6.3029812639923035 -7.763531875748433 0
+    point 7.071067811865474 -7.071067811865476 0
+    point 7.76353187574843 -6.302981263992307 0
+    point 8.36995511218651 -5.472097533851426 0
+    point 8.882840068297527 -4.592945930560034 0
+    point 9.297883010624304 -3.680947095618729 0
+    point 9.613989581870316 -2.751582148453696 0
+    point 9.833053684165744 -1.8196305241214492 0
+    point 9.959549086128785 -0.8985443789770486 0
+    vertex 10 -2.4492935982947065e-15 0
+  }
+  curve 0x1d {
+    exact
+    degree 2
+    surfaces 0xb 0xd
+    ctrl 0 -2.1853626387456737 10.780732356253656 12 1
+    ctrl 1 -2.1853626387456737 10.780732356253656 10 1
+    ctrl 2 -2.1853626387456737 10.780732356253656 8 1
+    vertex -2.1853626387456737 10.780732356253656 12
+    point -2.1853626387456737 10.780732356253656 11
+    point -2.1853626387456737 10.780732356253656 10
+    point -2.1853626387456737 10.780732356253655 9
+    vertex -2.1853626387456737 10.780732356253656 8
+  }
+  curve 0x1f {
+    exact
+    degree 1
+    surfaces 0xd 0xe
+    ctrl 0 -2.1853626387456737 10.780732356253656 8 1
+    ctrl 1 -1.9370259752518468 9.555649133952103 8 1
+    vertex -2.1853626387456737 10.780732356253656 8
+    vertex -1.9866933079507654 9.800665778412384 8
+    vertex -1.9370259752518468 9.555649133952103 8
+  }
+  curve 0x20 {
+    exact
+    degree 2
+    surfaces 0xb 0xe
+    ctrl 0 -2.1853626387456737 10.780732356253656 8 1
+    ctrl 1 -4.970594720985076e-16 11.223727294353118 8 0.9800665778412416
+    ctrl 2 2.1853626387456733 10.780732356253658 8 1
+    vertex -2.1853626387456737 10.780732356253656 8
+    point -1.1009106632514634 10.944770244803642 8
+    point -3.364199074060142e-16 10.999999999999996 7.999999999999999
+    point 1.1009106632514627 10.944770244803644 8
+    vertex 2.1853626387456733 10.780732356253658 8
+  }
+  curve 0x22 {
+    exact
+    degree 1
+    surfaces 0xe 0xf
+    ctrl 0 2.1853626387456733 10.780732356253658 8 1
+    ctrl 1 1.9370259752518468 9.555649133952105 8 1
+    vertex 2.1853626387456733 10.780732356253658 8
+    vertex 1.9866933079507665 9.800665778412386 7.999999999999998
+    vertex 1.9370259752518468 9.555649133952105 8
+  }
+  curve 0x23 {
+    exact
+    degree 2
+    surfaces 0xb 0xf
+    ctrl 0 2.1853626387456733 10.780732356253658 8 1
+    ctrl 1 2.1853626387456733 10.780732356253658 10 1
+    ctrl 2 2.1853626387456733 10.780732356253658 12 1
+    vertex 2.1853626387456733 10.780732356253658 8
+    point 2.1853626387456733 10.780732356253656 9
+    point 2.1853626387456733 10.780732356253658 10
+    point 2.1853626387456733 10.780732356253658 11
+    vertex 2.1853626387456733 10.780732356253658 12
+  }
+  curve 0x25 {
+    exact
+    degree 1
+    surfaces 0xf 0x10
+    ctrl 0 2.1853626387456733 10.780732356253658 12 1
+    ctrl 1 1.9370259752518468 9.555649133952105 12 1
+    vertex 2.1853626387456733 10.780732356253658 12
+    vertex 1.9866933079507665 9.800665778412387 12
+    vertex 1.9370259752518468 9.555649133952105 12
+  }
+  curve 0x26 {
+    exact
+    degree 2
+    surfaces 0xb 0x10
+    ctrl 0 2.1853626387456733 10.780732356253658 12 1
+    ctrl 1 -4.970594720985076e-16 11.223727294353118 12 0.9800665778412416
+    ctrl 2 -2.1853626387456737 10.780732356253656 12 1
+    vertex 2.1853626387456733 10.780732356253658 12
+    point 1.1009106632514627 10.944770244803644 12
+    point -3.364199074060142e-16 10.999999999999996 12
+    point -1.1009106632514634 10.944770244803644 12
+    vertex -2.1853626387456737 10.780732356253656 12
+  }
+  curve 0x28 {
+    exact
+    degree 1
+    surfaces 0x10 0xd
+    ctrl 0 -2.1853626387456737 10.780732356253656 12 1
+    ctrl 1 -1.9370259752518468 9.555649133952103 12 1
+    vertex -2.1853626387456737 10.780732356253656 12
+    vertex -1.9866933079507654 9.800665778412386 11.999999999999996
+    vertex -1.9370259752518468 9.555649133952103 12
+  }
+  curve 0x29 {
+    surfaces 0x6 0xe
+    vertex 2.130659413571423e-15 10 7.999999999999999
+    point 1.6966069161776232 9.855025366379241 8
+    vertex 1.9866933079509184 9.800665778412354 7.999999999999997
+  }
+  curve 0x2a {
+    surfaces 0x6 0xf
+    vertex 1.9866933079509184 9.800665778412354 12
+    vertex 1.9866933079509184 9.800665778412354 7.999999999999997
+  }
+  curve 0x2b {
+    surfaces 0x6 0x10
+    vertex 2.2988693672744307e-15 10 12.000000000000002
+    point 1.6966069161776232 9.855025366379241 12
+    vertex 1.9866933079509184 9.800665778412354 12
+  }
+  curve 0x2c {
+    surfaces 0x7 0xd
+    vertex -1.986693307950917 9.800665778412354 8
+    vertex -1.9866933079509173 9.800665778412354 11.999999999999993
+  }
+  curve 0x2d {
+    surfaces 0x7 0xe
+    vertex 2.130659413571423e-15 10 7.999999999999999
+    point -1.696606916177619 9.85502536637924 8
+    vertex -1.986693307950917 9.800665778412354 8
+  }
+  curve 0x2e {
+    surfaces 0x7 0x10
+    vertex 2.2988693672744307e-15 10 12.000000000000002
+    point -1.6966069161776192 9.85502536637924 12.000000000000002
+    vertex -1.9866933079509173 9.800665778412354 11.999999999999993
+  }
+}

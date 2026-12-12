@@ -1,0 +1,26 @@
+# A wrap's face changed on its screen (ROADMAP F7): a rectangle raised
+# from the cylinder of testdata/ui/wrap_face.tlspr. [change] with nothing
+# selected activates the group before the wrap and says what to select;
+# the flat top is refused, saying why; the cone above is taken, and
+# Check Solid finds the solid sound.
+file $testdata/ui/wrap_face.tlspr
+menu File|Open...
+view iso
+menu View|Zoom To Fit
+click-tw g006-label
+tw
+answer ok
+click-tw [change]
+tw
+menu View|Show|Selectable Faces
+click-face side face of g004-body from r007-line-segment
+answer ok
+click-tw [take the selection]
+menu Edit|Unselect All
+click-face face 4 of g004-body
+click-tw [take the selection]
+click-tw activate
+tw
+answer ok
+menu Analyze|Check Solid
+dump

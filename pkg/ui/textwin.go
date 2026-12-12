@@ -224,6 +224,8 @@ type shownState struct {
 	// nothing to take: its screen stays while the inputs are picked, as
 	// the drawing's does (featureinputs.go).
 	inputsFor core.HGroup
+	// sourceFor is inputsFor for the group's [change source].
+	sourceFor core.HGroup
 	// mendFor is the entity a damaged file lacks whose [use the
 	// selected] was clicked with nothing selected: the Broken
 	// References screen stays while what takes its place is picked
@@ -1495,7 +1497,7 @@ func (tw *textWindow) ScrollbarEvent(newPos float64) {
 func (tw *textWindow) GoToScreen(screen Screen) {
 	tw.shown.screen = screen
 	if screen != screenGroupInfo {
-		tw.shown.inputsFor = core.HGroup{}
+		tw.shown.inputsFor, tw.shown.sourceFor = core.HGroup{}, core.HGroup{}
 	}
 	if screen != screenBrokenReferences {
 		tw.shown.mendFor = core.HEntity{}

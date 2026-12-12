@@ -19,6 +19,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Changed
 
 - A package of the script library changed while the console is open is read again by the next statement that imports or names it, in the window's console, `telesapr-cli repl` and an AI program's `run_script`; it was seen only after Script > Stop or in a new window. The console's variables are kept, and it says what keeps the old package: functions and values made with it before. A library file that doesn't compile is an error with its file and line, and once corrected is read; it was an "import cycle" from then on.
+- The group a feature is made from can be changed after it is made: an extrusion, a lathe, a revolve, a helix, a sweep or a wrap takes another sketch, and a step and repeat, a pattern along a path or a mirror copies another group. The first line of the group's screen names its source, with [change source]; in scripts, `Group.Source` and `Group.SetSource`. A source that doesn't come before the feature, is made from it or doesn't fit is refused with the reason. What later groups picked of the old source is listed as broken or reported by them, never taken for something else.
+- The face a wrap lies on can be changed after it is made: [change] beside the face on its screen, or `WrapGroup.SetFace` in a script; `WrapGroup.Face` reads it.
+
+### Changed
+
+- When a selection is refused as a feature's new edges, faces, path, profiles or plane, the group's screen goes on waiting for another, where it had gone back to [change].
 - A helix whose own turns run into one another is regenerated faster, more so the more turns it has: its half turns are united in pairs, then the pairs in pairs, on all the processors, rather than one at a time into the solid so far. A rectangle 6 high at a pitch of 4 took 16 s at twenty turns and 35 s at forty on a machine of 32 processors; it now takes 7 s and 11 s. On one processor it takes as long as before.
 
 ### Fixed

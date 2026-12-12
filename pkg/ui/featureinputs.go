@@ -11,12 +11,13 @@ import (
 
 // What a feature is built from, the edges a fillet rounds, the faces a
 // shell takes away, a sweep's path, a loft's profiles, a mirror's
-// plane, is changed from its group's screen (ROADMAP F7): [change]
-// takes the selection as the new inputs, and [remove] on a row takes
-// that one away, each one step of undo through the setter in
-// pkg/sketch the scripts reach too. The inputs are picked on the
-// solid before the feature, whose edges and faces are hovered only
-// when the group before the feature is active: [change] with nothing
+// plane, a wrap's face, is changed from its group's screen (ROADMAP F7):
+// [change] takes the selection as the new inputs, [change source] takes
+// the group of what is selected as the one the feature is made from, and
+// [remove] on a row takes that one away, each one step of undo through
+// the setter in pkg/sketch the scripts reach too. The inputs are picked
+// on the solid before the feature, whose edges and faces are hovered
+// only when the group before the feature is active: [change] with nothing
 // suitable selected makes it active and says what to select.
 
 // ScreenChangeInputs makes group v's inputs the selection.
@@ -27,7 +28,29 @@ func (tw *textWindow) ScreenChangeInputs(link int, v uint32) {
 // awaitingInputs reports whether the group screen shown is waiting
 // for its inputs to be picked, when it stays while they are.
 func (tw *textWindow) awaitingInputs() bool {
-	return tw.shown.screen == screenGroupInfo && tw.shown.inputsFor.V != 0 && tw.shown.inputsFor == tw.shown.group
+	return tw.shown.screen == screenGroupInfo && tw.shown.group.V != 0 &&
+		(tw.shown.inputsFor == tw.shown.group || tw.shown.sourceFor == tw.shown.group)
+}
+
+// ScreenChangeSource makes group v from the group of what is selected.
+func (tw *textWindow) ScreenChangeSource(link int, v uint32) {
+	tw.ss.changeFeatureSource(core.HGroup{V: v})
+}
+
+// showSourceTitle is the line of g's screen that says what g does, and
+// what it is made from, with the link that changes it. They share the
+// line, as a row of its own would move every row below it on the screen.
+// The groups of a thread are made from each other: no link there.
+func (tw *textWindow) showSourceTitle(g *sketch.Group, what string) {
+	if _, inThread := tw.ss.SK.ThreadOfGroup(g.H); inThread {
+		tw.Printf(true, " %Ft%s%E", what)
+		return
+	}
+	label := "[change source]"
+	if tw.shown.sourceFor == g.H {
+		label = "[take the selection]"
+	}
+	tw.Printf(true, " %Ft%s%E  %s %Fl%Ll%f%D%s%E", what, tw.ss.SK.GroupName(g.OpA), lf(tw.ScreenChangeSource), g.H.V, label)
 }
 
 // changeInputsLabel is the [change] link's text on g's screen: while
@@ -61,10 +84,23 @@ func (tw *textWindow) ScreenRemoveInput(link int, v uint32) {
 }
 
 // changeFeatureInputs makes group hg's inputs the selection, as one
-// step of undo; with nothing suitable selected, it activates the group
-// before hg, on whose solid the inputs are picked, and says what to
-// select.
+// step of undo; with nothing suitable selected, it waits for them.
 func (ss *Application) changeFeatureInputs(hg core.HGroup) {
+	ss.changeFeature(hg, &ss.TW.shown.inputsFor, featureInputsFromSelection)
+}
+
+// changeFeatureSource makes group hg from the group whose entities or
+// faces are selected, as changeFeatureInputs does its inputs.
+func (ss *Application) changeFeatureSource(hg core.HGroup) {
+	ss.changeFeature(hg, &ss.TW.shown.sourceFor, featureSourceFromSelection)
+}
+
+// changeFeature changes what group hg is built from to what take makes
+// of the selection, as one step of undo. With nothing suitable selected,
+// for which take gives nil and what to select, it activates the group
+// before hg, on whose solid the inputs are picked, says what to select,
+// and keeps hg in waits so that its screen stays while they are.
+func (ss *Application) changeFeature(hg core.HGroup, waits *core.HGroup, take func(*sketch.Sketch, *sketch.Group, *groupedSelection) (func() error, string)) {
 	sk := ss.SK
 	gw := ss.GW
 	g := sk.Group(hg)
@@ -72,20 +108,20 @@ func (ss *Application) changeFeatureInputs(hg core.HGroup) {
 		return
 	}
 	gw.GroupSelection()
-	gs := &gw.gs
-	set, what := featureInputsFromSelection(sk, g, gs)
+	set, what := take(sk, g, &gw.gs)
 	if set == nil {
-		// The screen stays while the inputs are picked.
-		ss.TW.shown.inputsFor = hg
+		ss.TW.shown.inputsFor, ss.TW.shown.sourceFor = core.HGroup{}, core.HGroup{}
+		*waits = hg
 		ss.activateBefore(g)
 		ss.Error("Select %s, then click [take the selection].", what)
 		return
 	}
-	ss.TW.shown.inputsFor = core.HGroup{}
 	if err := sk.UndoRememberFor(set); err != nil {
+		// A screen that waited goes on waiting, for another selection.
 		ss.Error("Can't change what %s is built from: %s.", g.DescriptionString(), err)
 		return
 	}
+	ss.TW.shown.inputsFor, ss.TW.shown.sourceFor = core.HGroup{}, core.HGroup{}
 	sk.Unsaved = true
 	ss.UndoEnableMenus()
 	gw.ClearSelection()
@@ -140,8 +176,32 @@ func featureInputsFromSelection(sk *sketch.Sketch, g *sketch.Group, gs *groupedS
 		}
 		plane := gs.entity[0]
 		return func() error { return sk.SetMirrorPlane(g.H, plane) }, ""
+	case sketch.GroupWrap:
+		face, ok := gs.onlyFace()
+		if !ok {
+			return nil, featureInputsWanted(g.Type)
+		}
+		return func() error { return sk.SetWrapFace(g.H, face) }, ""
 	}
 	return nil, "a feature whose inputs can be changed"
+}
+
+// featureSourceFromSelection is the change that makes g from the one
+// group the selection gs is of, or nil and what the selection lacks.
+func featureSourceFromSelection(sk *sketch.Sketch, g *sketch.Group, gs *groupedSelection) (func() error, string) {
+	groups := selectedSketchGroups(sk, gs, core.HGroup{})
+	for _, id := range gs.solidFace {
+		if hg := sketch.FaceGroup(id); !slices.Contains(groups, hg) {
+			groups = append(groups, hg)
+		}
+	}
+	if len(groups) != 1 {
+		if g.MakesSolidFromSketch() {
+			return nil, "a line, curve or point of the sketch to make it from"
+		}
+		return nil, "a line, point or face of the group to copy"
+	}
+	return func() error { return sk.SetGroupSource(g.H, groups[0]) }, ""
 }
 
 // featureInputsWanted says what a feature of type t is built from, for
@@ -162,6 +222,9 @@ func featureInputsWanted(t sketch.GroupType) string {
 		return "entities of two or more sketches, the profiles in the order of the history"
 	case sketch.GroupMirror:
 		return "a workplane or a planar face to reflect in"
+	case sketch.GroupWrap:
+		return "one cylinder or cone of the solid before the wrap " +
+			"(View -> Show -> Selectable Faces, to pick faces while sketching)"
 	}
 	return "its inputs"
 }

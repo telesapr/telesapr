@@ -60,6 +60,11 @@ faces it and rolled on from there.
 The group starts raised by 1 mm. Its screen shows the face, the **height**, which takes a number
 or an expression of the parameters, and **raised** or **sunk**.
 
+To move the wrap onto another face, click "[change]" beside the face. The group before the wrap
+becomes active and the link reads "[take the selection]". Turn on View > Show > Selectable Faces,
+select the other cylinder or cone, and click the link. The sketch, the height, and raised or sunk
+stay as they are. A face the sketch cannot be wrapped onto is refused and nothing changes.
+
 Where the wall under an emboss is too thin to join the band through, or the room over an
 engraving before the solid starts again is too small, the group says how thin and where.
 
@@ -78,7 +83,8 @@ word.AsWrap().SetHeight(1)
 doc.Features.Engrave(cone, 0.4, "sunk")
 ```
 
-`AsWrap().Height()` and `Engraved()` read the group back. `SetExpr(sketch.GroupPitch, "h")`
+`AsWrap().Height()`, `Engraved()` and `Face()` read the group back. `AsWrap().SetFace(cone)`
+moves it onto another face. `SetExpr(sketch.GroupPitch, "h")`
 gives the height an expression.
 
 ## Not yet
@@ -91,5 +97,3 @@ gives the height an expression.
   the cone's apex.
 - Now and then a loop cannot be joined to the face at one of its corners. The group then shows a
   problem and the solid passes through unchanged. A smaller height may join.
-- The face cannot be changed on the group's screen. Delete the group and wrap again onto the
-  other face.

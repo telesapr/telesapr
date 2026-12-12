@@ -19,8 +19,8 @@ import (
 // the kernel can't make is refused and nothing moves. What later
 // groups refer to in the feature and the change takes away is reported
 // as a broken reference by the next regeneration, as when an earlier
-// group is deleted. The feature's source, the group it works on, is not
-// changed this way: that would make it another feature.
+// group is deleted. The feature's source, the group it is made from, is
+// changed likewise (feature_source.go).
 
 // inputGroup is group hg when it is of type t, or an error saying why
 // its what can't be changed.
@@ -52,6 +52,18 @@ func groupTypeName(t GroupType) string {
 		return "loft"
 	case GroupMirror:
 		return "mirror"
+	case GroupWrap:
+		return "wrap"
+	case GroupExtrude:
+		return "extrusion"
+	case GroupLathe:
+		return "lathe"
+	case GroupRevolve:
+		return "revolve"
+	case GroupHelix:
+		return "helix"
+	case GroupTranslate, GroupRotate:
+		return "step and repeat"
 	default:
 		return "group"
 	}

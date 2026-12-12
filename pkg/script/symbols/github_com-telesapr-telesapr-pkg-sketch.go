@@ -94,6 +94,7 @@ func init() {
 		"ExportMeshAs3mfTo":            reflect.ValueOf(sketch.ExportMeshAs3mfTo),
 		"ExportMeshAsGlbTo":            reflect.ValueOf(sketch.ExportMeshAsGlbTo),
 		"ExportMeshAsStlTo":            reflect.ValueOf(sketch.ExportMeshAsStlTo),
+		"FaceGroup":                    reflect.ValueOf(sketch.FaceGroup),
 		"FreedomFixed":                 reflect.ValueOf(sketch.FreedomFixed),
 		"FreedomFree":                  reflect.ValueOf(sketch.FreedomFree),
 		"FreedomPartly":                reflect.ValueOf(sketch.FreedomPartly),

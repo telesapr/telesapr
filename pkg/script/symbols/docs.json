@@ -6629,6 +6629,10 @@
 						"decl": "func (g Group) SetRelaxConstraints(on bool)",
 						"text": "SetRelaxConstraints asks the group's solver to keep only the\ncoincident constraints, and to treat every other constraint and\ndimension as a hint the sketch may not follow, or to require all of\nthem again. A relaxed group solves where it did not, at the cost of\nthe dimensions no longer holding."
 					},
+					"SetSource": {
+						"decl": "func (g Group) SetSource(source Group)",
+						"text": "SetSource makes a feature from source instead of the group it is made\nfrom now: an extrusion, a lathe, a revolve, a helix, a sweep or a wrap\nfrom another sketch of closed loops in a workplane, a step and repeat,\na pattern along a path or a mirror from another group. The source must\ncome before the feature. All else stays: the depth, the axis, the\npath, the plane, the copies' steps; an extrusion goes along the normal\nof the new sketch's workplane. A source the feature can't be made from\nfails and nothing changes; for copies that is one with another\ngroup's solid between it and them. What later groups refer to in what\nthe feature made of the old source is reported as broken\n(Features.BrokenReferences), or is those groups' problem."
+					},
 					"SetSuppress": {
 						"decl": "func (g Group) SetSuppress(mode SuppressMode)",
 						"text": "SetSuppress leaves the group's solid out of the model with\nSuppressSolid; the whole group, its sketch, solve and solid, with\nSuppressWhole, which also leaves out every group that uses it; and\nputs everything back with Unsuppressed. Nothing is deleted. The\nreferences can't be suppressed whole."
@@ -6660,6 +6664,10 @@
 					"Solved": {
 						"decl": "func (g Group) Solved() (ok bool)",
 						"text": "Solved reports whether the solver satisfied the group's constraints."
+					},
+					"Source": {
+						"decl": "func (g Group) Source() (source Group)",
+						"text": "Source is the group a feature is made from: the sketch of an\nextrusion, a lathe, a revolve, a helix, a sweep or a wrap, or the\ngroup a step and repeat, a pattern along a path or a mirror copies. It\nfails for any other group: a fillet, a chamfer and a shell work on the\nwhole solid before them, and a loft has profiles."
 					},
 					"String": {
 						"decl": "func (g Group) String() (s string)",
@@ -8499,9 +8507,17 @@
 						"decl": "func (v WrapGroup) Engraved() (yes bool)",
 						"text": "Engraved reports whether the wrap sinks its profile into the face\nrather than raising it: its combine is a difference."
 					},
+					"Face": {
+						"decl": "func (v WrapGroup) Face() (f SolidFace)",
+						"text": "Face is the cylinder or cone, of the solid before the wrap, that it\nlies on."
+					},
 					"Height": {
 						"decl": "func (v WrapGroup) Height() (mm float64)",
 						"text": "Height is how far a wrap raises its profile above the face, or sinks\nit into the face, in mm."
+					},
+					"SetFace": {
+						"decl": "func (v WrapGroup) SetFace(face SolidFace)",
+						"text": "SetFace lays the wrap onto face, a cylinder or a cone of the solid\nbefore it as Features.Emboss takes it, instead of the face it lies on\nnow. Its sketch, its height and whether it is raised or sunk stay. The\nwrap is tried first, so a face it can't lie on fails and nothing\nchanges."
 					},
 					"SetHeight": {
 						"decl": "func (v WrapGroup) SetHeight(mm float64)",
@@ -9106,6 +9122,10 @@
 					"HasSolidSuppress": {
 						"decl": "func (g *Group) HasSolidSuppress() bool",
 						"text": "HasSolidSuppress reports whether leaving the group's solid out of the model is something it does."
+					},
+					"HasSource": {
+						"decl": "func (g *Group) HasSource() bool",
+						"text": "HasSource reports whether the group is made from one other group, which SetGroupSource can change: a solid made from one sketch, or copies of a group."
 					},
 					"IsCopyGroup": {
 						"decl": "func (g *Group) IsCopyGroup() bool",
@@ -10809,6 +10829,10 @@
 						"decl": "func (sk *Sketch) SetGroupSkipFirst(hg core.HGroup, skip bool) error",
 						"text": "SetGroupSkipFirst has a one-sided step and repeat start with its first copy (skip) rather than the original; for a mirror it leaves the original out of the solid, so that only the reflection is left."
 					},
+					"SetGroupSource": {
+						"decl": "func (sk *Sketch) SetGroupSource(hg, src core.HGroup) error",
+						"text": "SetGroupSource makes the feature hg from group src, instead of the group it is made from now: a solid of a sketch from another sketch, a step and repeat, a pattern or a mirror from another group."
+					},
 					"SetGroupSuppressSolid": {
 						"decl": "func (sk *Sketch) SetGroupSuppressSolid(hg core.HGroup, on bool) error",
 						"text": "SetGroupSuppressSolid leaves the group's solid out of the model, or puts it back, keeping the group's sketch and solve."
@@ -10936,6 +10960,10 @@
 					"SetUnits": {
 						"decl": "func (sk *Sketch) SetUnits(u core.Unit) []string",
 						"text": "SetUnits makes u the document's unit, keeping every size: a plain value is a number of millimetres and does not change, and a stored expression of a length is rewritten to give the same length in u, \"(1/4)*25.4\" from \"1/4\" in inches to millimetres, or back again without the factor."
+					},
+					"SetWrapFace": {
+						"decl": "func (sk *Sketch) SetWrapFace(hg core.HGroup, face srf.FaceID) error",
+						"text": "SetWrapFace lays the wrap hg onto face, a cylinder or a cone of the solid before it, instead of the face it lies on now: a wrap's face can be changed after it is made."
 					},
 					"SettingsStore": {
 						"decl": "func (sk *Sketch) SettingsStore() core.Settings",
@@ -11414,6 +11442,10 @@
 			"ExportMeshAsStlTo": {
 				"decl": "func ExportMeshAsStlTo(w io.Writer, m *srf.SMesh, scale float64) error",
 				"text": "ExportMeshAsStlTo writes m as a binary STL file, in export units of scale mm."
+			},
+			"FaceGroup": {
+				"decl": "func FaceGroup(id srf.FaceID) core.HGroup",
+				"text": "FaceGroup is the group that made the face id of the model."
 			},
 			"GenerateConstraint": {
 				"decl": "func GenerateConstraint(c *core.Constraint, l *[]core.Param)",

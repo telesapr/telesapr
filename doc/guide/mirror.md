@@ -53,7 +53,8 @@ The reflection follows its group: change the half, and the other half changes wi
 sketch's entities are reflected too, so a circle's copy can be constrained and measured.
 
 The group's screen names the plane, with [change] to reflect in the selected workplane or face
-instead. It has:
+instead. Its first line names the group it reflects, with [change source] to
+[reflect another](history.md#making-a-feature-from-another-group). It has:
 
 - **solid**: "with original" or "reflection only";
 - **the whole solid so far**. A mirror reflects its source group, the one active when the mirror
@@ -69,6 +70,7 @@ half := doc.Features.Extrude(8, "half")
 m := doc.Features.Mirror(doc.Workplane("YZ"), "bracket")
 m.AsMirror().SetKeepOriginal(false) // only the reflection
 m.AsMirror().SetMirrorSolid(true)   // the whole solid so far
+m.SetSource(doc.Group("rib"))       // reflect another group
 ```
 
 `KeepOriginal` and `MirrorSolid` read them back.

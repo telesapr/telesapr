@@ -1055,7 +1055,7 @@ func (tw *textWindow) ShowGroupInfo() {
 
 	switch g.Type {
 	case sketch.GroupLathe:
-		tw.Printf(true, " %Ftlathe plane sketch")
+		tw.showSourceTitle(g, "lathe plane sketch")
 	case sketch.GroupHelix:
 		if !inThread {
 			tw.showExtrusionInfo(g)
@@ -1292,7 +1292,7 @@ func (tw *textWindow) showExtrusionInfo(g *sketch.Group) {
 	case sketch.GroupRevolve:
 		s = "revolve original sketch"
 	}
-	tw.Printf(true, " %Ft%s%E", s)
+	tw.showSourceTitle(g, s)
 
 	one := g.Subtype == sketch.GroupOneSided || g.Subtype == sketch.GroupOneSkewed
 	two := g.Subtype == sketch.GroupTwoSided || g.Subtype == sketch.GroupTwoSkewed
@@ -1359,7 +1359,7 @@ func (tw *textWindow) showMirrorInfo(g *sketch.Group) {
 	ss := tw.ss
 	sk := ss.SK
 
-	tw.Printf(true, " %Ftmirror original sketch and solid%E")
+	tw.showSourceTitle(g, "mirror original sketch and solid")
 	pl := g.Predef.EntityB
 	tw.Printf(false, "%Ba   %Ftin plane%E %Fl%Ll%D%f%h%s%E %Fl%Ll%f%D%s%E",
 		pl.V, lf(tw.ScreenSelectEntity), lf(tw.ScreenHoverEntity), sk.EntityName(pl),
@@ -1508,10 +1508,15 @@ func (tw *textWindow) showWrapInfo(g *sketch.Group) {
 	ss := tw.ss
 	sk := ss.SK
 
-	tw.Printf(true, " %Ftwrap the sketch onto a face%E")
+	tw.showSourceTitle(g, "wrap the sketch onto a face")
 	if len(g.SolidFaces) > 0 {
-		tw.Printf(false, "%Bd   %Fton%E %Fl%Ll%D%f%h%s%E", uint32(0),
-			lf(tw.ScreenSelectSolidFace), lf(tw.ScreenHoverSolidFace), sk.FaceName(g.SolidFaces[0]))
+		tw.Printf(false, "%Bd   %Fton%E %Fl%Ll%D%f%h%s%E %Fl%Ll%f%D%s%E", uint32(0),
+			lf(tw.ScreenSelectSolidFace), lf(tw.ScreenHoverSolidFace), sk.FaceName(g.SolidFaces[0]),
+			lf(tw.ScreenChangeInputs), g.H.V, tw.changeInputsLabel(g))
+	} else {
+		// Taken away with the face a feature before it made.
+		tw.Printf(false, "%Bd   %Fton%E no face %Fl%Ll%f%D%s%E",
+			lf(tw.ScreenChangeInputs), g.H.V, tw.changeInputsLabel(g))
 	}
 	tw.Printf(false, "%Ba   %Ftheight%E %s%s %Fl%Ll%f%D[change]%E",
 		ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
@@ -1582,7 +1587,7 @@ var datumKindWords = map[topo.DatumKind]string{
 // showSweepInfo shows the settings of a sketch.GroupSweep group.
 func (tw *textWindow) showSweepInfo(g *sketch.Group) {
 
-	tw.Printf(true, " %Ftsweep plane sketch along path%E")
+	tw.showSourceTitle(g, "sweep plane sketch along path")
 	tw.showGroupEdges(g, "path")
 	tw.Printf(false, "%Bd   %Fttwist%E %s deg%s %Fl%Ll%f%D[change]%E",
 		fmt.Sprintf("%g", g.ValC), exprNote(g.ExprC), lf(tw.ScreenChangeGroupDraft), g.H.V)
@@ -1608,7 +1613,7 @@ func (tw *textWindow) showSweepInfo(g *sketch.Group) {
 // showPathPatternInfo shows the settings of a sketch.GroupPathPattern group.
 func (tw *textWindow) showPathPatternInfo(g *sketch.Group) {
 
-	tw.Printf(true, " %Ftrepeat solid along path%E")
+	tw.showSourceTitle(g, "repeat solid along path")
 	tw.Printf(false, "%Ba   %Ftcopies%E %d%s %Fl%Ll%D%f[change]%E",
 		int(g.ValA), exprNote(g.ExprA), g.H.V, lf(tw.ScreenChangeExprA))
 	tw.showGroupEdges(g, "path")

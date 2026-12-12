@@ -1036,8 +1036,8 @@ func (v LoftGroup) SetTurn(n int) {
 // the feature's constructor, including a trial on the solid before the
 // feature, so a change the kernel can't make fails and nothing moves.
 // Picks on the solid come from the group before the feature, as
-// doc.Group("box").Solid().EdgeAt(p) gives them. The feature's source
-// group is not changed this way.
+// doc.Group("box").Solid().EdgeAt(p) gives them. The feature's source,
+// the group it is made from, is changed by Group.SetSource.
 
 // entityHandles are the entities' handles in the sketch.
 func entityHandles(sk *sketch.Sketch, es []Entity) []core.HEntity {

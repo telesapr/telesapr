@@ -1,0 +1,14 @@
+# The wrap of ext_wrap_face laid onto the cone by [change] and [take the
+# selection]; the same as path_wrap_face.go makes
+# (TestPathEquivalence/wrap_face, ROADMAP F7).
+file $testdata/ui/wrap_face.tlspr
+menu File|Open...
+view iso
+menu View|Zoom To Fit
+click-tw g006-label
+answer ok
+click-tw [change]
+menu View|Show|Selectable Faces
+click-face face 4 of g004-body
+click-tw [take the selection]
+click-tw activate

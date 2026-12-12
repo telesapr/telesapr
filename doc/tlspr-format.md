@@ -295,6 +295,10 @@ remap {
 }
 ```
 
+A copy number of 16777216 (2^24) or more marks an entry of a source the group had before its source
+was changed, its own copy number with 2^24 added, once or more. The entry keeps its index from being
+used again; it is no reference to the old source, and counts again if the group goes back to it.
+
 | Group type | Name |
 |---|---|
 | 3D sketch | `sketch-3d` |

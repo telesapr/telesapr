@@ -1,0 +1,13 @@
+# The extrusion of ext_group_source made from the circle's sketch by
+# [change source]; the same as path_group_source.go makes
+# (TestPathEquivalence/group_source, ROADMAP F7).
+file $testdata/ui/group_source.tlspr
+menu File|Open...
+view iso
+menu View|Zoom To Fit
+click-tw g006-body
+answer ok
+click-tw [change source]
+click-entity 40000
+click-tw [take the selection]
+click-tw activate
