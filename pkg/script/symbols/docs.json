@@ -4395,7 +4395,7 @@
 				"text": "Encode writes a sketch the caller has just regenerated, as a user interface does through its own GenerateAll."
 			},
 			"EncodeTree": {
-				"decl": "func EncodeTree(sk *sketch.Sketch, o Options) *File",
+				"decl": "func EncodeTree(sk *sketch.Sketch, _ Options) *File",
 				"text": "EncodeTree is Encode without the refresh, as a tree."
 			},
 			"FormatReal": {
@@ -6483,7 +6483,7 @@
 					},
 					"Density": {
 						"decl": "func (g Group) Density() (gPerCm3 float64)",
-						"text": "Density is the density of the group's solid in g/cm³, 0 when none is\nset; GroupAnalysis.MassProperties then takes the part at 1."
+						"text": "Density is the density set on the group in g/cm³, 0 when none is: the\nsolid then weighs at that of the solid it is joined to, a link at its\nfile's (LinkGroup.FileDensity), and where there is none at 1\n(GroupAnalysis.MassProperties)."
 					},
 					"Describe": {
 						"decl": "func (g Group) Describe() (s string)",
@@ -6607,7 +6607,7 @@
 					},
 					"SetDensity": {
 						"decl": "func (g Group) SetDensity(gPerCm3 float64)",
-						"text": "SetDensity sets the density of the group's solid in g/cm³ (steel is\nabout 7.85, aluminium 2.7, PLA 1.24), or clears it with 0, as the\ngroup screen's density does. A part of an assembly takes its own\ngroup's density; a solid made of several features takes the one last\nset among them. Only a group whose solid joins the model or is\nassembled into it has one: an extrusion, lathe, revolve, helix,\nsweep, loft or link. It fails for another, and for a value below 0."
+						"text": "SetDensity sets the density of the group's solid in g/cm³ (steel is\nabout 7.85, aluminium 2.7, PLA 1.24), or clears it with 0, as the\ngroup screen's density does. A part of an assembly takes its own\ngroup's density. Solids of several densities joined by unions weigh\neach at its own, what two share being of the one joined last; a group\nwith none set is of the one last set before it. A link's density goes\nbefore its file's; cleared, the part weighs what its file says again.\nOnly a group whose solid joins the model or is assembled into it has\none: an extrusion, lathe, revolve, helix, sweep, loft or link. It\nfails for another, and for a value below 0."
 					},
 					"SetExpr": {
 						"decl": "func (g Group) SetExpr(value sketch.GroupValue, expr string) (err error)",
@@ -6725,7 +6725,7 @@
 					},
 					"CenterOfMass": {
 						"decl": "func (v GroupAnalysis) CenterOfMass() (p Vec)",
-						"text": "CenterOfMass is the centre of mass of the model up to and with this\ngroup, of one density throughout, as Analyze \u003e Show Center of Mass\nmarks it."
+						"text": "CenterOfMass is the centre of mass of the model up to and with this\ngroup, as Analyze \u003e Show Center of Mass marks it: each part at its\ndensity, as MassProperties takes them, and with none set anywhere, of\none density throughout."
 					},
 					"Check": {
 						"decl": "func (v GroupAnalysis) Check() (r check.Report)",
@@ -6741,7 +6741,7 @@
 					},
 					"MassProperties": {
 						"decl": "func (v GroupAnalysis) MassProperties() (r sketch.MassReport)",
-						"text": "MassProperties is the mass, centre of mass and inertia of the model\nup to and with this group, in g and mm, and of each of its parts, as\nAnalyze \u003e Measure Volume gives them. Each part is at its density\n(Group.SetDensity): a group assembled into the model is a part of its\nown, and the solid the groups before the first of them made is one at\nthe density last set among them; a part with none set is taken at\n1 g/cm³, which MassReport.DensityUnset says. The inertia tensors are\nabout each one's centre of mass. They come from the solid's\ntriangles, so a curved part is short as its mesh is, by the chord\ntolerance."
+						"text": "MassProperties is the mass, centre of mass and inertia of the model\nup to and with this group, in g and mm, and of each of its parts, as\nAnalyze \u003e Measure Volume gives them. Each part is at its density\n(Group.SetDensity), or a linked part at its file's: a group assembled\ninto the model is a part of its own, and the solid the groups before\nthe first of them made is one. A part joined of several densities\nlists them, PartMass.Materials, each with its volume and mass; a part\nwith none set is taken at 1 g/cm³, which MassReport.DensityUnset says.\nWhere a later feature leaves it open what a piece is made of,\nMassReport.Approximate is true, and the part's Notes say how its\nUncertain volume was taken. The inertia tensors are\nabout each one's centre of mass. They come from the solid's\ntriangles, so a curved part is short as its mesh is, by the chord\ntolerance."
 					},
 					"Mesh": {
 						"decl": "func (v GroupAnalysis) Mesh() (m *srf.SMesh)",
@@ -6930,6 +6930,10 @@
 					"File": {
 						"decl": "func (v LinkGroup) File() (path string)",
 						"text": "File is the file the link links, as the group names it: relative to\nthe drawing's file once that is saved, else absolute."
+					},
+					"FileDensity": {
+						"decl": "func (v LinkGroup) FileDensity() (gPerCm3 float64, several bool)",
+						"text": "FileDensity is the density the linked file gives its part in g/cm³, 0\nwhen it gives none: the one its groups have, or with several true the\nmean of a model of several densities, each of whose parts weighs at\nits own. The link's own density (Group.SetDensity) goes before it, and\nGroup.SetDensity(0) gives it back."
 					},
 					"Fix": {
 						"decl": "func (v LinkGroup) Fix() (cs []Constraint)",
@@ -8982,6 +8986,20 @@
 				"text": "FaceAppearance is a face's own appearance, by the face's identity.",
 				"kind": "struct"
 			},
+			"FileMaterial": {
+				"text": "FileMaterial is what a linked model weighs by, as its file says: one density, or the mass of a model of several.",
+				"kind": "struct",
+				"methods": {
+					"IsSet": {
+						"decl": "func (m FileMaterial) IsSet() bool",
+						"text": "IsSet reports whether the model has a density at all."
+					},
+					"Mean": {
+						"decl": "func (m FileMaterial) Mean() float64",
+						"text": "Mean is the model's density, the mean one for several, or 0 for none."
+					}
+				}
+			},
 			"Freedom": {
 				"text": "Freedom is how much of an entity its group's constraints fix.",
 				"kind": "int",
@@ -9175,6 +9193,10 @@
 					"LinkParam": {
 						"decl": "func (g *Group) LinkParam(name string) *LinkParam",
 						"text": "LinkParam is the value the group passes to the linked model's parameter name, or nil."
+					},
+					"LinkedMass": {
+						"decl": "func (g *Group) LinkedMass(volume float64) float64",
+						"text": "LinkedMass is the mass in g of the part link group g places, of volume in mm³ as placed: at the link's density or its file's, or 0 when neither has one for the whole of the part."
 					},
 					"LoftEnds": {
 						"decl": "func (g *Group) LoftEnds() topo.LoftEnds",
@@ -9408,11 +9430,19 @@
 				"text": "MassReport is the mass properties of the model up to a group: its parts', and the whole's, the inertia about the whole's centre of mass.",
 				"kind": "struct",
 				"methods": {
+					"Approximate": {
+						"decl": "func (r MassReport) Approximate() bool",
+						"text": "Approximate reports whether something of a part's mass is not known, as the part's Notes say."
+					},
 					"DensityUnset": {
 						"decl": "func (r MassReport) DensityUnset() bool",
 						"text": "DensityUnset reports whether some part is taken at DefaultDensity because none is set for it."
 					}
 				}
+			},
+			"MaterialMass": {
+				"text": "MaterialMass is what a part has of one density.",
+				"kind": "struct"
 			},
 			"MeasureKind": {
 				"text": "MeasureKind is what a measurement is.",
@@ -9557,7 +9587,13 @@
 			},
 			"PartMass": {
 				"text": "PartMass is the mass properties of one part.",
-				"kind": "struct"
+				"kind": "struct",
+				"methods": {
+					"Approximate": {
+						"decl": "func (p PartMass) Approximate() bool",
+						"text": "Approximate reports whether something of the part's mass is not known, as Notes say."
+					}
+				}
 			},
 			"PartState": {
 				"text": "PartState is how a linked part is held in its assembly.",
@@ -9850,7 +9886,7 @@
 					},
 					"CenterOfMass": {
 						"decl": "func (sk *Sketch) CenterOfMass(hg core.HGroup) (geom.Vector, error)",
-						"text": "CenterOfMass is the centre of mass of the solid at group hg, taken as of one density throughout."
+						"text": "CenterOfMass is the centre of mass of the solid at group hg, each of its parts at its density as MassProperties takes them; with none set anywhere, of one density throughout."
 					},
 					"CheckChamferEdges": {
 						"decl": "func (sk *Sketch) CheckChamferEdges(edges []core.HEntity, solidEdges []topo.Name) error",
@@ -10280,6 +10316,10 @@
 						"decl": "func (sk *Sketch) Length(hs []core.HEntity) (float64, error)",
 						"text": "Length is the total length of the curves of entities hs: line segments, arcs, circles, cubics and text."
 					},
+					"LinkDensity": {
+						"decl": "func (sk *Sketch) LinkDensity(hg core.HGroup) (gPerCm3 float64, own bool, err error)",
+						"text": "LinkDensity is the density in g/cm³ the part of link group hg weighs at, the mean for a linked model of several, 0 when neither the link nor its file has one; own is true where it is the link's, which its file's gives way to."
+					},
 					"LinkExtent": {
 						"decl": "func (sk *Sketch) LinkExtent(hg core.HGroup, dir geom.Vector) (float64, error)",
 						"text": "LinkExtent is how far the link group hg's part reaches along dir, a direction, not necessarily a unit vector: the width of the part seen square to it, in mm, from its mesh or, for a part read as a solid, its faces' triangles, where it stands now."
@@ -10380,6 +10420,10 @@
 						"decl": "func (sk *Sketch) MirrorPlaneOK(he core.HEntity) bool",
 						"text": "MirrorPlaneOK reports whether he can be the plane of a mirror: a workplane or a planar face."
 					},
+					"ModelMaterial": {
+						"decl": "func (sk *Sketch) ModelMaterial() FileMaterial",
+						"text": "ModelMaterial is what the model, as its last group leaves it, weighs by in a model that links it."
+					},
 					"MovablePoints": {
 						"decl": "func (sk *Sketch) MovablePoints(he core.HEntity) []core.HEntity",
 						"text": "MovablePoints are the points that moving entity he moves: the point itself, or a curve's, a text's or an image's points; none for what has no points of its own to move, as a normal or a workplane."
@@ -10419,6 +10463,10 @@
 					"NearestSplineSpan": {
 						"decl": "func (sk *Sketch) NearestSplineSpan(he core.HEntity, at geom.Vector) (int, error)",
 						"text": "NearestSplineSpan is the point of the spline of entity he that a point added nearest at should follow: the start of the span between two neighbouring points, of those AddSplinePoint takes, that passes nearest at."
+					},
+					"NeedsMassSaved": {
+						"decl": "func (sk *Sketch) NeedsMassSaved(m FileMaterial) bool",
+						"text": "NeedsMassSaved reports whether m, the model's ModelMaterial, has to be in its file for a link to know it: the groups alone don't say it."
 					},
 					"NewChamfer": {
 						"decl": "func (sk *Sketch) NewChamfer(edges []core.HEntity, solidEdges []topo.Name, distance float64, name string) (Group, error)",
@@ -10511,6 +10559,10 @@
 					"Overlap": {
 						"decl": "func (sk *Sketch) Overlap(he core.HEntity) (Overlap, error)",
 						"text": "Overlap lists what is drawn where point he is, in the order of the entities: what a click there could have picked."
+					},
+					"OwnDensity": {
+						"decl": "func (sk *Sketch) OwnDensity() (gPerCm3 float64, one bool)",
+						"text": "OwnDensity is the one density set on the groups of a sketch read from a file and not regenerated, 0 for none."
 					},
 					"OwnSources": {
 						"decl": "func (sk *Sketch) OwnSources(h core.HGroup) []core.HGroup",

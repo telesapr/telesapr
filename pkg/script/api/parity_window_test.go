@@ -235,6 +235,7 @@ var windowActions = map[string]string{
 	"ScreenColor":                     "Group.SetColor",
 	"ScreenOpacity":                   "Group.SetOpacity",
 	"ScreenDensity":                   "Group.SetDensity",
+	"ScreenFileDensity":               "Group.SetDensity",
 	"ScreenChangeExprA":               "RepeatGroup.SetCopies Group.SetExpr",
 	"ScreenChangeGroupName":           "Group.SetName",
 	"ScreenChangeGroupScale":          "Group.SetExpr",
@@ -795,7 +796,7 @@ SetColor              ScreenColor; editGroupColor
 Opacity               -q
 SetOpacity            ScreenOpacity; editGroupOpacity
 Density               -q
-SetDensity            ScreenDensity; editGroupDensity
+SetDensity            ScreenDensity; editGroupDensity; ScreenFileDensity
 Delete                ScreenDeleteGroup; ctx:Delete Group; menu:Edit/Delete
 Face                  -q
 Conflicts             ScreenHowGroupSolved
@@ -1108,6 +1109,7 @@ Param           -q
 SetParam        ScreenChangeLinkParam; editLinkParam
 ModelParams     -q
 ModelConfigurations  -q
+FileDensity     -q
 Info            -q
 Problem         -q
 ChangedOnDisk   -q

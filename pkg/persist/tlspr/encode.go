@@ -41,7 +41,7 @@ func Encode(sk *sketch.Sketch, o Options) []byte {
 }
 
 // EncodeTree is Encode without the refresh, as a tree.
-func EncodeTree(sk *sketch.Sketch, o Options) *File {
+func EncodeTree(sk *sketch.Sketch, _ Options) *File {
 	// What a file linking this one reads: the last group's mesh or
 	// shell.
 	var m *srf.SMesh
@@ -51,7 +51,11 @@ func EncodeTree(sk *sketch.Sketch, o Options) *File {
 			m, sh = &g.RunningMesh, &g.RunningShell
 		}
 	}
-	return encodeTree(sk, o, m, sh)
+	mass := sk.ModelMaterial()
+	if !sk.NeedsMassSaved(mass) {
+		mass = sketch.FileMaterial{}
+	}
+	return encodeTree(sk, m, sh, mass)
 }
 
 // Encode writes the document as it was decoded, without regenerating
@@ -59,10 +63,10 @@ func EncodeTree(sk *sketch.Sketch, o Options) *File {
 // document decoded from a file this package wrote encodes to the same
 // bytes.
 func (d *Document) Encode() []byte {
-	return Print(encodeTree(d.Sketch, Options{}, &d.Mesh, &d.Shell))
+	return Print(encodeTree(d.Sketch, &d.Mesh, &d.Shell, d.Mass))
 }
 
-func encodeTree(sk *sketch.Sketch, o Options, m *srf.SMesh, sh *srf.SShell) *File {
+func encodeTree(sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, mass sketch.FileMaterial) *File {
 	f := &File{}
 	add := func(n *Node) { f.Nodes = append(f.Nodes, n) }
 	add(field("telesapr", Word(strconv.Itoa(Version))))
@@ -200,7 +204,44 @@ func encodeTree(sk *sketch.Sketch, o Options, m *srf.SMesh, sh *srf.SShell) *Fil
 	if sh != nil && (len(sh.Surface) > 0 || len(sh.Curve) > 0) {
 		add(encodeShell(sh))
 	}
+	if mass.IsSet() {
+		add(encodeMass(mass))
+	}
 	return f
+}
+
+// encodeMass writes what the model weighs by for a file linking it, to
+// ten digits: it is measured on triangles, and the digits past those are
+// the arithmetic's, which would change the file from one machine, or one
+// opening, to the next.
+func encodeMass(m sketch.FileMaterial) *Node {
+	n := block("mass")
+	if !m.Mixed {
+		n.real("density", m.Density)
+		return n
+	}
+	// rounded is v to ten digits, and 0 where it is nothing beside size.
+	rounded := func(v, size float64) Value {
+		if math.Abs(v) <= 1e-10*size {
+			return num(0)
+		}
+		r, err := strconv.ParseFloat(strconv.FormatFloat(v, 'g', 10, 64), 64)
+		if err != nil {
+			return num(v)
+		}
+		return num(r)
+	}
+	n.add(field("volume", rounded(m.Volume, 0)))
+	n.add(field("mass", rounded(m.Mass, 0)))
+	c, across := m.CenterOfMass, math.Cbrt(m.Volume)
+	n.add(field("center", rounded(c.X, across), rounded(c.Y, across), rounded(c.Z, across)))
+	in := m.Inertia
+	most := max(in[0][0], in[1][1], in[2][2])
+	n.add(field("inertia", rounded(in[0][0], 0), rounded(in[1][1], 0), rounded(in[2][2], 0),
+		rounded(in[0][1], most), rounded(in[1][2], most), rounded(in[2][0], most)))
+	n.flag("density-unset", m.Unset)
+	n.flag("approximate", m.Approximate)
+	return n
 }
 
 // sortedBy returns the indices 0..n-1 ordered by key, ties in order.

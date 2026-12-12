@@ -125,7 +125,8 @@ func TestBillOfMaterialsVariants(t *testing.T) {
 }
 
 // A part placed only inside a linked model weighs what the density set
-// on its link there makes it, and a model linked at twice the size
+// on its link there makes it, and the model what its parts do; a model
+// linked at twice the size
 // places its parts at twice the size, a line of their own, eight times
 // as heavy.
 func TestBillOfMaterialsNestedMass(t *testing.T) {
@@ -149,7 +150,7 @@ func TestBillOfMaterialsNestedMass(t *testing.T) {
 	for _, it := range top.Assembly.BillOfMaterials() {
 		mass[it.Part+" "+it.Variant()] = it.Mass
 	}
-	want := map[string]float64{"bracket ": 0, "bracket scale 2": 0, "bolt ": 7.85, "bolt scale 2": 62.8}
+	want := map[string]float64{"bracket ": 7.85, "bracket scale 2": 62.8, "bolt ": 7.85, "bolt scale 2": 62.8}
 	if len(mass) != len(want) {
 		t.Errorf("lines %v, want %v", mass, want)
 	}

@@ -97,8 +97,8 @@ func TestMassTurned(t *testing.T) {
 }
 
 // An assembly's parts each take their own density, and the solid
-// before the first assembled group the density last set among its
-// groups; the whole's centre and inertia combine theirs.
+// before the first assembled group that of each solid joined in it; the
+// whole's centre and inertia combine theirs.
 func TestMassAssembly(t *testing.T) {
 	t.Parallel()
 	d := api.New()
@@ -120,7 +120,7 @@ func TestMassAssembly(t *testing.T) {
 		t.Fatalf("%d parts, want 2", len(r.Parts))
 	}
 	body, other := r.Parts[0], r.Parts[1]
-	if body.Group != top.H || body.Density != 2.0 || !nearRel(body.Volume, 2000, 1e-9) {
+	if body.Group != top.H || !nearRel(body.Density, 1.5, 1e-9) || !nearRel(body.Mass, 3, 1e-9) || len(body.Materials) != 2 || !nearRel(body.Volume, 2000, 1e-9) {
 		t.Errorf("the body: %+v", body)
 	}
 	if other.Group != block.H || other.Density != 7.85 || !nearRel(other.Mass, 7.85, 1e-9) {

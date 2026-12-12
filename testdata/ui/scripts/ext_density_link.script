@@ -1,0 +1,44 @@
+# The density of a linked part (an extension): the block is given steel's
+# density in its own file and linked into an empty model, where its
+# group's screen says the density is its file's and Measure Volume weighs
+# it by it. [set its own] gives the link one, which goes first; [use its
+# file's] takes it away again, and undo and redo step over that.
+# Then a model of two materials, whose densities the link has in the
+# mean.
+copy $testdata/linkparams/block.tlspr $tmp/steel.tlspr
+copy $testdata/solid/materials.tlspr $tmp/materials.tlspr
+copy $testdata/linkparams/host.tlspr $tmp/host.tlspr
+file $tmp/steel.tlspr
+menu File|Open...
+click-tw home
+click-tw g003-block
+click-tw #2 [change]
+edit 7.85
+menu File|Save
+file $tmp/host.tlspr
+menu File|Open...
+file $tmp/steel.tlspr
+menu Assembly|Link / Assemble...
+tw
+answer ok
+menu Analyze|Measure Volume
+click-tw [set its own]
+edit 2.7
+tw
+answer ok
+menu Analyze|Measure Volume
+click-tw [use its file's]
+tw
+answer ok
+menu Analyze|Measure Volume
+menu Edit|Undo
+tw
+menu Edit|Redo
+tw
+file $tmp/materials.tlspr
+menu Assembly|Link / Assemble...
+tw
+answer ok
+menu Analyze|Measure Volume
+menu Assembly|Bill of Materials
+tw

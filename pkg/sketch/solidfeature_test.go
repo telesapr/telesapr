@@ -145,6 +145,22 @@ func TestSolidGoldens(t *testing.T) {
 			d.Features.Extrude(5, "").SetCombine(api.Difference)
 			d.Features.Mirror(d.Workplane("YZ"), "")
 		},
+		"materials": func(d *api.Doc) {
+			// A brass rod joined through a resin block, then bored: the
+			// file holds the model's mass for what links it.
+			block(d, -10, -10, 10, 10, 30)
+			d.Active().SetDensity(1.2)
+			for _, c := range []struct{ radius, density float64 }{{6, 8.5}, {3, 0}} {
+				d.Features.SketchIn(d.Workplane("XY"), "")
+				d.Sketch.Circle(api.V(0, 0, 0), c.radius)
+				g := d.Features.Extrude(30, "")
+				if c.density > 0 {
+					g.SetDensity(c.density)
+				} else {
+					g.SetCombine(api.Difference)
+				}
+			}
+		},
 		"chamfer-corner": func(d *api.Doc) {
 			ex := block(d, 0, 0, 10, 10, 10)
 			d.Features.Chamfer([]api.Entity{

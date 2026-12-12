@@ -78,7 +78,7 @@ reordered still work.
 | [Section view](section-view.md) | Cutting the model open to look inside | `section` |
 | [Exploded view](exploded-view.md) | The parts of an assembly drawn apart | `explode` |
 | [Check Solid](check-solid.md) | Whether a solid is sound, and its volume | every example |
-| [Density and mass](mass.md) | A density for each part; the mass, centre of mass and inertia of each and of the whole | `mass` |
+| [Density and mass](mass.md) | A density for each part and for each material joined in one, carried through links; the mass, centre of mass and inertia of each and of the whole | `mass`, `materials` |
 | [Clearance and walls](clearance.md) | Gaps between parts and walls thinner than a limit, before printing or machining | `clearance` |
 | [STEP links](step-links.md) | A STEP file, or an STL or OBJ mesh, linked as a reference or as a solid | `step` |
 | [Assemblies](bill-of-materials.md) | Links relinked, or given a configuration and parameter values; mates, a screw among them; the parts counted, with their masses, to a CSV file; interfering parts; STEP with its structure | `partsizes`, `mates`, `screw`, `bom` |

@@ -41,8 +41,8 @@ const maxPartsDepth = 16
 // parts it places by linking files, and those the linked models place in
 // turn, with each file named as saveFile, the file holding the link,
 // would name it. It is nil for a file that isn't a model or can't be
-// read. A part has the mass the density set on its link in the model
-// that links it gives it.
+// read. A part has the mass that the density set on its link in the
+// model that links it, or else its own file, gives it.
 func LinkedParts(saveFile, linkFile string) []sketch.BOMItem {
 	return linkedParts(saveFile, linkFile, map[string]bool{}, 0)
 }
@@ -77,7 +77,8 @@ func linkedParts(saveFile, linkFile string, open map[string]bool, depth int) []s
 		g.LinkParts = linkedParts(saveFile, file, open, depth+1)
 		g.LinkFile = RelativeLink(saveFile, file)
 	}
-	// A part weighs what the density set on its link here makes it.
+	// A part weighs what the density set on its link here, or else its
+	// file, makes it.
 	return sk.BillOfMaterialsAsRead(func(g *sketch.Group) float64 {
 		return partMass(sk, g, files[g.H], open)
 	})

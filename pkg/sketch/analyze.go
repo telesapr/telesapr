@@ -3,6 +3,7 @@ package sketch
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -82,15 +83,29 @@ func (sk *Sketch) FacesArea(hg core.HGroup, hs []core.HEntity) (float64, error) 
 	return g.DisplayMesh.CalculateSurfaceArea(faces), nil
 }
 
-// CenterOfMass is the centre of mass of the solid at group hg, taken
-// as of one density throughout.
+// CenterOfMass is the centre of mass of the solid at group hg, each of
+// its parts at its density as MassProperties takes them; with none set
+// anywhere, of one density throughout.
 func (sk *Sketch) CenterOfMass(hg core.HGroup) (geom.Vector, error) {
 	g := sk.Group(hg)
 	if g == nil {
 		return geom.Vector{}, fmt.Errorf("g%03x doesn't exist", hg.V)
 	}
 	if g.DisplayMesh.IsEmpty() {
-		return geom.Vector{}, errors.New("there is no solid at the group")
+		return geom.Vector{}, errNoSolid
 	}
-	return g.DisplayMesh.CenterOfMass(), nil
+	if !sk.anyDensity() {
+		return g.DisplayMesh.CenterOfMass(), nil
+	}
+	r, err := sk.massReport(g, &g.DisplayMesh)
+	if err != nil {
+		return geom.Vector{}, err
+	}
+	return r.CenterOfMass, nil
+}
+
+// anyDensity reports whether a group or the file of a link has a
+// density.
+func (sk *Sketch) anyDensity() bool {
+	return slices.ContainsFunc(sk.Groups, func(g Group) bool { return g.Density > 0 || g.LinkMaterial.IsSet() })
 }

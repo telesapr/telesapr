@@ -591,6 +591,49 @@ func (tw *textWindow) ScreenDensity(link int, v uint32) {
 	tw.edit.group = g.H
 }
 
+// linkDensityRow shows what a linked part weighs by where its file gives
+// a density: the file's, or the link's own going before it and the way
+// back.
+func (tw *textWindow) linkDensityRow(g *sketch.Group) {
+	m := g.LinkMaterial
+	if g.Density > 0 {
+		tw.Printf(false, "%Ba   %Ftdensity%E %s g/cm³, this link's own %f%Lf%Fl[change]%E  %f%Lx%Fl[use its file's]%E",
+			strconv.FormatFloat(g.Density, 'g', -1, 64), lf(tw.ScreenDensity), lf(tw.ScreenFileDensity))
+		return
+	}
+	digits, of := -1, "its file's"
+	switch {
+	case m.Mixed && m.Unset:
+		digits, of = 4, "the mean of its file's, some not set"
+	case m.Mixed:
+		digits, of = 4, "the mean of its file's"
+	}
+	tw.Printf(false, "%Ba   %Ftdensity%E %s g/cm³, %s %f%Lf%Fl[set its own]%E",
+		strconv.FormatFloat(m.Mean(), 'g', digits, 64), of, lf(tw.ScreenDensity))
+}
+
+// ScreenFileDensity takes the shown link's own density away, so that its
+// part weighs what its file says.
+func (tw *textWindow) ScreenFileDensity(link int, v uint32) {
+	tw.setDensity(tw.shown.group, 0)
+}
+
+// setDensity sets the density of a group's solid, as one step of undo.
+func (tw *textWindow) setDensity(hg core.HGroup, gPerCm3 float64) {
+	ss := tw.ss
+	ss.UndoRemember()
+	if err := ss.SK.SetGroupDensity(hg, gPerCm3); err != nil {
+		ss.Report(err)
+		return
+	}
+	ss.SK.Unsaved = true
+	if ss.GW.centerOfMass.Draw {
+		// Nothing regenerates, but the weight moved.
+		ss.UpdateCenterOfMass()
+		ss.GW.Invalidate(false)
+	}
+}
+
 // ScreenChangeExprA edits how many times a group repeats.
 func (tw *textWindow) ScreenChangeExprA(link int, v uint32) {
 	g := tw.ss.SK.Group(tw.shown.group)
@@ -1146,8 +1189,10 @@ func (tw *textWindow) ShowGroupInfo() {
 			args = append(args, lf(tw.ScreenChangeAppearance), 'a', appearanceIndex(name), radioMark(app == name))
 		}
 		// The density, for the part's mass, goes on the same row: a row
-		// of its own would move every row below it on the screen.
-		if g.HasDensity() {
+		// of its own would move every row below it on the screen. A link
+		// whose file gives a density has more to say, and takes the row.
+		fromFile := g.Type == sketch.GroupLinked && g.LinkMaterial.IsSet()
+		if g.HasDensity() && !fromFile {
 			density := "not set"
 			if g.Density > 0 {
 				density = strconv.FormatFloat(g.Density, 'g', -1, 64) + " g/cm³"
@@ -1156,6 +1201,9 @@ func (tw *textWindow) ShowGroupInfo() {
 			args = append(args, density, lf(tw.ScreenDensity))
 		}
 		tw.Printf(false, line.String(), args...)
+		if fromFile {
+			tw.linkDensityRow(g)
+		}
 
 		if g.HasColor() {
 			tw.Printf(false,
@@ -2330,12 +2378,7 @@ func (tw *textWindow) EditControlDone(s string) {
 			ss.Error("A density is a positive number of g/cm³, or nothing for none.")
 			break
 		}
-		ss.UndoRemember()
-		if err := sk.SetGroupDensity(tw.edit.group, density); err != nil {
-			ss.Report(err)
-			break
-		}
-		sk.Unsaved = true
+		tw.setDensity(tw.edit.group, density)
 
 	case editTTFText:
 		ss.UndoRemember()

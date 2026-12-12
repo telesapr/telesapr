@@ -40,6 +40,8 @@ type Report struct {
 	Configurations []string
 	Datums         []sketch.Datum
 	Threads        []sketch.LinkedThread
+	// Material is what the model weighs by (sketch.Group.LinkMaterial).
+	Material sketch.FileMaterial
 	// Sources are the files a model's solid was made from, as its file
 	// records them, or as its regeneration read them (SourcesOf).
 	Sources []Source
@@ -218,6 +220,7 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 		g.LinkInfo, g.LinkProblem, g.LinkParts = nil, "", nil
 		g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations, g.LinkDatums = false, nil, nil, nil
 		g.LinkThreads, g.LinkStamps = nil, nil
+		g.LinkMaterial = sketch.FileMaterial{}
 		g.LinkSources, g.LinkOutOfDate = nil, nil
 		g.LinkLoaded = g.LinkOverridesKey()
 
@@ -263,6 +266,7 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 				g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations = rep.Model, rep.Parameters, rep.Configurations
 				g.LinkDatums = rep.Datums
 				g.LinkThreads = rep.Threads
+				g.LinkMaterial = rep.Material
 				noteSources(g, linkFile, rep.Sources)
 				g.LinkParts = LinkedParts(saveFile, linkFile)
 				// We loaded the data, good. Now import its dependencies

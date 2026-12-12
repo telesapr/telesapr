@@ -73,6 +73,19 @@ type loadEntry struct {
 	// result depends on as well as on its own file.
 	deps []stamp
 	use  uint64
+	// volume is the solid's, once asked for (cachedVolume).
+	volume *float64
+}
+
+// current reports whether the files the entry depends on beside its own
+// are as they were.
+func (e *loadEntry) current() bool {
+	return !slices.ContainsFunc(e.deps, func(d stamp) bool { return !d.current() })
+}
+
+// keyOf is the key of file st as a link of sk reads it.
+func keyOf(st stamp, solid bool, overrides string, sk *sketch.Sketch) loadKey {
+	return loadKey{path: st.path, size: st.size, mtime: st.mtime, pct: sk.ChordTolPct, solid: solid, overrides: overrides}
 }
 
 // loadFunc is a loader that also notes the other files what it read
@@ -108,12 +121,12 @@ func cachedLoadAs(load loadFunc, path string, solid bool, overrides string, sk *
 	if !ok {
 		return load(path, sk, m, sh, rep, nil)
 	}
-	key := loadKey{path: st.path, size: st.size, mtime: st.mtime, pct: sk.ChordTolPct, solid: solid, overrides: overrides}
+	key := keyOf(st, solid, overrides, sk)
 
 	loadMu.Lock()
 	loadUses++
 	e, hit := loadCache[key]
-	if hit && !slices.ContainsFunc(e.deps, func(d stamp) bool { return !d.current() }) {
+	if hit && e.current() {
 		e.use = loadUses
 	} else {
 		hit = false

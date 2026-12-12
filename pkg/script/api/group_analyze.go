@@ -28,8 +28,9 @@ func (v GroupAnalysis) Area() (mm2 float64) {
 }
 
 // CenterOfMass is the centre of mass of the model up to and with this
-// group, of one density throughout, as Analyze > Show Center of Mass
-// marks it.
+// group, as Analyze > Show Center of Mass marks it: each part at its
+// density, as MassProperties takes them, and with none set anywhere, of
+// one density throughout.
 func (v GroupAnalysis) CenterOfMass() (p Vec) {
 	g := v.g
 	g.d.readSolidOf(g.H, func(sk *sketch.Sketch) {
@@ -46,10 +47,14 @@ func (v GroupAnalysis) CenterOfMass() (p Vec) {
 // MassProperties is the mass, centre of mass and inertia of the model
 // up to and with this group, in g and mm, and of each of its parts, as
 // Analyze > Measure Volume gives them. Each part is at its density
-// (Group.SetDensity): a group assembled into the model is a part of its
-// own, and the solid the groups before the first of them made is one at
-// the density last set among them; a part with none set is taken at
-// 1 g/cm³, which MassReport.DensityUnset says. The inertia tensors are
+// (Group.SetDensity), or a linked part at its file's: a group assembled
+// into the model is a part of its own, and the solid the groups before
+// the first of them made is one. A part joined of several densities
+// lists them, PartMass.Materials, each with its volume and mass; a part
+// with none set is taken at 1 g/cm³, which MassReport.DensityUnset says.
+// Where a later feature leaves it open what a piece is made of,
+// MassReport.Approximate is true, and the part's Notes say how its
+// Uncertain volume was taken. The inertia tensors are
 // about each one's centre of mass. They come from the solid's
 // triangles, so a curved part is short as its mesh is, by the chord
 // tolerance.

@@ -82,6 +82,7 @@ func (sk *Sketch) NewShellJob() *ShellJob {
 			c.Groups[i].LinkPartParameters, c.Groups[i].LinkConfigurations = g.LinkPartParameters, g.LinkConfigurations
 			c.Groups[i].LinkDatums = g.LinkDatums
 			c.Groups[i].LinkThreads = g.LinkThreads
+			c.Groups[i].LinkMaterial = g.LinkMaterial
 			// Apply moves the copy's groups back whole: what is not a
 			// definition must come back with them.
 			c.Groups[i].LinkParts, c.Groups[i].LinkStamps = g.LinkParts, g.LinkStamps

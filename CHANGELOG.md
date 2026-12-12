@@ -25,11 +25,18 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Changed
 
 - When a selection is refused as a feature's new edges, faces, path, profiles or plane, the group's screen goes on waiting for another, where it had gone back to [change].
+- Density by material: a part joined by unions of solids of different densities weighs each at its own, where it took the one last set for all of it. What two solids share belongs to the one joined last, as their colours do; cuts, repeats and mirrors after the join keep the materials apart, and the volumes add up to the part's. Analyze > Measure Volume and `MassProperties` (`PartMass.Materials`) list them. Where a later feature leaves it open what a piece is made of, as the fill of a fillet's inside corner, the mass is said to be approximate, with the group and the volume (`MassReport.Approximate`, `PartMass.Notes`).
+- A linked part weighs what its own file says, where it was taken at 1 g/cm³ until a density was set on the link. An assembly linked into an assembly weighs each of its parts at its file's density. The link's own density goes first: its screen says which of the two counts, and `[use its file's]` takes the link's off. `LinkGroup.FileDensity` gives the file's. The bill of materials has the masses too. A model of several densities, or an assembly of parts with densities in their files, saved by an earlier version has to be opened and saved once to have its mass where it is linked.
+
+### Changed
+
+- Analyze > Show Center of Mass and `Analyze().CenterOfMass()` go by the densities, as Measure Volume does; they took the model at one density throughout.
 - A helix whose own turns run into one another is regenerated faster, more so the more turns it has: its half turns are united in pairs, then the pairs in pairs, on all the processors, rather than one at a time into the solid so far. A rectangle 6 high at a pitch of 4 took 16 s at twenty turns and 35 s at forty on a machine of 32 processors; it now takes 7 s and 11 s. On one processor it takes as long as before.
 
 ### Fixed
 
 - A `.glb` of an assembly linked twice over, with a colour given to the outer link and another to a link inside it, now has the outer link's colour, as the window draws it.
+- `MassProperties` and Measure Volume left out a solid joined by a union after an assembled part, and counted an assembled link twice when it was repeated.
 - `try_script` now tells what loading the copy of the drawing said: a linked file that is missing, a damaged file, expressions that could not be evaluated. A copy that couldn't be loaded was reported only as declined, and the messages of one that loaded were lost.
 - `try_script` of a script that fails now tells the groups in trouble the script left on the copy, and its time and count of regenerations are those of the script alone: what the script changed was taken back on the copy, which was then described as it was before the script, at the cost of a regeneration counted as the script's.
 - A `try_script` whose window was closed or killed no longer leaves `telesapr-cli` running the script: the child keeps the time limit itself (`telesapr-cli run --timeout`) and stops at it, and on Linux it ends with the window.

@@ -190,13 +190,14 @@ its place. The value it drives keeps its default, 1 for copies and 0 otherwise.
 | `entity <handle> <type> { ... }` | A generated entity, see "Generated data". |
 | `mesh { ... }` | The last group's triangle mesh, see "Generated data". |
 | `shell { ... }` | The last group's exact shell, see "Generated data". |
+| `mass { ... }` | What the model weighs by for a file that links it, see "Mass". |
 
 ### Order
 
 The writer puts statements in this order: header, `units`, `active`, parameters in the user's
 order, configurations, `active-configuration`, datums in the order they were named, `drawing`,
 groups in their `order`, ties by handle, then requests, constraints, styles, values and
-entities, each by handle, then `mesh` and `shell`. A reader accepts any order of the top-level statements after the header.
+entities, each by handle, then `mesh`, `shell` and `mass`. A reader accepts any order of the top-level statements after the header.
 
 The printer separates top-level statements with a blank line before every block and wherever
 the statement name changes, so runs of `value` lines stay together. Blocks are indented by two
@@ -243,7 +244,7 @@ group <handle> <type> <name> {
   solid-edge <face> <face> <n> of <m>  # chamfer, fillet: an edge of the solid cut; sweep: an edge of its path; datum: its edge; by name, one line each
   appearance <name>         # matte, plastic, glossy or metal; left out for plastic
   face-appearance <face> <name>  # a face's own appearance, by its identity; one line each
-  density <real>            # the solid's density in g/cm³, for its mass; left out when none is set
+  density <real>            # the solid's density in g/cm³, for its mass; left out when none is set, and for a link to weigh by its file's
   thread { ... }            # helix: what made a screw thread, for editing it as one; see below
   solid-face <face>         # shell: a face taken away; wrap, sketch on a face, datum: its face; by identity, one line each
   datum-at <u> [<v>]        # datum: where its face or edge was picked, as fractions of the face's outer loop's bounds in its surface's parameters, or one of the edge's length from its start; left out for the middle
@@ -749,7 +750,36 @@ Version 2 gained the group fields `link-source` and `link-regenerate` on 2026-12
 A reader from before skips each with a report: it reads the linked model as saved, and cannot
 tell when that model is older than its parts.
 
+Version 2 gained the statement `mass` on 2026-12-12 (see "Mass"). A reader from before skips it
+with a report, and weighs a link by its own density alone.
+
 `testdata/tlspr/v1` and `testdata/tlspr/v2` hold files that every later reader must load.
+
+## Mass
+
+A model's groups say its density where one `density` is set, or several that are the same. Where
+they don't, the model's solids being of several densities or weighing by the files it links, the
+writer adds what a file linking this one needs:
+
+```
+mass {
+  volume 11156.57445        # mm³
+  mass 31.93617208          # g
+  center 0 0 15             # its centre of mass
+  inertia <xx> <yy> <zz> <xy> <yz> <zx>  # g·mm², the tensor about the centre
+  density-unset             # some of the model has no density, and is taken at 1 g/cm³
+  approximate               # what some of it is made of isn't known
+}
+```
+
+It holds `density <real>` alone where the whole model has one density that its own groups don't
+say: that of the files it links. The numbers are rounded to ten digits. The statement is derived
+from the groups and the links, so it is written afresh by every save and not read into the model;
+it is read where a link reads the file as it was saved. A link that regenerates the model measures it instead. A `mass` whose
+volume, mass or density is negative or not a number is skipped with a report.
+
+A file whose groups have several densities and that has no `mass`, as one saved before 2026-12-12,
+gives a link none, and the link's group says to open it and save it.
 
 ## Damaged files
 

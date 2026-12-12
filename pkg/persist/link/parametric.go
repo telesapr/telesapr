@@ -120,6 +120,7 @@ func regenerate(part *sketch.Sketch, path string, sk *sketch.Sketch, cfg string,
 			e.CalculateNumerical(part, true)
 		}()
 	}
+	rep.Material = part.ModelMaterial()
 	return append([]core.Entity(nil), part.Entities...), problems, true
 }
 

@@ -28,7 +28,7 @@ The plan, with what existed before each item, is at
 | 10 | Exact features after a mesh body | held | Not built. Only as an explicit approximate mode, which ROADMAP parks (the mesh Boolean fallback) |
 | 11 | Screw mate | A5 | A turn about an axis tied to a distance by the lead |
 | 12 | Expressions on more group values | A1 | Extrude depth, revolve and helix angle |
-| 13 | Density per group | A3 | `pkg/sketch/mass.go` |
+| 13 | Density per group | A3 | `pkg/sketch/mass.go`; by material and through links since 2026-12-12, `mass_bodies.go` and `mass_file.go` |
 | 14 | Minimum wall and clearance analysis | D1 | `pkg/sketch/clearance.go`, `wall.go`, `wall_near.go`, `mesh_parts.go`; done 2026-11-04 |
 | 15 | Model to script export | D5 | `Doc.Script`; damaged files open in part through `pkg/sketch/mend.go`, what they leave out kept for a save and mended in the model (`leftout.go`, `leftout_mend.go`, 2026-11-04): an entity the file lacks by one of the kind its use needs (`leftout_kind.go`, a group's axis, direction or plane by `predefRoles`), a group by one of the model's (`leftout_mend_group.go`) |
 | 16 | More MCP tools and a filesystem allowlist | A2, D3 | `pkg/mcpserver`; `doc/guide/ai.md` |

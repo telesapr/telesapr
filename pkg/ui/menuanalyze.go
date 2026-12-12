@@ -210,33 +210,66 @@ func (ss *Application) analyzeVolume() {
 
 // massText is what Measure Volume says of the model's mass up to group
 // hg: the whole's mass and centre of mass, each part's mass where
-// there are several, and that some have no density set. A model with
-// no density set anywhere has nothing to say.
+// there are several, what a part has of each material where it is joined
+// of several, what of it is not known, and that some have no density
+// set. A model with no density set anywhere has nothing to say.
 func (ss *Application) massText(hg core.HGroup) string {
 	r, err := ss.SK.MassProperties(hg)
-	if err != nil || r.Mass == 0 || !slices.ContainsFunc(r.Parts, func(p sketch.PartMass) bool { return p.DensitySet }) {
+	set := func(p sketch.PartMass) bool {
+		return p.DensitySet || slices.ContainsFunc(p.Materials, func(m sketch.MaterialMass) bool { return m.DensitySet })
+	}
+	if err != nil || r.Mass == 0 || !slices.ContainsFunc(r.Parts, set) {
 		return ""
+	}
+	nameOf := func(hg core.HGroup) string {
+		if g := ss.SK.Group(hg); g != nil {
+			return g.DescriptionString()
+		}
+		return "?"
 	}
 	c := r.CenterOfMass
 	msg := fmt.Sprintf("\n\nThe mass of the model is:\n\n    %s\n\ncentered at (%s, %s, %s).",
 		massString(r.Mass), ss.MmToString(c.X, false), ss.MmToString(c.Y, false), ss.MmToString(c.Z, false))
+	materials := func(b *strings.Builder, p sketch.PartMass, indent string) {
+		for _, m := range p.Materials {
+			fmt.Fprintf(b, "\n%s%s  %s, %s at %.4g g/cm³", indent, nameOf(m.Group), massString(m.Mass), ss.MmToStringSI(m.Volume, 3), m.Density)
+		}
+	}
+	var b strings.Builder
 	if len(r.Parts) > 1 {
-		var b strings.Builder
 		b.WriteString("\n\nThe parts:\n")
 		for _, p := range r.Parts {
-			name := "?"
-			if g := ss.SK.Group(p.Group); g != nil {
-				name = g.DescriptionString()
-			}
-			fmt.Fprintf(&b, "\n    %s  %s at %g g/cm³", name, massString(p.Mass), p.Density)
+			fmt.Fprintf(&b, "\n    %s  %s at %s g/cm³", nameOf(p.Group), massString(p.Mass), ss.densityString(p))
+			materials(&b, p, "        of ")
 		}
-		msg += b.String()
+	} else if len(r.Parts[0].Materials) > 0 {
+		b.WriteString("\n\nIts materials:\n")
+		materials(&b, r.Parts[0], "    ")
 	}
+	if r.Approximate() {
+		b.WriteString("\n\nThe mass is approximate:\n")
+		for _, p := range r.Parts {
+			for _, n := range p.Notes {
+				fmt.Fprintf(&b, "\n    %s: %s.", nameOf(p.Group), n)
+			}
+		}
+	}
+	msg += b.String()
 	if r.DensityUnset() {
 		msg += fmt.Sprintf("\n\nWhere no density is set, %g g/cm³ is taken: set it in the group's screen.",
 			sketch.DefaultDensity)
 	}
 	return msg
+}
+
+// densityString is a part's density: as it was set, or rounded where it
+// is the mean of several, joined in it or in the file it links.
+func (ss *Application) densityString(p sketch.PartMass) string {
+	g := ss.SK.Group(p.Group)
+	if len(p.Materials) > 0 || g != nil && g.Density == 0 && g.LinkMaterial.Mixed {
+		return fmt.Sprintf("%.4g", p.Density) + " (mean)"
+	}
+	return fmt.Sprintf("%.6g", p.Density)
 }
 
 // massString is a mass in g, or kg from a kilogram up.
@@ -485,10 +518,10 @@ func (ss *Application) RayCheck() {
 }
 
 // UpdateCenterOfMass finds the center of mass of the active group's
-// mesh.
+// solid, its parts at their densities.
 func (ss *Application) UpdateCenterOfMass() {
-	m := &ss.SK.Group(ss.GW.activeGroupH()).DisplayMesh
-	ss.GW.centerOfMass.Position = m.CenterOfMass()
+	// With no solid there is none, and the mark stands at the origin.
+	ss.GW.centerOfMass.Position, _ = ss.SK.CenterOfMass(ss.GW.activeGroupH())
 	ss.GW.centerOfMass.Dirty = false
 }
 

@@ -247,6 +247,10 @@ type Group struct {
 	// LinkThreads are the screw threads of the linked model, by the
 	// model's handles, which a screw mate fits (thread_fit.go).
 	LinkThreads []LinkedThread
+	// LinkMaterial is what the linked model weighs by, as its file says,
+	// where the link has no Density of its own (mass_file.go). Not saved;
+	// reloading the links fills it.
+	LinkMaterial FileMaterial
 	// LinkStamps are the files what the link read came from, as they
 	// were when it read them: its own file and those a model regenerated
 	// with passed values links in turn (link_fresh.go). Not saved;
@@ -340,7 +344,8 @@ type Group struct {
 	FaceAppearances []FaceAppearance
 
 	// Density is the density of the group's solid in g/cm³, for its
-	// mass (mass.go); 0 when none is set.
+	// mass (mass.go); 0 when none is set. A link's goes before that of
+	// its file (LinkMaterial).
 	Density float64
 
 	// Thread is what made a screw thread, on the thread's helix group;

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,6 +40,9 @@ type Document struct {
 	// entities.
 	Mesh  srf.SMesh
 	Shell srf.SShell
+	// Mass is what the model weighs by for files that link it, where the
+	// file says: a model of one density set on its own groups has none.
+	Mass sketch.FileMaterial
 }
 
 // VersionError is the error for a file of a newer major version than
@@ -149,6 +153,8 @@ func (d *decoder) file(f *File) {
 			d.mesh(n)
 		case "shell":
 			d.shell(n)
+		case "mass":
+			d.mass(n)
 		case "telesapr":
 			d.fail(n.Pos, "a second header")
 		case "param":
@@ -1116,6 +1122,44 @@ func (d *decoder) mesh(n *Node) {
 		a := d.fieldArgs(c, 14)
 		meta := srf.STriMeta{Face: srf.FaceID(d.handle(a[0])), RGBA: d.color(a[1:5])}
 		d.doc.Mesh.AddTriangle3(meta, d.vector(a[5:8]), d.vector(a[8:11]), d.vector(a[11:14]))
+	}
+}
+
+// mass reads what the model weighs by.
+func (d *decoder) mass(n *Node) {
+	d.head(n, 0)
+	m := &d.doc.Mass
+	for _, c := range n.Children {
+		switch c.Name {
+		case "density":
+			m.Density = d.realField(c)
+		case "volume":
+			m.Volume = d.realField(c)
+		case "mass":
+			m.Mixed, m.Mass = true, d.realField(c)
+		case "center":
+			m.CenterOfMass = d.vectorField(c)
+		case "inertia":
+			a := d.fieldArgs(c, 6)
+			in := &m.Inertia
+			for i := range 3 {
+				j := (i + 1) % 3
+				in[i][i] = d.real(a[i])
+				in[i][j] = d.real(a[3+i])
+				in[j][i] = in[i][j]
+			}
+		case "density-unset":
+			m.Unset = d.flag(c)
+		case "approximate":
+			m.Approximate = d.flag(c)
+		default:
+			d.unknownField(c, "mass")
+		}
+	}
+	sound := func(v float64) bool { return v >= 0 && !math.IsInf(v, 1) }
+	if !sound(m.Density) || !sound(m.Mass) || !sound(m.Volume) || m.Mixed && m.Volume == 0 {
+		d.warn(n.Pos, "a mass of no solid; skipped")
+		*m = sketch.FileMaterial{}
 	}
 }
 

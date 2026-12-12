@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -166,6 +167,40 @@ func TestGroupScreenDensity(t *testing.T) {
 	if d := ss.SK.Group(ex.H).Density; d != 8 || len(p.DialogsShown) != 1 {
 		t.Errorf("a negative density: %g, %d dialogs", d, len(p.DialogsShown))
 	}
+}
+
+// The centre of mass marked on the drawing goes by the densities, and
+// follows one set on the screen while it shows, though nothing
+// regenerates, and its undo.
+func TestCenterOfMassFollowsDensity(t *testing.T) {
+	t.Parallel()
+	ss, _ := newTestApp(t)
+	doc := api.NewDoc(ss.ScriptHost())
+	var top api.Group
+	for i := range 2 {
+		doc.Features.SketchIn(doc.Workplane("XY"), "")
+		doc.Sketch.Rect(api.V(float64(10*i), 0, 0), api.V(float64(10*i+10), 10, 0))
+		top = doc.Features.Extrude(10, "")
+		top.SetDensity(1)
+	}
+	ss.GenerateAll(sketch.GenerateAll)
+	ss.GW.centerOfMass.Draw = true
+	ss.GW.Paint()
+	ss.UpdateCenterOfMass()
+	at := func(when string, want float64) {
+		t.Helper()
+		if x := ss.GW.centerOfMass.Position.X; math.Abs(x-want) > 1e-9 {
+			t.Errorf("%s: centre at x %g, want %g", when, x, want)
+		}
+	}
+	at("of one density", 10)
+	ss.TW.shown.group = top.H
+	ss.TW.ScreenDensity(0, 0)
+	ss.TW.EditControlDone("3")
+	at("one three times as heavy", 12.5)
+	ss.UndoUndo()
+	ss.GW.Paint()
+	at("undone", 10)
 }
 
 // Measure Volume lists an assembly's parts with their masses, and says

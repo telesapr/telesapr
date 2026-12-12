@@ -1,0 +1,10 @@
+# The mass of a part joined of two materials (an extension): a resin
+# block with a brass rod joined through it and a bore down the rod.
+# Measure Volume gives what each weighs at its own density, the bore
+# taken from the brass, and Show Center of Mass marks the centre the
+# densities put it at.
+file $testdata/solid/materials.tlspr
+menu File|Open...
+answer ok
+menu Analyze|Measure Volume
+menu Analyze|Show Center of Mass

@@ -51,9 +51,10 @@ type BOMItem struct {
 	// Groups are the groups that place them, by name.
 	Groups []string
 	// Mass is one part's mass in g, from the first link group that
-	// places it and has a density set (mass.go); 0 when none has, or
-	// when the model was not generated. A part a linked model places
-	// takes the density set on its link in that model.
+	// places it and has a density, its own or its file's (mass.go); 0
+	// when none has, or not for all of the part, or when the model was
+	// not generated. A part a linked model places takes the density set
+	// on its link in that model, or its file's.
 	Mass float64
 }
 
@@ -207,10 +208,10 @@ func partKey(saveFile string, it BOMItem) string {
 	return filepath.Clean(path) + "\x00" + it.Variant()
 }
 
-// linkMass is the mass in g of the part link group g places, at the
-// density set on it, or 0 when none is set or it has no solid yet.
+// linkMass is the mass in g of the part link group g places
+// (Group.LinkedMass), or 0 when it has no density or no solid yet.
 func linkMass(g *Group) float64 {
-	if g.Density <= 0 {
+	if g.Density <= 0 && !g.LinkMaterial.IsSet() {
 		return 0
 	}
 	m := &g.ThisMesh
@@ -218,7 +219,7 @@ func linkMass(g *Group) float64 {
 		m = &srf.SMesh{}
 		g.ThisShell.TriangulateInto(m)
 	}
-	return math.Abs(m.CalculateVolume()) * g.Density / 1000
+	return g.LinkedMass(m.CalculateVolume())
 }
 
 // WriteBOMCSV writes the bill of materials as CSV: a header, then a line

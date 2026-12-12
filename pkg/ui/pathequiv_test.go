@@ -439,6 +439,14 @@ var pathEquivalences = map[string]pathCheck{
 	// A part linked and given a colour and an opacity of its own on its
 	// group screen, and the same by a script: every face of the part in
 	// the colour.
+	// A part of two materials linked and given a density of its own on its
+	// group screen, and the same by a script.
+	"density_link": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		if g.Density != 2.7 || !g.LinkMaterial.Mixed {
+			t.Errorf("density %g over the file's %+v", g.Density, g.LinkMaterial)
+		}
+	},
 	"link_color": func(t *testing.T, ui, _ *sketch.Sketch) {
 		g := ui.Group(ui.Active)
 		want := core.NewRGBA(204, 51, 51, 127)

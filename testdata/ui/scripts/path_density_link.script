@@ -1,0 +1,11 @@
+# A link of a model of two materials, given a density of
+# its own from its group screen; the same as path_density_link.go makes
+# (TestPathEquivalence/density_link). An empty model beside the part is
+# opened first, so that the link is named relative to it, the same on
+# every machine.
+file $testdata/linkparams/host.tlspr
+menu File|Open...
+file $testdata/solid/materials.tlspr
+menu Assembly|Link / Assemble...
+click-tw [set its own]
+edit 2.7

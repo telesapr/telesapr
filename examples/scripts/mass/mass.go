@@ -9,9 +9,9 @@
 //
 //	telesapr --script examples/scripts/mass/mass.go
 //
-// A density belongs to a part: a group assembled into the model is one,
-// at its own density, and the solid made before the first of them is
-// another, at the density last set among its groups. Analyze > Measure
+// A group assembled into the model is a part, at its own density, and
+// the solid made before the first of them is another; materials.go has
+// a part joined of two materials. Analyze > Measure
 // Volume gives the masses too, and the group screen sets the density on
 // the appearance row. The script prints the masses and checks them
 // against the closed forms, and saves mass.tlspr, unless given "-".

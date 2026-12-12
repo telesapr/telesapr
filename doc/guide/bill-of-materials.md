@@ -22,9 +22,10 @@ Count the parts of the [`bom`](../../examples/scripts/bom/bom.go) example's mode
 
    ![The bill of materials](images/bill-of-materials-2-bill.png)
 
-3. To have the bill give masses, open a link group's screen from the home screen, here
-   g003-bracket. Click [change] at the end of its appearance row and set its
-   [density](mass.md), here 2.7 g/cm³.
+3. The bill gives a part's mass where the part's own file sets a [density](mass.md). This
+   bracket's doesn't, so set one on the link: open a link group's screen from the home screen, here
+   g003-bracket. Click [change] at the end of its appearance row and set the density, here
+   2.7 g/cm³.
 
    ![The density row of a link group](images/bill-of-materials-3-link.png)
 
@@ -397,12 +398,14 @@ How parts are counted:
 - A step and repeat, or a pattern, of a group that isn't a link copies that group's own solid,
   which holds no linked part. It adds none to the bill.
 
-Where a link group placing the part has a [density](mass.md), the bill gives one part's mass
-("12.4 g each"). Each size of a part has its own mass. A part placed only inside a linked model
-takes the density set on its link in that model.
+Where a part's file has a [density](mass.md), the bill gives one part's mass ("12.4 g each"). A
+density set on a link group placing the part goes before the file's. An assembly weighs what its
+parts do; it has no mass in the bill while some part of it has no density. Each size of a part
+has its own mass. A part placed only inside a linked model takes the density set on its link in
+that model, or its file's.
 
 `[export to a CSV file...]` writes the list with the columns `part`, `count`, `file`, `groups`,
-`mass_g` and `variant`. `mass_g` is empty where no density is set, and `variant`, what sets the
+`mass_g` and `variant`. `mass_g` is empty where the part, or some of it, has no density, and `variant`, what sets the
 line apart, is empty for a file linked as it is.
 
 From a script:
