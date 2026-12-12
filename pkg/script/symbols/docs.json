@@ -6213,6 +6213,21 @@
 						"name": "Choices",
 						"type": "[]string",
 						"text": "Choices, if any, are the strings the field may take."
+					},
+					{
+						"name": "Quantity",
+						"type": "Quantity",
+						"text": "Quantity is what the number is; a length or an angle may have a\nfraction, however its Value is written."
+					},
+					{
+						"name": "Min",
+						"type": "any",
+						"text": "Min and Max, if given, are the least and the greatest number the\nfield takes, in what its Value is in: mm, degrees or neither. Each\nis a number written out, as Value is; nil, as when it is left out,\nis no bound, so that a bound of 0 is Min: 0."
+					},
+					{
+						"name": "Max",
+						"type": "any",
+						"text": "Min and Max, if given, are the least and the greatest number the\nfield takes, in what its Value is in: mm, degrees or neither. Each\nis a number written out, as Value is; nil, as when it is left out,\nis no bound, so that a bound of 0 is Min: 0."
 					}
 				]
 			},
@@ -6313,7 +6328,7 @@
 				}
 			},
 			"Form": {
-				"text": "Form declares the values a script asks for when it is run, as a\nvariable at the top level of the script:\n\n\tvar Form = api.Form{\n\t\tTitle: \"Gear blank\",\n\t\tFields: []api.Field{\n\t\t\t{Name: \"teeth\", Label: \"Teeth\", Value: 24},\n\t\t\t{Name: \"module\", Label: \"Module (mm)\", Value: 2.0},\n\t\t\t{Name: \"hub\", Label: \"Hub\", Value: true},\n\t\t\t{Name: \"material\", Value: \"steel\", Choices: []string{\"steel\", \"brass\"}},\n\t\t},\n\t}\n\n(Form{...} without the package's name in a script of statements.)\nScript \u003e Run File shows the fields in a dialog before the script\nruns, telesapr-cli run takes them as --set teeth=30, and an AI\nprogram's run_script as its form argument; what is given replaces\nthe field's Value in the script's text, so the script reads the\nvalues with Int, Float, Text and Bool whichever way it was run. A\nscript run with nothing given has the Values as written.\n\nEach Value is a literal: a whole number, a number with a point, a\nquoted string or true or false, which says what the field takes. A\nfield with Choices takes one of them, and its Value is the first\ntaken.",
+				"text": "Form declares the values a script asks for when it is run, as a\nvariable at the top level of the script:\n\n\tvar Form = api.Form{\n\t\tTitle: \"Gear blank\",\n\t\tFields: []api.Field{\n\t\t\t{Name: \"teeth\", Label: \"Teeth\", Value: 24, Min: 5},\n\t\t\t{Name: \"width\", Label: \"Width\", Quantity: api.QuantityLength, Value: 8.0, Min: 1, Max: 50},\n\t\t\t{Name: \"hub\", Label: \"Hub\", Value: true},\n\t\t\t{Name: \"material\", Value: \"steel\", Choices: []string{\"steel\", \"brass\"}},\n\t\t},\n\t}\n\n(Form{...} without the package's name in a script of statements.)\nScript \u003e Run File shows the fields in a dialog before the script\nruns, telesapr-cli run takes them as --set teeth=30, and an AI\nprogram's run_script as its form argument; what is given replaces\nthe field's Value in the script's text, so the script reads the\nvalues with Int, Float, Text and Bool whichever way it was run. A\nscript run with nothing given has the Values as written.\n\nEach Value is a literal: a whole number, a number with a point, a\nquoted string or true or false, which says what the field takes. A\nfield with Choices takes one of them, and its Value is the first\ntaken.\n\nA field whose Quantity is a length or an angle holds mm or degrees,\nas everything in a script does. The dialog shows and takes a length\nin the document's unit; --set and run_script's form take a number\nwithout a unit for mm, whatever the document's unit is. Any of them\ntakes a unit after the number: 1.5in, 2cm, 30deg. Min and Max bound\nwhat may be given; the script doesn't run with a value outside them.",
 				"kind": "struct",
 				"fields": [
 					{
@@ -7402,6 +7417,15 @@
 						"type": "string",
 						"text": "Text says it in words, as the link group's screen does: \"turns\nabout the axis through (0, 0, 0) along (0, 0, 1): a hinge\", in mm."
 					}
+				]
+			},
+			"Quantity": {
+				"text": "Quantity says what the number of a form's field is.",
+				"kind": "int",
+				"values": [
+					"QuantityNumber",
+					"QuantityLength",
+					"QuantityAngle"
 				]
 			},
 			"RepeatGroup": {
@@ -8639,6 +8663,18 @@
 			"NoLimit": {
 				"decl": "const NoLimit",
 				"text": "Limits a dimension can have (Constraint.SetLimit)."
+			},
+			"QuantityAngle": {
+				"decl": "const QuantityAngle",
+				"text": "What a field's number can be: a plain number, a length in mm, or an\nangle in degrees."
+			},
+			"QuantityLength": {
+				"decl": "const QuantityLength",
+				"text": "What a field's number can be: a plain number, a length in mm, or an\nangle in degrees."
+			},
+			"QuantityNumber": {
+				"decl": "const QuantityNumber",
+				"text": "What a field's number can be: a plain number, a length in mm, or an\nangle in degrees."
 			},
 			"StippleContinuous": {
 				"decl": "const StippleContinuous",

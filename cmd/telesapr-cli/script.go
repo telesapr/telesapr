@@ -25,7 +25,10 @@ Scripting commands:
         The script is a program, with "package main" and a main function, or
         just statements. The arguments are the script's os.Args[1:]. Nothing
         is saved unless the script does it. --set gives a field of the form
-        the script declares (api.Form) a value, as the window's dialog does.
+        the script declares (api.Form) a value, as the window's dialog does. A
+        length is in mm, whatever the sketch's unit is, or in the unit after
+        the number (mm, cm, m, in, ft), as --set width=1.5in; an angle is in
+        degrees. A value the field doesn't take is an error, and nothing runs.
     run [--settings <file.json>] [--as <original.tlspr>] [--report <file.json>
         [--save-as <file.tlspr>] [--timeout <time>]] <sketch.tlspr> <script.go>
         What the window's AI connection runs to try a script on a copy of the

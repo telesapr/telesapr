@@ -23,6 +23,22 @@ func TestForm(t *testing.T) {
 	}
 }
 
+// A field's quantity and bounds say what may be given for it, and don't
+// change how it reads: a length in mm, an angle in degrees.
+func TestFormQuantity(t *testing.T) {
+	t.Parallel()
+	f := Form{Fields: []Field{
+		{Name: "width", Quantity: QuantityLength, Value: 30, Min: 0, Max: 200.5},
+		{Name: "lean", Quantity: QuantityAngle, Value: 12.5},
+	}}
+	if f.Float("width") != 30 || f.Float("lean") != 12.5 {
+		t.Errorf("the fields read as %g %g", f.Float("width"), f.Float("lean"))
+	}
+	if f.Fields[0].Min == nil || f.Fields[1].Min != nil || (Field{}).Quantity != QuantityNumber {
+		t.Error("a bound of 0 reads as none, or none as one")
+	}
+}
+
 // Asking a form for a field it hasn't, or as what it isn't, panics
 // with what is wrong, as a script's mistake does.
 func TestFormMisuse(t *testing.T) {

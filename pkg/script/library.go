@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // A script library is a folder of Go packages that scripts import by
@@ -38,25 +40,77 @@ const scriptTag = "telesapr"
 // takes into the library.
 const libraryRoot = "."
 
-// libraryFS is the source the interpreter imports packages from: the
-// engine's library, as it is at each read.
-type libraryFS struct{ e *Engine }
+// libraryFS is the source an interpreter imports packages from: the
+// packages the engine has read for it (library_reload.go), and what it
+// hasn't from the engine's library, as it is at each read.
+type libraryFS struct {
+	e *Engine
+	// mu guards read, which an interpreter whose script was cancelled
+	// may still be importing from while the engine goes on.
+	mu sync.Mutex
+	// read is the text of the files of each package read, by the path
+	// the interpreter knows it by and the file's name.
+	read map[string]map[string]string
+}
 
-func (l libraryFS) Open(name string) (fs.File, error) {
+// serve has the interpreter read the package it knows by path from
+// files.
+func (l *libraryFS) serve(path string, files map[string]string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.read == nil {
+		l.read = make(map[string]map[string]string)
+	}
+	l.read[path] = files
+}
+
+// plain is an error of the interpreter's with the packages' own paths
+// in place of those with a version it knows them by.
+func (l *libraryFS) plain(text string) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return versioned.ReplaceAllStringFunc(text, func(s string) string {
+		if _, ok := l.read[s]; ok {
+			return plainPath(s)
+		}
+		return s
+	})
+}
+
+// Open opens a file or a folder of a package, or the empty program a
+// console's statements are renamed with (consoleName).
+func (l *libraryFS) Open(name string) (fs.File, error) {
 	// The interpreter joins libraryRoot/src/<import path> with the
 	// host's separator, so on Windows the name arrives with backslashes,
 	// which an fs.FS takes for part of a file name.
 	name = strings.ReplaceAll(name, `\`, "/")
+	if consoleName.MatchString(name) {
+		return newTextFile(name, "package main\n"), nil
+	}
 	rest, ok := strings.CutPrefix(name, "src/")
-	dir := l.e.Library()
-	if !ok || dir == "" {
+	if !ok {
 		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
 	}
-	return os.DirFS(dir).Open(rest)
+	l.mu.Lock()
+	files, isPackage := l.read[rest]
+	text, isFile := l.read[path.Dir(rest)][path.Base(rest)]
+	l.mu.Unlock()
+	switch {
+	case isPackage:
+		return newTextDir(path.Base(rest), files), nil
+	case isFile:
+		return newTextFile(path.Base(rest), text), nil
+	}
+	dir := l.e.Library()
+	if dir == "" {
+		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
+	}
+	return os.DirFS(dir).Open(plainPath(rest))
 }
 
-// SetLibrary sets the folder packages are imported from, "" for none;
-// a package already imported stays as it was.
+// SetLibrary sets the folder packages are imported from, "" for none.
+// A package a console has imported is read from there at its next use,
+// if the folder has it, and stays as it was if not.
 func (e *Engine) SetLibrary(dir string) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -71,8 +125,9 @@ func (e *Engine) Library() string {
 }
 
 // notFound is the interpreter's error for an import it has no package
-// for.
-var notFound = regexp.MustCompile(`unable to find source related to: "([^"]*)"`)
+// for. Once a console's statements go by another name (consoleName) it
+// looks for the package beside them, and says they aren't in a GOPATH.
+var notFound = regexp.MustCompile(`unable to find source related to: "([^"]*)"|import "([^"]*)" error: package location .* not in GOPATH`)
 
 // errNoPackage is what an import of a package that is neither one of
 // the program's nor in the library says.
@@ -85,8 +140,16 @@ func (e *Engine) importError(err error) error {
 	if m == nil {
 		return err
 	}
-	if dir := e.Library(); dir != "" {
-		return fmt.Errorf("%w %q: it is not one scripts have, nor in the script library %s", errNoPackage, m[1], dir)
+	if m[1] == "" {
+		m[1] = m[2]
 	}
-	return fmt.Errorf("%w %q: it is not one scripts have, and no script library is set", errNoPackage, m[1])
+	return e.noPackage(m[1])
+}
+
+// noPackage is the error of an import of a package there is none of.
+func (e *Engine) noPackage(importPath string) error {
+	if dir := e.Library(); dir != "" {
+		return fmt.Errorf("%w %q: it is not one scripts have, nor in the script library %s", errNoPackage, importPath, dir)
+	}
+	return fmt.Errorf("%w %q: it is not one scripts have, and no script library is set", errNoPackage, importPath)
 }

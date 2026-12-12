@@ -49,6 +49,10 @@ type Options struct {
 	// the program's; Stdin is what it reads, by default nothing.
 	Stdin          io.Reader
 	Stdout, Stderr io.Writer
+	// Notices, if set, is where a console is told what it did besides
+	// what it was asked, as reading a package of the library again;
+	// Stderr without it.
+	Notices io.Writer
 	// Args is the script's os.Args.
 	Args []string
 	// Open, if set, opens another sketch for a script that asks for
@@ -81,6 +85,8 @@ type Engine struct {
 	opts Options
 	doc  *api.Doc
 	i    *interp.Interpreter
+	// library is what i has of the script library.
+	library *library
 
 	mu      sync.Mutex
 	cancel  context.CancelFunc
@@ -232,15 +238,16 @@ func (e *Engine) newInterpreter() error {
 	if e.opts.Files != nil {
 		env = nil
 	}
+	e.library = newLibrary(e)
 	e.i = interp.New(interp.Options{
 		Stdin:  e.opts.Stdin,
 		Stdout: e.opts.Stdout,
-		Stderr: &panicFilter{e: e, w: e.opts.Stderr},
+		Stderr: &panicFilter{e: e, library: e.library.fs, w: e.opts.Stderr},
 		Args:   e.opts.Args,
 		Env:    env,
 		// Packages that aren't the program's come from the library.
 		GoPath:               libraryRoot,
-		SourcecodeFilesystem: libraryFS{e},
+		SourcecodeFilesystem: e.library.fs,
 		BuildTags:            []string{scriptTag},
 	})
 	if err := e.i.Use(e.exports(gen)); err != nil {
@@ -367,6 +374,14 @@ func (e *Engine) Doc() *api.Doc { return e.doc }
 // (api.Doc.Host), the program that runs the engine may.
 func (e *Engine) Host() api.Host { return e.opts.Host }
 
+// notices is where a console is told what it did by itself.
+func (e *Engine) notices() io.Writer {
+	if e.opts.Notices != nil {
+		return e.opts.Notices
+	}
+	return e.opts.Stderr
+}
+
 // Files is the guard on the files scripts may use, or nil when they may
 // use any: what the program does for them outside a script, as listing a
 // folder, keeps to it too.
@@ -481,6 +496,9 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 // value it returns.
 func (e *Engine) Eval(ctx context.Context, src string) (reflect.Value, error) {
 	v, err := e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
+		if err := e.refreshLibrary(ctx, src); err != nil {
+			return reflect.Value{}, err
+		}
 		return e.eval(ctx, src)
 	})
 	return v, quote(atStatement(err), src)
@@ -495,8 +513,19 @@ func atStatement(err error) error {
 	return err
 }
 
-// eval runs source in the interpreter and says where an error is.
+// eval runs source in the interpreter, with the packages it imports
+// from the library as they were read last, and says where an error is.
 func (e *Engine) eval(ctx context.Context, src string) (reflect.Value, error) {
+	text, inserts := rewriteImports(src, e.library.currentVersion)
+	v, err := e.evalText(ctx, text)
+	if err == nil {
+		e.library.imported(src)
+	}
+	return v, unkey(err, src, inserts)
+}
+
+// evalText is eval of source that is run as it is.
+func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error) {
 	e.clearPanic()
 	keys := keyElements(src)
 	text, zeros := zeroNamedResults(keys.src)
@@ -852,10 +881,17 @@ func split(src string, err error) ([]part, bool) {
 // of a script's errors, and keeps where it says the panic was.
 type panicFilter struct {
 	e *Engine
-	w io.Writer
+	// library names the packages of the library a panic was in; nil
+	// leaves them as the interpreter wrote them.
+	library *libraryFS
+	w       io.Writer
 }
 
-var panicLine = regexp.MustCompile(`^(\d+):(\d+): panic: [^\n]*\n?$`)
+// libraryPanic is the line the interpreter writes about each place in
+// the library a panic passes.
+var libraryPanic = regexp.MustCompile(`^src/\S+\.go:\d+:\d+: panic: [^\n]*\n?$`)
+
+var panicLine = regexp.MustCompile(`^(?:_\d+\.go:)?(\d+):(\d+): panic: [^\n]*\n?$`)
 
 func (f *panicFilter) Write(p []byte) (int, error) {
 	if m := panicLine.FindSubmatch(p); m != nil {
@@ -866,6 +902,12 @@ func (f *panicFilter) Write(p []byte) (int, error) {
 			f.e.failedAt, f.e.failedSeen = f.e.left, true
 		}
 		f.e.told.Unlock()
+		return len(p), nil
+	}
+	if f.library != nil && libraryPanic.Match(p) {
+		if _, err := io.WriteString(f.w, f.library.plain(string(p))); err != nil {
+			return 0, err
+		}
 		return len(p), nil
 	}
 	return f.w.Write(p)
@@ -996,7 +1038,7 @@ func (e *Engine) locate(err error, src string) error {
 		case symbols.Exit:
 			return Exit(v)
 		default:
-			out.Err = panicError(v)
+			out.Err = e.library.oldValue(panicError(v))
 		}
 		if compiling(p) {
 			return compileFault(src, out.Err)
@@ -1006,7 +1048,8 @@ func (e *Engine) locate(err error, src string) error {
 		out.Line, out.Col, out.Err = list[0].Pos.Line, list[0].Pos.Column, errors.New(list[0].Msg)
 	default:
 		out.Err = err
-		if m := positioned.FindStringSubmatch(err.Error()); m != nil {
+		msg := e.library.fs.plain(consolePrefix.ReplaceAllString(err.Error(), ""))
+		if m := positioned.FindStringSubmatch(msg); m != nil {
 			out.Line, _ = strconv.Atoi(m[1])
 			out.Col, _ = strconv.Atoi(m[2])
 			out.Err = errors.New(m[3])
@@ -1095,7 +1138,9 @@ func (e *Engine) Feed(ctx context.Context, line string) (shown string, more bool
 		return "", true, nil
 	}
 	_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
-		shown, err = e.show(ctx, src)
+		if err = e.refreshLibrary(ctx, src); err == nil {
+			shown, err = e.show(ctx, src)
+		}
 		return reflect.Value{}, err
 	})
 	if err != nil && ctx.Err() != nil {
@@ -1242,6 +1287,9 @@ func RunSource(ctx context.Context, opts Options, name, src string) error {
 		}
 		placed, inserts := placeStatements(src)
 		_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
+			if err := e.refreshLibrary(ctx, src); err != nil {
+				return reflect.Value{}, err
+			}
 			return e.eval(ctx, placed)
 		})
 		var serr *Error
@@ -1295,10 +1343,12 @@ func (e *Engine) statements(ctx context.Context, name, src string, show bool) (s
 		if !last && unfinished(text) {
 			continue
 		}
-		var err error
-		if show {
+		err := e.refreshLibrary(ctx, text)
+		switch {
+		case err != nil:
+		case show:
 			shown, err = e.show(ctx, text)
-		} else {
+		default:
 			err = e.run(ctx, text)
 		}
 		if !last && Incomplete(err, text) {

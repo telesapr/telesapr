@@ -1,0 +1,38 @@
+# Script forms (an extension): fields that are lengths and angles, with
+# bounds. The dialog shows and takes a length in the document's unit, or
+# in the one written after the number, and the script has it in mm; a
+# value out of range is refused in the unit it was typed in, and the
+# script doesn't run.
+file $testdata/ui/scriptform/wedge.go
+form width=50 lean=45
+menu Script|Run File...
+console
+menu View|Dimension Units|Dimensions in Inches
+file $testdata/ui/scriptform/wedge.go
+form width=2 count=3
+menu Script|Run File...
+console
+file $testdata/ui/scriptform/wedge.go
+form width=50mm lean=20deg
+menu Script|Run File...
+console
+file $testdata/ui/scriptform/wedge.go
+form width=10
+answer ok
+menu Script|Run File...
+console
+file $testdata/ui/scriptform/wedge.go
+form width=120mm
+answer ok
+menu Script|Run File...
+console
+file $testdata/ui/scriptform/wedge.go
+form lean=90
+answer ok
+menu Script|Run File...
+console
+file $testdata/ui/scriptform/wedge.go
+form depth=deep
+answer ok
+menu Script|Run File...
+console

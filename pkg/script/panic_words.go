@@ -55,7 +55,7 @@ func panicError(value any) error {
 const interpPath = "github.com/traefik/yaegi/interp"
 
 // positionPrefix is a "line:col: " a message starts with.
-var positionPrefix = regexp.MustCompile(`^\d+:\d+: `)
+var positionPrefix = regexp.MustCompile(`^(?:_\d+\.go:)?\d+:\d+: `)
 
 // panicWords are the panics put in other words, by what they start
 // with; the rest of the message is kept after the new words.

@@ -158,6 +158,7 @@ func (c *ScriptConsole) options(args []string) script.Options {
 		Host:    host,
 		Stdout:  consoleWriter{c, platform.ConsoleOutput},
 		Stderr:  consoleWriter{c, platform.ConsoleError},
+		Notices: consoleWriter{c, platform.ConsoleInfo},
 		Args:    args,
 		Library: c.ss.scriptLibrary(),
 	}
@@ -173,8 +174,8 @@ func (ss *Application) scriptLibrary() string {
 }
 
 // SetScriptLibrary sets the folder scripts import packages of their
-// own from, "" for the default one. The console's interpreter takes it
-// for its next import; what it imported stays.
+// own from, "" for the default one. The console's interpreter reads a
+// package it imports or uses next from there.
 func (ss *Application) SetScriptLibrary(dir string) {
 	ss.ScriptLibrary = dir
 	if c := ss.console; c != nil {

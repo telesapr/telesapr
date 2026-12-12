@@ -114,7 +114,8 @@ A sketch can be read and changed from Go scripts, run by an embedded interpreter
   `telesapr-cli repl` reads lines from standard input, at a terminal as the console does, and
   `telesapr-cli eval` takes them from the command line.
 - A script that declares an `api.Form` asks for its values in a dialog when the window runs
-  it, and takes them as `--set name=value` on the command line.
+  it, and takes them as `--set name=value` on the command line. A field can be a length, taken in
+  the drawing's unit in the dialog and in mm (or as `1.5in`) elsewhere, and have a range.
 - Packages of your own go in the script library folder (the configuration screen's, or
   `--lib` on the command line; by default `telesapr/library` in the user's configuration
   folder): `import "gears"` reads `<library>/gears`. See [Scripts](doc/guide/scripts.md).

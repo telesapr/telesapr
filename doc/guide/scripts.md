@@ -75,8 +75,9 @@ its top level:
 var Form = api.Form{
 	Title: "Washer",
 	Fields: []api.Field{
-		{Name: "outer", Label: "Outer diameter (mm)", Value: 30.0},
-		{Name: "slots", Label: "Slots round the bore", Value: 0},
+		{Name: "outer", Label: "Outer diameter", Quantity: api.QuantityLength, Value: 30.0, Min: 5, Max: 200},
+		{Name: "slots", Label: "Slots round the bore", Value: 0, Min: 0, Max: 24},
+		{Name: "turn", Label: "First slot at", Quantity: api.QuantityAngle, Value: 0, Min: 0, Max: 360},
 		{Name: "finish", Label: "Finish", Value: "metal", Choices: []string{"matte", "plastic", "glossy", "metal"}},
 		{Name: "save", Label: "Save washer.tlspr", Value: true},
 	},
@@ -89,17 +90,40 @@ number, `30.0` a number, `true` or `false` a check box, a quoted string text, or
 `Choices`. In a script of plain statements, as the console takes, write `var form = Form{...}`
 without `api.`.
 
-- **Script > Run File** shows the fields in a dialog, filled in with the script's values.
-  **Run** runs it with what you leave there; **Cancel** doesn't run it. A value that doesn't
-  fit its field (`many` slots) is refused with a message.
-- `telesapr-cli run --set outer=40 --set slots=6 washer.go` gives values without a window.
-- An AI program's `run_script` takes them as its `form` argument.
+A field can say more about its number:
+
+- `Quantity` is what the number is: `api.QuantityLength` a length, `api.QuantityAngle` an angle.
+  Without it, it is a plain number. The script always has a length in mm and an angle in
+  degrees, and either may have a fraction.
+- `Min` and `Max` are the least and the greatest number the field takes, in mm for a length and
+  in degrees for an angle. Leave one out for no bound; `Min: 0` is a bound of 0. The `Value`
+  has to be within them.
+
+The values are given in one of three ways:
+
+- **Script > Run File** shows the fields in a dialog, filled in with the script's values, with
+  the unit and range of each number after it. A length is shown and typed in the document's
+  unit: in a drawing in inches, the washer's outer diameter shows as `1.1811`, and you type
+  `1.5` for an inch and a half. **Run** runs it with what you leave there; **Cancel** doesn't
+  run it.
+- `telesapr-cli run --set outer=40 --set slots=6 washer.go` gives values without a window. A
+  length is in mm, whatever the drawing's unit is, so a command gives the same part every time.
+- An AI program's `run_script` and `try_script` take them as their `form` argument, with lengths
+  in mm too.
+
+In all three a number can have its unit after it: `mm`, `cm`, `m`, `in` (or `"`) and `ft` (or
+`'`) for a length, `deg` or `°` for an angle. `--set outer=1.5in` is the same as
+`--set outer=38.1`. An expression, as `1+1/2`, isn't taken.
+
+A value that isn't a number, or is out of range, is refused before anything runs. The message
+gives the range in the unit you typed in: `outer is a length from 5 to 200 mm, not "500"`, or
+with `10in`, `outer is a length from 0.196851 to 7.87401 in, not "10in"`.
 
 The values given are written into the script's text in place of its own, so the script runs the
 same whichever way it got them. A field not given keeps its value. The example is
 [`examples/scripts/form`](../../examples/scripts/form).
 
-Its dialog is titled Washer, with six fields. Given 40 for the outer diameter, 6 slots, and
+Its dialog is titled Washer, with seven fields. Given 40 for the outer diameter, 6 slots, and
 Save washer.tlspr unticked, the console shows
 
 ```
@@ -142,10 +166,37 @@ Where the folder is:
 - In the window, it is **script library folder** on the configuration screen. Left empty, it is
   `telesapr/library` in your configuration folder (`~/.config` on Linux, `%AppData%` on
   Windows, `~/Library/Application Support` on macOS). The console, Run File and AI connections
-  all use it. A change takes effect at the next import.
+  all use it. A change takes effect at the next statement that uses a package.
 - On the command line, `--lib <dir>` comes before the model and the script:
   `telesapr-cli run --lib ~/parts examples/scripts/library/library.go`. `repl`, `eval` and
   `mcp --headless` take it too. Without it, the default folder is used.
+
+You can edit a library package while the console is open. Save the file, and the next statement
+that imports the package or names it (`gears.Blank(...)`) reads it again, with the library
+packages it imports. An AI program's next `run_script` does the same, and Script > Run File
+always reads the files as they are. The console says which packages it read again:
+
+```
+Read again from the script library, as its files changed: gears. Your variables are kept, but
+what was made with it before is as it was: define a function that calls it again, and make a
+value of a type it has changed again.
+```
+
+- Your variables and the functions you defined are kept.
+- A function you defined in the console that calls the package still calls it as it was. Define
+  the function again.
+- A value of one of the package's types keeps working, unless the type's fields changed. Then
+  the new package doesn't take it, and the error says to make the value again.
+- The package's own variables start again from their first values.
+- The package as it was stays in memory until you close the window or use Script > Stop on a
+  running script.
+
+If a library file doesn't compile, the statement fails and says where, as
+`library package "gears": gears/gears.go:12:5: undefined: bore`. Other statements still run.
+Correct the file and enter the statement again.
+
+A package deleted from the library stays in a console that has imported it, but can't be
+imported again.
 
 The go tool doesn't know the library, so `go build` and `go vet` fail on a file that imports
 from it. Give such a file the build tag `telesapr`, which the interpreter has and the go tool
@@ -311,11 +362,8 @@ remakes the solids after it. Before you run it on the whole model:
 
 ## Not yet
 
-- A form's fields are a flat list: no units that follow the document's, no bounds, no fields
-  that depend on others.
-- A library package is read once per interpreter. A library file changed while the console is
-  open is seen after Script > Stop, or in a new window. Script > Run File starts a new
-  interpreter each time, so it sees the change at once.
+- A form's fields are a flat list, with no fields that depend on others. A script that needs the
+  bore to be smaller than the washer checks that itself.
 - There are no versions or downloads of packages: the library is a folder you keep.
 - The interpreter, yaegi, has no `range` over an integer or a function: write
   `for i := 0; i < n; i++`.

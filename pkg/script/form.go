@@ -7,11 +7,13 @@ import (
 	"go/parser"
 	"go/scanner"
 	"go/token"
-	"math"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/script/api"
 )
 
 // A script declares what it asks for with an api.Form at its top
@@ -51,6 +53,12 @@ type FormField struct {
 	// FormValues take it.
 	Value   string
 	Choices []string
+	// Quantity is what a FieldFloat's number is. A length is in mm and
+	// an angle in degrees, in Value, Min and Max too.
+	Quantity api.Quantity
+	// Min and Max are the least and the greatest number the field
+	// takes, nil for no bound.
+	Min, Max *float64
 	// start and end are where the field's value is in the script.
 	start, end int
 }
@@ -192,6 +200,12 @@ func readField(el ast.Expr, at func(token.Pos) int) (FormField, error) {
 				}
 				fd.Choices = append(fd.Choices, s)
 			}
+		case "Quantity":
+			fd.Quantity, err = quantityOf(v)
+		case "Min":
+			fd.Min, err = boundOf(key, v)
+		case "Max":
+			fd.Max, err = boundOf(key, v)
 		default:
 			err = fmt.Errorf("a Field has no %s", key)
 		}
@@ -209,7 +223,11 @@ func readField(el ast.Expr, at func(token.Pos) int) (FormField, error) {
 		fd.Label = fd.Name
 	}
 	fd.start, fd.end = at(value.Pos()), at(value.End())
-	if err := fd.kindOf(value); err != nil {
+	err := fd.kindOf(value)
+	if err == nil {
+		err = fd.checkNumber()
+	}
+	if err != nil {
 		return FormField{}, fmt.Errorf("%w: the field %q: %w", ErrForm, fd.Name, err)
 	}
 	return fd, nil
@@ -294,37 +312,21 @@ func (f *Form) Names() []string {
 }
 
 // literal is the Go literal of a value given for the field, or an
-// error if the value doesn't fit it.
+// error if the value doesn't fit it. A length without a unit is in mm.
 func (fd *FormField) literal(value string) (string, error) {
-	value = strings.TrimSpace(value)
+	value, err := fd.accept(value, core.UnitMM)
+	if err != nil {
+		return "", err
+	}
 	switch fd.Kind {
-	case FieldInt:
-		n, err := strconv.Atoi(value)
-		if err != nil {
-			return "", fmt.Errorf("%w: %s is a whole number, not %q", ErrForm, fd.Name, value)
-		}
-		return strconv.Itoa(n), nil
+	case FieldInt, FieldBool:
+		return value, nil
 	case FieldFloat:
-		x, err := strconv.ParseFloat(value, 64)
-		if err != nil || math.IsInf(x, 0) || math.IsNaN(x) {
-			return "", fmt.Errorf("%w: %s is a number, not %q", ErrForm, fd.Name, value)
-		}
-		lit := strconv.FormatFloat(x, 'g', -1, 64)
-		if !strings.ContainsAny(lit, ".e") {
+		if !strings.ContainsAny(value, ".e") {
 			// Written as 3 it would be an int in the field's any.
-			lit += ".0"
+			value += ".0"
 		}
-		return lit, nil
-	case FieldBool:
-		b, err := strconv.ParseBool(value)
-		if err != nil {
-			return "", fmt.Errorf("%w: %s is true or false, not %q", ErrForm, fd.Name, value)
-		}
-		return strconv.FormatBool(b), nil
-	case FieldChoice:
-		if !slices.Contains(fd.Choices, value) {
-			return "", fmt.Errorf("%w: %s is one of %s, not %q", ErrForm, fd.Name, strings.Join(fd.Choices, ", "), value)
-		}
+		return value, nil
 	}
 	return strconv.Quote(value), nil
 }
@@ -332,7 +334,7 @@ func (fd *FormField) literal(value string) (string, error) {
 // Apply returns the script's text with the values given, by field
 // name, in place of the Values written; a field not given keeps its
 // Value. A name the form doesn't have, or a value that doesn't fit its
-// field, is an error. The text keeps its lines, so that an error of
+// field, is an error. A length without a unit is in mm. The text keeps its lines, so that an error of
 // the script names the line it has in the file.
 func (f *Form) Apply(src string, values map[string]string) (string, error) {
 	type edit struct {

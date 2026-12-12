@@ -314,3 +314,45 @@ func TestScriptConsoleReadline(t *testing.T) {
 		t.Errorf("a history that can't be written: %q", w3.Text())
 	}
 }
+
+// A library package changed while the console is open is read again at
+// the next line that uses it: the console says so, as a notice and not
+// an error, and keeps its variables.
+func TestScriptConsoleLibraryReload(t *testing.T) {
+	t.Parallel()
+	ss, p := newTestApp(t)
+	lib := t.TempDir()
+	file := filepath.Join(lib, "gears", "gears.go")
+	if err := os.Mkdir(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(file, []byte("package gears\n\n"+text+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("func Teeth() int { return 12 }")
+	ss.SetScriptLibrary(lib)
+	w := shownConsole(t, ss, p)
+	w.Submit("import \"gears\"\nn := gears.Teeth()\ngears.Teeth()")
+
+	n := len(w.Texts)
+	write("func Teeth() int { return no }")
+	w.Submit("gears.Teeth()")
+	if got, want := after(w, n), ">>> gears.Teeth()\nerror: library package \"gears\": gears/gears.go:3:27: undefined: no\n"; got != want {
+		t.Errorf("a broken library showed %q, want %q", got, want)
+	}
+
+	n = len(w.Texts)
+	write("func Teeth() int { return 30 }")
+	w.Submit("gears.Teeth() + n")
+	if got := after(w, n); !strings.Contains(got, "Read again from the script library, as its files changed: gears.") || !strings.HasSuffix(got, "\n42\n") {
+		t.Errorf("the library read again showed %q", got)
+	}
+	for _, text := range w.Texts[n:] {
+		if text.Kind == platform.ConsoleError {
+			t.Errorf("%q shows as an error", text.Text)
+		}
+	}
+}

@@ -40,7 +40,7 @@ const (
 
 The code is statements, as in a function's body: doc is the drawing, V(x, y, z) a point in mm, and fmt, math and the like need no import. Variables stay defined for the next call. A whole program with "package main" also runs, but sees no such variables.
 
-A script that declares a form (var Form = api.Form{...}, see api_help "Form") takes values for its fields from form, by field name, as the user's dialog gives them.
+A script that declares a form (var Form = api.Form{...}, see api_help "Form") takes values for its fields from form, by field name, as the user's dialog gives them. A length there is in mm, or in the unit after the number ("1.5in"), and an angle in degrees, whatever the drawing's unit is; a value outside the field's Min and Max is refused, and the script doesn't run.
 
 Each call is one step of undo for the user. If the script stops at an error, everything it changed is taken back and the drawing is as before the call: correct the script and send all of it again.
 
@@ -82,7 +82,7 @@ Open a file only when the user asks for it. The user may be asked to allow it.`
 // RunInput is what run_script takes.
 type RunInput struct {
 	Code string            `json:"code" jsonschema:"Go statements to run on the drawing, or a whole Go program"`
-	Form map[string]string `json:"form,omitempty" jsonschema:"values for the fields of the form the code declares, by field name, as \"teeth\": \"30\"; the values written in the code if left out"`
+	Form map[string]string `json:"form,omitempty" jsonschema:"values for the fields of the form the code declares, by field name, as \"teeth\": \"30\" or \"width\": \"1.5in\" (a length without a unit is in mm); the values written in the code if left out"`
 }
 
 // DescribeInput is what get_drawing takes.

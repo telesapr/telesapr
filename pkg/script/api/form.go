@@ -11,8 +11,8 @@ import (
 //	var Form = api.Form{
 //		Title: "Gear blank",
 //		Fields: []api.Field{
-//			{Name: "teeth", Label: "Teeth", Value: 24},
-//			{Name: "module", Label: "Module (mm)", Value: 2.0},
+//			{Name: "teeth", Label: "Teeth", Value: 24, Min: 5},
+//			{Name: "width", Label: "Width", Quantity: api.QuantityLength, Value: 8.0, Min: 1, Max: 50},
 //			{Name: "hub", Label: "Hub", Value: true},
 //			{Name: "material", Value: "steel", Choices: []string{"steel", "brass"}},
 //		},
@@ -30,11 +30,29 @@ import (
 // quoted string or true or false, which says what the field takes. A
 // field with Choices takes one of them, and its Value is the first
 // taken.
+//
+// A field whose Quantity is a length or an angle holds mm or degrees,
+// as everything in a script does. The dialog shows and takes a length
+// in the document's unit; --set and run_script's form take a number
+// without a unit for mm, whatever the document's unit is. Any of them
+// takes a unit after the number: 1.5in, 2cm, 30deg. Min and Max bound
+// what may be given; the script doesn't run with a value outside them.
 type Form struct {
 	// Title is the dialog's title; the script's file name if empty.
 	Title  string
 	Fields []Field
 }
+
+// Quantity says what the number of a form's field is.
+type Quantity int
+
+// What a field's number can be: a plain number, a length in mm, or an
+// angle in degrees.
+const (
+	QuantityNumber Quantity = iota
+	QuantityLength
+	QuantityAngle
+)
 
 // Field is one value a Form asks for.
 type Field struct {
@@ -47,6 +65,14 @@ type Field struct {
 	Value any
 	// Choices, if any, are the strings the field may take.
 	Choices []string
+	// Quantity is what the number is; a length or an angle may have a
+	// fraction, however its Value is written.
+	Quantity Quantity
+	// Min and Max, if given, are the least and the greatest number the
+	// field takes, in what its Value is in: mm, degrees or neither. Each
+	// is a number written out, as Value is; nil, as when it is left out,
+	// is no bound, so that a bound of 0 is Min: 0.
+	Min, Max any
 }
 
 // field is the field of the form with the name; it panics if there is

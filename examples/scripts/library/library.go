@@ -10,6 +10,9 @@
 // configuration screen to examples/scripts/library/lib, then
 // Script > Run File.
 //
+// Edit lib/gears/gears.go and run it again, or use gears in the console
+// again: the library is read as it is at that moment.
+//
 // The package gears is in the library, not in TeleSAPR: an import the
 // program has no package for is looked for in the library folder. The
 // go tool can't find it there, so this file carries the build tag

@@ -15,15 +15,11 @@ import (
 // dialog before the script runs, as telesapr-cli run takes them with
 // --set.
 
-// scriptFormHints are what an entry of each kind shows after it.
-var scriptFormHints = map[script.FieldKind]string{
-	script.FieldInt:   "a whole number",
-	script.FieldFloat: "a number",
-}
-
 // askScriptForm shows the form the script in path declares, if it
 // declares one, and returns the values it was left with, by field
-// name. ok is false when the user cancelled, or the form is wrong or
+// name, as Options.Form takes them. A length is shown and taken in the
+// document's unit; one left as it was shown is not among the values, as
+// it was shown rounded and the script has it whole. ok is false when the user cancelled, or the form is wrong or
 // was filled wrongly, which it says. A script it can't read has no
 // form here: running it says why.
 func (ss *Application) askScriptForm(path string) (values map[string]string, ok bool) {
@@ -46,6 +42,7 @@ func (ss *Application) askScriptForm(path string) (values map[string]string, ok 
 	}
 	d.SetTitle(title)
 	d.SetButtons("&Run", "Cancel")
+	shown := make(map[string]string, len(form.Fields))
 	for _, fd := range form.Fields {
 		switch fd.Kind {
 		case script.FieldBool:
@@ -53,7 +50,8 @@ func (ss *Application) askScriptForm(path string) (values map[string]string, ok 
 		case script.FieldChoice:
 			d.AddChoice(fd.Name, fd.Label, fd.Choices, slices.Index(fd.Choices, fd.Value))
 		default:
-			d.AddEntry(fd.Name, fd.Label, fd.Value, scriptFormHints[fd.Kind])
+			shown[fd.Name] = fd.Shown(ss.ViewUnits)
+			d.AddEntry(fd.Name, fd.Label, shown[fd.Name], fd.Hint(ss.ViewUnits))
 		}
 	}
 	got, ok := d.RunModal()
@@ -75,10 +73,14 @@ func (ss *Application) askScriptForm(path string) (values map[string]string, ok 
 				continue
 			}
 			v = fd.Choices[i]
+		default:
+			if v == shown[fd.Name] {
+				continue
+			}
 		}
 		values[fd.Name] = v
 	}
-	if _, err := form.Apply(string(src), values); err != nil {
+	if values, err = form.Accept(values, ss.ViewUnits); err != nil {
 		ss.Error("The script can't run with those values: %s.", formReason(err))
 		return nil, false
 	}

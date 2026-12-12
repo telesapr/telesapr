@@ -16,6 +16,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/internal/golden"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
+	"github.com/telesapr/telesapr/pkg/platform/headless"
 	"github.com/telesapr/telesapr/pkg/script"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
@@ -1117,5 +1118,41 @@ func TestPathEquivalenceScriptForm(t *testing.T) {
 	}
 	if !strings.Contains(string(savedScript), "plastic") {
 		t.Error("the finish chosen is not in the file")
+	}
+}
+
+// A length typed in the dialog in the document's unit, and one left as
+// it was shown there, make what the same length makes with --set, in mm
+// or with its unit.
+func TestPathEquivalenceScriptFormUnits(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join("..", "..", "examples", "scripts", "form", "form.go")
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save := func(form map[string]string) string {
+		t.Helper()
+		form["save"] = "false"
+		doc := api.New()
+		doc.View.SetUnits(core.UnitInches)
+		opts := script.Options{Host: doc.Host(), Stdout: io.Discard, Stderr: io.Discard, Form: form}
+		if err := script.RunSource(context.Background(), opts, path, string(src)); err != nil {
+			t.Fatal(err)
+		}
+		return string(tlspr.Encode(doc.Host().Sketch(), tlspr.Options{}))
+	}
+
+	ss, p := newTestApp(t)
+	ss.SetDocumentUnits(core.UnitInches)
+	p.FilePaths = append(p.FilePaths, path)
+	p.FormResponses = append(p.FormResponses, headless.FormResponse{
+		Edits: []headless.FormEdit{{Key: "outer", Value: "1.5"}, {Key: "save", Value: "0"}}})
+	p.MainMenuBar.Find("Script", "Run File...").OnTrigger()
+	dialog := string(tlspr.Encode(ss.SK, tlspr.Options{}))
+	for _, outer := range []string{"38.1", "1.5in"} {
+		if got := save(map[string]string{"outer": outer}); got != dialog {
+			t.Errorf("--set outer=%s and 1.5 in the dialog save different files, at %s", outer, golden.FirstDifference([]byte(got), []byte(dialog)))
+		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -479,5 +480,64 @@ func TestRunScriptForm(t *testing.T) {
 	var out RunOutput
 	if b, err := json.Marshal(res.StructuredContent); err != nil || json.Unmarshal(b, &out) != nil || !strings.Contains(out.Error, "r is a number") {
 		t.Errorf("the structured result is %v", res.StructuredContent)
+	}
+}
+
+// A length given over MCP is in mm, or in the unit written after it,
+// and one out of range stops the script before it runs, in run_script
+// and try_script alike.
+func TestRunScriptFormBounds(t *testing.T) {
+	t.Parallel()
+	cs, _ := connect(t)
+	code := "var form = Form{Fields: []Field{{Name: \"r\", Quantity: QuantityLength, Value: 5.0, Min: 1, Max: 50}}}\ndoc.Sketch.Circle(V(0, 0, 0), form.Float(\"r\")).Radius()"
+	for r, want := range map[string]string{"7.5": "value: 7.5\n", "1in": "value: 25.4\n"} {
+		if _, text := call(t, cs, ToolRun, map[string]any{"code": code, "form": map[string]any{"r": r}}); !strings.Contains(text, want) {
+			t.Errorf("with r %s:\n%s", r, text)
+		}
+	}
+	for _, tool := range []string{ToolRun, ToolTry} {
+		for r, want := range map[string]string{
+			"60":  `r is a length from 1 to 50 mm, not "60"`,
+			"2in": `r is a length from 0.0393701 to 1.9685 in, not "2in"`,
+		} {
+			res, text := call(t, cs, tool, map[string]any{"code": code, "form": map[string]any{"r": r}})
+			if !res.IsError || !strings.Contains(text, want) {
+				t.Errorf("%s with r %s: error %v,\n%s", tool, r, res.IsError, text)
+			}
+		}
+	}
+}
+
+// A library package changed between two calls of run_script is read
+// again by the second, which says so; the variables of the first are
+// still there.
+func TestRunScriptLibraryReload(t *testing.T) {
+	t.Parallel()
+	sk := sketch.NewSketch()
+	sk.NewFile()
+	lib := t.TempDir()
+	write := func(teeth int) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Join(lib, "gears"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		src := fmt.Sprintf("package gears\n\nfunc Teeth() int { return %d }\n", teeth)
+		if err := os.WriteFile(filepath.Join(lib, "gears", "gears.go"), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	session, _, err := agent.Open(script.Options{Host: api.NewSketchHost(sk, ""), Library: lib})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := connectTo(t, session)
+	write(12)
+	if _, text := call(t, cs, ToolRun, map[string]any{"code": "import \"gears\"\nn := gears.Teeth()\nn"}); !strings.Contains(text, "value: 12\n") {
+		t.Errorf("the first call:\n%s", text)
+	}
+	write(30)
+	if _, text := call(t, cs, ToolRun, map[string]any{"code": "import \"gears\"\nn + gears.Teeth()"}); !strings.Contains(text, "value: 42\n") ||
+		!strings.Contains(text, "as its files changed: gears.") {
+		t.Errorf("the second call:\n%s", text)
 	}
 }

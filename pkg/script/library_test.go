@@ -165,7 +165,7 @@ func TestLibraryFSBackslashes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{`src/shop/size/size.go`, `src\shop\size\size.go`} {
-		f, err := libraryFS{e}.Open(name)
+		f, err := e.library.fs.Open(name)
 		if err != nil {
 			t.Errorf("Open(%q): %v", name, err)
 			continue

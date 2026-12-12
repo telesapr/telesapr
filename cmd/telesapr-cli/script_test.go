@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -162,6 +163,26 @@ func TestScriptLibrary(t *testing.T) {
 	}
 }
 
+// repl sees a library file changed since it imported the package.
+func TestReplLibraryReload(t *testing.T) {
+	t.Parallel()
+	lib := t.TempDir()
+	file := filepath.Join(lib, "gears", "gears.go")
+	if err := os.Mkdir(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("package gears\n\nfunc Teeth() int { return 12 }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lines := "import \"gears\"\nn := gears.Teeth()\n" +
+		fmt.Sprintf("err := os.WriteFile(%q, []byte(\"package gears; func Teeth() int { return 30 }\"), 0o644)\n", file) +
+		"err\nn + gears.Teeth()\n"
+	status, stdout, stderr := runScripting(t, lines, "repl", "--lib", lib)
+	if status != exitOK || stdout != "nil\n42\n" || !strings.Contains(stderr, "as its files changed: gears.") {
+		t.Errorf("status %d, stdout %q, stderr %q", status, stdout, stderr)
+	}
+}
+
 // --set fills the form a script declares.
 func TestScriptForm(t *testing.T) {
 	src, err := filepath.Abs(filepath.Join("..", "..", "examples", "scripts", "form", "form.go"))
@@ -179,5 +200,29 @@ func TestScriptForm(t *testing.T) {
 	status, _, stderr = runScripting(t, "", "run", "--set", "slots=many", src)
 	if status != exitScript || !strings.Contains(stderr, "slots is a whole number") {
 		t.Errorf("a value that doesn't fit: status %d, stderr %q", status, stderr)
+	}
+
+	// A length is in mm without a unit, and takes one.
+	for _, outer := range []string{"38.1", "38.1mm", "1.5in"} {
+		status, stdout, stderr = runScripting(t, "", "run", "--set", "outer="+outer, "--set", "turn=15deg", "--set", "save=false", src)
+		// π/4 × (38.1² − 10²) × 3 = 3185, less what the chords cut off.
+		if status != exitOK || !strings.Contains(stdout, "volume 3182 mm³") {
+			t.Errorf("--set outer=%s: status %d, stdout %q, stderr %q", outer, status, stdout, stderr)
+		}
+	}
+	for set, want := range map[string]string{
+		"outer=500":  `outer is a length from 5 to 200 mm, not "500"`,
+		"outer=10in": `outer is a length from 0.196851 to 7.87401 in, not "10in"`,
+		"outer=big":  `outer is a length from 5 to 200 mm, not "big"`,
+		"slots=-1":   `slots is a whole number from 0 to 24, not "-1"`,
+		"turn=400":   `turn is an angle from 0 to 360 degrees, not "400"`,
+	} {
+		status, stdout, stderr = runScripting(t, "", "run", "--set", set, src)
+		if status != exitScript || stdout != "" || !strings.Contains(stderr, want) {
+			t.Errorf("--set %s: status %d, stdout %q, stderr %q, want %q", set, status, stdout, stderr, want)
+		}
+	}
+	if _, err := os.Stat("washer.tlspr"); err == nil {
+		t.Error("a washer was made from values out of range")
 	}
 }

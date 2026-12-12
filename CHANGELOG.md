@@ -12,11 +12,13 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Added
 
 - The MCP tool `try_script`: an AI program tries a script on a copy of the drawing, with its unsaved changes and the window's chord tolerance and other settings, and is told how long it took, how many times the model was remade, the slowest groups and whether the solid is sound. The drawing and its undo are left alone. It runs `telesapr-cli run` on the copy, which takes the new options `--settings`, `--as`, `--report`, `--save-as` and `--timeout`; the window and `telesapr-cli` must be of the same version (protocol 9).
+- A field of a script's form can be a length or an angle (`Quantity: api.QuantityLength`, `api.QuantityAngle`) and have a least and a greatest value (`Min`, `Max`). The dialog of Script > Run File shows and takes a length in the document's unit, with the range after it; `--set` and an AI program's `form` take it in mm. All three take a unit after the number, as `1.5in` or `30deg`. A value that isn't a number or is out of range is refused before anything runs, with the field, the value and the range in the unit it was typed in. Forms written before work as they did; an `api.Field` written without its fields' names, which the dialog and `--set` never read, needs them now.
 
 - Appearances in `.glb` files: a material for each colour and appearance, matte, plastic, glossy or metal as the group or the face has it, so that Blender and viewers render them as such. A linked part takes its link's appearance, or the ones set in its own file.
 
 ### Changed
 
+- A package of the script library changed while the console is open is read again by the next statement that imports or names it, in the window's console, `telesapr-cli repl` and an AI program's `run_script`; it was seen only after Script > Stop or in a new window. The console's variables are kept, and it says what keeps the old package: functions and values made with it before. A library file that doesn't compile is an error with its file and line, and once corrected is read; it was an "import cycle" from then on.
 - A helix whose own turns run into one another is regenerated faster, more so the more turns it has: its half turns are united in pairs, then the pairs in pairs, on all the processors, rather than one at a time into the solid so far. A rectangle 6 high at a pitch of 4 took 16 s at twenty turns and 35 s at forty on a machine of 32 processors; it now takes 7 s and 11 s. On one processor it takes as long as before.
 
 ### Fixed
