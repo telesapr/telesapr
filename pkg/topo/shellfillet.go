@@ -10,7 +10,8 @@ import (
 	"github.com/telesapr/telesapr/pkg/srf"
 )
 
-// A shell of a solid whose last features are fillets. Offsetting its
+// A shell of a solid whose last features are fillets, or chamfers
+// (shellchamfer.go), or both. Offsetting its
 // faces one by one would need the corners' patches offset and trimmed
 // against each other again; instead the inside is made as the solid was:
 // the inside of the solid before its fillets, which a shell can make,
@@ -29,7 +30,7 @@ import (
 // (fillet_setback.go) that the inside's is no offset of. The result is
 // measured (measureWalls): a wall thinner than asked refuses the shell.
 
-// ShellBase is how the solid before the fillets was made, where a shell
+// ShellBase is how the solid before the fillets and chamfers was made, where a shell
 // can hollow it by that, as ShellRevolved, ShellDrafted and ShellJoined
 // are told; all nil for a solid of flat faces or a prism.
 type ShellBase struct {
@@ -38,12 +39,14 @@ type ShellBase struct {
 	Parts []ShellPart
 }
 
-// FilletStep is one fillet a solid was given: the solid before it, the
-// edges rounded, and the radius of those with none of their own.
+// FilletStep is one fillet a solid was given, or with Flat one chamfer:
+// the solid before it, the edges rounded or cut, and the radius or
+// distance of those with none of their own.
 type FilletStep struct {
 	Before *srf.SShell
 	Picks  []FilletPick
 	R      float64
+	Flat   bool
 }
 
 // errThinCorner refuses a shell whose wall would be thinner than asked
@@ -51,11 +54,22 @@ type FilletStep struct {
 const errThinCorner = "the wall would be thinner than %g here, where fillets of different radii meet: " +
 	"give the edges one radius, or the edge between the others the largest"
 
+// errThinChamfer refuses a shell whose wall would be thinner than asked
+// at a chamfer.
+const errThinChamfer = "the wall would be thinner than %g at the chamfer here: " +
+	"give the edges that meet here one distance, or make the shell first, then the chamfer"
+
+// errThickChamfer refuses a shell whose wall would be more than twice as
+// thick as asked at a corner where chamfers meet, or they and fillets; a
+// smaller excess is told in the shell's note.
+const errThickChamfer = "the wall would be %.3g thicker than the %g asked at a corner where chamfers meet: " +
+	"give the edges that meet there one distance, or make the shell first, then the chamfer"
+
 // workOrigins is the first origin of what a shell of a filleted solid is
 // made of, until its faces are named (nameCavity).
 const workOrigins = 1 << 30
 
-// ShellFilleted hollows sh, which is what the fillets steps made of the
+// ShellFilleted hollows sh, which is what the fillets and chamfers steps made of the
 // solid before the first, made as base says, to walls thick, taking away
 // the faces with identities open. The faces of the cavity get origins
 // from origin up. note, when not empty, says how the shell differs from
@@ -65,7 +79,7 @@ func ShellFilleted(sh *srf.SShell, base ShellBase, steps []FilletStep, open []sr
 		return nil, "", fmt.Errorf("a shell's thickness must be more than zero, not %g", thick)
 	}
 	if len(steps) == 0 {
-		return nil, "", errors.New("the solid has no fillets")
+		return nil, "", errors.New("the solid has no fillets or chamfers")
 	}
 	fs, err := newFilletedShell(sh, steps, open, thick)
 	if err != nil {
@@ -149,11 +163,14 @@ type filletedShell struct {
 	// curls are the faces taken away some of whose edges are rounded more
 	// than the thickness; partly those with other edges too.
 	curls, partly map[srf.FaceID]bool
+	// marks are the edges the chamfers cut, and flat the faces they made.
+	marks []chamferMark
+	flat  map[srf.FaceID]bool
 }
 
 func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thick float64) (*filletedShell, error) {
 	fs := &filletedShell{sh: sh, steps: steps, thick: thick, open: map[srf.FaceID]bool{},
-		curls: map[srf.FaceID]bool{}, partly: map[srf.FaceID]bool{}}
+		curls: map[srf.FaceID]bool{}, partly: map[srf.FaceID]bool{}, flat: map[srf.FaceID]bool{}}
 	bt, err := Build(steps[0].Before)
 	if err != nil {
 		return nil, err
@@ -162,7 +179,7 @@ func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thi
 	for _, id := range open {
 		on := bt.FacesWithID(id)
 		if len(on) == 0 {
-			return nil, errors.New("a face taken away is one a fillet made: take away a face beside it")
+			return nil, errors.New("a face taken away is one a fillet made, or a chamfer: take away a face beside it")
 		}
 		fs.open[id] = true
 		faces = append(faces, on...)
@@ -171,7 +188,13 @@ func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thi
 		return nil, err
 	}
 	// The rims: how the edges of the faces taken away are rounded.
-	for _, st := range steps {
+	for k, st := range steps {
+		if st.Flat {
+			if err := fs.readChamfer(k); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		t, err := Build(st.Before)
 		if err != nil {
 			return nil, err
@@ -222,6 +245,28 @@ func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thi
 	return fs, nil
 }
 
+// readChamfer takes note of what the chamfer step k cut and made.
+func (fs *filletedShell) readChamfer(k int) error {
+	t, after, err := stepTopologies(fs.sh, fs.steps, k)
+	if err != nil {
+		return err
+	}
+	cut, err := t.chamferedEdges(fs.steps[k], after)
+	if err != nil {
+		return err
+	}
+	had := map[srf.FaceID]bool{}
+	for f := range t.Faces {
+		had[t.Faces[f].ID] = true
+	}
+	for f := range after.Faces {
+		if id := after.Faces[f].ID; !had[id] {
+			fs.flat[id] = true
+		}
+	}
+	return fs.chamferRims(t, cut)
+}
+
 // radius is the pick's own radius, or r.
 func (p FilletPick) radius(r float64) float64 {
 	if p.R != 0 {
@@ -236,9 +281,12 @@ func (fs *filletedShell) make(origin uint32) (*srf.SShell, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	thicker, err := fs.measureWalls(cavity, fs.curls)
+	thicker, err := fs.measureWalls(cavity, fs.curls, false)
 	if err != nil {
 		return nil, "", err
+	}
+	if len(fs.flat) > 0 && thicker > fs.thick {
+		return nil, "", fmt.Errorf(errThickChamfer, thicker, fs.thick)
 	}
 	cut := []*srf.SShell{cavity}
 	if len(fs.curls) > 0 {
@@ -257,7 +305,10 @@ func (fs *filletedShell) make(origin uint32) (*srf.SShell, string, error) {
 		return nil, "", err
 	}
 	note := ""
-	if thicker > 0.05*fs.thick {
+	switch {
+	case thicker > 0.05*fs.thick && len(fs.flat) > 0:
+		note = fmt.Sprintf("the wall is up to %.3g thicker in places, at the chamfers or where they and the fillets meet", thicker)
+	case thicker > 0.05*fs.thick:
 		note = fmt.Sprintf("the wall is up to %.3g thicker at a corner where fillets of different radii meet", thicker)
 	}
 	return out, note, nil
@@ -338,21 +389,62 @@ func (fs *filletedShell) cavity(kept map[srf.FaceID]bool) (*srf.SShell, error) {
 	}
 	opens := func(id srf.FaceID) bool { return fs.open[id] && !kept[id] }
 	for k, st := range fs.steps {
-		picks, err := fs.insidePicks(st, inner, opens)
+		last := workOrigins + uint32(k+2)<<16 - 1
+		if st.Flat {
+			if out, ok := fs.cutCorners(k, inner, opens, last); ok {
+				inner = out
+				continue
+			}
+		}
+		picks, err := fs.stepPicks(k, inner, opens)
 		if err != nil {
 			return nil, err
 		}
 		if len(picks) == 0 {
 			continue
 		}
-		if err := FilletPicks(inner, picks, picks[0].R, workOrigins+uint32(k+1)<<16, false); err != nil {
+		if inner, err = fs.cut(inner, picks, workOrigins+uint32(k+1)<<16, st.Flat); err != nil {
 			if fe, ok := errors.AsType[*FilletError](err); ok {
-				return nil, shellErr(fe.At, "the inside's edges can't be rounded as the solid's are: %s", fe.Msg)
+				made := "rounded"
+				if st.Flat {
+					made = "chamfered"
+				}
+				return nil, shellErr(fe.At, "the inside's edges can't be %s as the solid's are: %s", made, fe.Msg)
 			}
 			return nil, err
 		}
+		if st.Flat {
+			if inner, err = fs.trimCorners(k, inner, last); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return inner, nil
+}
+
+// cut is inner with picks rounded, or with flat chamfered, the faces put
+// in with origins from origin.
+func (fs *filletedShell) cut(inner *srf.SShell, picks []FilletPick, origin uint32, flat bool) (*srf.SShell, error) {
+	again := inner.Clone()
+	err := FilletPicks(inner, picks, picks[0].R, origin, flat)
+	if err == nil || !flat || len(picks) > 1 || picks[0].D2 != 0 {
+		return inner, err
+	}
+	// A chamfer along part of a circle, as of a revolve of less than a
+	// turn, ends inside on a face at a slant to it: the rolling ball's end
+	// follows that.
+	if filletOnCurvedEnd(&again, picks[0], picks[0].R, origin, true) != nil || unsound(&again) {
+		return nil, err
+	}
+	return &again, nil
+}
+
+// stepPicks are the edges of inner that step k's go to.
+func (fs *filletedShell) stepPicks(k int, inner *srf.SShell, opens func(srf.FaceID) bool) ([]FilletPick, error) {
+	if fs.steps[k].Flat {
+		return fs.insideChamfers(k, inner, opens)
+	}
+	return fs.insidePicks(fs.steps[k], inner, opens)
 }
 
 // insidePicks are the edges of inner that the fillet st's go to, with
@@ -389,7 +481,7 @@ func (fs *filletedShell) insidePicks(st FilletStep, inner *srf.SShell, opens fun
 			// is at most 0.41 of it thicker there at a square edge.
 			continue
 		}
-		ie, q, ok := t.movedEdge(e, it, fs.thick)
+		ie, q, ok := t.movedEdge(e, it, [2]float64{fs.thick, fs.thick})
 		if !ok {
 			return nil, shellErr(midpoint(t.Edges[e].Points), "a thickness of %g leaves the inside no edge where the solid's is rounded", fs.thick)
 		}
@@ -404,37 +496,14 @@ func (fs *filletedShell) insidePicks(st FilletStep, inner *srf.SShell, opens fun
 }
 
 // movedEdge is the edge of it, the topology of an inside, that edge e
-// goes to when both its faces move in by thick, and a point of it: where
-// a point of e goes is the point that far under both faces.
-func (t *Topology) movedEdge(e int, it *Topology, thick float64) (int, geom.Vector, bool) {
+// goes to when its faces move in by move, and a point of it: where a
+// point of e goes is the point that far under both faces.
+func (t *Topology) movedEdge(e int, it *Topology, move [2]float64) (int, geom.Vector, bool) {
 	pts := t.Edges[e].Points
 	ef := t.EdgeFaces(e)
 	s := [2]*srf.SSurface{t.Surface(ef[0]), t.Surface(ef[1])}
 	for _, part := range []float64{0.5, 0.35, 0.65, 0.2, 0.8, 0.08, 0.92} {
-		p := pointAlongPolyline(pts, part)
-		q := p
-		ok := true
-		for range 20 {
-			var n [2]geom.Vector
-			var d [2]float64
-			for i := range s {
-				var u, v float64
-				s[i].ClosestPointToUV(q, &u, &v, true)
-				n[i] = s[i].NormalAt(u, v).WithMagnitude(1)
-				d[i] = -thick - q.Minus(s[i].PointAt(u, v)).Dot(n[i])
-			}
-			c := n[0].Dot(n[1])
-			den := 1 - c*c
-			if den < 1e-12 {
-				ok = false
-				break
-			}
-			step := n[0].ScaledBy((d[0] - c*d[1]) / den).Plus(n[1].ScaledBy((d[1] - c*d[0]) / den))
-			q = q.Plus(step)
-			if step.Magnitude() < 1e-10 {
-				break
-			}
-		}
+		q, ok := underBoth(s, pointAlongPolyline(pts, part), move)
 		if !ok {
 			continue
 		}
@@ -447,6 +516,33 @@ func (t *Topology) movedEdge(e int, it *Topology, thick float64) (int, geom.Vect
 		}
 	}
 	return -1, geom.Vector{}, false
+}
+
+// underBoth is the point near p that lies move under the surfaces s, each
+// by its own; false where they don't cross.
+func underBoth(s [2]*srf.SSurface, p geom.Vector, move [2]float64) (geom.Vector, bool) {
+	q := p
+	for range 20 {
+		var n [2]geom.Vector
+		var d [2]float64
+		for i := range s {
+			var u, v float64
+			s[i].ClosestPointToUV(q, &u, &v, true)
+			n[i] = s[i].NormalAt(u, v).WithMagnitude(1)
+			d[i] = -move[i] - q.Minus(s[i].PointAt(u, v)).Dot(n[i])
+		}
+		c := n[0].Dot(n[1])
+		den := 1 - c*c
+		if den < 1e-12 {
+			return q, false
+		}
+		step := n[0].ScaledBy((d[0] - c*d[1]) / den).Plus(n[1].ScaledBy((d[1] - c*d[0]) / den))
+		q = q.Plus(step)
+		if step.Magnitude() < 1e-10 {
+			break
+		}
+	}
+	return q, true
 }
 
 // pointAlongPolyline is the point part of the way along pts.
@@ -528,6 +624,11 @@ func (fs *filletedShell) openings() ([]*srf.SShell, error) {
 				if straight, err = fs.cavity(nil); err != nil {
 					return nil, err
 				}
+				if len(fs.flat) > 0 {
+					if _, err := fs.measureWalls(straight, nil, true); err != nil {
+						return nil, err
+					}
+				}
 			}
 			both := &srf.SShell{Tol: fs.sh.Tol}
 			both.MakeFromIntersectionOf(straight, plug)
@@ -588,8 +689,11 @@ const wallSamples = 64
 // where it is thinner than asked by more than the meshes can tell, else
 // how much thicker it is under the cavity's fillets. The other faces are
 // the base's, whose walls its inside keeps. By a face taken away nothing
-// is measured: a fillet there rounds the rim's own end.
-func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bool) (thicker float64, err error) {
+// is measured at a fillet, which rounds the rim's own end there, nor at a
+// chamfer the thickness has eaten. With chamfers the walls at the
+// fillets are left out, as those of a cavity run straight out past
+// fillets that curl in are.
+func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bool, chamfers bool) (thicker float64, err error) {
 	oc, ic := fs.sh.Clone(), cavity.Clone()
 	var rims []int
 	bases := map[srf.FaceID]bool{}
@@ -609,15 +713,16 @@ func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bo
 	for i := range inside {
 		im.Triangles = append(im.Triangles, inside[i].Triangles...)
 	}
-	// measure calls fn with the distances from points of m to other.
-	measure := func(m, other *srf.SMesh, fn func(p geom.Vector, d float64) error) error {
+	// measure calls fn with points of m, the triangles they are the middles
+	// of and their distances to other.
+	measure := func(m, other *srf.SMesh, atRims bool, fn func(tr *srf.STriangle, p geom.Vector, d float64) error) error {
 		for j := 0; j < len(m.Triangles); j += 1 + len(m.Triangles)/wallSamples {
 			tr := &m.Triangles[j]
 			p := tr.A.Plus(tr.B).Plus(tr.C).ScaledBy(1.0 / 3)
-			if fs.baseTopo.nearFaces(rims, p, fs.thick) {
+			if !atRims && fs.baseTopo.nearFaces(rims, p, fs.thick) {
 				continue
 			}
-			if err := fn(p, other.DistanceFrom(p, 0)); err != nil {
+			if err := fn(tr, p, other.DistanceFrom(p, 0)); err != nil {
 				return err
 			}
 		}
@@ -628,11 +733,33 @@ func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bo
 		if bases[faceID(&oc.Surface[i])] {
 			continue
 		}
-		if err := measure(&outside[i], &im, func(p geom.Vector, d float64) error {
-			if d < fs.thick-tol {
-				return shellErr(p, errThinCorner, fs.thick)
+		flat := fs.flat[faceID(&oc.Surface[i])]
+		if chamfers && !flat {
+			continue
+		}
+		if err := measure(&outside[i], &im, flat, func(tr *srf.STriangle, p geom.Vector, d float64) error {
+			if flat {
+				atRim := fs.baseTopo.nearFaces(rims, p, fs.thick)
+				if atRim && fs.byEatenRim(p) {
+					return nil
+				}
+				// An inside's chamfer is narrower than the solid's at an
+				// edge that sticks out, wider at one that goes in: the wall
+				// is measured from the narrower, whose points lie square
+				// to the other, but for those by a floor.
+				if !atRim && d > fs.thick+tol && fs.byConcave(p) {
+					if x := squareTo(&im, p, tr.Normal().WithMagnitude(-1)); !math.IsInf(x, 1) {
+						thicker = max(thicker, min(x, d)-fs.thick)
+					}
+				}
 			}
-			return nil
+			switch {
+			case d >= fs.thick-tol:
+				return nil
+			case flat:
+				return shellErr(p, errThinChamfer, fs.thick)
+			}
+			return shellErr(p, errThinCorner, fs.thick)
 		}); err != nil {
 			return 0, err
 		}
@@ -642,12 +769,21 @@ func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bo
 		if ic.Surface[i].Origin < workOrigins+1<<16 {
 			continue
 		}
-		_ = measure(&inside[i], &om, func(_ geom.Vector, d float64) error {
-			if d > fs.thick+tol {
+		flat := fs.steps[(ic.Surface[i].Origin-workOrigins)>>16-1].Flat
+		if chamfers && !flat {
+			continue
+		}
+		if err := measure(&inside[i], &om, false, func(_ *srf.STriangle, p geom.Vector, d float64) error {
+			if flat && d < fs.thick-tol {
+				return shellErr(p, errThinChamfer, fs.thick)
+			}
+			if d > fs.thick+tol && !(flat && fs.byConcave(p)) {
 				thicker = max(thicker, d-fs.thick)
 			}
 			return nil
-		})
+		}); err != nil {
+			return 0, err
+		}
 	}
 	return thicker, nil
 }

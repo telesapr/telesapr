@@ -616,6 +616,31 @@ func TestSolidGoldens(t *testing.T) {
 			f := d.Features.FilletSolid(s.Edges(), 2, "")
 			d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(15, 10, 10))}, 1, "")
 		},
+		"shell-chamfer": func(d *api.Doc) {
+			// A block with a round boss, the boss's foot filled by a chamfer
+			// of two distances and its top's edge cut, open at the bottom:
+			// chamfered inside so that the walls keep their thickness there.
+			block(d, -15, -15, 15, 15, 5)
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Circle(api.V(0, 0, 0), 7)
+			s := d.Features.Extrude(12, "").Solid()
+			f := d.Features.ChamferSolid([]api.SolidEdge{s.EdgeAt(api.V(7, 0, 5)), s.EdgeAt(api.V(7, 0, 12))}, 1.5, "")
+			f.AsChamfer().SetEdgeSecondDistance(0, 2.5)
+			d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(12, 12, 0))}, 1, "")
+		},
+		"shell-chamfer-rim": func(d *api.Doc) {
+			// A turned barrel, its mouth cut by more than the walls hide and
+			// its closed end rounded, open at the mouth: the wall leans in
+			// along the chamfer.
+			d.Features.SketchIn(d.Workplane("ZX"), "")
+			axis := d.Sketch.Line(api.V(0, 0, -5), api.V(0, 0, 25))
+			axis.SetConstruction(true)
+			d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(8, 0, 0), api.V(8, 0, 20), api.V(0, 0, 20))
+			s := d.Features.Lathe(axis, "").Solid()
+			s = d.Features.FilletSolid([]api.SolidEdge{s.EdgeAt(api.V(8, 0, 0))}, 3, "").Solid()
+			f := d.Features.ChamferSolid([]api.SolidEdge{s.EdgeAt(api.V(8, 0, 20))}, 2, "")
+			d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(1, 1, 20))}, 1, "")
+		},
 		"shell-step": func(d *api.Doc) {
 			// A stepped shaft turned by a lathe, open at the narrow part's
 			// side and its end: the side meets the step at an inside corner,
@@ -976,6 +1001,18 @@ func BenchmarkShellLathe(b *testing.B) {
 		d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(10, 0, 0), api.V(6, 0, 8), api.V(0, 0, 8))
 		lathe := d.Features.Lathe(axis, "")
 		d.Features.ShellSolid([]api.SolidFace{lathe.Solid().FaceAt(api.V(1, 1, 8))}, 1, "")
+	})
+}
+
+// A block with every edge chamfered at two distances, hollowed open at
+// the top: the corners cut by planes (cutCorners).
+func BenchmarkShellChamfered(b *testing.B) {
+	benchRegen(b, func(d *api.Doc) {
+		d.Sketch.Rect(api.V(0, 0, 0), api.V(30, 20, 0))
+		s := d.Features.Extrude(10, "").Solid()
+		f := d.Features.ChamferSolid(s.Edges(), 2, "")
+		f.AsChamfer().SetSecondDistance(1.5)
+		d.Features.ShellSolid([]api.SolidFace{f.Solid().FaceAt(api.V(15, 10, 10))}, 1, "")
 	})
 }
 

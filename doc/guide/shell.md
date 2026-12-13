@@ -15,6 +15,8 @@ Examples:
   with a square boss out of its side, hollowed as one.
 - [`examples/scripts/canister`](../../examples/scripts/canister/canister.go): a turned canister,
   the edge of its foot rounded, hollowed after that.
+- [`examples/scripts/pencase`](../../examples/scripts/pencase/pencase.go): a turned pen case
+  with both ends chamfered, hollowed open at the mouth.
 
 ## Step by step
 
@@ -98,7 +100,7 @@ thickness.
 | A drafted extrusion with round sides (a drafted cylinder, ring or slot), one-sided or two-sided | its ends, or a round side |
 | A union of such parts (a turned body with a boss out of its side, a block with a round post) | any of the parts' faces |
 | Such parts taken away from a solid or intersected with it (a round pocket, a groove, a ball cut flat) | any face, including a pocket's floor |
-| Any of these with [fillets](fillet.md) made last, in one group or several | the same faces, but not a fillet's own |
+| Any of these with [fillets](fillet.md) and [chamfers](chamfer.md) made last, in one group or several | the same faces, but not a fillet's or a chamfer's own |
 
 Details:
 
@@ -111,6 +113,18 @@ Details:
   opening is the flat that the fillets leave of the face.
 - Where fillets of unlike radii meet, the wall can be a little thicker at the corner than asked;
   the group's note says how much.
+- Inside, a chamfered edge is chamfered too, so that the wall is the thickness at the chamfer,
+  measured square to it. At a square edge that sticks out, cut back by *d*, the inside is cut
+  back by *d* less 0.59 of the thickness; where that is nothing the inside stays sharp. At an
+  inside corner it is *d* and 0.59 of the thickness. Other angles and two distances are worked
+  out the same way.
+- A flat face whose own edges are chamfered can be taken away too. Where the thickness hides the
+  chamfer, less than 0.59 of it at a square edge, the inside runs straight out and the chamfer
+  bevels the rim. A larger chamfer makes the wall lean in along it, and the opening is the
+  smaller.
+- Where chamfers meet at a corner the wall can be thicker there than asked, mostly with two
+  distances or at edges that aren't square to each other; the group's note says how much. It is
+  never thinner, and one more than twice as thick is refused.
 - In a union, the insides of the parts run into each other with no wall between them, and the
   walls round the joint keep the thickness.
 - A part taken away leaves a wall of the thickness round the pocket and over its floor.
@@ -125,14 +139,23 @@ Details:
 ## Not yet
 
 - A solid with curved faces must be one of the kinds above. A solid with a helix, or with a
-  feature after those parts other than fillets, is refused: make the shell before the hole or the
-  chamfer.
+  feature after those parts other than fillets and chamfers, is refused: make the shell before the
+  hole.
+- Where chamfers of two distances meet at a corner, above all one beside an inside corner, the
+  wall can't always be kept to the thickness, and the shell is refused: give the edges that meet
+  there one distance, or make the shell first.
+- A chamfer along an edge where the angle between the faces changes, as round a post out of a
+  turned side, is refused: make the shell first. So is one of two distances along part of a
+  circle.
+- A chamfer past a rounded corner too small for it inside, where the corner's radius is smaller by
+  the thickness, is refused.
 - Where fillets of unlike radii meet at a corner and the wall would come out thinner than asked,
   the shell is refused. That is a block whose bottom edges are rounded by more than its uprights:
   give them one radius, or the uprights the larger.
 - A fillet along part of a circle, as on a revolve of less than a full turn, is refused at some
   sizes: inside, it ends on a face at a slant to it.
-- A curved face can't be taken away where its edge is rounded by more than the thickness.
+- A curved face can't be taken away where its edge is rounded by more than the thickness, or
+  chamfered by more than the thickness hides.
 - Lofted solids can't be shelled yet.
 - A profile of curves other than lines and arcs is refused.
 - Where two parts' insides would touch along a line or at a point (a round post sunk just

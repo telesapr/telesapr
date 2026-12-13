@@ -1,0 +1,20 @@
+# A circle extruded, the edge of its top picked with the mouse and cut
+# back by 3, and the solid hollowed open at that top: the wall leans in
+# along the chamfer. The same as path_shell_chamfer.go makes
+# (TestPathEquivalence/shell_chamfer).
+key c
+move 290 265
+down L 290 265
+up L 290 265
+move 340 265
+down L 340 265
+up L 340 265
+key esc
+key x shift
+click-entity 80030005
+menu Features|Chamfer Edges
+click-tw [change]
+edit 3
+key esc
+click-face top face of g003-extrude
+menu Features|Shell Solid

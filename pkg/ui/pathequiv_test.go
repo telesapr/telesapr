@@ -636,6 +636,22 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the shell: %s, want volume %g", r.String(), want)
 		}
 	},
+	"shell_chamfer": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		if g.Type != sketch.GroupShell || g.Problem.Msg != "" {
+			t.Fatalf("the shell: type %d, problem %q", g.Type, g.Problem.Msg)
+		}
+		// A disc's edge cut back by d, its side at big: a triangle turned.
+		corner := func(big, d float64) float64 { return d * d / 2 * 2 * math.Pi * (big - d/3) }
+		var m srf.SMesh
+		g.RunningShell.TriangulateInto(&m)
+		r := check.Solid(&g.RunningShell, &m)
+		// The chamfer moved in by 1 meets the top √2 past the solid's.
+		want := math.Pi*100*20 - corner(10, 3) - (math.Pi*81*19 - corner(9, 2+math.Sqrt2))
+		if !r.Sound() || math.Abs(r.Volume-want) > 0.01*want {
+			t.Errorf("the shell: %s, want volume %g", r.String(), want)
+		}
+	},
 	"shell_step": func(t *testing.T, ui, _ *sketch.Sketch) {
 		g := ui.Group(ui.Active)
 		if g.Type != sketch.GroupShell || g.Problem.Msg != "" {

@@ -16,10 +16,9 @@ import (
 // open where its faces, SolidFaces, are taken away (topo.ShellSolid):
 // solids of flat faces, and prisms of lines and arcs open at their ends;
 // and when the solid so far is one lathe or revolve, by its profile
-// (topo.ShellRevolved). Fillets made last are made again on the inside
-// (topo.ShellFilleted).
-// It works on a copy of the solid
-// so far, so its running shell is that solid hollowed, with the Boolean
+// (topo.ShellRevolved). Fillets and chamfers made last are made again on
+// the inside (topo.ShellFilleted). It works on a copy of the solid so
+// far, so its running shell is that solid hollowed, with the Boolean
 // done inside; the cavity's faces are named from the group
 // (srf.OriginFor). Its own shell is that solid too, so the check and the
 // display find a solid at it.
@@ -97,34 +96,35 @@ func (sk *Sketch) SetShellFaces(hg core.HGroup, faces []srf.FaceID) error {
 
 // solidMade is how a solid was made, when a shell can hollow it by
 // that: a revolution, a drafted extrusion, or parts a shell hollows
-// alone, joined. All nil when none. fillets are the fillets that are the
-// solid's last features, the others being of the solid before them.
+// alone, joined. All nil when none. edits are the fillets and chamfers
+// that are the solid's last features, the others being of the solid
+// before them.
 type solidMade struct {
-	rev     *topo.Revolution
-	draft   *topo.DraftedSolid
-	parts   []topo.ShellPart
-	fillets []topo.FilletStep
+	rev   *topo.Revolution
+	draft *topo.DraftedSolid
+	parts []topo.ShellPart
+	edits []topo.FilletStep
 }
 
-// madeAt is how the solid at group g was made (filletsAt,
+// madeAt is how the solid at group g was made (edgeEditsAt,
 // revolutionAt, draftedAt, unionPartsAt).
 func (sk *Sketch) madeAt(g *Group) solidMade {
-	fillets, g := sk.filletsAt(g)
-	return solidMade{rev: sk.revolutionAt(g), draft: sk.draftedAt(g), parts: sk.unionPartsAt(g), fillets: fillets}
+	edits, g := sk.edgeEditsAt(g)
+	return solidMade{rev: sk.revolutionAt(g), draft: sk.draftedAt(g), parts: sk.unionPartsAt(g), edits: edits}
 }
 
-// filletsAt is the fillets that are the last features of the solid at
-// group g, in the order they were made, and the group of the solid
-// before them; none and g when the last feature is another. A fillet
+// edgeEditsAt is the fillets and chamfers that are the last features of
+// the solid at group g, in the order they were made, and the group of the
+// solid before them; none and g when the last feature is another. One
 // with a problem passed the solid through, and is none.
-func (sk *Sketch) filletsAt(g *Group) ([]topo.FilletStep, *Group) {
+func (sk *Sketch) edgeEditsAt(g *Group) ([]topo.FilletStep, *Group) {
 	var steps []topo.FilletStep
 	base := g
 	for cur := g; cur != nil; cur = cur.PreviousGroup(sk) {
 		if cur.Suppress || cur.SuppressedBy.V != 0 {
 			continue
 		}
-		if cur.Type != GroupFillet {
+		if cur.Type != GroupFillet && cur.Type != GroupChamfer {
 			if cur.IsMeshGroup() || cur.IsCopyGroup() || cur.Type == GroupLinked {
 				break
 			}
@@ -139,7 +139,13 @@ func (sk *Sketch) filletsAt(g *Group) ([]topo.FilletStep, *Group) {
 			if err != nil {
 				break
 			}
-			steps = append(steps, topo.FilletStep{Before: &prev.RunningShell, Picks: filletPicks(segs, cur.EdgeRadii), R: cur.ValB})
+			st := topo.FilletStep{Before: &prev.RunningShell, R: cur.ValB, Flat: cur.Type == GroupChamfer}
+			if st.Flat {
+				st.Picks = chamferPicks(segs, cur.ValC, cur.EdgeRadii, cur.EdgeSeconds)
+			} else {
+				st.Picks = filletPicks(segs, cur.EdgeRadii)
+			}
+			steps = append(steps, st)
 		}
 		base = prev
 	}
@@ -147,10 +153,21 @@ func (sk *Sketch) filletsAt(g *Group) ([]topo.FilletStep, *Group) {
 	return steps, base
 }
 
+// lastFillets is how many of the last steps are fillets.
+func lastFillets(steps []topo.FilletStep) int {
+	n := 0
+	for n < len(steps) && !steps[len(steps)-1-n].Flat {
+		n++
+	}
+	return n
+}
+
 // shellOf hollows sh, taking away the faces with identities faces. A
 // solid of flat faces or a prism is hollowed as such; failing that, by
-// how it was made, its last fillets made again on its inside. note says how the shell differs from what was asked,
-// or is empty.
+// how it was made, its last fillets and chamfers made again on its
+// inside; that comes first where the inside runs straight out past a
+// chamfered rim (topo.RimRunsOut). note says how the shell differs from
+// what was asked, or is empty.
 func shellOf(sh *srf.SShell, faces []srf.FaceID, thick float64, origin uint32, made solidMade) (out *srf.SShell, note string, err error) {
 	t, err := topo.Build(sh)
 	if err != nil {
@@ -164,13 +181,38 @@ func shellOf(sh *srf.SShell, faces []srf.FaceID, thick float64, origin uint32, m
 		}
 		open = append(open, fs...)
 	}
+	again := func() (*srf.SShell, string, error) {
+		return topo.ShellFilleted(sh, topo.ShellBase{Rev: made.rev, Draft: made.draft, Parts: made.parts},
+			made.edits, faces, thick, origin)
+	}
+	runsOut := topo.RimRunsOut(sh, made.edits, faces, thick)
+	// Fillets after a chamfer: the chamfered solid is hollowed as it is
+	// where it can be, its flat faces moved in exactly.
+	if n := lastFillets(made.edits); !runsOut && n > 0 && n < len(made.edits) {
+		whole := again
+		again = func() (*srf.SShell, string, error) {
+			last := made.edits[len(made.edits)-n:]
+			if out, note, err := topo.ShellFilleted(sh, topo.ShellBase{}, last, faces, thick, origin); err == nil {
+				return out, note, nil
+			}
+			return whole()
+		}
+	}
+	var againErr error
+	if runsOut {
+		if out, note, againErr = again(); againErr == nil {
+			return out, note, nil
+		}
+	}
 	out, err = topo.ShellSolid(sh, open, thick, origin)
 	if err == nil {
 		return out, "", nil
 	}
-	if len(made.fillets) > 0 {
-		return topo.ShellFilleted(sh, topo.ShellBase{Rev: made.rev, Draft: made.draft, Parts: made.parts},
-			made.fillets, faces, thick, origin)
+	if runsOut {
+		return nil, "", againErr
+	}
+	if len(made.edits) > 0 {
+		return again()
 	}
 	if made.rev != nil {
 		out, rerr := topo.ShellRevolved(sh, *made.rev, open, thick, origin)
