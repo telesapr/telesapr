@@ -217,7 +217,7 @@ group/link/rect_v20.slvs g1 tri=0 faces=0 naked=0 inter=0 failed=false
 group/link/rect_v20.slvs g2 tri=0 faces=0 naked=0 inter=0 failed=false
 group/link_idf/normal.slvs g1 tri=0 faces=0 naked=0 inter=0 failed=false
 group/link_idf/normal.slvs g2 tri=0 faces=0 naked=0 inter=0 failed=false
-group/link_idf/normal.slvs g3 tri=766 faces=19 naked=0 inter=0 failed=false vol=2228.5148619268275 com=35.030790569012154,25.245389938968692,0.80000001107275065 min=10,10,0 max=60,40,1.6000000000000005 topo=0 euler=-4
+group/link_idf/normal.slvs g3 tri=760 faces=19 naked=0 inter=0 failed=false vol=2228.3813584873374 com=35.033470964850316,25.244274796507025,0.80000000128232296 min=10,10,0 max=60,40,1.6000000000000005 topo=0 euler=-4
 group/link_stl/normal.slvs g1 tri=0 faces=0 naked=0 inter=0 failed=false
 group/link_stl/normal.slvs g2 tri=0 faces=0 naked=0 inter=0 failed=false
 group/link_stl/normal.slvs g3 tri=12 faces=0 naked=0 inter=0 failed=false vol=1000 com=15,20,2.5 min=10,10,0 max=20,30,5
