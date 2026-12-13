@@ -21,7 +21,7 @@ Link a STEP file of a block with a hole, then read it as a solid:
    ![The read as row](images/step-links-2-read-as.png)
 
 3. The screen adds "read as a solid, 7 faces exact", and the hole is drawn smooth. Analyze >
-   Check Solid now says "The solid is sound." with 7 faces of 11 patches.
+   Check Solid now says "The solid is sound." with 7 faces of 10 patches.
 
    ![The STEP file read as a solid](images/step-links-3-solid.png)
 

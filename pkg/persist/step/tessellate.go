@@ -175,11 +175,19 @@ type faceSurface struct {
 
 func (s *faceSurface) point(p geom.Vector, guess *[2]float64) uvPoint {
 	u, v := s.Project(p, guess)
+	singU, singV := s.singular(u, v)
+	return uvPoint{p: p, u: u, v: v, singU: singU, singV: singV}
+}
+
+// singular tells whether the surface collapses at (u, v) so that u, or
+// v, is undefined there.
+func (s *faceSurface) singular(u, v float64) (singU, singV bool) {
+	u, v = wrap(u, s.u0, s.pu), wrap(v, s.v0, s.pv)
 	q, su, sv := s.Derivs(u, v)
 	eps := 1e-7 * s.scale
-	singU := su.Magnitude() < eps && s.collapses(q, func(d float64) geom.Vector { return s.Eval(u+d, v) }, u, s.u0, s.u1)
-	singV := sv.Magnitude() < eps && s.collapses(q, func(d float64) geom.Vector { return s.Eval(u, v+d) }, v, s.v0, s.v1)
-	return uvPoint{p: p, u: u, v: v, singU: singU, singV: singV}
+	singU = su.Magnitude() < eps && s.collapses(q, func(d float64) geom.Vector { return s.Eval(u+d, v) }, u, s.u0, s.u1)
+	singV = sv.Magnitude() < eps && s.collapses(q, func(d float64) geom.Vector { return s.Eval(u, v+d) }, v, s.v0, s.v1)
+	return singU, singV
 }
 
 // collapses reports whether the surface stays at q as one parameter, at

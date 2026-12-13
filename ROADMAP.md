@@ -127,6 +127,11 @@ accept in model space by the file's tolerance, a ladder of faithful construction
 tagged inference, one accounted result per entity; `repair_missing_singular_trims` for poles.
 STEP's `newtonOnSurface` keeps its own steps (`srf.ProjectFrom` grew NIST_MBE_PMI_6's slivers).
 
+Open: a STEP file read as a solid is checked only as the mesh it would have been, so a solid that
+comes out unsound where the mesh is sound says nothing. The one case known, a blind nut's thin
+shoulder, reads sound since 2026-12-13; two rims that near with their vertices at different angles
+would still cross.
+
 ## Features
 
 ### STEP to AP242

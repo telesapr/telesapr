@@ -1,7 +1,9 @@
 package step
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"sync"
 
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -739,6 +741,9 @@ type sampled interface {
 type surfaceGrid struct {
 	us, vs []float64
 	pts    []geom.Vector
+	// reach is the diagonal of the largest cell between four samples: a
+	// point of the surface is about that near a sample, or nearer.
+	reach float64
 }
 
 func newSurfaceGrid(s Surface) *surfaceGrid {
@@ -779,6 +784,13 @@ func newSurfaceGrid(s Surface) *surfaceGrid {
 			g.pts = append(g.pts, s.Eval(u, v))
 		}
 	}
+	nv := len(g.vs)
+	for i := range len(g.us) - 1 {
+		for j := range nv - 1 {
+			k := i*nv + j
+			g.reach = max(g.reach, g.pts[k].Minus(g.pts[k+nv+1]).Magnitude(), g.pts[k+nv].Minus(g.pts[k+1]).Magnitude())
+		}
+	}
 	return g
 }
 
@@ -808,27 +820,91 @@ func (g *surfaceGrid) nearest(p geom.Vector, k int) [][2]float64 {
 	}
 	out := make([][2]float64, len(best))
 	for n, c := range best {
-		out[n] = [2]float64{g.us[c.i/len(g.vs)], g.vs[c.i%len(g.vs)]}
+		out[n] = g.param(c.i)
 	}
+	return out
+}
+
+// param is the parameters of the sample i.
+func (g *surfaceGrid) param(i int) [2]float64 {
+	return [2]float64{g.us[i/len(g.vs)], g.vs[i%len(g.vs)]}
+}
+
+// valley is a sample nearer a point than the samples beside it, and how
+// far from the point it is.
+type valley struct {
+	i int
+	d float64
+}
+
+// valleys are the samples of the grid no further from p than those
+// beside them, nearest first: one or more on each sheet of the surface
+// that passes p, as each turn of a helicoid does.
+func (g *surfaceGrid) valleys(p geom.Vector) []valley {
+	nu, nv := len(g.us), len(g.vs)
+	d := make([]float64, len(g.pts))
+	for i, q := range g.pts {
+		d[i] = q.Minus(p).MagSquared()
+	}
+	var out []valley
+	for i := range nu {
+		for j := range nv {
+			k := i*nv + j
+			if i > 0 && d[k-nv] < d[k] || i+1 < nu && d[k+nv] < d[k] ||
+				j > 0 && d[k-1] < d[k] || j+1 < nv && d[k+1] < d[k] {
+				continue
+			}
+			out = append(out, valley{k, math.Sqrt(d[k])})
+		}
+	}
+	slices.SortFunc(out, func(a, b valley) int {
+		return cmp.Or(cmp.Compare(a.d, b.d), cmp.Compare(a.i, b.i))
+	})
 	return out
 }
 
 // projectOnSurface is the parameters of the point of s nearest p,
 // starting from guess when it gives a near point, else from the
-// nearest sample.
+// nearest samples, and where those lead to none, from the nearest
+// sample of each sheet of the surface within reach.
 func projectOnSurface(s sampled, p geom.Vector, guess *[2]float64) (u, v float64) {
+	near := 1e-4 + 1e-6*p.Magnitude()
 	bestD := math.Inf(1)
+	// kept is set where p is off the surface but the guess, the point
+	// before it on a bound, leads much nearer to it than that point was:
+	// the bound runs along that sheet, beside it.
+	kept := false
 	if guess != nil {
 		u, v = newtonOnSurface(s, p, *guess)
 		bestD = s.Eval(u, v).Minus(p).Magnitude()
-		if bestD < 1e-4+1e-6*p.Magnitude() {
+		if bestD < near {
 			return u, v
 		}
+		kept = bestD < s.Eval(guess[0], guess[1]).Minus(p).Magnitude()/4
 	}
-	for _, start := range s.samples().nearest(p, 4) {
+	g := s.samples()
+	try := func(start [2]float64) {
 		cu, cv := newtonOnSurface(s, p, start)
 		if d := s.Eval(cu, cv).Minus(p).Magnitude(); d < bestD-1e-12 {
 			u, v, bestD = cu, cv, d
+		}
+	}
+	first := g.nearest(p, 4)
+	for _, start := range first {
+		try(start)
+	}
+	if kept || bestD < near {
+		return u, v
+	}
+	// The nearest samples may all be on another sheet of the surface: a
+	// thread's flank is sampled six times a turn, 2 mm either side of a
+	// point on it, and its other turns a fraction of that away.
+	for _, c := range g.valleys(p) {
+		if c.d-g.reach > bestD {
+			break
+		}
+		if start := g.param(c.i); !slices.Contains(first, start) {
+			try(start)
 		}
 	}
 	return u, v

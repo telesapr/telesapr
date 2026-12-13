@@ -28,7 +28,8 @@ import (
 // validation properties compare.
 // 4: a shell used against its orientation (a void) turned over whole,
 // its faces' bounds as well as their normals.
-const stepDiskVersion = 4
+// 5: the bounds of a thread's flank laid out on their own turns.
+const stepDiskVersion = 5
 
 var (
 	// stepDiskHits and stepDiskWrites count, for the tests.

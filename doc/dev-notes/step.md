@@ -1,5 +1,8 @@
 # STEP exchange
 
+Refreshed 2026-12-13 on branch `step-fine-threads`, from devel 47a44d33, after the reader came to
+find a point of a thread's flank on its own turn and to start a round face's grid at its seam (see
+"Fine threads" below).
 Refreshed 2026-11-29 on branch `step-cone-half-tip`, from devel 5a72ef88, after a plane through
 a cone's axis came to meet the cone in exact lines in the kernel's Boolean, so the half tip reads
 back as a mesh (see "A cone less half its tip" below).
@@ -205,7 +208,8 @@ false the corpus, the exchange fixtures and our exports say nothing.
 
 Cost, on the corpus read without the cache: 0.50 s of 2.47 s (NIST_MBE_PMI_3: 135 ms of 278 ms,
 2136 triangles; the edge search is parallel, `badEdgesInto`), paid once, since the tessellation
-and its report are kept (`stepDiskVersion` 3; 4 since voids are turned over whole, below). Tested by `TestMeshCheck` (a tessellated cube
+and its report are kept (`stepDiskVersion` 3; 4 since voids are turned over whole, below;
+5 since the flanks of fine threads are laid out on their own turns, "Fine threads" below). Tested by `TestMeshCheck` (a tessellated cube
 whole, open and pierced; an open shell says nothing) and `TestLinkStepOpenMesh`.
 
 ## Voids, 2026-11-24
@@ -393,6 +397,49 @@ block, the block's side turned in steps of 5°, was unsound at 29 of 71 turns (2
 120° to 130°, 180°, 215° to 220°, 270° and on), and at 17 now (275° to 355°, the removed half over
 the lathe's start: the patch from 0° to 90° loses its outline, ROADMAP). `scripts/step-exchange.sh`
 before and after: 22 of 22 models within the thresholds, the same numbers.
+
+## Fine threads, 2026-12-13
+
+Threads we wrote were misread: an M9x0.75 chamfered, 5 mm long, came back open (708.1 mm³ for
+723.6), and others sound but with a warning of bounds that cross or of an area up to seven times
+the one declared. The files are good: FreeCAD reads each as one valid solid. Two causes, both in the
+reader.
+
+- **The wrong turn.** A flank is written as one B-spline over all its turns, about three knot
+  spans a turn, and `projectOnSurface` starts from the four samples nearest the point, of two a span
+  along the turns and sixteen across the flank. The four are as a rule four across at one place
+  along, up to 30° from the point, 2 mm at a radius of 4.5, where the turns beside are a pitch
+  away. The spans are no whole part of a turn, so the samples' angles drift from one turn to the
+  next, and for some points all four are on another turn; Newton's steps stay there, at about a
+  pitch from the point. So it is neither a limit of the pitch nor of the number of turns: what
+  counts is the pitch against the distance between samples (a share of the diameter), and how far
+  the angles drift, so that of M9 threads at pitches of 0.5 to 1 and 2 to 10 turns some failed and
+  their neighbours didn't. An unchamfered M9x1 read clean at 10 turns and not at 4 or 7.
+
+  Where the four lead to no point within 1e-4, every sample no farther than the samples beside it
+  is tried too (`surfaceGrid.valleys`), one or more a turn, nearest first, until the next is
+  farther than the best point found and the grid's largest cell. A point off the surface whose
+  guess, the point before it on the bound, leads much nearer to it than that point was is taken to
+  be on the same turn, and the search left out: our flanks' edges lie up to 0.005 mm off the
+  surface, so every point of them would go through it. `sampleUV` projected each point a second time
+  only to ask whether it is at a pole; it now asks the surface there (`faceSurface.singular`), and
+  a thread takes a third to two fifths fewer instructions to read than before the change.
+- **A shoulder thinner than its chords.** A blind nut without a chamfer, of any pitch, read as a
+  solid was unsound, with nothing said (the link's checks are of the mesh). Its shoulder is a ring
+  0.02 wide between the bore and the thread's root. The bore's face goes all the way round, and
+  `clearStart` started its grid in the widest gap between its bounds' samples, half a sample past
+  the seam: each quarter of the rim was cut 2° from its end, its chords no longer ran beside those
+  of the root's rim, and the two crossed. The grid of a face with a seam now starts at the seam,
+  unless a corner the bounds only touch is near one of its lines.
+
+The 81 STEP files under `testdata`, read as meshes and as solids at chord tolerances of 0.1% and
+0.02% before and after: the meshes and their warnings are the same, every solid sound before is
+sound, and one with a round face all the way round has one to nine patches fewer. Its volume
+meshed at a coarse tolerance is up to 4% less (a whole torus; a cylinder 0.8 to 2%): the cut beside
+the seam had given each circle a few chords more.
+
+Tested by `TestProjectOnFlank` and `TestThreadsReadBackFromStep` (screws, nuts, left-hand and
+two-start threads).
 
 ## Traps
 

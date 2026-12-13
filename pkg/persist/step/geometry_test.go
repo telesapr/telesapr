@@ -455,3 +455,74 @@ func TestUnitNames(t *testing.T) {
 		}
 	}
 }
+
+// A point on a thread's flank is found on its own turn whatever the
+// pitch, though the samples nearest it, six of them a turn, may all lie
+// on the turns beside: their angles drift from one turn to the next, the
+// knot spans being no whole part of one.
+func TestProjectOnFlank(t *testing.T) {
+	t.Parallel()
+	const turns, spans = 10.84, 33
+	for _, pitch := range []float64{0.2, 0.35, 0.5, 0.75, 1.5} {
+		s := flank(t, 4.5, pitch, turns, spans)
+		for i := range 200 {
+			// Along the crest and the root, as a bound's points are, and
+			// between.
+			u, v := []float64{1, 0, 0.618}[i%3], (float64(i)+0.37)/200*spans
+			p := s.Eval(u, v)
+			gu, gv := s.Project(p, nil)
+			if d := s.Eval(gu, gv).Minus(p).Magnitude(); d > 1e-6 || math.Abs(gv-v) > 1e-4 {
+				t.Errorf("pitch %g: (%.3f, %.3f) projects to (%.3f, %.3f), %.3g away", pitch, u, v, gu, gv, d)
+				break
+			}
+		}
+		// A bound a little off the surface is laid out round all its
+		// turns, each point from the one before.
+		var guess *[2]float64
+		for k := range spans*8 + 1 {
+			v := float64(k) / 8
+			p := s.Eval(1, v).Plus(geom.Vector{Z: 0.002})
+			gu, gv := s.Project(p, guess)
+			if math.Abs(gv-v) > 0.05 {
+				t.Errorf("pitch %g: the bound at %.3f is laid out at %.3f", pitch, v, gv)
+				break
+			}
+			guess = &[2]float64{gu, gv}
+		}
+	}
+}
+
+// flank is the lower flank of a 60° thread about z, its crest at radius
+// r: straight along u, from root to crest, and cubic along v, a knot
+// span each of so many equal parts of its turns.
+func flank(t *testing.T, r, pitch, turns float64, spans int) *bsplineSurface {
+	t.Helper()
+	h := 2 * math.Pi * turns / float64(spans)
+	depth := 0.54 * pitch
+	row := func(r, z float64) []geom.Vector {
+		at := func(a float64) geom.Vector {
+			return geom.Vector{X: r * math.Cos(a), Y: r * math.Sin(a), Z: z + pitch*a/(2*math.Pi)}
+		}
+		// The cubic nearest an arc of h, its ends' tangents the helix's.
+		along := func(a float64) geom.Vector {
+			k := r * 4 / 3 * math.Tan(h/4)
+			return geom.Vector{X: -k * math.Sin(a), Y: k * math.Cos(a), Z: pitch * h / (6 * math.Pi)}
+		}
+		out := []geom.Vector{at(0)}
+		for i := range spans {
+			a, b := h*float64(i), h*float64(i+1)
+			out = append(out, at(a).Plus(along(a)), at(b).Minus(along(b)), at(b))
+		}
+		return out
+	}
+	knots := []float64{0}
+	for i := range spans + 1 {
+		knots = append(knots, float64(i), float64(i), float64(i))
+	}
+	knots = append(knots, float64(spans))
+	s, err := newBsplineSurface(1, 3, []float64{0, 0, 1, 1}, knots, [][]geom.Vector{row(r-depth, 0), row(r, depth*math.Tan(math.Pi/6))}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}

@@ -467,7 +467,7 @@ func (g *faceGrid) sampleUV(sb srf.SBezier, prev *uvSample, n int) []uvSample {
 	// to the point only past it, the nearest to it that still reaches
 	// the point.
 	for k := range out {
-		q := g.s.point(out[k].p, &[2]float64{out[k].u, out[k].v})
+		singU, singV := g.s.singular(out[k].u, out[k].v)
 		nb := k + 1
 		if k == len(out)-1 {
 			nb = k - 1
@@ -475,10 +475,10 @@ func (g *faceGrid) sampleUV(sb srf.SBezier, prev *uvSample, n int) []uvSample {
 		if nb < 0 || nb >= len(out) {
 			continue
 		}
-		if q.singU {
+		if singU {
 			out[k].u = g.s.foldEnd(func(x float64) geom.Vector { return g.s.Eval(x, out[k].v) }, out[k].p, out[k].u, out[nb].u)
 		}
-		if q.singV {
+		if singV {
 			out[k].v = g.s.foldEnd(func(x float64) geom.Vector { return g.s.Eval(out[k].u, x) }, out[k].p, out[k].v, out[nb].v)
 		}
 	}
@@ -564,8 +564,8 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 		s.scale = 1
 	}
 	atPole := func(q uvSample) bool {
-		pt := s.point(q.p, &[2]float64{q.u, q.v})
-		return (pt.singU && s.pu > 0) || (pt.singV && s.pv > 0)
+		singU, singV := s.singular(q.u, q.v)
+		return (singU && s.pu > 0) || (singV && s.pv > 0)
 	}
 	sphere := (s.pu > 0 || s.pv > 0) && !onePole(f.Surf)
 	b.turned[f] = turnedLoops(loopSmps, s.pu, s.pv, sphere, atPole)
@@ -579,11 +579,11 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 	// and the face run along that line to its corner, past the face
 	// beyond.
 	lines := func(period, dlo, dhi float64, smpLo, smpHi float64, breaks func(lo, hi float64) []float64,
-		vals, corners func() []float64, isBspline, wholeSpan bool, poleLo, poleHi float64, atLo, atHi bool) ([]float64, float64, error) {
+		vals, corners func() []float64, seams []float64, isBspline, wholeSpan bool, poleLo, poleHi float64, atLo, atHi bool) ([]float64, float64, error) {
 		if period > 0 {
 			c := dlo
 			if !isBspline {
-				c = clearStart(vals(), corners(), period, dlo, breaks)
+				c = clearStart(vals(), corners(), seams, period, dlo, breaks)
 			}
 			out := append([]float64{c}, breaks(c, c+period)...)
 			return append(out, c+period), period, nil
@@ -692,10 +692,38 @@ func (b *solidBuilder) layout(f *Face) (*faceGrid, error) {
 			return out
 		}
 	}
-	if g.us, g.pu, err = lines(s.pu, s.u0, s.u1, lo.X, hi.X, cells.breaksU, vals(false), corners(false), isB, held && s.pv > 0, qu0, qu1, pu0, pu1); err != nil {
+	// The parameters along which the bounds run up a seam and back down
+	// it: an edge the face uses twice, at one value of the parameter.
+	seams := func(v bool) []float64 {
+		used := map[*Edge]int{}
+		for _, a := range all {
+			if a.bez == 0 {
+				used[a.use.e]++
+			}
+		}
+		var out []float64
+		for _, a := range all {
+			if used[a.use.e] < 2 {
+				continue
+			}
+			lo, hi := math.Inf(1), math.Inf(-1)
+			for _, q := range a.smps {
+				x := q.u
+				if v {
+					x = q.v
+				}
+				lo, hi = math.Min(lo, x), math.Max(hi, x)
+			}
+			if hi-lo <= 1e-9*(1+math.Abs(lo)) {
+				out = append(out, lo)
+			}
+		}
+		return out
+	}
+	if g.us, g.pu, err = lines(s.pu, s.u0, s.u1, lo.X, hi.X, cells.breaksU, vals(false), corners(false), seams(false), isB, held && s.pv > 0, qu0, qu1, pu0, pu1); err != nil {
 		return nil, err
 	}
-	if g.vs, g.pv, err = lines(s.pv, s.v0, s.v1, lo.Y, hi.Y, cells.breaksV, vals(true), corners(true), isB, held && s.pu > 0, qv0, qv1, pv0, pv1); err != nil {
+	if g.vs, g.pv, err = lines(s.pv, s.v0, s.v1, lo.Y, hi.Y, cells.breaksV, vals(true), corners(true), seams(true), isB, held && s.pu > 0, qv0, qv1, pv0, pv1); err != nil {
 		return nil, err
 	}
 	g.epsU = 1e-9 * (1 + math.Abs(g.us[0]) + math.Abs(g.us[len(g.us)-1]-g.us[0]))
@@ -897,9 +925,20 @@ func onePole(s Surface) bool {
 // once. The middle of the gap is taken where it is clear, else the
 // first of the points either side of it, an eighth of the half gap
 // apart, that is.
-func clearStart(vals, corners []float64, period, start float64, breaks func(lo, hi float64) []float64) float64 {
+//
+// A face that goes all the way round has no gap but those between one
+// sample and the next, and a line in one cuts its round edges a degree
+// or two from their ends. It starts at one of its seams, where that is
+// clear: its neighbours' edges then keep their own pieces, and two
+// circles nearer each other than the chords are to them, as the two
+// rims of a nut's shoulder, keep points at the same angles, so that
+// their chords don't cross.
+func clearStart(vals, corners, seams []float64, period, start float64, breaks func(lo, hi float64) []float64) float64 {
 	c, gap := widestGap(vals, period, start)
 	if len(corners) == 0 {
+		if len(seams) > 0 {
+			return seams[0]
+		}
 		return c
 	}
 	margin := 5e-3 * period
@@ -914,6 +953,11 @@ func clearStart(vals, corners []float64, period, start float64, breaks func(lo, 
 			}
 		}
 		return d
+	}
+	for _, x := range seams {
+		if clearance(x) >= margin {
+			return x
+		}
 	}
 	best, bestD := c, clearance(c)
 	if bestD >= margin {
