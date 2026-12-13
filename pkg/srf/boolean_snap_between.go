@@ -45,7 +45,7 @@ func (s *SShell) retryFused(a, b, drawn, wide *SShell, op SurfaceCombineAs) {
 	unmark()
 	if !faces {
 		var w SShell
-		w.Tol, w.pace = s.Tol, s.pace
+		w.Tol, w.pace, w.stop = s.Tol, s.pace, s.stop
 		w.makeBoolean(a, wide, op)
 		if !w.BooleanFailed && !w.meshUnsound() {
 			w.Fused = largestMove(b, wide)

@@ -187,7 +187,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Mate Slot |  | `Assembly.Slot` |
 | Mate Hinge, Driven |  | `Assembly.HingeDriven` |
 | Mate Concentric, Driven |  | `Assembly.ConcentricDriven` |
-| Show Interfering Parts | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | `Assembly.Interferences` |
+| Show Interfering Parts | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | `Assembly.Interferences`, `Assembly.InterferencesContext` |
 | Bill of Materials |  | `Assembly.BillOfMaterials`, `Assembly.ExportBOM` |
 | Parts |  | `Assembly.Parts`, `Assembly.ShowAllParts`, `LinkGroup.Isolate`, `LinkGroup.SetShown`, `LinkGroup.Shown` |
 | Motion Study... |  | `Assembly.MotionStudy`, `Assembly.MotionStudyOf` |

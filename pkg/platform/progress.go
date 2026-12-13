@@ -20,3 +20,14 @@ type Progress interface {
 type ProgressShower interface {
 	ShowProgress(parent Window, title string) Progress
 }
+
+// StoppableProgressShower is a ProgressShower whose window can have a
+// Stop button, for work done on another goroutine while the loop's
+// keeps calling Update. stop is called on the loop's goroutine, from
+// within Update, when the user presses the button or closes the window;
+// the window stays up until Close. A page with one thread, which can't
+// take a click while the work runs, doesn't implement it.
+type StoppableProgressShower interface {
+	ProgressShower
+	ShowStoppableProgress(parent Window, title string, stop func()) Progress
+}

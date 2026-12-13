@@ -111,6 +111,12 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   bore's at 0.02 to 0.1, gives an open or self-crossing mesh with no refusal (the two faces lie
   nearer than their chords' sag; `TestCutterBesideEdgeSweep` keeps its tops a tenth of the
   tolerance off).
+- **Threads nearer than the chord tolerance (2026-12-13):** the intersection of an M9x0.75 6g screw
+  and its 6H nut, free of each other by 0.1 mm, keeps whole flanks at 0.15 % and coarser (62 to 627
+  open edges) and `BooleanFailed` is not set; a union or a cut of the two may do the same. The
+  interference check tells the open solid and asks the meshes and surfaces (`overlap`,
+  `pkg/sketch/interference.go`); the kernel does not: `retryFused` asks for soundness only where
+  faces lie on each other.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,
@@ -149,6 +155,7 @@ edition 4, where we stand on each, and the exchange check (`scripts/step-exchang
 | Item | State |
 |---|---|
 | Dockable property browser | takigo decides; lowest |
+| Stopping a long check | Show Interfering Parts and `Assembly.InterferencesContext` can be stopped (`doc/dev-notes/progress-window.md`); Clearance and Walls, and an `Interferences` call in a script the user stops, run to their end |
 
 ### F6 IGES import and export
 

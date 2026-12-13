@@ -38,7 +38,11 @@ type SBsp3 struct {
 
 // SBsp3FromMesh builds the BSP of mesh m, inserting its triangles in
 // the shuffled order glibcRand gives, which the goldens record.
-func SBsp3FromMesh(m *SMesh) *SBsp3 {
+func SBsp3FromMesh(m *SMesh) *SBsp3 { return bsp3FromMesh(m, nil) }
+
+// bsp3FromMesh is SBsp3FromMesh calling pace, when not nil, before each
+// triangle.
+func bsp3FromMesh(m *SMesh, pace func()) *SBsp3 {
 	mc := make([]STriangle, len(m.Triangles))
 	copy(mc, m.Triangles)
 
@@ -53,6 +57,9 @@ func SBsp3FromMesh(m *SMesh) *SBsp3 {
 	var bsp3 *SBsp3
 	var sc bspScratch
 	for i := range mc {
+		if pace != nil {
+			pace()
+		}
 		bsp3 = insertOrCreate(bsp3, &mc[i], nil, &sc, 0)
 	}
 	return bsp3

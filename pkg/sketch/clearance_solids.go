@@ -115,7 +115,7 @@ func (p *clearancePart) solidsFrom(pieces []srf.SMesh) []*clearancePart {
 	}
 	out := make([]*clearancePart, len(solids))
 	for k, s := range solids {
-		sp := &clearancePart{g: p.g, solid: k + 1, shell: p.shell, chord: p.chord}
+		sp := &clearancePart{g: p.g, solid: k + 1, shell: p.shell, chord: p.chord, stray: p.stray}
 		for _, i := range s {
 			sp.mesh.Triangles = append(sp.mesh.Triangles, pieces[i].Triangles...)
 		}

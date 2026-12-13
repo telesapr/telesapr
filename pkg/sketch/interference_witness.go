@@ -23,10 +23,14 @@ import (
 const witnessDepth = 1e-3
 
 // surfaces is the piece's mesh with the surface of each triangle, and
-// its tree, made once.
+// its tree, made once. Its chord is how far the mesh was found to stray
+// where that is less than the tolerance: a thread's ridges no taller
+// than a coarse tolerance are meshed finer all the same, and the other
+// flank, as near as the tolerance, would count in each point's depth.
 func (pc *piece) surfaces() *clearancePart {
 	if pc.bySurface == nil {
 		pc.bySurface = newClearancePart(core.HGroup{}, pc.shell)
+		pc.bySurface.chord = math.Min(pc.bySurface.chord, pc.bySurface.measuredStray())
 	}
 	return pc.bySurface
 }
@@ -42,6 +46,9 @@ func (p *clearancePart) depth(q geom.Vector) float64 {
 	d, tri, _ := p.tree.NearestPoint(q)
 	if tri < 0 || d > 2*p.chord && !p.holds(q) {
 		return -d
+	}
+	if p.shell == nil {
+		return d // Its triangles are its surface.
 	}
 	least := math.Inf(1)
 	var seen []int
@@ -102,6 +109,7 @@ func sharedPieces(a, b *piece, m *srf.SMesh) (shared srf.SMesh) {
 	}
 	for _, pc := range meshPieces(m) {
 		if slices.ContainsFunc(pc.Triangles, func(tr srf.STriangle) bool {
+			a.shell.Paced()
 			return sharedNear(sa, sb, tr.A.Plus(tr.B).Plus(tr.C).ScaledBy(1.0/3))
 		}) {
 			shared.Triangles = append(shared.Triangles, pc.Triangles...)
@@ -149,6 +157,7 @@ func (p *clearancePart) reaches(o *clearancePart, lo, hi geom.Vector) bool {
 		k := int(math.Min(math.Max(math.Ceil(long/step), 1), 32))
 		s := p.surface(tr.Tag)
 		for j := range k {
+			p.shell.Paced()
 			for l := range k - j {
 				at := tr.A.Plus(u.ScaledBy((float64(j) + 1.0/3) / float64(k))).Plus(v.ScaledBy((float64(l) + 1.0/3) / float64(k)))
 				r := s.Project(at, 0)

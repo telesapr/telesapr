@@ -1,8 +1,11 @@
 package ui
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/platform"
 )
@@ -30,6 +33,60 @@ func (ss *Application) withProgress(title string, work func()) {
 	}()
 	pr.Update(title, -1)
 	work()
+}
+
+// stopEvery is how often withStop looks whether the work has ended and
+// lets the progress window take a press of Stop.
+const stopEvery = 20 * time.Millisecond
+
+// errStopPressed is why the context of withStop's work ended.
+var errStopPressed = errors.New("the Stop button was pressed")
+
+// withStop runs work, which reads the model and changes nothing the
+// windows draw, with a progress window titled title whose Stop button
+// ends its ctx, and returns when work has. The work is done on a
+// goroutine of its own, so that the window takes the press; the loop's
+// waits for it here, and the progress window keeps all else from the
+// model. On a platform that has no such window work runs to its end.
+func (ss *Application) withStop(title string, work func(ctx context.Context)) {
+	ps, ok := ss.Platform.(platform.StoppableProgressShower)
+	if !ok || ss.progress != nil || ss.GW.window == nil {
+		work(context.Background())
+		return
+	}
+	ctx, cancel := context.WithCancelCause(context.Background())
+	defer cancel(nil)
+	text := title
+	pr := ps.ShowStoppableProgress(ss.GW.window, title, func() {
+		text = "Stopping"
+		cancel(errStopPressed)
+	})
+	ss.progress = pr
+	defer func() {
+		ss.progress = nil
+		pr.Close()
+	}()
+	pr.Update(text, -1)
+
+	// A panic in work is raised here, as if it had run here.
+	panicked := make(chan any, 1)
+	go func() {
+		defer func() { panicked <- recover() }()
+		work(ctx)
+	}()
+	tick := time.NewTicker(stopEvery)
+	defer tick.Stop()
+	for {
+		select {
+		case r := <-panicked:
+			if r != nil {
+				panic(r)
+			}
+			return
+		case <-tick.C:
+			pr.Update(text, -1)
+		}
+	}
 }
 
 // progressPhase says, in the progress window if one is up, what the

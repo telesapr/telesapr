@@ -250,6 +250,7 @@ func init() {
 		"Image":                reflect.ValueOf((*sketch.Image)(nil)),
 		"Implied":              reflect.ValueOf((*sketch.Implied)(nil)),
 		"Interference":         reflect.ValueOf((*sketch.Interference)(nil)),
+		"InterferencesStopped": reflect.ValueOf((*sketch.InterferencesStopped)(nil)),
 		"Invariant":            reflect.ValueOf((*sketch.Invariant)(nil)),
 		"KernelPacer":          reflect.ValueOf((*sketch.KernelPacer)(nil)),
 		"LeftOut":              reflect.ValueOf((*sketch.LeftOut)(nil)),

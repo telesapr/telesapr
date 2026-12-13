@@ -148,6 +148,40 @@ func (t *MeshTree) nearest(o *MeshTree, i, j int32, best *MeshNearest) {
 	}
 }
 
+// Crossings calls f with each pair of triangles of t and o that meet, by
+// their places in their meshes, and a point where they do, until it
+// returns false.
+func (t *MeshTree) Crossings(o *MeshTree, f func(a, b int, at geom.Vector) bool) {
+	if len(t.nodes) == 0 || len(o.nodes) == 0 {
+		return
+	}
+	t.crossings(o, 0, 0, f)
+}
+
+// crossings is Crossings within nodes i of t and j of o, false once f
+// returned false.
+func (t *MeshTree) crossings(o *MeshTree, i, j int32, f func(a, b int, at geom.Vector) bool) bool {
+	a, b := &t.nodes[i], &o.nodes[j]
+	if boxDistance(a.lo, a.hi, b.lo, b.hi) > 0 {
+		return true
+	}
+	switch {
+	case a.left < 0 && b.left < 0:
+		for _, ti := range t.idx[a.first : a.first+a.n] {
+			for _, oi := range o.idx[b.first : b.first+b.n] {
+				if d, p, _ := triangleDistance(&t.tri[ti], &o.tri[oi]); d == 0 && !f(int(ti), int(oi), p) {
+					return false
+				}
+			}
+		}
+		return true
+	case b.left < 0 || a.left >= 0 && diagonal(a) >= diagonal(b):
+		return t.crossings(o, a.left, j, f) && t.crossings(o, a.right, j, f)
+	default:
+		return t.crossings(o, i, b.left, f) && t.crossings(o, i, b.right, f)
+	}
+}
+
 // NearestPoint is the point of the mesh nearest p, how far it is, and
 // its triangle by its place in the mesh; -1 for an empty mesh.
 func (t *MeshTree) NearestPoint(p geom.Vector) (d float64, tri int, q geom.Vector) {

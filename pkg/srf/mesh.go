@@ -257,9 +257,16 @@ func (m *SMesh) Simplify(start int) {
 // AddAgainstBsp adds the triangles of srcm that the Boolean keeps
 // against bsp3, as the mesh's flags say, split where they cross the
 // other mesh.
-func (m *SMesh) AddAgainstBsp(srcm *SMesh, bsp3 *SBsp3) {
+func (m *SMesh) AddAgainstBsp(srcm *SMesh, bsp3 *SBsp3) { m.addAgainstBsp(srcm, bsp3, nil) }
+
+// addAgainstBsp is AddAgainstBsp calling pace, when not nil, before
+// each triangle.
+func (m *SMesh) addAgainstBsp(srcm *SMesh, bsp3 *SBsp3, pace func()) {
 	var sc bspScratch
 	for i := range srcm.Triangles {
+		if pace != nil {
+			pace()
+		}
 		st := &srcm.Triangles[i]
 		pn := len(m.Triangles)
 		m.AtLeastOneDiscarded = false
@@ -294,34 +301,43 @@ func (m *SMesh) MakeFromUnionOf(a, b *SMesh) {
 }
 
 // MakeFromDifferenceOf adds a minus b.
-func (m *SMesh) MakeFromDifferenceOf(a, b *SMesh) {
-	bspa := SBsp3FromMesh(a)
-	bspb := SBsp3FromMesh(b)
+func (m *SMesh) MakeFromDifferenceOf(a, b *SMesh) { m.MakeFromDifferencePaced(a, b, nil) }
+
+// MakeFromDifferencePaced is MakeFromDifferenceOf calling pace as
+// MakeFromIntersectionPaced does.
+func (m *SMesh) MakeFromDifferencePaced(a, b *SMesh, pace func()) {
+	bspa := bsp3FromMesh(a, pace)
+	bspb := bsp3FromMesh(b, pace)
 
 	m.FlipNormal = true
 	m.KeepCoplanar = true
 	m.KeepInsideOtherShell = true
-	m.AddAgainstBsp(b, bspa)
+	m.addAgainstBsp(b, bspa, pace)
 
 	m.FlipNormal = false
 	m.KeepCoplanar = false
 	m.KeepInsideOtherShell = false
-	m.AddAgainstBsp(a, bspb)
+	m.addAgainstBsp(a, bspb, pace)
 }
 
 // MakeFromIntersectionOf adds the intersection of a and b.
-func (m *SMesh) MakeFromIntersectionOf(a, b *SMesh) {
-	bspa := SBsp3FromMesh(a)
-	bspb := SBsp3FromMesh(b)
+func (m *SMesh) MakeFromIntersectionOf(a, b *SMesh) { m.MakeFromIntersectionPaced(a, b, nil) }
+
+// MakeFromIntersectionPaced is MakeFromIntersectionOf calling pace, when
+// not nil, at each triangle, on the caller's goroutine: the work ends
+// where pace panics, m unfinished and a and b as they were.
+func (m *SMesh) MakeFromIntersectionPaced(a, b *SMesh, pace func()) {
+	bspa := bsp3FromMesh(a, pace)
+	bspb := bsp3FromMesh(b, pace)
 
 	m.KeepInsideOtherShell = true
 	m.FlipNormal = false
 
 	m.KeepCoplanar = false
-	m.AddAgainstBsp(a, bspb)
+	m.addAgainstBsp(a, bspb, pace)
 
 	m.KeepCoplanar = true
-	m.AddAgainstBsp(b, bspa)
+	m.addAgainstBsp(b, bspa, pace)
 }
 
 // MakeFromCopyOf adds a's triangles.

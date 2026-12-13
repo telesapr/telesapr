@@ -46,7 +46,7 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) {
 	if !some {
 		return
 	}
-	mc := newMeshCheck(ms, s.pace)
+	mc := newMeshCheck(ms, s)
 	// open is, once asked, the shell's edges with no mate: a T-junction
 	// leaves them where a face's edge runs along another's trim points
 	// without stopping at them.
@@ -94,7 +94,7 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) {
 		return
 	}
 	for range 3 {
-		mc := newMeshCheck(ms, s.pace)
+		mc := newMeshCheck(ms, s)
 		var bad []int
 		for i := range ms {
 			s.paced()
@@ -121,22 +121,26 @@ type meshCheck struct {
 	kd  *SKdNode
 	// cnt tags the triangles seen, as FindEdgeOn wants.
 	cnt int
-	// pace, when not nil, is called every meshCheckPaceEvery triangles
-	// checked, as the shell's pace is (SShell.PaceBy): one face may
-	// hold most of a shell's triangles.
-	pace func()
+	// of, when not nil, is the shell whose meshes they are, paced every
+	// meshCheckPaceEvery triangles checked (SShell.PaceBy, StopBy): one
+	// face may hold most of a shell's triangles.
+	of *SShell
 }
 
 // meshCheckPaceEvery is how many triangles a meshCheck checks between
 // paces.
 const meshCheckPaceEvery = 1024
 
-// newMeshCheck joins ms, to be checked with pace called now and then
-// (nil for never).
-func newMeshCheck(ms []SMesh, pace func()) *meshCheck {
-	mc := &meshCheck{pace: pace}
+// newMeshCheck joins ms, the meshes of shell of, which is paced now and
+// then (nil for never).
+func newMeshCheck(ms []SMesh, of *SShell) *meshCheck {
+	mc := &meshCheck{of: of}
 	for i := range ms {
 		mc.all.Triangles = append(mc.all.Triangles, ms[i].Triangles...)
+	}
+	var pace func()
+	if of != nil {
+		pace = of.pace
 	}
 	mc.kd = SKdNodeFromPaced(&mc.all, pace)
 	return mc
@@ -146,8 +150,8 @@ func newMeshCheck(ms []SMesh, pace func()) *meshCheck {
 // mesh, or has no mate in it.
 func (mc *meshCheck) unsound(m *SMesh) bool {
 	for i := range m.Triangles {
-		if mc.pace != nil && i%meshCheckPaceEvery == meshCheckPaceEvery-1 {
-			mc.pace()
+		if i%meshCheckPaceEvery == meshCheckPaceEvery-1 {
+			mc.of.Paced()
 		}
 		tr := &m.Triangles[i]
 		for j := range 3 {

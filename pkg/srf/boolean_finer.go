@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/par"
 )
 
 // finerTries is how many times a Boolean is made again at a finer chord
@@ -47,7 +48,7 @@ func (s *SShell) retryFiner(a, b *SShell, gap float64, op SurfaceCombineAs) bool
 			return false
 		}
 		var w SShell
-		w.Tol, w.pace = fine, s.pace
+		w.Tol, w.pace, w.stop = fine, s.pace, s.stop
 		w.Touch = s.Touch
 		w.makeBoolean(fa, snapOperands(fa, fb, op), op)
 		if !w.BooleanFailed && !w.meshUnsound() {
@@ -92,31 +93,121 @@ func (s *SShell) followedAt(t Tolerance) (*SShell, bool) {
 	out := s.Clone()
 	out.parts = slices.Clone(s.parts)
 	out.SetTolerance(t)
-	tol := t.ChordTolMm()
 	for i := range out.Curve {
 		c := &out.Curve[i]
-		if len(c.Points) < 2 || c.IsExact && c.Exact.Degree < 2 {
-			continue
-		}
-		pts := []SCurvePt{c.Points[0]}
-		for k := 1; k < len(c.Points); k++ {
-			var ok bool
-			if pts, ok = out.fillChord(c, pts, c.Points[k-1].P, c.Points[k].P, tol, finerSagSteps); !ok {
-				return nil, false
-			}
-			pts = append(pts, c.Points[k])
+		pts, ok := c.followed(out.FindSurface(c.SurfA), out.FindSurface(c.SurfB), t.ChordTolMm(), finerSagSteps)
+		if !ok {
+			return nil, false
 		}
 		c.Points = pts
 	}
 	return &out, true
 }
 
+// FollowedAt is s to be meshed at t where its curves were cut into
+// points at a coarser chord tolerance, as a linked part's were when its
+// file was saved: a face meshed at t still ends on its curves' points,
+// and strays as far from them as their chords sag. The curves keep
+// their points, with more between two that the curve sags from by more
+// than t's chord tolerance, though an exact curve in about as many
+// pieces as t allows stays as it is, and so does one known by its
+// points alone. s itself, which isn't changed, is returned where none
+// needs more, and its tolerance is left to the caller.
+func (s *SShell) FollowedAt(t Tolerance) *SShell {
+	if !(t.ChordTolMm() > 0) {
+		return s
+	}
+	filled := make([][]SCurvePt, len(s.Curve))
+	par.For(len(s.Curve), func(i int) {
+		c := &s.Curve[i]
+		steps := finerSagSteps
+		if c.IsExact && len(c.Points) > 1 {
+			steps = min(steps, int(math.Ceil(math.Log2(float64(t.MaxSegments())/float64(len(c.Points)-1)))))
+		}
+		if steps <= 0 {
+			return
+		}
+		var sA, sB *SSurface
+		if !c.IsExact {
+			// Copies: projecting on a surface leaves a guess for the next
+			// on it, and s may be read by others.
+			sA, sB = s.FindSurface(c.SurfA).apart(), s.FindSurface(c.SurfB).apart()
+		}
+		if pts, ok := c.followed(sA, sB, t.ChordTolMm(), steps); ok && len(pts) > len(c.Points) {
+			filled[i] = pts
+		}
+	})
+	out := s
+	for i, pts := range filled {
+		if pts == nil {
+			continue
+		}
+		if out == s {
+			c := s.Clone()
+			c.parts = slices.Clone(s.parts)
+			out = &c
+		}
+		out.Curve[i].Points = pts
+	}
+	return out
+}
+
+// apart is a copy of s to project on, whose guesses (forgetGuess) are
+// its own; nil for nil.
+func (s *SSurface) apart() *SSurface {
+	if s == nil {
+		return nil
+	}
+	c := *s
+	c.forgetGuess()
+	c.guess, c.rays = nil, nil
+	return &c
+}
+
+// followed is c's points, with those that bring its chords within tol of
+// it, each halved up to steps times; sA and sB are the surfaces it was
+// marched between. False where it was marched and is not found between
+// two of them.
+func (c *SCurve) followed(sA, sB *SSurface, tol float64, steps int) ([]SCurvePt, bool) {
+	if len(c.Points) < 2 || c.IsExact && c.Exact.Degree < 2 {
+		return c.Points, true
+	}
+	pts := []SCurvePt{c.Points[0]}
+	p := c.chordEnd(c.Points[0].P)
+	for k := 1; k < len(c.Points); k++ {
+		q := c.chordEnd(c.Points[k].P)
+		var ok bool
+		if pts, ok = c.fillChord(sA, sB, pts, p, q, tol, steps); !ok {
+			return nil, false
+		}
+		pts = append(pts, c.Points[k])
+		p = q
+	}
+	return pts, true
+}
+
+// chordEnd is an end of a chord of a curve: its point, and for an exact
+// curve its parameter there.
+type chordEnd struct {
+	p geom.Vector
+	t float64
+}
+
+// chordEnd is the end of a chord at p, a point of c.
+func (c *SCurve) chordEnd(p geom.Vector) chordEnd {
+	e := chordEnd{p: p}
+	if c.IsExact {
+		e.t, _ = c.Exact.ClosestPointTo(p, true)
+	}
+	return e
+}
+
 // fillChord appends to pts the points of c between p and q, two of its
 // points, that bring its chords within tol of it, by halving. False
 // where c is marched and not found between them.
-func (s *SShell) fillChord(c *SCurve, pts []SCurvePt, p, q geom.Vector, tol float64, steps int) ([]SCurvePt, bool) {
-	mid := p.Plus(q).ScaledBy(0.5)
-	half := q.Minus(p).Magnitude() / 2
+func (c *SCurve) fillChord(sA, sB *SSurface, pts []SCurvePt, p, q chordEnd, tol float64, steps int) ([]SCurvePt, bool) {
+	mid := p.p.Plus(q.p).ScaledBy(0.5)
+	half := q.p.Minus(p.p).Magnitude() / 2
 	if steps == 0 || half <= tol {
 		// No curve worth a chord sags from it by more than half its
 		// length.
@@ -124,11 +215,20 @@ func (s *SShell) fillChord(c *SCurve, pts []SCurvePt, p, q geom.Vector, tol floa
 	}
 	var m geom.Vector
 	if c.IsExact {
-		tp, _ := c.Exact.ClosestPointTo(p, true)
-		tq, _ := c.Exact.ClosestPointTo(q, true)
+		tp, tq := p.t, q.t
+		if start := c.Exact.Start(); start.Equals(c.Exact.Finish()) {
+			// A closed curve's end is at both ends of its parameter.
+			if tp > 0.5 && tq < 0.5 && p.p.Equals(start) {
+				tp = 0
+			} else if tp > 0.5 && tq < 0.5 && q.p.Equals(start) {
+				tq = 1
+			}
+		}
 		m = c.Exact.PointAt((tp + tq) / 2)
+		if m.Minus(mid).Magnitude() > half {
+			return pts, false
+		}
 	} else {
-		sA, sB := s.FindSurface(c.SurfA), s.FindSurface(c.SurfB)
 		if sA == nil || sB == nil {
 			return pts, false
 		}
@@ -137,12 +237,13 @@ func (s *SShell) fillChord(c *SCurve, pts []SCurvePt, p, q geom.Vector, tol floa
 			return pts, false
 		}
 	}
-	if m.DistanceToLine(p, q.Minus(p)) <= tol {
+	if m.DistanceToLine(p.p, q.p.Minus(p.p)) <= tol {
 		return pts, true
 	}
-	pts, ok := s.fillChord(c, pts, p, m, tol, steps-1)
+	at := c.chordEnd(m)
+	pts, ok := c.fillChord(sA, sB, pts, p, at, tol, steps-1)
 	if !ok {
 		return pts, false
 	}
-	return s.fillChord(c, append(pts, SCurvePt{P: m}), m, q, tol, steps-1)
+	return c.fillChord(sA, sB, append(pts, SCurvePt{P: m}), at, q, tol, steps-1)
 }

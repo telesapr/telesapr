@@ -36,9 +36,12 @@ type Platform struct {
 	FormsShown    []*FormDialog
 	// ProgressShown records the progress windows shown (progress.go).
 	ProgressShown []*Progress
-	Fonts         []string
-	OpenedURLs    []string
-	ExitRequests  int
+	// OnStoppableProgress, if set, is asked at each update of a
+	// progress window with a Stop button whether the user presses it.
+	OnStoppableProgress func(*Progress) bool
+	Fonts               []string
+	OpenedURLs          []string
+	ExitRequests        int
 
 	// PopUpHook, when set, picks the item a context menu without its own
 	// PopUpChoice triggers; nil triggers none.

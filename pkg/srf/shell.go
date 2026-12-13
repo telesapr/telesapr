@@ -126,6 +126,9 @@ type SShell struct {
 	// of its triangulation, call between their steps (PaceBy); nil for
 	// none.
 	pace func()
+	// stop is what those loops call too, at once or in order, to end
+	// the work from outside (StopBy); nil for none.
+	stop func()
 }
 
 // PaceBy has the Booleans made into s and its triangulation call pace
@@ -140,12 +143,42 @@ type SShell struct {
 // as it does, until PaceBy(nil). Nil, the default, paces nothing.
 func (s *SShell) PaceBy(pace func()) { s.pace = pace }
 
+// StopBy has the Booleans made into s and its triangulation call stop
+// between the steps of their long loops, as PaceBy has them call pace,
+// but with the loops still run at once: stop is called from several
+// goroutines, often, and must be quick. It ends the work by panicking,
+// which comes up on the goroutine that called the Boolean (par.For), to
+// be recovered there. The shell made into is then unfinished and of no
+// use; the operands are as they were once CleanupAfterBoolean has run on
+// them. The stop goes with the shell as the pace does.
+func (s *SShell) StopBy(stop func()) { s.stop = stop }
+
+// checkStop calls the stop s was given (StopBy), if any.
+func (s *SShell) checkStop() {
+	if s.stop != nil {
+		s.stop()
+	}
+}
+
+// takePace gives s the pace and the stop of the first of the shells it
+// is made from that has one, where it has none of its own.
+func (s *SShell) takePace(of ...*SShell) {
+	for _, o := range of {
+		if s.pace == nil {
+			s.pace = o.pace
+		}
+		if s.stop == nil {
+			s.stop = o.stop
+		}
+	}
+}
+
 // Pace is the pace s was given (PaceBy), nil for none: for a feature to
 // give the shells it makes from nothing what the shell it works on has.
 func (s *SShell) Pace() func() { return s.pace }
 
-// Paced calls the pace s was given (PaceBy), if any: for the long loops
-// of a feature working on s, between their steps. A nil s paces nothing.
+// Paced calls the pace s was given (PaceBy) and the stop (StopBy), if
+// any: for the long loops of a feature working on s, between their steps. A nil s paces nothing.
 func (s *SShell) Paced() {
 	if s != nil {
 		s.paced()
@@ -852,9 +885,7 @@ func (s *SShell) MakeFromTransformationOf(a *SShell, t geom.Vector, q geom.Quate
 	s.BooleanFailed = false
 	s.Tol = s.Tol.Or(a.Tol)
 	s.takeFiner(a)
-	if s.pace == nil {
-		s.pace = a.pace
-	}
+	s.takePace(a)
 	for i := range a.Surface {
 		ss := FromTransformationOf(&a.Surface[i], t, q, scale, true)
 		ss.Tol = s.Tol
@@ -893,6 +924,7 @@ func (s *SShell) TriangulateBySurface() []SMesh {
 		}
 	} else {
 		par.For(len(s.Surface), func(i int) {
+			s.checkStop()
 			strays[i] = s.Surface[i].triangulate(s, &ms[i], meshByTol)
 		})
 	}
@@ -1612,7 +1644,7 @@ func (s *SShell) FindCurveBySurface(h core.HSSurface) []*SCurve {
 // a triangulation (the trims' BSPs and edge lists) is left for the copy
 // to build again.
 func (s *SShell) Clone() SShell {
-	out := SShell{Tol: s.Tol, finer: s.finer, BooleanFailed: s.BooleanFailed, Fused: s.Fused, Touch: slices.Clone(s.Touch), pace: s.pace}
+	out := SShell{Tol: s.Tol, finer: s.finer, BooleanFailed: s.BooleanFailed, Fused: s.Fused, Touch: slices.Clone(s.Touch), pace: s.pace, stop: s.stop}
 	out.Surface = make([]SSurface, len(s.Surface))
 	for i := range s.Surface {
 		ss := s.Surface[i]

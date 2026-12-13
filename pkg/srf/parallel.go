@@ -111,21 +111,20 @@ func setNoCache(off bool, shells ...*SShell) {
 	makeGuessGrids(off, shells...)
 }
 
-// loop calls fn for every i in [0, n), at once or in order; paced
-// (SShell.PaceBy), in order, calling pace before each.
-func loop(atOnce bool, pace func(), n int, fn func(i int)) {
-	if pace != nil {
-		for i := range n {
-			pace()
+// loop calls fn for every i in [0, n), at once or in order; where the
+// shell the Boolean is made into is paced (SShell.PaceBy), in order,
+// calling its pace before each. Its stop (SShell.StopBy) is called before
+// each either way.
+func loop(atOnce bool, into *SShell, n int, fn func(i int)) {
+	if atOnce && into.pace == nil {
+		par.For(n, func(i int) {
+			into.checkStop()
 			fn(i)
-		}
-		return
-	}
-	if atOnce {
-		par.For(n, fn)
+		})
 		return
 	}
 	for i := range n {
+		into.paced()
 		fn(i)
 	}
 }

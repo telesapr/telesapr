@@ -13,13 +13,18 @@ import (
 // The clearance between parts (item 14 of doc/dev-notes/modelling_upgrades.md).
 // The parts are the interference check's (assemblyParts). Two parts'
 // gap is first the least distance between their meshes, which is
-// within the two chord tolerances of the true one: each mesh lies
-// within its chord tolerance of its surfaces. Where both parts have
+// within what the two stray from their surfaces of the true one: the
+// chord tolerance, or more where a curve ran out of segments
+// (clearancePart.strays). Where both parts have
 // shells, the nearest points are then followed onto the two surfaces
 // the triangles there stand for, and kept where they stay on the
 // parts, near their meshes; the gap is then between points of the
 // solids, and the tolerance says how far the true one may still be
-// below it. Where only one part has a shell, the other's point is
+// below it. Meshes that cross may be of parts that don't, a pin in a
+// bore wider than it by less than the chords sag: unless the surfaces
+// show that the parts meet, they are then meshed finer
+// (clearance_cross.go). Where only one
+// part has a shell, the other's point is
 // followed on its triangles, which are its geometry. A part that is
 // several solids, as a linked assembly, is one part to Clearances and
 // its solids to ClearancesWithin, which also finds the gaps between
@@ -32,9 +37,9 @@ type Clearance struct {
 	A, B   core.HGroup
 	Gap    float64
 	PA, PB geom.Vector
-	// Tolerance is how far the true gap may be from Gap: the chord
-	// tolerances of the two meshes it was found on, more where the
-	// points followed onto the surfaces moved it.
+	// Tolerance is how far the true gap may be from Gap: how far the
+	// two meshes it was found on stray from their surfaces, more where
+	// the points followed onto the surfaces moved it.
 	Tolerance float64
 	// Refined is set when PA and PB were followed onto the parts'
 	// surfaces, so that they lie on the solids rather than on their
@@ -55,12 +60,15 @@ type clearancePart struct {
 	mesh  srf.SMesh
 	tree  *srf.MeshTree
 	chord float64
+	// stray is how far the mesh was found to stray from the surfaces
+	// (strays), -1 before it was measured.
+	stray float64
 }
 
 // newClearancePart is the part of group hg with shell sh, its triangles
 // tagged by their surfaces.
 func newClearancePart(hg core.HGroup, sh *srf.SShell) *clearancePart {
-	p := &clearancePart{g: hg, shell: sh, chord: sh.Tol.ChordTolMm()}
+	p := &clearancePart{g: hg, shell: sh, chord: sh.Tol.ChordTolMm(), stray: -1}
 	for i, m := range sh.TriangulateBySurface() {
 		for _, tr := range m.Triangles {
 			tr.Tag = i
@@ -78,7 +86,7 @@ func newClearancePart(hg core.HGroup, sh *srf.SShell) *clearancePart {
 // shell's and a mesh's pieces with each hollow's inside kept with the
 // piece round it (clearance_solids.go).
 func (sk *Sketch) clearanceParts(upTo core.HGroup, bySolid bool) []*clearancePart {
-	parts, meshes, before := sk.assemblyParts(upTo)
+	parts, meshes, before := sk.assemblyParts(upTo, nil)
 	var out []*clearancePart
 	// A solid before the assembly made as triangles has no shell to be a
 	// part by, and is one by its mesh, first, as MassProperties takes it.
@@ -160,12 +168,18 @@ func (sk *Sketch) clearances(upTo core.HGroup, below float64, bySolid bool) []Cl
 // clearanceOf is the gap between parts a and b, if it is less than
 // limit.
 func clearanceOf(a, b *clearancePart, limit float64) (Clearance, bool) {
-	tol := a.chord + b.chord
+	tol := a.strays() + b.strays()
 	// A pair the meshes put a little past the limit may still be inside
 	// it.
 	n, ok := a.tree.Nearest(b.tree, limit+tol)
 	if !ok {
 		return Clearance{}, false
+	}
+	if n.Dist == 0 {
+		if a, b, n, ok = finerGap(a, b, n, limit); !ok {
+			return Clearance{}, false
+		}
+		tol = a.strays() + b.strays()
 	}
 	c := Clearance{A: a.g, B: b.g, Gap: n.Dist, PA: n.PA, PB: n.PB, Tolerance: tol, SolidA: a.solid, SolidB: b.solid}
 	if n.Dist > 0 && (a.shell != nil || b.shell != nil) {
@@ -185,19 +199,27 @@ func clearanceOf(a, b *clearancePart, limit float64) (Clearance, bool) {
 func (c *Clearance) refine(a, b *clearancePart, n srf.MeshNearest) {
 	best := math.Inf(1)
 	var bpa, bpb geom.Vector
+	var sa, sb *srf.SSurface
 	for _, ia := range surfacesAt(a, n.PA) {
 		for _, ib := range surfacesAt(b, n.PB) {
 			pa, pb, ok := follow(a, b, a.surface(ia), b.surface(ib), n.PA, n.PB)
 			if gap := pa.Minus(pb).Magnitude(); ok && gap < best {
-				best, bpa, bpb = gap, pa, pb
+				best, bpa, bpb, sa, sb = gap, pa, pb, a.surface(ia), b.surface(ib)
 			}
 		}
 	}
 	if math.IsInf(best, 1) || math.Abs(best-n.Dist) > c.Tolerance+geom.LengthEps {
 		return
 	}
+	if buried(sa, sb, bpa, bpb) {
+		// A pin pressed in a bore short of both its ends, or a part
+		// wholly inside another: no surface of one crosses the other's,
+		// and the parts overlap all the same.
+		c.Gap, c.PB, c.Refined = 0, bpa, true
+		return
+	}
 	// The true gap is no more than that between two points of the solids,
-	// and no less than the meshes' less the chord tolerances.
+	// and no less than the meshes' less what they stray.
 	c.Tolerance = max(best-(n.Dist-c.Tolerance), 0)
 	c.Gap, c.PA, c.PB, c.Refined = best, bpa, bpb, true
 }
@@ -228,7 +250,7 @@ func surfacesAt(p *clearancePart, at geom.Vector) []int {
 
 // follow moves pa and pb, each in turn, to the point of its surface
 // nearest the other, until they stop, and reports whether they did and
-// stayed on the parts: near their meshes, within the chord tolerances.
+// stayed on the parts: near their meshes, within what those stray.
 // A point that has run off its face, past a trim, onto the rest of its
 // surface, is far from the mesh. A nil surface is the part's mesh, and
 // its point the nearest of its triangles'.
@@ -248,7 +270,7 @@ func follow(a, b *clearancePart, sa, sb *srf.SSurface, pa, pb geom.Vector) (geom
 		if moved < 1e-9 {
 			da, _, _ := a.tree.NearestPoint(pa)
 			db, _, _ := b.tree.NearestPoint(pb)
-			return pa, pb, da <= a.chord+geom.LengthEps && db <= b.chord+geom.LengthEps
+			return pa, pb, da <= a.strays()+geom.LengthEps && db <= b.strays()+geom.LengthEps
 		}
 	}
 	return pa, pb, false

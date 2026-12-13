@@ -3,6 +3,8 @@ package ui
 // The Analyze and Help menus.
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -128,8 +130,14 @@ func (ss *Application) analyzeInterference() {
 
 	// The parts by their shells (roadmap 16.10), unless one is a mesh
 	// with none: then the triangles.
-	found, meshOnly := sk.Interferences(gw.activeGroupH())
-	if len(meshOnly) == 0 {
+	var found []sketch.Interference
+	var meshOnly []core.HGroup
+	var stopped error
+	upTo := gw.activeGroupH()
+	ss.withStop("Checking for interfering parts", func(ctx context.Context) {
+		found, meshOnly, stopped = sk.InterferencesContext(ctx, upTo)
+	})
+	if len(meshOnly) == 0 || stopped != nil {
 		var lines []string
 		for _, f := range found {
 			if f.Failed {
@@ -150,15 +158,15 @@ func (ss *Application) analyzeInterference() {
 			}
 		}
 		gw.Invalidate(false)
-		switch len(lines) {
-		case 0:
-		case 1:
+		switch {
+		case stopped != nil:
+			ss.Error("%s", interferenceStopped(stopped, lines))
+		case len(lines) == 0:
+			ss.Message("The assembly does not interfere, good.")
+		case len(lines) == 1:
 			ss.Error("Two parts interfere, bad:\n\n%s", lines[0])
 		default:
 			ss.Error("%d pairs of parts interfere, bad:\n\n%s", len(lines), strings.Join(lines, "\n"))
-		}
-		if len(lines) == 0 {
-			ss.Message("The assembly does not interfere, good.")
 		}
 		return
 	}
@@ -175,6 +183,21 @@ func (ss *Application) analyzeInterference() {
 	} else {
 		ss.Message("The assembly does not interfere, good.")
 	}
+}
+
+// interferenceStopped is the message of a check for interfering parts
+// that was stopped, lines the pairs found before that: it must not be
+// taken for one that found no more.
+func interferenceStopped(err error, lines []string) string {
+	how := "before it compared any parts"
+	if at, ok := errors.AsType[*sketch.InterferencesStopped](err); ok && at.Pairs > 0 {
+		how = fmt.Sprintf("with %d of %d pairs of parts compared", at.Done, at.Pairs)
+	}
+	msg := "The check was stopped " + how + ".\n\n"
+	if len(lines) == 0 {
+		return msg + "Whether the parts interfere is not known."
+	}
+	return msg + "The parts found to interfere before that, perhaps not all of them:\n\n" + strings.Join(lines, "\n")
 }
 
 // analyzeCenterOfMass runs the Analyze menu's cmdCenterOfMass.

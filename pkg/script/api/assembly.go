@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"math"
 	"os"
 	"path/filepath"
@@ -316,10 +317,27 @@ func (m AssemblyMenu) MotionStudy(param string, from, to float64, steps int, fra
 // shell holds, so that a linked assembly's own parts may stand in each
 // other. A part with no shell, as a
 // linked mesh or STEP file, can't be checked so; meshOnly lists them.
+// It runs to its end however long that takes; InterferencesContext can
+// be stopped.
 func (m AssemblyMenu) Interferences() (found []Interference, meshOnly []Group) {
+	found, meshOnly, _ = m.InterferencesContext(context.Background())
+	return found, meshOnly
+}
+
+// InterferencesContext is Interferences that stops soon after ctx is
+// done, as one made by context.WithTimeout, in the middle of comparing
+// two parts too. It then returns the pairs found so far, and an error
+// that says how many of the pairs of parts were checked: with an error,
+// a pair that isn't listed may overlap all the same. The drawing can go
+// on being used.
+func (m AssemblyMenu) InterferencesContext(ctx context.Context) (found []Interference, meshOnly []Group, err error) {
+	if ctx == nil {
+		fail("InterferencesContext needs a context, as context.Background()")
+	}
 	d := m.d
 	d.read(func(sk *sketch.Sketch) {
-		fs, mo := sk.Interferences(sk.ActiveGroup())
+		fs, mo, e := sk.InterferencesContext(ctx, sk.ActiveGroup())
+		err = e
 		for _, f := range fs {
 			found = append(found, Interference{A: Group{d, f.A}, B: Group{d, f.B}, Volume: f.Volume,
 				Approximate: f.Approximate, Failed: f.Failed})
@@ -328,7 +346,7 @@ func (m AssemblyMenu) Interferences() (found []Interference, meshOnly []Group) {
 			meshOnly = append(meshOnly, Group{d, h})
 		}
 	})
-	return found, meshOnly
+	return found, meshOnly, err
 }
 
 // Clearances are the gaps between the parts of the assembly up to the

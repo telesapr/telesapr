@@ -1,6 +1,6 @@
 # The progress window
 
-Refreshed 2026-11-17.
+Refreshed 2026-12-13.
 
 Opening a file, saving one and exporting one show a window with a line of text and a bar, from
 when the dialogs that chose the file have closed until the work ends. `pkg/ui/progress.go` starts
@@ -37,13 +37,31 @@ the window runs it until the window is mapped (300 ms at most) and 30 ms more.
 - A window raised while it is up, as the main window is when it is first mapped during an open
   from the command line, puts the progress window back over it (`Window.present`).
 
+## Work that can be stopped
+
+Show Interfering Parts (`withStop`, `pkg/ui/progress.go`) is the one so far. The window has a Stop
+button (`platform.StoppableProgressShower`), and the work runs on a goroutine of its own, so that
+the loop's is free to take the press: it waits for the work and updates the window every 20 ms.
+The work only reads the model, and the window holds everything else that would come into it, as
+above. The window goes up before the work starts, so that the last GL render is over by then.
+
+Stop ends the context of `Sketch.InterferencesContext` (`pkg/sketch/interference_stop.go`). Looking
+at it between two pairs of parts is not enough, since one Boolean of two threads takes most of the
+time: the parts' shells carry a stop (`srf.SShell.StopBy`), called in the loops of the Booleans and
+the meshes. Unlike a pace (`PaceBy`) it leaves them running on all the processors. It ends them by
+panicking, recovered in `untilDone`: the loops are many calls deep and have no result to say it
+in. On an M9x0.75 screw in its nut (0.5 to 0.7 s at chord tolerances of 0.02 to 0.3 %) the check
+ended at most 0.13 s after its time was up, over 40 moments spread through it.
+
+The browser has one thread, which can't take a click meanwhile: the check there runs to its end.
+
 ## Not done
 
 - Nothing repaints while a single step runs long: reading the links of a large assembly (about
   2 s for 50 linked parts), one group's Boolean, writing the file. `sketch.KernelPacer` would
   pace inside a Boolean, but paced loops run in order, so the desktop does not use it.
 - A regeneration that makes two passes over the groups fills the bar twice.
-- No cancel button: the work has no way to stop between its steps except a regeneration's
+- No Stop button on these: the work has no way to stop between its steps except a regeneration's
   `Cancel`, and stopping an open half way leaves no model.
 - The autosave shows no window: it comes from a timer while the user works, and a window that
   took their input every few minutes would be worse than the pause. A script's `File.Save` shows

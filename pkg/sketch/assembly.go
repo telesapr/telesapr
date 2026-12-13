@@ -55,7 +55,7 @@ func (sk *Sketch) AssemblyParts(upTo core.HGroup) []AssemblyPart {
 				if g.Type == GroupLinked && len(g.ImpShell.Surface) > 0 {
 					offset, q, scale := g.linkPlacement(sk)
 					local := &srf.SShell{}
-					local.MakeFromTransformationOf(&g.ImpShell, geom.Vector{}, geom.QuaternionIdentity, scale)
+					local.MakeFromTransformationOf(g.linkedShellAt(sk.tol), geom.Vector{}, geom.QuaternionIdentity, scale)
 					g.recolorPart(local, nil)
 					base := filepath.Base(g.LinkFile)
 					key := "file " + g.LinkFile + " " + strconv.FormatFloat(scale, 'g', -1, 64)

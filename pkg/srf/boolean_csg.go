@@ -23,7 +23,7 @@ func (s *SShell) CopyCurvesSplitAgainst(opA bool, agnst, into *SShell) {
 	// then added in order.
 	scn := make([]SCurve, len(s.Curve))
 	finds := make([][]geom.Vector, len(s.Curve))
-	loop(atOnce, into.pace, len(s.Curve), func(i int) {
+	loop(atOnce, into, len(s.Curve), func(i int) {
 		sc := &s.Curve[i]
 		scn[i] = sc.copySplitAgainst(agnst, nil,
 			s.FindSurface(sc.SurfA), s.FindSurface(sc.SurfB), into.touchFound, &finds[i])
@@ -126,7 +126,7 @@ func (s *SShell) CopySurfacesTrimAgainst(sha, shb, into *SShell, op SurfaceCombi
 	into.Surface = append(into.Surface, make([]SSurface, len(s.Surface))...)
 	ssn := into.Surface[first:]
 	failed := make([]bool, len(s.Surface))
-	loop(atOnce, into.pace, len(s.Surface), func(i int) {
+	loop(atOnce, into, len(s.Surface), func(i int) {
 		failed[i] = s.Surface[i].makeCopyTrimAgainst(s, sha, shb, into, op, &ssn[i])
 	})
 	for i := range s.Surface {

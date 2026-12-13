@@ -164,7 +164,7 @@ var MenuCalls = map[string]string{
 	"Assembly/Free Part":               "LinkGroup.Free",
 	"Assembly/Duplicate Part":          "LinkGroup.Duplicate LinkGroup.Extent",
 	"Assembly/Open Part":               "- starts a window of its own on the part; LinkGroup.Path names its file",
-	"Assembly/Show Interfering Parts":  "Assembly.Interferences",
+	"Assembly/Show Interfering Parts":  "Assembly.Interferences Assembly.InterferencesContext",
 	"Assembly/Bill of Materials":       "Assembly.BillOfMaterials Assembly.ExportBOM",
 	"Assembly/Parts":                   "Assembly.Parts Assembly.ShowAllParts LinkGroup.Isolate LinkGroup.SetShown LinkGroup.Shown",
 	"Assembly/Motion Study...":         "Assembly.MotionStudy Assembly.MotionStudyOf",

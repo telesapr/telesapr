@@ -20,12 +20,7 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	s.Touch = unionTouch(a.Touch, b.Touch)
 	s.Tol = s.Tol.Or(a.Tol).Or(b.Tol)
 	s.takeFiner(a, b)
-	if s.pace == nil {
-		s.pace = a.pace
-	}
-	if s.pace == nil {
-		s.pace = b.pace
-	}
+	s.takePace(a, b)
 	drawn := b
 	unmark := markHelixMates(a, b, s, op)
 	if s.helixFaces {
@@ -146,9 +141,10 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	s.failCrossingTouch(a, b)
 }
 
-// paced calls the pace the shell was given for the Boolean made into
-// it (PaceBy), if any.
+// paced calls the stop and the pace the shell was given for the Boolean
+// made into it (StopBy, PaceBy), if any.
 func (s *SShell) paced() {
+	s.checkStop()
 	if s.pace != nil {
 		s.pace()
 	}
@@ -213,12 +209,7 @@ func (s *SShell) MakeFromAssemblyOf(a, b *SShell) {
 	s.BooleanFailed = false
 	s.Tol = s.Tol.Or(a.Tol).Or(b.Tol)
 	s.takeFiner(a, b)
-	if s.pace == nil {
-		s.pace = a.pace
-	}
-	if s.pace == nil {
-		s.pace = b.pace
-	}
+	s.takePace(a, b)
 
 	t := geom.Vector{}
 	q := geom.QuaternionIdentity
@@ -330,6 +321,7 @@ func (s *SShell) MakeFromIntersectionOf(a, b *SShell) {
 // edges and closest-point cache.
 func (s *SShell) MakeClassifyingBsps(useCurvesFrom *SShell) {
 	par.For(len(s.Surface), func(i int) {
+		s.checkStop()
 		srf := &s.Surface[i]
 		srf.Bsp = buildSurfaceClassifyingBsp(s, srf, useCurvesFrom)
 		// `SShell::ClassifyEdge`'s edge-on-edge (case 1) and knife-edge

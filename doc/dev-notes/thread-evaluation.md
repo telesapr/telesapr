@@ -136,7 +136,8 @@ the boring cone and the chamfer, is not known.
 
 **Not rechecked since 2026-10-23**:
 
-- `Assembly.Interferences` took 15.4 s on an exactly touching bolt and nut.
+- `Assembly.Interferences` took 15.4 s on an exactly touching bolt and nut. A check can be stopped
+  since 2026-12-13 (`Assembly.InterferencesContext`, Stop in the window).
 - In `render`'s section views, a ZX section seen "front" is end-on, and "top" is the view that
   shows the profile. That naming took an AI client a try to get right.
 - The interface row in ROADMAP about a mirrored "M10-cosmetic" label in a guide picture is

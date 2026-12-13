@@ -433,15 +433,33 @@ solid is outlined on the model.
   are compared instead, and the parts' surfaces say whether what the meshes share is a real
   overlap or only a touch. The volume is then marked "about". An overlap thicker than about
   0.002 mm is found at any chord tolerance; a finer tolerance gives a better volume.
+- A screw and its nut that are free of each other are not listed, even where the chord tolerance
+  is wider than the gap between their threads.
 - A volume summed over several solids of one part is marked "about" too.
 - A pair that can't be checked either way is listed as failed.
 - A part linked from a mesh or a STEP file read as a mesh has no exact surfaces. With such a part
   in the model, the whole model's triangles are checked instead.
+- A check of many parts or of fine threads can take minutes. **Stop** in its window ends it. The
+  message then says how many pairs of parts were compared and lists the pairs found to interfere
+  so far. It doesn't say that the rest are free of each other.
 
 ```go
 found, meshOnly := doc.Assembly.Interferences()
 for _, f := range found {
 	fmt.Println(f.A, f.B, f.Volume, f.Approximate, f.Failed)
+}
+```
+
+`InterferencesContext` is the same check for a script that will not wait for ever. It stops soon
+after its context is done, in the middle of two parts too, and returns an error with what it had
+found:
+
+```go
+ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+defer cancel()
+found, meshOnly, err := doc.Assembly.InterferencesContext(ctx)
+if err != nil {
+	fmt.Println("not all parts were checked:", err)
 }
 ```
 

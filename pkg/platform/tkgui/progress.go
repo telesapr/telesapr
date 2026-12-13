@@ -28,7 +28,7 @@ import (
 // (Platform.runOrHold), and so do its renders once the work has begun;
 // the window's grab keeps the user's input from the other windows.
 
-var _ platform.ProgressShower = (*Platform)(nil)
+var _ platform.StoppableProgressShower = (*Platform)(nil)
 
 const (
 	// progressChars is how many characters of the label's font a line
@@ -62,6 +62,10 @@ type progressWindow struct {
 	covers []*busy.BusyWin
 	mapped bool
 	closed bool
+	// stop is the Stop button, nil on a window without one, and stopped
+	// whether it was pressed.
+	stop    *ttk.Button
+	stopped bool
 	// working is set once ShowProgress has returned and the work has
 	// begun: before, the model is whole and a render may run, as the
 	// exposure of what the dialog that closed covered needs with GL,
@@ -79,6 +83,20 @@ type progressWindow struct {
 // run until it is on screen, so that what was over parent before, the
 // dialog that chose the file, is gone from it.
 func (p *Platform) ShowProgress(parent platform.Window, title string) platform.Progress {
+	return p.showProgress(parent, title, nil)
+}
+
+// ShowStoppableProgress is ShowProgress with a Stop button under the
+// bar, which calls stop, as the window manager's close button then does
+// too. It is for the work of another goroutine, which changes nothing
+// the windows draw.
+func (p *Platform) ShowStoppableProgress(parent platform.Window, title string, stop func()) platform.Progress {
+	return p.showProgress(parent, title, stop)
+}
+
+// showProgress shows a progress window, with a Stop button unless stop
+// is nil.
+func (p *Platform) showProgress(parent platform.Window, title string, stop func()) platform.Progress {
 	if p.progress != nil {
 		// One at a time: the one up shows the inner operation's
 		// progress too, and goes when the outer one ends.
@@ -94,9 +112,17 @@ func (p *Platform) ShowProgress(parent platform.Window, title string) platform.P
 	pw.top = toplevel.New(p.app, p.newName("progress"), opts...)
 	tw := pw.top.Window()
 	setWindowIcon(tw)
-	// Closing it would not stop the work, so the window manager's close
-	// button does nothing.
-	pw.top.WmInfo.OnDeleteWindow(func() {})
+	// Closing it would not stop work that can't be, so the window
+	// manager's close button does nothing then.
+	stopOnce := func() {
+		if stop == nil || pw.closed || pw.stopped {
+			return
+		}
+		pw.stopped = true
+		pw.stop.ChangeState(ttk.StateDisabled, 0)
+		stop()
+	}
+	pw.top.WmInfo.OnDeleteWindow(stopOnce)
 
 	body := ttk.NewFrame(pw.top, "body", ttk.FramePadding(ttk.Padding{
 		Left: progressPad, Top: progressPad, Right: progressPad, Bottom: progressPad}))
@@ -106,12 +132,17 @@ func (p *Platform) ShowProgress(parent platform.Window, title string) platform.P
 	inner, textHeight := progressTextSize(pw.text)
 	_ = pw.text.Configure(ttk.LabelWrapLength(screenunit.Px(float64(inner))))
 	pw.bar = ttk.NewProgressbar(body, "bar", ttk.ProgressbarLength(screenunit.Px(float64(inner))))
+	width := inner + 2*progressPad
+	height := textHeight + 10 + pw.bar.Window().ReqHeight + 2*progressPad
+	if stop != nil {
+		pw.stop = ttk.NewButton(body, "stop", ttk.ButtonText("Stop"), ttk.ButtonCommand(stopOnce))
+		_ = pack.Pack(pw.stop, pack.SideOpt(pack.Bottom), pack.PadYPair(10, 0))
+		height += pw.stop.Window().ReqHeight + 10
+	}
 	// The bar at the foot and the text over it: a second line of text
 	// doesn't move the bar.
 	_ = pack.Pack(pw.bar, pack.SideOpt(pack.Bottom), pack.FillOpt(pack.FillX), pack.PadYPair(10, 0))
 	_ = pack.Pack(pw.text, pack.SideOpt(pack.Top), pack.FillOpt(pack.FillBoth), pack.Expand(true))
-	width := inner + 2*progressPad
-	height := textHeight + 10 + pw.bar.Window().ReqHeight + 2*progressPad
 	_ = pw.top.WmInfo.SetGeometry(fmt.Sprintf("%dx%d", width, height))
 	pw.top.WmInfo.SetResizable(false, false)
 	if parentWin != nil {
@@ -132,7 +163,11 @@ func (p *Platform) ShowProgress(parent platform.Window, title string) platform.P
 	prevGrab := gm.Current()
 	gm.Set(tw, false)
 	oldFocus := widget.FocusWindow(p.app)
-	widget.Focus(p.app, tw)
+	if pw.stop != nil {
+		widget.Focus(p.app, pw.stop.Window())
+	} else {
+		widget.Focus(p.app, tw)
+	}
 	// The watch over every window of the program, which says why none
 	// answers, and over this one.
 	for _, w := range p.toplevels() {

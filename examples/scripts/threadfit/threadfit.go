@@ -21,9 +21,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/script/api"
 )
@@ -83,7 +85,11 @@ func main() {
 	fmt.Printf("screw: lead %g mm a turn\n", lead.Value)
 	for _, turn := range []string{"0", "-1800", "-2000"} {
 		must(doc.Params.Set(mate.Turn, turn))
-		found, _ := doc.Assembly.Interferences()
+		// Stopped, with an error, if it takes longer than anyone waits.
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		found, _, err := doc.Assembly.InterferencesContext(ctx)
+		cancel()
+		must(err)
 		fmt.Printf("turned %s degrees: %d interferences\n", turn, len(found))
 		if len(found) != 0 {
 			os.Exit(1)

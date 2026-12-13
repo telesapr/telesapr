@@ -1,6 +1,7 @@
 package sketch
 
 import (
+	"context"
 	"math"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -24,8 +25,8 @@ type Interference struct {
 	A, B   core.HGroup
 	Volume float64
 	Mesh   srf.SMesh
-	// Approximate is set when the Boolean of the shells failed: that the
-	// parts overlap is then told by their surfaces, and the volume is that
+	// Approximate is set when the Boolean of the shells failed, or made
+	// a solid that isn't closed: that the parts overlap is then told by their surfaces, and the volume is that
 	// of their meshes' intersection, within the chord tolerance times the
 	// parts' area of the true one.
 	Approximate bool
@@ -140,13 +141,14 @@ var nudge = geom.Vector{X: 1e-4, Y: 1.618e-4, Z: 1.414e-4}
 // by the groups that cut the assembly after it. before is the last group
 // before the first assembled one, whose solid so far is a part, or nil
 // when the model is no assembly, or one that starts with an assembled
-// group.
-func (sk *Sketch) assemblyParts(upTo core.HGroup) (parts []*part, meshes []*meshPart, before *Group) {
+// group. stop, when not nil, is given to the parts' shells
+// (srf.SShell.StopBy), and ends the cuts too.
+func (sk *Sketch) assemblyParts(upTo core.HGroup, stop func()) (parts []*part, meshes []*meshPart, before *Group) {
 	add := func(h core.HGroup, sh *srf.SShell) {
 		if len(sh.Surface) == 0 {
 			return
 		}
-		p := &part{g: h, shell: sh}
+		p := &part{g: h, shell: stoppable(sh, stop)}
 		p.lo, p.hi = shellBox(sh)
 		parts = append(parts, p)
 	}
@@ -178,7 +180,7 @@ func (sk *Sketch) assemblyParts(upTo core.HGroup) (parts []*part, meshes []*mesh
 				add(hg, &g.ThisShell)
 			}
 		case assembled && solid && (g.MeshCombine == CombineDifference || g.MeshCombine == CombineIntersection):
-			parts, meshes = cutAssembly(parts, meshes, g)
+			parts, meshes = cutAssembly(parts, meshes, g, stop)
 		case !assembled && solid:
 			before = g
 		}
@@ -195,38 +197,48 @@ func (sk *Sketch) assemblyParts(upTo core.HGroup) (parts []*part, meshes []*mesh
 // Interferences checks the parts of the model up to group upTo against
 // each other. meshOnly lists the parts that have no shell.
 func (sk *Sketch) Interferences(upTo core.HGroup) (found []Interference, meshOnly []core.HGroup) {
-	parts, meshes, _ := sk.assemblyParts(upTo)
+	// Never stopped, so without an error.
+	found, meshOnly, _ = sk.InterferencesContext(context.Background(), upTo)
+	return found, meshOnly
+}
+
+// run is InterferencesContext's work, ended by stop where it isn't nil.
+func (ck *interferenceCheck) run(sk *Sketch, upTo core.HGroup, stop func()) {
+	parts, meshes, _ := sk.assemblyParts(upTo, stop)
 	for _, mp := range meshes {
-		meshOnly = append(meshOnly, mp.g)
+		ck.meshOnly = append(ck.meshOnly, mp.g)
 	}
 	for _, p := range parts {
 		p.whole = newPiece(p.shell)
 	}
-	for i := range parts {
-		for j := i + 1; j < len(parts); j++ {
-			a, b := parts[i], parts[j]
-			if !boxesMeet(a.lo, a.hi, b.lo, b.hi) {
-				continue
-			}
-			f := Interference{A: a.g, B: b.g, Approximate: a.uncut || b.uncut}
-			if len(a.piecesOf()) > 1 || len(b.piecesOf()) > 1 {
-				f = a.overlapByPieces(b, f)
-			} else if v, m, approximate, ok := pieceOverlap(a.whole, b.whole); ok {
-				f.Volume, f.Mesh, f.Approximate = v, m, f.Approximate || approximate
-			} else {
-				f.Failed = true
-			}
-			if f.Failed {
-				found = append(found, Interference{A: a.g, B: b.g, Failed: true})
-				continue
-			}
-			// Touching faces leave slivers of no volume.
-			if f.Volume > 1e-9 {
-				found = append(found, f)
+	var pairs [][2]*part
+	for i, a := range parts {
+		for _, b := range parts[i+1:] {
+			if boxesMeet(a.lo, a.hi, b.lo, b.hi) {
+				pairs = append(pairs, [2]*part{a, b})
 			}
 		}
 	}
-	return found, meshOnly
+	ck.pairs = len(pairs)
+	for _, pr := range pairs {
+		a, b := pr[0], pr[1]
+		a.shell.Paced()
+		f := Interference{A: a.g, B: b.g, Approximate: a.uncut || b.uncut}
+		if len(a.piecesOf()) > 1 || len(b.piecesOf()) > 1 {
+			f = a.overlapByPieces(b, f)
+		} else if v, m, approximate, ok := pieceOverlap(a.whole, b.whole); ok {
+			f.Volume, f.Mesh, f.Approximate = v, m, f.Approximate || approximate
+		} else {
+			f.Failed = true
+		}
+		ck.done++
+		switch {
+		case f.Failed:
+			ck.found = append(ck.found, Interference{A: a.g, B: b.g, Failed: true})
+		case f.Volume > 1e-9: // Touching faces leave slivers of no volume.
+			ck.found = append(ck.found, f)
+		}
+	}
 }
 
 // overlapByPieces is f, two parts' interference, found piece by piece:
@@ -331,7 +343,7 @@ func pieceOverlap(a, b *piece) (v float64, m srf.SMesh, approximate, ok bool) {
 // volume more than the tolerance times its area, it counts as shared
 // all the same: better a clash too many than one lost.
 func meshOverlap(a, b *piece) (m srf.SMesh, v float64, ok bool) {
-	m.MakeFromIntersectionOf(&a.mesh, &b.mesh)
+	m.MakeFromIntersectionPaced(&a.mesh, &b.mesh, a.shell.Paced)
 	v = m.CalculateVolume()
 	if math.IsNaN(v) || v < -1e-9 {
 		return srf.SMesh{}, 0, false
@@ -351,7 +363,10 @@ func meshOverlap(a, b *piece) (m srf.SMesh, v float64, ok bool) {
 }
 
 // overlap is the volume and the triangles a and b share, and false if
-// the Boolean failed.
+// the Boolean failed, or made a solid that isn't closed: at a chord
+// tolerance coarser than the gap between two threads, chords of the one
+// pass through the other, and faces of either were kept whole for lying
+// inside it, with a volume of their own that nothing was shared in.
 func overlap(a, b *srf.SShell) (float64, srf.SMesh, bool) {
 	var x srf.SShell
 	x.MakeFromIntersectionOf(a, b)
@@ -360,7 +375,22 @@ func overlap(a, b *srf.SShell) (float64, srf.SMesh, bool) {
 		return 0, m, false
 	}
 	x.TriangulateInto(&m)
+	if meshOpen(&m) {
+		return 0, srf.SMesh{}, false
+	}
 	return m.CalculateVolume(), m, true
+}
+
+// meshOpen reports whether the mesh has an edge with no mate, so that it
+// encloses nothing.
+func meshOpen(m *srf.SMesh) bool {
+	if m.IsEmpty() {
+		return false
+	}
+	var naked srf.SEdgeList
+	var crosses, leaks bool
+	srf.SKdNodeFrom(m).MakeCertainEdgesInto(&naked, srf.EdgeNakedOrSelfInter, false, &crosses, &leaks, 0)
+	return leaks
 }
 
 // JoinsAssembly reports whether the solid so far that g's Boolean joins

@@ -675,6 +675,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		srfA.MakeEdgesInto(shA, &el, false, nil)
 
 		for k := range el.Edges {
+			into.shell.checkStop()
 			se := &el.Edges[k]
 			var lsi []SInter
 
@@ -779,6 +780,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	// The seeds a march went on from, each once.
 	var passed []geom.Vector
 	for len(spl.Points) >= 2 || len(spl.Points) == 1 && len(sinks) > 0 {
+		into.shell.checkStop()
 		sc := SCurve{
 			SurfA:   s.H,
 			SurfB:   b.H,
@@ -1167,6 +1169,7 @@ func (s *SSurface) intersectClosedLoops(b *SSurface, agnstA, agnstB *SShell, int
 				return
 			}
 		}
+		into.shell.checkStop()
 		seed, ok := s.seedOnIntersection(b, guess)
 		tried = append(tried, seed)
 		if !ok || near(seed, 2*maxtol+lengthEps) {

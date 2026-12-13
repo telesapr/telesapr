@@ -58,7 +58,9 @@ is taken solid by solid. The gaps between its own solids are listed too, as
 corners.
 
 The screen says how far the gaps may be off. A gap is found on the meshes, then measured again
-on the exact surfaces, so a pin in its bore comes out at its true gap.
+on the exact surfaces, so a pin in its bore comes out at its true gap. Where the meshes of two
+parts cross and the surfaces don't show that the parts meet, the two are measured again on finer
+meshes. A pin 0.05 mm clear of its bore reads 0.05 even at a coarse chord tolerance.
 
 ### Walls thinner than a thickness
 

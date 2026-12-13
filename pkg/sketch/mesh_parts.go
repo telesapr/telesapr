@@ -34,8 +34,10 @@ func newMeshPart(hg core.HGroup, m *srf.SMesh, sh *srf.SShell) *meshPart {
 }
 
 // cutAssembly cuts the parts and the parts of triangles by g, a group
-// cutting the assembly after them, and is them after.
-func cutAssembly(parts []*part, meshes []*meshPart, g *Group) ([]*part, []*meshPart) {
+// cutting the assembly after them, and is them after. stop, when not
+// nil, is called between the steps of the Booleans and may end them by
+// panicking (srf.SShell.StopBy).
+func cutAssembly(parts []*part, meshes []*meshPart, g *Group, stop func()) ([]*part, []*meshPart) {
 	if len(g.ThisShell.Surface) > 0 {
 		cutParts(parts, g)
 	} else if !g.ThisMesh.IsEmpty() {
@@ -67,9 +69,9 @@ func cutAssembly(parts []*part, meshes []*meshPart, g *Group) ([]*part, []*meshP
 		case g.MeshCombine == CombineDifference && !meets:
 			continue
 		case g.MeshCombine == CombineDifference:
-			out.MakeFromDifferenceOf(&mp.mesh, &tool)
+			out.MakeFromDifferencePaced(&mp.mesh, &tool, stop)
 		case meets:
-			out.MakeFromIntersectionOf(&mp.mesh, &tool)
+			out.MakeFromIntersectionPaced(&mp.mesh, &tool, stop)
 		}
 		mp.mesh = out
 	}

@@ -116,3 +116,93 @@ func TestInterferencesOfACapAndBarrel(t *testing.T) {
 		})
 	}
 }
+
+// threadedPair saves a screw and a nut of designation des with threads
+// as screw and nut say, on a shank of radius r with a shoulder at z 0
+// and in a hole of radius bore whose end is at -0.1, each length along,
+// and returns a drawing of the two mated at the chord tolerance asked
+// for, and what interferes there with the nut turned.
+func threadedPair(t *testing.T, r, bore, length float64, screw, nut ThreadOptions) func(tol float64) func(turn string) []Interference {
+	t.Helper()
+	part := func(name string, at float64, o ThreadOptions, profile ...Vec) string {
+		d := New()
+		d.Features.SketchIn(d.Workplane("ZX"), "profile")
+		axis := d.Sketch.Line(V(0, 0, -15), V(0, 0, 30))
+		axis.SetConstruction(true)
+		d.Sketch.Polyline(true, profile...)
+		body := d.Features.Lathe(axis, "body")
+		o.FullLength = true
+		d.Datums.Name("thread", d.Features.ThreadOnFace(body.Solid().FaceAt(V(at, 0, -length/2)), o).AsThread().Circle())
+		file := filepath.Join(t.TempDir(), name+".tlspr")
+		if err := d.File.Save(file); err != nil {
+			t.Fatal(err)
+		}
+		return file
+	}
+	files := [][2]string{
+		{part("screw", r, screw, V(0, 0, -length), V(r, 0, -length), V(r, 0, 0), V(r+1, 0, 0), V(r+1, 0, 30), V(0, 0, 30)), "screw"},
+		{part("nut", bore, nut, V(bore, 0, -length-5), V(r+2, 0, -length-5), V(r+2, 0, -0.1), V(bore, 0, -0.1)), "nut"},
+	}
+	return func(tol float64) func(turn string) []Interference {
+		d := New()
+		d.Edit.SetChordTolerance(tol)
+		for _, p := range files {
+			if _, err := d.Assembly.LinkAt(p[0], p[1]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		d.Sketch.Anywhere3D()
+		mate := d.Assembly.Screw(d.Datums.Get("screw.thread"), d.Datums.Get("nut.thread"), 0)
+		return func(turn string) []Interference {
+			if err := d.Params.Set(mate.Turn, turn); err != nil {
+				t.Fatal(err)
+			}
+			found, _ := d.Assembly.Interferences()
+			return found
+		}
+	}
+}
+
+// A screw and a nut of M9x0.75, 6g and 6H, screwed together at chord
+// tolerances wider than the gap between their threads, where chords of
+// the one pass through the other: the Boolean of their shells kept faces
+// of both that share nothing, a solid that isn't closed, with a volume of
+// 110 mm³ between threads free of each other, and of half as much again
+// as is shared where the nut's end runs into the screw's shoulder. No
+// answer says more than is shared, whether it is exact or marked
+// approximate.
+func TestInterferencesAtACoarseTolerance(t *testing.T) {
+	t.Parallel()
+	pair := threadedPair(t, 4.5, 4.1, 10,
+		ThreadOptions{Designation: "M9x0.75", Class: "6g"}, ThreadOptions{Designation: "M9x0.75", Class: "6H"})
+	// Turned back 200° the two are free; on by 100° the nut's end is 0.1
+	// into the shoulder, 12.4 mm³ of it.
+	for _, tol := range []float64{0.1, 0.2, 0.3, 0.5} {
+		if testing.Short() && tol != 0.3 {
+			continue
+		}
+		turned := pair(tol)
+		if found := turned("-200"); len(found) != 0 {
+			t.Errorf("at %g %%, free of each other: %+v", tol, found)
+		}
+		if found := turned("100"); len(found) != 1 || found[0].Failed || math.Abs(found[0].Volume-12.4) > 0.6 {
+			t.Errorf("at %g %%, an end in the shoulder: %+v, want 12.4 mm³", tol, found)
+		}
+	}
+}
+
+// An M6x0.5 screw and nut each a little too large for the other, at a
+// chord tolerance of 0.23 mm, nearly the height of the thread: every
+// point of a ridge is as near its other flank as that, whose surface
+// counted in how deep the point lies, and the pair was left out as only
+// touching.
+func TestInterferencesOfAFineThreadAtACoarseTolerance(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ clearance, least, most float64 }{{-0.02, 2, 4}, {-0.05, 7, 9.5}} {
+		o := ThreadOptions{Designation: "M6x0.5", Clearance: c.clearance}
+		found := threadedPair(t, 3, 2.73, 6, o, o)(0.5)("-200")
+		if len(found) != 1 || found[0].Failed || found[0].Volume < c.least || found[0].Volume > c.most {
+			t.Errorf("at a clearance of %g: %+v, want one of %g to %g mm³", c.clearance, found, c.least, c.most)
+		}
+	}
+}

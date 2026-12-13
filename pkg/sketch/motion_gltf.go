@@ -119,7 +119,7 @@ func (sk *Sketch) ExportMotionTo(filename string, mt *MotionTrack, es ExportSett
 func (sk *Sketch) partMeshInto(g *Group, m *srf.SMesh) {
 	var sh srf.SShell
 	sh.Tol = sk.tol
-	sh.MakeFromTransformationOf(&g.ImpShell, geom.Vector{}, geom.QuaternionIdentity, g.Scale)
+	sh.MakeFromTransformationOf(g.linkedShellAt(sk.tol), geom.Vector{}, geom.QuaternionIdentity, g.Scale)
 	sh.RemapFaces(shellGroup{g: g, sk: sk}, 0)
 	g.recolorPart(&sh, nil)
 	giveBack := sk.lendPace(&sh)

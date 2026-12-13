@@ -2,7 +2,7 @@ package headless
 
 import "github.com/telesapr/telesapr/pkg/platform"
 
-var _ platform.ProgressShower = (*Platform)(nil)
+var _ platform.StoppableProgressShower = (*Platform)(nil)
 
 // Progress is a progress window, recorded: its title, every update and
 // whether it was closed.
@@ -15,6 +15,10 @@ type Progress struct {
 	// dialogs made, when it was shown: those were all closed by then,
 	// since each of them runs to its end before it returns.
 	DialogsBefore, FormsBefore, FileDialogsBefore int
+	// Stoppable is whether it has a Stop button.
+	Stoppable bool
+	stop      func()
+	press     func(*Progress) bool
 }
 
 // ProgressUpdate is one Update of a Progress.
@@ -31,9 +35,23 @@ func (p *Platform) ShowProgress(_ platform.Window, title string) platform.Progre
 	return pr
 }
 
-// Update records text and fraction.
+// ShowStoppableProgress records a progress window with a Stop button,
+// which the platform's OnStoppableProgress may press.
+func (p *Platform) ShowStoppableProgress(parent platform.Window, title string, stop func()) platform.Progress {
+	pr := p.ShowProgress(parent, title).(*Progress)
+	pr.Stoppable, pr.stop = true, stop
+	pr.press = p.OnStoppableProgress
+	return pr
+}
+
+// Update records text and fraction, and presses Stop where
+// OnStoppableProgress says so.
 func (pr *Progress) Update(text string, fraction float64) {
 	pr.Updates = append(pr.Updates, ProgressUpdate{text, fraction})
+	if pr.stop != nil && pr.press != nil && pr.press(pr) {
+		pr.stop()
+		pr.stop = nil
+	}
 }
 
 // Close records that the window was closed.

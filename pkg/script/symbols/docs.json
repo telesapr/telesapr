@@ -4562,7 +4562,11 @@
 					},
 					"Interferences": {
 						"decl": "func (m AssemblyMenu) Interferences() (found []Interference, meshOnly []Group)",
-						"text": "Interferences checks the parts of the assembly up to the active\ngroup against each other by their shells (Analyze \u003e Show Interfering\nParts): each group that combines as an assembly is a part, and so is\nthe solid made before the first of them. It lists the pairs that\noverlap, not those that only touch. A cut made after the parts cuts\neach one it reaches. Where the Boolean of two parts' shells fails, as\nof surfaces lying on each other, their meshes are intersected\ninstead, their surfaces tell whether what those share is an overlap\nor a touch, and the pair is marked Approximate; a pair whose meshes\nfail too is listed as Failed. A part is checked by its pieces, the solids its\nshell holds, so that a linked assembly's own parts may stand in each\nother. A part with no shell, as a\nlinked mesh or STEP file, can't be checked so; meshOnly lists them."
+						"text": "Interferences checks the parts of the assembly up to the active\ngroup against each other by their shells (Analyze \u003e Show Interfering\nParts): each group that combines as an assembly is a part, and so is\nthe solid made before the first of them. It lists the pairs that\noverlap, not those that only touch. A cut made after the parts cuts\neach one it reaches. Where the Boolean of two parts' shells fails, as\nof surfaces lying on each other, their meshes are intersected\ninstead, their surfaces tell whether what those share is an overlap\nor a touch, and the pair is marked Approximate; a pair whose meshes\nfail too is listed as Failed. A part is checked by its pieces, the solids its\nshell holds, so that a linked assembly's own parts may stand in each\nother. A part with no shell, as a\nlinked mesh or STEP file, can't be checked so; meshOnly lists them.\nIt runs to its end however long that takes; InterferencesContext can\nbe stopped."
+					},
+					"InterferencesContext": {
+						"decl": "func (m AssemblyMenu) InterferencesContext(ctx context.Context) (found []Interference, meshOnly []Group, err error)",
+						"text": "InterferencesContext is Interferences that stops soon after ctx is\ndone, as one made by context.WithTimeout, in the middle of comparing\ntwo parts too. It then returns the pairs found so far, and an error\nthat says how many of the pairs of parts were checked: with an error,\na pair that isn't listed may overlap all the same. The drawing can go\non being used."
 					},
 					"Link": {
 						"decl": "func (m AssemblyMenu) Link(path, name string) (g Group, err error)",
@@ -9375,6 +9379,18 @@
 				"text": "Interference is two parts that overlap: the groups that made them, the volume they share, and its triangles.",
 				"kind": "struct"
 			},
+			"InterferencesStopped": {
+				"text": "InterferencesStopped is the error of a check that was stopped: done of the pairs of parts whose boxes meet were compared.",
+				"kind": "struct",
+				"methods": {
+					"Error": {
+						"decl": "func (e *InterferencesStopped) Error() string"
+					},
+					"Unwrap": {
+						"decl": "func (e *InterferencesStopped) Unwrap() error"
+					}
+				}
+			},
 			"Invariant": {
 				"text": "Invariant is what a part's freedom leaves still (PartFreedom).",
 				"kind": "int",
@@ -10271,6 +10287,10 @@
 					"Interferences": {
 						"decl": "func (sk *Sketch) Interferences(upTo core.HGroup) (found []Interference, meshOnly []core.HGroup)",
 						"text": "Interferences checks the parts of the model up to group upTo against each other."
+					},
+					"InterferencesContext": {
+						"decl": "func (sk *Sketch) InterferencesContext(ctx context.Context, upTo core.HGroup) (found []Interference, meshOnly []core.HGroup, err error)",
+						"text": "InterferencesContext is Interferences that ends soon after ctx is done, inside a Boolean too, and gives the processors back."
 					},
 					"IsolatePart": {
 						"decl": "func (sk *Sketch) IsolatePart(hg core.HGroup) error",
@@ -12349,6 +12369,10 @@
 						"decl": "func (t *MeshTree) AppendNearSegment(dst []int, a, b geom.Vector, r float64) []int",
 						"text": "AppendNearSegment appends to dst the triangles, by their places in the mesh, whose boxes the segment from a to b passes within r of on every axis, in no order: those that may meet the capsule of radius r round it, for a caller to test as it needs."
 					},
+					"Crossings": {
+						"decl": "func (t *MeshTree) Crossings(o *MeshTree, f func(a, b int, at geom.Vector) bool)",
+						"text": "Crossings calls f with each pair of triangles of t and o that meet, by their places in their meshes, and a point where they do, until it returns false."
+					},
 					"Len": {
 						"decl": "func (t *MeshTree) Len() int",
 						"text": "Len is the number of triangles in the tree."
@@ -13135,9 +13159,17 @@
 						"decl": "func (m *SMesh) MakeFromDifferenceOf(a, b *SMesh)",
 						"text": "MakeFromDifferenceOf adds a minus b."
 					},
+					"MakeFromDifferencePaced": {
+						"decl": "func (m *SMesh) MakeFromDifferencePaced(a, b *SMesh, pace func())",
+						"text": "MakeFromDifferencePaced is MakeFromDifferenceOf calling pace as MakeFromIntersectionPaced does."
+					},
 					"MakeFromIntersectionOf": {
 						"decl": "func (m *SMesh) MakeFromIntersectionOf(a, b *SMesh)",
 						"text": "MakeFromIntersectionOf adds the intersection of a and b."
+					},
+					"MakeFromIntersectionPaced": {
+						"decl": "func (m *SMesh) MakeFromIntersectionPaced(a, b *SMesh, pace func())",
+						"text": "MakeFromIntersectionPaced is MakeFromIntersectionOf calling pace, when not nil, at each triangle, on the caller's goroutine: the work ends where pace panics, m unfinished and a and b as they were."
 					},
 					"MakeFromTransformationOf": {
 						"decl": "func (m *SMesh) MakeFromTransformationOf(a *SMesh, trans geom.Vector, q geom.Quaternion, scale float64)",
@@ -13372,6 +13404,10 @@
 						"decl": "func (s *SShell) FlattenPlanarPatches()",
 						"text": "FlattenPlanarPatches makes each patch of the shell whose control points lie in a plane, as a fitted sweep's are where a straight side of its profile is swept along a path in a plane parallel to it, a plane patch spanning the same points: Booleans and the coplanar merges know a plane lying along another (snapToPlanes, MergeCoincidentSurfaces) but not a curved patch that happens to be flat."
 					},
+					"FollowedAt": {
+						"decl": "func (s *SShell) FollowedAt(t Tolerance) *SShell",
+						"text": "FollowedAt is s to be meshed at t where its curves were cut into points at a coarser chord tolerance, as a linked part's were when its file was saved: a face meshed at t still ends on its curves' points, and strays as far from them as their chords sag."
+					},
 					"JoinedAtCaps": {
 						"decl": "func (s *SShell) JoinedAtCaps(a, b uint32) (*SShell, error)",
 						"text": "JoinedAtCaps is s with its surfaces of origins a and b, planes with the same outline facing each other, taken out, each curve round b given up for the one round a it lies along, which then bounds the surface b's bounded on its other side."
@@ -13482,7 +13518,7 @@
 					},
 					"Paced": {
 						"decl": "func (s *SShell) Paced()",
-						"text": "Paced calls the pace s was given (PaceBy), if any: for the long loops of a feature working on s, between their steps."
+						"text": "Paced calls the pace s was given (PaceBy) and the stop (StopBy), if any: for the long loops of a feature working on s, between their steps."
 					},
 					"Pieces": {
 						"decl": "func (s *SShell) Pieces() []*SShell",
@@ -13503,6 +13539,10 @@
 					"SetTolerance": {
 						"decl": "func (s *SShell) SetTolerance(t Tolerance)",
 						"text": "SetTolerance gives the shell and its surfaces the tolerance t."
+					},
+					"StopBy": {
+						"decl": "func (s *SShell) StopBy(stop func())",
+						"text": "StopBy has the Booleans made into s and its triangulation call stop between the steps of their long loops, as PaceBy has them call pace, but with the loops still run at once: stop is called from several goroutines, often, and must be quick."
 					},
 					"TriangulateBySurface": {
 						"decl": "func (s *SShell) TriangulateBySurface() []SMesh",

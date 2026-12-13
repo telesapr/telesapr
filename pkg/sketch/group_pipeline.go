@@ -554,9 +554,20 @@ func (g *Group) generateLinkedShell(sk *Sketch) {
 	g.ThisMesh.MakeFromTransformationOf(&g.ImpMesh, offset, q, scale)
 	g.ThisMesh.RemapFaces(shellGroup{g: g, sk: sk}, 0)
 
-	g.ThisShell.MakeFromTransformationOf(&g.ImpShell, offset, q, scale)
+	g.ThisShell.MakeFromTransformationOf(g.linkedShellAt(sk.tol), offset, q, scale)
 	g.ThisShell.RemapFaces(shellGroup{g: g, sk: sk}, 0)
 	g.recolorPart(&g.ThisShell, &g.ThisMesh)
+}
+
+// linkedShellAt is the shell a link read with its curves followed at t,
+// the link's scale taken into account: the file holds them as they were
+// cut at the part's own tolerance when it was saved, which is coarser
+// than t where the model linking it asks for finer chords.
+func (g *Group) linkedShellAt(t srf.Tolerance) *srf.SShell {
+	if s := math.Abs(g.Scale); s > 0 && s != 1 {
+		t = srf.Tol(t.ChordTolMm()/s, t.MaxSegments())
+	}
+	return g.ImpShell.FollowedAt(t)
 }
 
 // recolorPart gives every face of a link's part, in shell sh and mesh
