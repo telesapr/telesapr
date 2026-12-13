@@ -34,6 +34,8 @@ type ScrewMate struct {
 // in mm, as the parameter's first value. The parameters are new, named
 // "turn" and "lead", or with a number after for a second screw. The
 // mate is made in 3d, and the second part needs a point off the axis.
+// It is made while the group that places one of the parts is active:
+// linked another part since, activate it again (Doc.Activate).
 //
 // When the circles carry screw threads, a screw's and a nut's of one
 // size (made on them, or on their axis in the same part, as on the
@@ -71,6 +73,25 @@ func (m AssemblyMenu) Screw(a, b Entity, lead float64) (mate ScrewMate) {
 			}
 		}
 		mate.Turn, mate.Lead = freeName(sk, "turn"), freeName(sk, "lead")
+	})
+	// The travel that fits the threads, of parts already on one axis:
+	// where nothing can move, they fit as they are or the mate is
+	// refused. Off one axis Concentric refuses it, and which way two
+	// buttress threads' load flanks face is known once they are on it;
+	// threads that fit nowhere are refused before anything is made.
+	d.checkMate(func(sk *sketch.Sketch) []core.Constraint {
+		move, err := sk.ThreadFitMove(a.H, b.H)
+		switch {
+		case errors.Is(err, sketch.ErrNoThreads), errors.Is(err, sketch.ErrThreadsOffAxis), errors.Is(err, sketch.ErrLoadFlanksSameWay):
+			return nil
+		case err != nil:
+			fail("%v", err)
+		}
+		ea, eb := a.get(sk), b.get(sk)
+		pa, pb := sk.MustEntity(ea.Point[0]), sk.MustEntity(eb.Point[0])
+		n := sk.MustEntity(ea.Normal).NormalN(sk).WithMagnitude(1)
+		return []core.Constraint{{Type: core.ConstraintProjPtDistance, PtA: pa.H, PtB: pb.H, EntityA: ea.Normal,
+			ValA: pb.PointGetNum(sk).Minus(pa.PointGetNum(sk)).Dot(n) + move}}
 	})
 	mate.Constraints = m.Concentric(a, b)
 

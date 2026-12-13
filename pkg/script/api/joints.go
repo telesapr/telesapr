@@ -37,6 +37,7 @@ func (m AssemblyMenu) Ball(a, b Entity) []Constraint {
 			}
 		}
 	})
+	d.checkMate(func(*sketch.Sketch) []core.Constraint { return []core.Constraint{coincidence(pa, pb)} })
 	return []Constraint{d.Constrain.Coincident(pa, pb)}
 }
 
@@ -80,6 +81,13 @@ func (m AssemblyMenu) Cylindrical(a, b Entity) []Constraint {
 	if !lineA && !lineB {
 		return m.Concentric(a, b)
 	}
+	point, line := pb, a
+	if !lineA {
+		point, line = pa, b
+	}
+	d.checkMate(func(sk *sketch.Sketch) []core.Constraint {
+		return []core.Constraint{{Type: core.ConstraintParallel, EntityA: va.H, EntityB: vb.H}, onConstraint(sk, point, line)}
+	})
 	// The axes parallel first, as for Concentric and Flush, then a point
 	// of one on the other's line.
 	out := d.addUnlessRedundant(nil, func() Constraint { return d.Constrain.Parallel(va, vb) })
@@ -95,10 +103,7 @@ func (m AssemblyMenu) Cylindrical(a, b Entity) []Constraint {
 			}
 		})
 	}
-	if lineA {
-		return append(out, d.Constrain.On(pb, a))
-	}
-	return append(out, d.Constrain.On(pa, b))
+	return append(out, d.Constrain.On(point, line))
 }
 
 // Planar lays a face of the second part flat on a face of the first:
@@ -141,6 +146,7 @@ func (m AssemblyMenu) Slot(a, b Entity) []Constraint {
 				a.describe(sk), b.describe(sk))
 		}
 	})
+	d.checkMate(func(sk *sketch.Sketch) []core.Constraint { return []core.Constraint{onConstraint(sk, point, line)} })
 	return []Constraint{d.Constrain.On(point, line)}
 }
 

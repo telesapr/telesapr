@@ -332,6 +332,15 @@ mate is made of.
 Each mate makes ordinary constraints, in one step of undo. They are listed, edited and deleted
 like any other. A constraint that would repeat what is already there is left out.
 
+A mate moves the part the active group places, so make it before you link the next part. Made
+later, with a group active that places neither part, it is refused and the drawing stays as it
+was: "Can't make the screw mate: the active group moves neither part". The message names the
+group to make it in. Make that group active (its radio button in the list of groups, or
+`doc.Activate`) and choose the mate again. For parts that [move in a
+mechanism](mechanisms.md#parts-that-move-together), any part's group will do. A mate of parts
+that already lie as it asks is made in any group. So is one of a part that is fixed where it is,
+if it lies so already; otherwise free the part first.
+
 ### Screw mates
 
 Mate Screw makes two parameters:

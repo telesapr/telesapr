@@ -17,6 +17,12 @@ import (
 // AssemblyMenu holds the calls of the Assembly menu: linked parts,
 // mates, interference, the bill of materials and motion. A script
 // reaches it as doc.Assembly.
+//
+// A mate is made in the active group, and moves the part that group
+// places, or every part of its mechanism (LinkGroup.SetMoves). One of
+// two parts placed before it is refused, unless they already lie as the
+// mate asks: the error names the group to make it in (Doc.Activate), and
+// the drawing is left as it was.
 type AssemblyMenu struct{ d *Doc }
 
 // BillOfMaterials is the parts the model places by linking files, one
@@ -185,6 +191,19 @@ func (m AssemblyMenu) Concentric(a, b Entity) []Constraint {
 			}
 		}
 	})
+	d.checkMate(func(*sketch.Sketch) []core.Constraint {
+		if !free {
+			return []core.Constraint{coincidence(ca, cb)}
+		}
+		cs := []core.Constraint{{Type: core.ConstraintParallel, EntityA: na.H, EntityB: nb.H}}
+		if len(across) < 2 {
+			return append(cs, coincidence(ca, cb))
+		}
+		for _, dir := range across {
+			cs = append(cs, core.Constraint{Type: core.ConstraintProjPtDistance, PtA: ca.H, PtB: cb.H, EntityA: dir})
+		}
+		return cs
+	})
 	if !free {
 		return []Constraint{d.Constrain.Coincident(ca, cb)}
 	}
@@ -252,6 +271,13 @@ func (m AssemblyMenu) Flush(faceA, faceB Entity) []Constraint {
 		}
 		fail("%s has no point lying on it to put on the other face", faceA.describe(sk))
 	})
+	d.checkMate(func(sk *sketch.Sketch) []core.Constraint {
+		cs := []core.Constraint{{Type: core.ConstraintParallel, Workplane: core.FreeIn3D, EntityA: va, EntityB: vb}}
+		if bAt.H.V == 0 {
+			return append(cs, onConstraint(sk, on, faceB))
+		}
+		return append(cs, core.Constraint{Type: core.ConstraintProjPtDistance, PtA: on.H, PtB: bAt.H, EntityA: faceB.H})
+	})
 	// The faces parallel first: a point put on the plane first would
 	// tilt the part to reach it, and the solver might not turn it back.
 	out := d.addUnlessRedundant(nil, func() Constraint {
@@ -285,6 +311,9 @@ func (m AssemblyMenu) Hinge(a, b Entity) []Constraint {
 				fail("a hinge is of two line segments, and %s isn't one", e.describe(sk))
 			}
 		}
+	})
+	d.checkMate(func(sk *sketch.Sketch) []core.Constraint {
+		return []core.Constraint{coincidence(a.Start(), b.Start()), onConstraint(sk, b.End(), a)}
 	})
 	out := []Constraint{d.Constrain.Coincident(a.Start(), b.Start())}
 	return d.addUnlessRedundant(out, func() Constraint { return d.Constrain.On(b.End(), a) })

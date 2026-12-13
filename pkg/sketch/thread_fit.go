@@ -243,12 +243,17 @@ func (sk *Sketch) threadOnCircle(he core.HEntity) (threadCandidate, bool) {
 // screw thread.
 var ErrNoThreads = errors.New("the circles carry no screw threads to fit")
 
+// ErrThreadsOffAxis is ThreadFitMove's error for threads whose axes are
+// not one line, as before a mate puts them on one.
+var ErrThreadsOffAxis = errors.New("the threads aren't on one axis")
+
 // ThreadFitMove is how far, along the normal of the circle a, the part
 // of circle b must move for the threads they carry to fit: b's ridges
 // half a pitch from a's, a screw's in a nut's grooves. The move is
 // the least, no more than half a pitch either way. The two must be on
 // one axis, a screw's and a nut's of one size, pitch, starts and hand;
-// it returns ErrNoThreads when either carries none. A cosmetic thread
+// it returns ErrNoThreads when either carries none, and
+// ErrThreadsOffAxis off it. A cosmetic thread
 // has no ridges, so a pair with one fits where it is: the move is 0.
 func (sk *Sketch) ThreadFitMove(a, b core.HEntity) (float64, error) {
 	ta, okA := sk.threadOnCircle(a)
@@ -281,7 +286,7 @@ func (sk *Sketch) ThreadFitMove(a, b core.HEntity) (float64, error) {
 	rel := own.origin.Minus(mate.origin)
 	if own.along.Cross(mate.along).Magnitude() > 1e-9 ||
 		rel.Minus(mate.along.ScaledBy(rel.Dot(mate.along))).Magnitude() > fitTolerance {
-		return 0, errors.New("the threads aren't on one axis")
+		return 0, ErrThreadsOffAxis
 	}
 	s := ta.o.Spec
 	move := -fitOffset(own, mate, s)

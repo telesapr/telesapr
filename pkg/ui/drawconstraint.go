@@ -125,12 +125,14 @@ type constraintDrawer struct {
 	camera *render.Camera
 
 	// The state of one layout (doLayout): how the constraint is drawn,
-	// where its label corner and reference points go when asked for,
-	// the stroke and fill it draws with, the view's unit vectors (one
-	// pixel long) and the height of its text.
+	// where its label corner, its reference points and the places it
+	// holds (addMark) go when asked for, the stroke and fill it draws
+	// with, the view's unit vectors (one pixel long) and the height of
+	// its text.
 	how        constraintDrawAs
 	labelPos   *geom.Vector
 	refs       *[]geom.Vector
+	holds      *[]geom.Vector
 	stroke     render.Stroke
 	fill       render.Fill
 	hcs        render.HStroke
@@ -139,10 +141,22 @@ type constraintDrawer struct {
 	textHeight float64
 }
 
-// addRef records a reference point of the constraint, when asked for.
-func (d *constraintDrawer) addRef(p geom.Vector) {
+// addRef records a reference point of the constraint, when asked for: a
+// place in the model, or a label's at its offset from one, which is the
+// same at every scale of the view. A mark drawn some pixels off the
+// model goes through addMark.
+func (d *constraintDrawer) addRef(p geom.Vector) { d.addMark(p, p) }
+
+// addMark records a reference point where a mark is drawn a number of
+// pixels off the place at in the model, as a parallel constraint's is
+// off its line. Where the mark is depends on the scale of the view, so
+// Zoom To Fit, which is to choose that scale, takes at.
+func (d *constraintDrawer) addMark(mark, at geom.Vector) {
 	if d.refs != nil {
-		*d.refs = append(*d.refs, p)
+		*d.refs = append(*d.refs, mark)
+	}
+	if d.holds != nil {
+		*d.holds = append(*d.holds, at)
 	}
 }
 
@@ -458,9 +472,11 @@ func (d *constraintDrawer) doLineExtend(hcs render.HStroke, p0, p1, pt geom.Vect
 }
 
 // doArcForAngle draws the arc of an angle dimension between the lines
-// a0+t*da and b0+t*db.
+// a0+t*da and b0+t*db. ref gets the label's place, at offset from
+// where the lines meet but no nearer it than some pixels; the place
+// itself, whatever the scale, is returned.
 func (d *constraintDrawer) doArcForAngle(hcs render.HStroke, a0, da, b0, db, offset geom.Vector,
-	ref *geom.Vector, trim bool, explodeOffset geom.Vector) {
+	ref *geom.Vector, trim bool, explodeOffset geom.Vector) (vertex geom.Vector) {
 	gw := d.gw
 	ss := gw.ss
 	sk := gw.sk()
@@ -601,14 +617,15 @@ func (d *constraintDrawer) doArcForAngle(hcs render.HStroke, a0, da, b0, db, off
 		}
 	} else {
 		// The lines are skew; no wonderful way to illustrate that.
-		*ref = a0.Plus(b0)
-		*ref = ref.ScaledBy(0.5).Plus(c.Disp.Offset)
+		pi = a0.Plus(b0).ScaledBy(0.5)
+		*ref = pi.Plus(c.Disp.Offset)
 		gu = gu.WithMagnitude(1)
 		textHeight := ss.styleTextHeight(constraintStyle(c)) / camera.Scale
 		trans := ref.Plus(gu.ScaledBy(-1.5 * res.BuiltinVectorFont().GetCapHeight(textHeight)))
 		d.canvas.DrawVectorText("angle between skew lines", textHeight,
 			trans, gr.WithMagnitude(1), gu.WithMagnitude(1), hcs)
 	}
+	return pi
 }
 
 // doLayout is Constraint::DoLayout: it draws the constraint, and gives
@@ -1094,9 +1111,9 @@ func (d *constraintDrawer) layoutSameOrientation() {
 		q := e.NormalGetNum(sk)
 		n := q.RotationN().WithMagnitude(25 / d.camera.Scale)
 		u := q.RotationU().WithMagnitude(6 / d.camera.Scale)
-		p := d.pointNum(e.Point[0])
-		p = p.Plus(n.WithMagnitude(10 / d.camera.Scale))
-		d.addRef(p)
+		at := d.pointNum(e.Point[0])
+		p := at.Plus(n.WithMagnitude(10 / d.camera.Scale))
+		d.addMark(p, at)
 
 		d.doLine(d.hcs, p.Plus(u), p.Minus(u).Plus(n))
 		d.doLine(d.hcs, p.Minus(u), p.Plus(u).Plus(n))
@@ -1128,10 +1145,10 @@ func (d *constraintDrawer) layoutEqualAngle() {
 		da = da.ScaledBy(-1)
 	}
 
-	d.doArcForAngle(d.hcs, a0, da, b0, db, da.WithMagnitude(40/d.camera.Scale), &ref, false, gw.entityExplodeOffset(a))
-	d.addRef(ref)
-	d.doArcForAngle(d.hcs, c0, dc, d0, ddv, dc.WithMagnitude(40/d.camera.Scale), &ref, false, gw.entityExplodeOffset(cc))
-	d.addRef(ref)
+	vertex := d.doArcForAngle(d.hcs, a0, da, b0, db, da.WithMagnitude(40/d.camera.Scale), &ref, false, gw.entityExplodeOffset(a))
+	d.addMark(ref, vertex)
+	vertex = d.doArcForAngle(d.hcs, c0, dc, d0, ddv, dc.WithMagnitude(40/d.camera.Scale), &ref, false, gw.entityExplodeOffset(cc))
+	d.addMark(ref, vertex)
 }
 
 // layoutAngle lays out a core.ConstraintAngle constraint.
@@ -1152,9 +1169,9 @@ func (d *constraintDrawer) layoutAngle() {
 	}
 
 	var ref geom.Vector
-	d.doArcForAngle(d.hcs, a0, da, b0, db, c.Disp.Offset, &ref, true, gw.entityExplodeOffset(a))
+	vertex := d.doArcForAngle(d.hcs, a0, da, b0, db, c.Disp.Offset, &ref, true, gw.entityExplodeOffset(a))
 	d.doLabel(d.hcs, ref, d.labelPos, d.gr, d.gu)
-	d.addRef(ref)
+	d.addMark(ref, vertex.Plus(c.Disp.Offset))
 }
 
 // layoutPerpendicular lays out a core.ConstraintPerpendicular constraint.
@@ -1201,7 +1218,7 @@ func (d *constraintDrawer) layoutPerpendicular() {
 		d.doLine(d.hcs, s, s.Plus(v))
 		m := s.Plus(v.ScaledBy(0.5))
 		d.doLine(d.hcs, m, m.Plus(u))
-		d.addRef(m)
+		d.addMark(m, p)
 	}
 }
 
@@ -1210,7 +1227,8 @@ func (d *constraintDrawer) layoutTangent() {
 	gw := d.gw
 	sk := d.gw.sk()
 	c := d.c
-	var textAt, u, v geom.Vector
+	// Where the letter goes, pixels off the place the curves touch at.
+	var textAt, at, u, v geom.Vector
 
 	switch c.Type {
 	case core.ConstraintArcLineTangent:
@@ -1223,6 +1241,7 @@ func (d *constraintDrawer) layoutTangent() {
 		}
 		p := d.drawNum(arc.Point[pi])
 		r := p.Minus(ctr)
+		at = p
 		textAt = p.Plus(r.WithMagnitude(14 / d.camera.Scale))
 		u = norm.NormalU(sk)
 		v = norm.NormalV(sk)
@@ -1245,6 +1264,7 @@ func (d *constraintDrawer) layoutTangent() {
 		p = p.Plus(gw.entityExplodeOffset(cubic))
 		dir := sk.Entity(c.EntityB).VectorGetNum(sk)
 		out := n.Cross(dir)
+		at = p
 		textAt = p.Plus(out.WithMagnitude(14 / d.camera.Scale))
 	default:
 		wn := sk.Entity(c.Workplane).NormalEntity(sk)
@@ -1256,7 +1276,7 @@ func (d *constraintDrawer) layoutTangent() {
 		// arc.
 		var dir geom.Vector
 		if c.Other {
-			textAt = eA.EndpointFinish(sk).Plus(gw.entityExplodeOffset(eA))
+			at = eA.EndpointFinish(sk).Plus(gw.entityExplodeOffset(eA))
 			if eA.Type == core.EntityCubic {
 				dir = eA.CubicGetFinishTangentNum(sk)
 			} else {
@@ -1264,7 +1284,7 @@ func (d *constraintDrawer) layoutTangent() {
 				dir = n.Cross(dir)
 			}
 		} else {
-			textAt = eA.EndpointStart(sk).Plus(gw.entityExplodeOffset(eA))
+			at = eA.EndpointStart(sk).Plus(gw.entityExplodeOffset(eA))
 			if eA.Type == core.EntityCubic {
 				dir = eA.CubicGetStartTangentNum(sk)
 			} else {
@@ -1273,13 +1293,13 @@ func (d *constraintDrawer) layoutTangent() {
 			}
 		}
 		dir = n.Cross(dir)
-		textAt = textAt.Plus(dir.WithMagnitude(14 / d.camera.Scale))
+		textAt = at.Plus(dir.WithMagnitude(14 / d.camera.Scale))
 	}
 
 	ex := res.BuiltinVectorFont().Extents(d.textHeight, "T")
 	d.canvas.DrawVectorText("T", d.textHeight, textAt.Minus(ex.ScaledBy(0.5)),
 		u.WithMagnitude(1), v.WithMagnitude(1), d.hcs)
-	d.addRef(textAt)
+	d.addMark(textAt, at)
 }
 
 // layoutParallel lays out a core.ConstraintParallel constraint.
@@ -1304,7 +1324,7 @@ func (d *constraintDrawer) layoutParallel() {
 
 		d.doLine(d.hcs, p.Plus(u), p.Plus(u).Plus(n))
 		d.doLine(d.hcs, p.Minus(u), p.Minus(u).Plus(n))
-		d.addRef(p.Plus(n.ScaledBy(0.5)))
+		d.addMark(p.Plus(n.ScaledBy(0.5)), p)
 	}
 }
 
@@ -1532,7 +1552,7 @@ func (d *constraintDrawer) layoutSymmetric() {
 		dd = dd.WithMagnitude(9 / d.camera.Scale)
 		d.doLine(d.hcs, tip, tip.Minus(dd.RotatedAroundAxis(d.gn, 0.6)))
 		d.doLine(d.hcs, tip, tip.Minus(dd.RotatedAroundAxis(d.gn, -0.6)))
-		d.addRef(tip)
+		d.addMark(tip, tail)
 	}
 }
 
@@ -1578,7 +1598,7 @@ func (d *constraintDrawer) layoutMidpointOrAxis() {
 
 		d.canvas.DrawVectorText(s, d.textHeight, o.Minus(shift.ScaledBy(0.5)),
 			r.WithMagnitude(1), u.WithMagnitude(1), d.hcs)
-		d.addRef(o)
+		d.addMark(o, m)
 	} else {
 		a := d.drawNum(c.PtA)
 		b := d.drawNum(c.PtB)
@@ -1607,7 +1627,7 @@ func (d *constraintDrawer) layoutMidpointOrAxis() {
 			dp = dp.WithMagnitude(2 / d.camera.Scale)
 			d.canvas.DrawQuad(cc.Plus(dd).Plus(dp), cc.Minus(dd).Plus(dp),
 				cc.Minus(dd).Minus(dp), cc.Plus(dd).Minus(dp), d.hcf)
-			d.addRef(cc)
+			d.addMark(cc, o)
 		}
 	}
 }
@@ -1664,4 +1684,15 @@ func (gw *graphicsWindow) constraintReferencePoints(c *core.Constraint, camera *
 	d := &constraintDrawer{gw: gw, c: c, canvas: op, camera: op.Camera()}
 	d.doLayout(constraintDrawDefault, nil, &refs)
 	return refs
+}
+
+// constraintHeldPoints are where constraint c is in the model: its
+// reference points, but for a mark drawn some pixels off the model the
+// place it marks. They are the same whatever camera's scale and offset.
+func (gw *graphicsWindow) constraintHeldPoints(c *core.Constraint, camera *render.Camera) []geom.Vector {
+	var holds []geom.Vector
+	op := &render.ObjectPicker{Cam: *camera}
+	d := &constraintDrawer{gw: gw, c: c, canvas: op, camera: op.Camera(), holds: &holds}
+	d.doLayout(constraintDrawDefault, nil, nil)
+	return holds
 }

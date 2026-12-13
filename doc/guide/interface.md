@@ -211,6 +211,11 @@ The configuration screen has two switches for the mouse: "use turntable mouse na
 the Z axis upright while turning, and "use camera mouse navigation" turns the view the other
 way, as if you moved the camera instead of the model.
 
+Zoom To Fit fits the solid, the visible sketches and their dimensions, or only what is selected. It
+gives the same view wherever the window was before. The small marks of the other constraints,
+such as the two short lines of a parallel constraint, are drawn at a fixed size beside the model
+and don't count. `File.Render` fits a picture from a named direction in the same way.
+
 ## The View menu
 
 Besides the view moves above, the View menu has:

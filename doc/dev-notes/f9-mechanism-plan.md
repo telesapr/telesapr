@@ -1,6 +1,7 @@
 # F9 Mechanisms: the plan (2026-11-05)
 
-Refreshed 2026-12-01: any group that can be solved before the parts or after them may stand
+Refreshed 2026-12-13: a mate that moves neither part is refused ("A hinge on unflagged stacked
+parts"). Refreshed 2026-12-01: any group that can be solved before the parts or after them may stand
 between the parts of a mechanism: a sketch that reads a part, a mate made in a sketch, a solid,
 an unflagged link ("Groups between parts" under "Design"). Earlier the same day: a sketch that
 refers to no moving part ("Sketches between parts").
@@ -720,6 +721,11 @@ mate between two earlier, unflagged parts is a set of constant equations, and th
 solving at the first one; every later point on a line was then dropped. It now drops the
 constraint only when the group solved before it (`TestHingeBeforeFlag`); Flush's parallel after
 a Concentric is still left out (`TestMates`).
+Since 2026-12-13 such a mate is refused unless the parts already lie as it asks
+(`Sketch.CheckMate`, `pkg/sketch/mate_check.go`): it left the parts standing and the group not
+solved, and nothing else said so (`TestMateTooLate`). Mates made before the flag go in the group
+of the part each places, or the parts are flagged first. `Group.Problem` stays about the solid and
+says nothing of it: `Group.Solved` and `Doc.Describe` do.
 
 *A driven hinge at 0° counted fixed.* Not the drive's derivative: the axis angle's equation
 d·(v cos a − u sin a) has no singularity. The flap shut has its axis angle at 90 exactly, and

@@ -16,6 +16,10 @@ import (
 // unsound, and Check says where. When the solid so far holds parts
 // assembled side by side, which may stand in each other, it says so:
 // a Boolean with such a solid is not defined.
+//
+// It says nothing of constraints that can't all hold: the group's solid
+// is then made of the sketch as it last was, which is no fault of the
+// solid. Solved says whether they hold, and Doc.Describe which don't.
 func (g Group) Problem() (msg string) {
 	g.d.readSolidOf(g.H, func(sk *sketch.Sketch) { msg = problemOf(sk, g.get(sk)) })
 	return msg

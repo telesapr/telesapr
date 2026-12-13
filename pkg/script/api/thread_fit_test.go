@@ -86,6 +86,19 @@ func TestScrewFitsThreads(t *testing.T) {
 		t.Fatalf("half a pitch off: %+v, want the nut to collide", found)
 	}
 
+	// With a part linked after it the nut is held where it is: it is on
+	// the rod's axis, but the threads fit only moved along it.
+	later, err := d.Assembly.LinkAt(path, "later")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Sketch.Anywhere3D()
+	mustFail(t, "made too late", "moves neither part", func() { d.Assembly.Screw(end, lowestCircle(g), 0) })
+	if cs, ps := later.Constraints(), d.Params.List(); len(cs) != 0 || len(ps) != 0 {
+		t.Errorf("the mate refused left %d constraints and the parameters %v", len(cs), ps)
+	}
+	d.Activate(g)
+
 	d.Sketch.Anywhere3D()
 	mate := d.Assembly.Screw(end, lowestCircle(g), 0)
 	if lead, _ := d.Params.Get(mate.Lead); math.Abs(lead.Value-1.5) > 1e-9 {

@@ -41,11 +41,14 @@ func (gw *graphicsWindow) freeArea(camera *render.Camera) screenArea {
 }
 
 // fitPoints are the points Zoom To Fit keeps in view: those of the
-// entities, where the constraints draw, and, with includeMesh, the
-// vertices of the active group's solid as the window draws it (its
-// display mesh, which holds the solid of every group up to it) and of
-// its sketch's loops; without includeMesh, the vertices of the faces
-// only.
+// entities, the places the constraints hold or their labels are at, and,
+// with includeMesh, the vertices of the active group's solid as the
+// window draws it (its display mesh, which holds the solid of every
+// group up to it) and of its sketch's loops; without includeMesh, the
+// vertices of the faces only. None depends on the scale or the offset
+// of camera, the view as it was, or the fit would: at the scale of 0 a
+// picture's camera has before its fit, a mark 12 pixels off the model is
+// infinitely far.
 func (gw *graphicsWindow) fitPoints(entities []*core.Entity, constraints []*core.Constraint,
 	faces []core.HEntity, includeMesh bool, camera *render.Camera) []geom.Vector {
 	sk := gw.sk()
@@ -82,7 +85,7 @@ func (gw *graphicsWindow) fitPoints(entities []*core.Entity, constraints []*core
 	}
 
 	for _, c := range constraints {
-		pts = append(pts, gw.constraintReferencePoints(c, camera)...)
+		pts = append(pts, gw.constraintHeldPoints(c, camera)...)
 	}
 
 	if !includeMesh && len(faces) == 0 {

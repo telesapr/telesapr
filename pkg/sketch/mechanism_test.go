@@ -1,6 +1,7 @@
 package sketch_test
 
 import (
+	"bytes"
 	"fmt"
 	"math"
 	"path/filepath"
@@ -240,14 +241,25 @@ func buildFourBar(t testing.TB, o fourBarOpts) (d *api.Doc, ground, crank, coupl
 	turn(crank, 80)
 	turn(coupler, 10)
 	turn(rocker, -100)
+	hinge := func(a, b api.Entity) { d.Assembly.Hinge(a, b) }
+	if !moving {
+		// The mate is refused, the rocker's group moving neither part;
+		// its constraints, made one by one, are not.
+		d.Sketch.Anywhere3D()
+		wantMateHeld(t, "a hinge of unflagged bars", coupler.Name(), func() { d.Assembly.Hinge(ucr[20], uco[0]) })
+		hinge = func(a, b api.Entity) {
+			d.Constrain.Coincident(a.Start(), b.Start())
+			d.Constrain.On(b.End(), a)
+		}
+	}
 	if driven {
 		d.Sketch.Anywhere3D()
 		d.Assembly.HingeDriven(pivot, ucr[0])
 	} else {
-		d.Assembly.Hinge(pivot, ucr[0])
+		hinge(pivot, ucr[0])
 	}
-	d.Assembly.Hinge(ucr[20], uco[0])
-	d.Assembly.Hinge(uco[60], ur[0])
+	hinge(ucr[20], uco[0])
+	hinge(uco[60], ur[0])
 	end, pin := ur[50].Start(), ug[o.ground]
 	if o.closeByHinge {
 		d.Assembly.Hinge(pin, ur[50])
@@ -344,8 +356,8 @@ func TestSketchOnPartStandsBetween(t *testing.T) {
 }
 
 // Without the flag each bar's group is solved alone, the earlier ones
-// held, as before mechanisms: the mates are in the rocker's group,
-// which moves only the rocker, so the crank and the coupler stay where
+// held, as before mechanisms: the hinges' constraints are in the rocker's
+// group, which moves only the rocker, so the crank and the coupler stay where
 // they were turned and the loop can't be closed.
 func TestUnflaggedFourBarAsBefore(t *testing.T) {
 	t.Parallel()
@@ -757,7 +769,8 @@ func holeAt(t *testing.T, g api.Group, x float64) api.Entity {
 // bar on the one before, and the loop closed by a Concentric of the
 // rocker's far hole on the ground's: the closing mate's two distances
 // across the axis are kept, not made references, and the loop closes,
-// whether the bars are flagged before they are mated or after. Stacked,
+// whether the bars are flagged before they are mated, all in the last
+// one's group, or after, each in the group of the bar it places. Stacked,
 // the bars lie in a line, where the closing distance along them moves
 // nothing to first order; the rank test there took it for redundant and
 // made it a reference, leaving the loop 50 open and the group solved.
@@ -808,11 +821,19 @@ func fourBarByConcentric(t *testing.T, flagFirst bool, groundLength float64) {
 	cb, ct := ends(crank)
 	bb, bt := ends(coupler)
 	rb, _ := ends(rocker)
-	d.Sketch.Anywhere3D()
+	in := func(g api.Group) {
+		if !flagFirst {
+			d.Activate(g)
+		}
+		d.Sketch.Anywhere3D()
+	}
+	in(crank)
 	d.Assembly.Concentric(g5, c5)
 	d.Assembly.Flush(gt, cb)
+	in(coupler)
 	d.Assembly.Concentric(c25, b5)
 	d.Assembly.Flush(ct, bb)
+	in(rocker)
 	d.Assembly.Concentric(b55, r5)
 	d.Assembly.Flush(bt, rb)
 	closing := d.Assembly.Concentric(g65, r45)
@@ -843,12 +864,13 @@ func fourBarByConcentric(t *testing.T, flagFirst bool, groundLength float64) {
 	}
 }
 
-// A hinge made on parts not yet flagged, lying on top of each other
-// where their links put them, keeps both its constraints: in the last
-// part's group the earlier parts are held where they are, so the group
-// doesn't solve and told nothing of the point on the line, which was
-// dropped as redundant. Flagged after, the hinges assemble the four-bar
-// as they do when the parts are flagged first.
+// Hinges made before the parts are flagged to move. In the last part's
+// group the earlier parts are held where they are: a hinge that holds
+// there already, the bars lying on each other as their links put them,
+// keeps both its constraints, though the group doesn't solve with what
+// is redundant; one that would have to move an earlier part is refused
+// and is made in that part's group. Flagged after, the hinges assemble
+// the four-bar as they do when the parts are flagged first.
 func TestHingeBeforeFlag(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -864,9 +886,21 @@ func TestHingeBeforeFlag(t *testing.T) {
 	pf, pc, pb, pr := uprights(t, frame), uprights(t, crank), uprights(t, coupler), uprights(t, rocker)
 	d.Sketch.Anywhere3D()
 	for i, pins := range [][2]api.Entity{{pf[0], pc[0]}, {pc[20], pb[0]}, {pb[50], pr[0]}, {pf[60], pr[40]}} {
+		if i == 1 {
+			before := saved(t, d)
+			wantMateHeld(t, "a hinge on the coupler in the rocker's group", coupler.Name(),
+				func() { d.Assembly.Hinge(pins[0], pins[1]) })
+			if !bytes.Equal(saved(t, d), before) {
+				t.Error("the hinge refused changed the drawing")
+			}
+			d.Activate(coupler)
+			d.Sketch.Anywhere3D()
+		}
 		if cs := d.Assembly.Hinge(pins[0], pins[1]); len(cs) != 2 {
 			t.Errorf("hinge %d before the flag: %d constraints, want 2", i, len(cs))
 		}
+		d.Activate(rocker)
+		d.Sketch.Anywhere3D()
 	}
 	for _, g := range []api.Group{crank, coupler, rocker} {
 		g.AsLink().SetMoves(true)

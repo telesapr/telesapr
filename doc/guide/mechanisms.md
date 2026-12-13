@@ -165,6 +165,9 @@ That last joint repeats something the other joints already hold (that the axes a
 mechanism accepts such a repeat: it solves, keeps its freedom, and marks the repeated constraints
 `(implied)` in the group's list of constraints. A mate is kept whole whether its parts are set to
 move before it is made or after: what a mate makes is never turned into a reference dimension.
+Before the parts are set to move, though, a mate is made in the group of a part it moves, as in
+any [assembly](bill-of-materials.md#mates); in the last part's group it is refused. Set the parts
+to move first, and one group takes all the mates.
 
 Still refused:
 
