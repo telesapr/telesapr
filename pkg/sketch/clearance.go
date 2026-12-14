@@ -64,6 +64,9 @@ type clearancePart struct {
 	// stray is how far the mesh was found to stray from the surfaces
 	// (strays), -1 before it was measured.
 	stray float64
+	// pieces are the mesh's (meshPieces), nil before they were asked for
+	// (enclosedIn).
+	pieces []srf.SMesh
 	// stop ends the check the part is in, by panicking, once its context
 	// is done (untilDone); nil for a check that can't be stopped.
 	stop func()
@@ -193,16 +196,23 @@ func clearanceOf(a, b *clearancePart, limit float64) (Clearance, bool) {
 	// A pair the meshes put a little past the limit may still be inside
 	// it.
 	n, ok := a.tree.Nearest(b.tree, limit+tol)
-	if !ok {
-		return Clearance{}, false
-	}
-	if n.Dist == 0 {
-		if a, b, n, ok = finerGap(a, b, n, limit); !ok {
-			return Clearance{}, false
-		}
+	if ok && n.Dist == 0 {
+		a, b, n, ok = finerGap(a, b, n, limit)
 		tol = a.strays() + b.strays()
 	}
 	c := Clearance{A: a.g, B: b.g, Gap: n.Dist, PA: n.PA, PB: n.PB, Tolerance: tol, SolidA: a.solid, SolidB: b.solid}
+	if !ok || n.Dist > 0 {
+		// The meshes are apart, past the limit too, where one part is deep
+		// inside the other.
+		if at, in := enclosed(a, b, tol); in {
+			c.Gap, c.PA, c.PB, c.Tolerance = 0, at, at, 0
+			c.Refined = a.shell != nil || b.shell != nil
+			return c, true
+		}
+	}
+	if !ok {
+		return Clearance{}, false
+	}
 	if n.Dist > 0 && (a.shell != nil || b.shell != nil) {
 		c.refine(a, b, n)
 	}
@@ -232,11 +242,10 @@ func (c *Clearance) refine(a, b *clearancePart, n srf.MeshNearest) {
 	if math.IsInf(best, 1) || math.Abs(best-n.Dist) > c.Tolerance+geom.LengthEps {
 		return
 	}
-	if buried(sa, sb, bpa, bpb) {
-		// A pin pressed in a bore short of both its ends, or a part
-		// wholly inside another: no surface of one crosses the other's,
-		// and the parts overlap all the same.
-		c.Gap, c.PB, c.Refined = 0, bpa, true
+	if at, in := buried(sa, sb, bpa, bpb); in {
+		// A pin pressed in a bore short of both its ends: no surface of
+		// one crosses the other's, and the parts overlap all the same.
+		c.Gap, c.PA, c.PB, c.Refined = 0, at, at, true
 		return
 	}
 	// The true gap is no more than that between two points of the solids,

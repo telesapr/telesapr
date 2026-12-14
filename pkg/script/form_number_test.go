@@ -20,6 +20,7 @@ const unitForm = `var form = Form{Fields: []Field{
 	{Name: "turn", Quantity: QuantityAngle, Value: 0},
 	{Name: "teeth", Value: 24, Min: 5, Max: nil},
 	{Name: "ratio", Quantity: QuantityNumber, Value: 1.5, Max: 2.5},
+	{Name: "count", Value: 1, Min: -1000000000, Max: 1000000000},
 	{Name: "name", Value: "plate"},
 }}
 `
@@ -97,6 +98,9 @@ func TestFormAccept(t *testing.T) {
 		{"lean", "-30 °", core.UnitMM, "-30"},
 		{"teeth", "30", core.UnitInches, "30"},
 		{"ratio", "2.5", core.UnitInches, "2.5"},
+		{"count", "1000000000", core.UnitMM, "1000000000"},
+		{"count", "-1000000000", core.UnitMM, "-1000000000"},
+		{"depth", "1e300m", core.UnitMM, "1e+303"},
 	} {
 		got, err := f.Accept(map[string]string{c.name: c.value}, c.unit)
 		if err != nil || !maps.Equal(got, map[string]string{c.name: c.want}) {
@@ -135,6 +139,12 @@ func TestFormAcceptRefuses(t *testing.T) {
 		{"turn", "5mm", core.UnitMM, `turn is an angle in degrees, not "5mm"`},
 		{"teeth", "4", core.UnitMM, `teeth is a whole number of at least 5, not "4"`},
 		{"teeth", "2.5", core.UnitMM, `teeth is a whole number of at least 5, not "2.5"`},
+		{"count", "1000000001", core.UnitMM, `count is a whole number from`},
+		{"count", "-1000000001", core.UnitMM, `count is a whole number from`},
+		{"ratio", "2.500000001", core.UnitMM, `ratio is a number of at most 2.5`},
+		{"depth", "1e308m", core.UnitMM, `depth is a length in m, not "1e308m"`},
+		{"depth", "-1e308m", core.UnitMM, `depth is a length in m, not "-1e308m"`},
+		{"depth", "1e308", core.UnitMeters, `depth is a length in m, not "1e308"`},
 		{"ratio", "3", core.UnitMM, `ratio is a number of at most 2.5, not "3"`},
 		{"ratio", "1mm", core.UnitMM, `ratio is a number of at most 2.5, not "1mm"`},
 	} {

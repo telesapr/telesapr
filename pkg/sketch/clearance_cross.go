@@ -143,10 +143,11 @@ func finerGap(a, b *clearancePart, n srf.MeshNearest, limit float64) (*clearance
 	return a, b, n, true
 }
 
-// buried reports whether, of the nearest points pa on sa and pb on sb
-// of two parts, one lies straight in from the other's surface: nothing
-// of either part is between them, so it is in the other's material.
-func buried(sa, sb *srf.SSurface, pa, pb geom.Vector) bool {
+// buried is which of the nearest points pa on sa and pb on sb of two
+// parts lies straight in from the other's surface, if one does: nothing
+// of either part is between them, so it is in the other's material, a
+// point of both parts.
+func buried(sa, sb *srf.SSurface, pa, pb geom.Vector) (geom.Vector, bool) {
 	in := func(s *srf.SSurface, p, q geom.Vector) bool {
 		if s == nil {
 			return false
@@ -155,5 +156,55 @@ func buried(sa, sb *srf.SSurface, pa, pb geom.Vector) bool {
 		n, d := s.NormalAt(uv.U, uv.V), q.Minus(p)
 		return n.Dot(d) < -0.99*n.Magnitude()*d.Magnitude()
 	}
-	return pa.Minus(pb).Magnitude() > geom.LengthEps && (in(sa, pa, pb) || in(sb, pb, pa))
+	switch {
+	case pa.Minus(pb).Magnitude() <= geom.LengthEps:
+		return pa, false
+	case in(sa, pa, pb):
+		return pb, true
+	case in(sb, pb, pa):
+		return pa, true
+	}
+	return pa, false
+}
+
+// enclosed is a point of a and b where one, or a solid of it, lies wholly
+// inside the other, their meshes apart and straying tol together.
+func enclosed(a, b *clearancePart, tol float64) (geom.Vector, bool) {
+	alo, ahi := a.tree.Bounds()
+	blo, bhi := b.tree.Bounds()
+	if !boxesMeet(alo, ahi, blo, bhi) {
+		return geom.Vector{}, false
+	}
+	if at, in := a.enclosedIn(b, tol); in {
+		return at, true
+	}
+	return b.enclosedIn(a, tol)
+}
+
+// enclosedIn is a point of a piece of p that lies wholly inside o, if one
+// does. The meshes don't cross, so one corner of a piece tells on which
+// side of o's all of it is; a piece in o's mesh by less than tol
+// everywhere may still be outside its surfaces, and isn't taken.
+func (p *clearancePart) enclosedIn(o *clearancePart, tol float64) (geom.Vector, bool) {
+	if p.pieces == nil {
+		p.check()
+		p.pieces = meshPieces(&p.mesh)
+	}
+	for k := range p.pieces {
+		p.check()
+		trs := p.pieces[k].Triangles
+		if !o.tree.Encloses(trs[0].A) {
+			continue
+		}
+		for i := range trs {
+			if d, _, _ := o.tree.NearestPoint(trs[i].A); d <= tol {
+				continue
+			}
+			if s := p.surface(trs[i].Tag); s != nil {
+				return s.Project(trs[i].A, 0).P, true
+			}
+			return trs[i].A, true
+		}
+	}
+	return geom.Vector{}, false
 }

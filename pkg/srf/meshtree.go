@@ -395,6 +395,56 @@ func (t *MeshTree) Ray(p, dir geom.Vector, tmin float64, skip int) (MeshHit, boo
 	return best, best.Tri >= 0
 }
 
+// Bounds is the box of the tree's mesh; both corners are the origin for
+// an empty one.
+func (t *MeshTree) Bounds() (lo, hi geom.Vector) {
+	if len(t.nodes) == 0 {
+		return lo, hi
+	}
+	return t.nodes[0].lo, t.nodes[0].hi
+}
+
+// Encloses reports whether p, off the mesh, is inside a solid of it: a
+// ray from it leaves solids more times than it enters them. All that the
+// ray meets is counted, not the first alone as Ray gives it, so solids
+// of the mesh that touch, whose faces lie on each other, don't hide one
+// another.
+func (t *MeshTree) Encloses(p geom.Vector) bool {
+	lo, hi := t.Bounds()
+	if len(t.nodes) == 0 || pointBoxDistance(p, lo, hi) > 0 {
+		return false
+	}
+	// Along no axis of a drawing, so that it goes through no edge.
+	dir := geom.Vector{X: 0.5412, Y: 0.6428, Z: 0.5421}
+	inv := geom.Vector{X: 1 / dir.X, Y: 1 / dir.Y, Z: 1 / dir.Z}
+	left := 0
+	var walk func(i int32)
+	walk = func(i int32) {
+		nd := &t.nodes[i]
+		if _, ok := slab(p, inv, nd.lo, nd.hi, math.Inf(1)); !ok {
+			return
+		}
+		if nd.left >= 0 {
+			walk(nd.left)
+			walk(nd.right)
+			return
+		}
+		for _, ti := range t.idx[nd.first : nd.first+nd.n] {
+			tr := &t.tri[ti]
+			tt, cos, ok := rayTriangle(p, dir, tr.A, tr.B, tr.C)
+			switch {
+			case !ok || tt <= 0:
+			case cos > 0:
+				left++
+			case cos < 0:
+				left--
+			}
+		}
+	}
+	walk(0)
+	return left > 0
+}
+
 // slab is where the ray p + t·dir (inv its direction's reciprocals)
 // enters the box, and false if it misses it before tmax.
 func slab(p, inv, lo, hi geom.Vector, tmax float64) (float64, bool) {

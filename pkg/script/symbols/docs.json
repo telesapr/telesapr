@@ -12441,9 +12441,17 @@
 						"decl": "func (t *MeshTree) AppendNearSegment(dst []int, a, b geom.Vector, r float64) []int",
 						"text": "AppendNearSegment appends to dst the triangles, by their places in the mesh, whose boxes the segment from a to b passes within r of on every axis, in no order: those that may meet the capsule of radius r round it, for a caller to test as it needs."
 					},
+					"Bounds": {
+						"decl": "func (t *MeshTree) Bounds() (lo, hi geom.Vector)",
+						"text": "Bounds is the box of the tree's mesh; both corners are the origin for an empty one."
+					},
 					"Crossings": {
 						"decl": "func (t *MeshTree) Crossings(o *MeshTree, f func(a, b int, at geom.Vector) bool)",
 						"text": "Crossings calls f with each pair of triangles of t and o that meet, by their places in their meshes, and a point where they do, until it returns false."
+					},
+					"Encloses": {
+						"decl": "func (t *MeshTree) Encloses(p geom.Vector) bool",
+						"text": "Encloses reports whether p, off the mesh, is inside a solid of it: a ray from it leaves solids more times than it enters them."
 					},
 					"Len": {
 						"decl": "func (t *MeshTree) Len() int",

@@ -123,15 +123,20 @@ func (fd *FormField) unit(u core.Unit) formUnit {
 	return formUnit{names: []string{""}, per: 1}
 }
 
-// rangeSlack is how far past a bound, as a part of it, a value may be
-// for the rounding of a unit: 1 in is 25.4 mm only nearly.
+// rangeSlack is how far past a bound, as a part of it, a length may be
+// for the rounding of its unit: 1 in is 25.4 mm only nearly. Other
+// numbers are in the unit of their bounds, which are exact.
 const rangeSlack = 1e-9
 
 // inRange reports whether x, in mm or degrees, is within the field's
 // bounds.
 func (fd *FormField) inRange(x float64) bool {
-	return (fd.Min == nil || x >= *fd.Min-rangeSlack*math.Abs(*fd.Min)) &&
-		(fd.Max == nil || x <= *fd.Max+rangeSlack*math.Abs(*fd.Max))
+	slack := 0.0
+	if fd.Quantity == api.QuantityLength {
+		slack = rangeSlack
+	}
+	return (fd.Min == nil || x >= *fd.Min-slack*math.Abs(*fd.Min)) &&
+		(fd.Max == nil || x <= *fd.Max+slack*math.Abs(*fd.Max))
 }
 
 // formDigits is how many digits a number of a form is shown with.
@@ -284,8 +289,12 @@ func (fd *FormField) accept(value string, u core.Unit) (string, error) {
 			return strconv.FormatFloat(x, 'g', -1, 64), nil
 		}
 		// 1.1 in is 27.94 mm, not 27.939999999999998.
-		x, err := strconv.ParseFloat(strconv.FormatFloat(x*unit.per, 'g', 15, 64), 64)
-		return strconv.FormatFloat(x, 'g', -1, 64), err
+		mm, err := strconv.ParseFloat(strconv.FormatFloat(x*unit.per, 'g', 15, 64), 64)
+		if err != nil || math.IsInf(mm, 0) {
+			// A number in its unit, and more than one holds in mm.
+			return refuse(fd.describe(unit))
+		}
+		return strconv.FormatFloat(mm, 'g', -1, 64), nil
 	case FieldBool:
 		b, err := strconv.ParseBool(value)
 		if err != nil {

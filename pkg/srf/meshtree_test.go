@@ -175,6 +175,34 @@ func TestMeshTreeRay(t *testing.T) {
 	}
 }
 
+// What a mesh encloses: the inside of each of two boxes that touch, not
+// the hollow of one, nor what is beside them.
+func TestMeshTreeEncloses(t *testing.T) {
+	t.Parallel()
+	m := boxMesh(v3(0, 0, 0), v3(10, 10, 10))
+	m.Triangles = append(m.Triangles, boxMesh(v3(0, 0, 10), v3(10, 10, 20)).Triangles...)
+	for _, tr := range boxMesh(v3(4, 4, 14), v3(6, 6, 16)).Triangles {
+		tr.A, tr.B = tr.B, tr.A
+		m.Triangles = append(m.Triangles, tr)
+	}
+	tree := NewMeshTree(m)
+	for _, c := range []struct {
+		p    geom.Vector
+		want bool
+	}{
+		{v3(3, 3, 8), true}, {v3(3, 3, 2), true}, {v3(3, 3, 12), true},
+		{v3(5.1, 4.9, 15.2), false}, {v3(3.5, 3.3, 13.6), true},
+		{v3(-1, 5, 5), false}, {v3(3, 3, -1), false}, {v3(3, 3, 21), false},
+	} {
+		if got := tree.Encloses(c.p); got != c.want {
+			t.Errorf("encloses %v: %t", c.p, got)
+		}
+	}
+	if NewMeshTree(&SMesh{}).Encloses(v3(0, 0, 0)) {
+		t.Error("an empty mesh encloses a point")
+	}
+}
+
 func TestTriangulateBySurface(t *testing.T) {
 	t.Parallel()
 	sh := lathedTube(2, 5, 0, 3, Tolerance{})

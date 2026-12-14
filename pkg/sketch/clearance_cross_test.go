@@ -116,8 +116,15 @@ func TestClearanceOfPartsThatMeet(t *testing.T) {
 	}
 
 	d := linkedOutlines(t, 0.1, rodOutline(10, 0, 20), rodOutline(3, 8, 12))
-	if cs := d.Assembly.Clearances(0); len(cs) != 1 || cs[0].Gap != 0 {
-		t.Errorf("a rod inside another: %+v, want a gap of 0", cs)
+	for _, below := range []float64{0, 0.2, 10} {
+		cs := d.Assembly.Clearances(below)
+		if len(cs) != 1 || cs[0].Gap != 0 || cs[0].PA != cs[0].PB {
+			t.Errorf("a rod inside another, gaps below %g: %+v, want one of 0 at one point", below, cs)
+			continue
+		}
+		if p := cs[0].PA; math.Hypot(p.X, p.Y) > 3+1e-6 || p.Z < 8-1e-6 || p.Z > 12+1e-6 {
+			t.Errorf("a rod inside another, gaps below %g: at %v, not a point of both", below, p)
+		}
 	}
 
 	d = api.New()
@@ -128,5 +135,70 @@ func TestClearanceOfPartsThatMeet(t *testing.T) {
 	d.Features.Extrude(8, "block").SetCombine(api.Assemble)
 	if cs := d.Assembly.Clearances(0); len(cs) != 1 || cs[0].Gap != 0 {
 		t.Errorf("a block in a corner: %+v, want a gap of 0", cs)
+	}
+}
+
+// A part deep inside another is 0 from it, past the gap asked for too,
+// whatever the two are made of, shells or meshes, and where only one of
+// the part's two solids is inside.
+func TestClearanceOfAPartInside(t *testing.T) {
+	t.Parallel()
+	for _, mesh := range [][2]bool{{false, false}, {false, true}, {true, false}, {true, true}} {
+		d := api.New()
+		outer := block(d, 0, 0, 20, 20, 20)
+		outer.SetTwoSided(true)
+		outer.SetForceToMesh(mesh[0])
+		d.Features.SketchIn(d.Workplane("XY"), "")
+		d.Sketch.Rect(api.V(21, 5, 0), api.V(25, 15, 0))
+		d.Sketch.Rect(api.V(5, 5, 0), api.V(15, 15, 0))
+		pair := d.Features.Extrude(10, "pair")
+		pair.SetTwoSided(true)
+		pair.SetCombine(api.Assemble)
+		pair.SetForceToMesh(mesh[1])
+		for _, below := range []float64{0, 0.5, 2} {
+			cs := d.Assembly.Clearances(below)
+			if len(cs) != 1 || cs[0].Gap != 0 {
+				t.Errorf("meshes %v, gaps below %g: %+v, want one of 0", mesh, below, cs)
+				continue
+			}
+			if p := cs[0].PA; p != cs[0].PB || p.X < 5-1e-9 || p.X > 15+1e-9 || math.Abs(p.Z) > 5+1e-9 {
+				t.Errorf("meshes %v, gaps below %g: at %v and %v, not a point of both", mesh, below, p, cs[0].PB)
+			}
+		}
+		if cs := d.Assembly.ClearancesWithin(0.5); len(cs) != 1 || cs[0].Gap != 0 {
+			t.Errorf("meshes %v, by solids: %+v, want the solid inside alone", mesh, cs)
+		}
+	}
+}
+
+// A rod in the lower of two discs that touch, linked as one part, is
+// inside it, though the faces between the discs lie on each other; a ring
+// in another's hollow is clear of it.
+func TestClearanceInsideSolidsAndHollows(t *testing.T) {
+	t.Parallel()
+	e := api.New()
+	lathed(e, "lower", rodOutline(30, 0, 10)...)
+	lathed(e, "upper", rodOutline(30, 10, 20)...).SetCombine(api.Assemble)
+	path := filepath.Join(t.TempDir(), "stack.tlspr")
+	if err := e.File.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	d := api.New()
+	if _, err := d.Assembly.LinkAt(path, "stack"); err != nil {
+		t.Fatal(err)
+	}
+	lathed(d, "rod", rodOutline(2, 4, 6)...).SetCombine(api.Assemble)
+	if cs := d.Assembly.Clearances(0.5); len(cs) != 1 || cs[0].Gap != 0 {
+		t.Errorf("a rod in a stack: %+v, want a gap of 0", cs)
+	}
+
+	d = api.New()
+	hollowRing(t, d)
+	lathed(d, "inner", rz(9, 4), rz(11, 4), rz(11, 6), rz(9, 6)).SetCombine(api.Assemble)
+	if cs := d.Assembly.Clearances(0); len(cs) != 1 || math.Abs(cs[0].Gap-2) > 1e-6 {
+		t.Errorf("a ring in a hollow: %+v, want a gap of 2", cs)
+	}
+	if cs := d.Assembly.Clearances(0.5); len(cs) != 0 {
+		t.Errorf("a ring in a hollow, gaps below 0.5: %+v, want none", cs)
 	}
 }

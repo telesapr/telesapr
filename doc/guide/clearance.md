@@ -50,7 +50,8 @@ on the model: a red line between the two nearest points, a tick across each end 
 its size. Where a solid hides the gap, the line and leader are dashed. A gap that is the same
 along a length, as round a pin in its bore, is marked at one place.
 
-Parts that touch or overlap have a gap of 0. Show Interfering Parts tells which of them overlap.
+Parts that touch or overlap have a gap of 0, and so does a part wholly inside another, however deep
+it is. Show Interfering Parts tells which of them overlap.
 
 With **solids within parts** ticked, a part made of several solids, such as a linked assembly,
 is taken solid by solid. The gaps between its own solids are listed too, as
