@@ -51,12 +51,7 @@ func (sk *Sketch) InterferencesContext(ctx context.Context, upTo core.HGroup) (f
 	}
 	// The Boolean ended left its working in the surfaces it compared,
 	// which are the groups' own.
-	for _, hg := range sk.GroupOrder {
-		if g := sk.Group(hg); g != nil {
-			g.ThisShell.CleanupAfterBoolean()
-			g.RunningShell.CleanupAfterBoolean()
-		}
-	}
+	sk.cleanAfterStop()
 	return ck.found, ck.meshOnly, &InterferencesStopped{Done: ck.done, Pairs: ck.pairs, Cause: context.Cause(ctx)}
 }
 

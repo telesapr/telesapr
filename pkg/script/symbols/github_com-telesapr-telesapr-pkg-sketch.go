@@ -216,6 +216,7 @@ func init() {
 		"BrokenReference":      reflect.ValueOf((*sketch.BrokenReference)(nil)),
 		"ChangedLink":          reflect.ValueOf((*sketch.ChangedLink)(nil)),
 		"Clearance":            reflect.ValueOf((*sketch.Clearance)(nil)),
+		"ClearancesStopped":    reflect.ValueOf((*sketch.ClearancesStopped)(nil)),
 		"Clipboard":            reflect.ValueOf((*sketch.Clipboard)(nil)),
 		"ClipboardRequest":     reflect.ValueOf((*sketch.ClipboardRequest)(nil)),
 		"CombineAs":            reflect.ValueOf((*sketch.CombineAs)(nil)),
@@ -300,6 +301,7 @@ func init() {
 		"View":                 reflect.ValueOf((*sketch.View)(nil)),
 		"Visibility":           reflect.ValueOf((*sketch.Visibility)(nil)),
 		"WallReport":           reflect.ValueOf((*sketch.WallReport)(nil)),
+		"WallThicknessStopped": reflect.ValueOf((*sketch.WallThicknessStopped)(nil)),
 
 		// interface wrapper definitions
 		"_DragWatcher":          reflect.ValueOf((*_github_com_telesapr_telesapr_pkg_sketch_DragWatcher)(nil)),

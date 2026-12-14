@@ -29,7 +29,7 @@ const witnessDepth = 1e-3
 // flank, as near as the tolerance, would count in each point's depth.
 func (pc *piece) surfaces() *clearancePart {
 	if pc.bySurface == nil {
-		pc.bySurface = newClearancePart(core.HGroup{}, pc.shell)
+		pc.bySurface = newClearancePart(core.HGroup{}, pc.shell, nil)
 		pc.bySurface.chord = math.Min(pc.bySurface.chord, pc.bySurface.measuredStray())
 	}
 	return pc.bySurface

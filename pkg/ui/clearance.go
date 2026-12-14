@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -166,12 +168,22 @@ func (ss *Application) checkClearances() {
 	c := &ss.TW.clearance
 	sk := ss.SK
 	sk.RemakeStaleMeshes()
-	if c.bySolid {
-		c.clearances = sk.ClearancesWithin(ss.GW.activeGroupH(), c.gap)
-	} else {
-		c.clearances = sk.Clearances(ss.GW.activeGroupH(), c.gap)
-	}
+	upTo := ss.GW.activeGroupH()
+	var stopped error
+	ss.withStop("Checking the gaps between parts", func(ctx context.Context) {
+		if c.bySolid {
+			c.clearances, stopped = sk.ClearancesWithinContext(ctx, upTo, c.gap)
+		} else {
+			c.clearances, stopped = sk.ClearancesContext(ctx, upTo, c.gap)
+		}
+	})
 	c.checked, c.walls, c.err = true, nil, ""
+	if stopped != nil {
+		// A list of the gaps found so far says nothing of the rest, and
+		// "no two parts are nearer" is never said of it.
+		c.checked = len(c.clearances) > 0
+		c.err = clearanceStopped(stopped)
+	}
 	ss.GW.nakedEdges.Clear()
 	ss.GW.clearClearanceMarks()
 	for _, cl := range c.clearances {
@@ -179,6 +191,16 @@ func (ss *Application) checkClearances() {
 	}
 	ss.GW.Invalidate(false)
 	ss.ScheduleShowTW()
+}
+
+// clearanceStopped is the line of the screen for a check of gaps that was
+// stopped: it must not be taken for one that found no more.
+func clearanceStopped(err error) string {
+	at, ok := errors.AsType[*sketch.ClearancesStopped](err)
+	if !ok || at.Pairs == 0 {
+		return "Stopped before any parts were compared: the gaps are not known."
+	}
+	return fmt.Sprintf("Stopped with %d of %d pairs of parts compared: a gap not listed may be nearer.", at.Done, at.Pairs)
 }
 
 // checkWalls measures the walls up to the active group, marks the
@@ -191,8 +213,16 @@ func (ss *Application) checkWalls() {
 	c.checked, c.walls, c.err = false, nil, ""
 	ss.GW.nakedEdges.Clear()
 	ss.GW.clearClearanceMarks()
-	r, err := sk.WallThickness(ss.GW.activeGroupH(), c.wall)
-	if err != nil {
+	upTo := ss.GW.activeGroupH()
+	var r sketch.WallReport
+	var err error
+	ss.withStop("Measuring the walls", func(ctx context.Context) {
+		r, err = sk.WallThicknessContext(ctx, upTo, c.wall)
+	})
+	if at, ok := errors.AsType[*sketch.WallThicknessStopped](err); ok {
+		// What was measured is not shown: its thinnest is not the model's.
+		c.err = fmt.Sprintf("Stopped with %d points measured: the walls are not known.", at.Samples)
+	} else if err != nil {
 		c.err = capitalize(err.Error()) + "."
 	} else {
 		c.walls = &r

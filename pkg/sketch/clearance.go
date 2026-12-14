@@ -2,6 +2,7 @@ package sketch
 
 import (
 	"cmp"
+	"context"
 	"math"
 	"slices"
 
@@ -63,19 +64,30 @@ type clearancePart struct {
 	// stray is how far the mesh was found to stray from the surfaces
 	// (strays), -1 before it was measured.
 	stray float64
+	// stop ends the check the part is in, by panicking, once its context
+	// is done (untilDone); nil for a check that can't be stopped.
+	stop func()
+}
+
+// check calls the part's stop, if it has one.
+func (p *clearancePart) check() {
+	if p.stop != nil {
+		p.stop()
+	}
 }
 
 // newClearancePart is the part of group hg with shell sh, its triangles
 // tagged by their surfaces.
-func newClearancePart(hg core.HGroup, sh *srf.SShell) *clearancePart {
-	p := &clearancePart{g: hg, shell: sh, chord: sh.Tol.ChordTolMm(), stray: -1}
+// A stop, where not nil, is also the one sh was given (stoppable).
+func newClearancePart(hg core.HGroup, sh *srf.SShell, stop func()) *clearancePart {
+	p := &clearancePart{g: hg, shell: sh, chord: sh.Tol.ChordTolMm(), stray: -1, stop: stop}
 	for i, m := range sh.TriangulateBySurface() {
 		for _, tr := range m.Triangles {
 			tr.Tag = i
 			p.mesh.Triangles = append(p.mesh.Triangles, tr)
 		}
 	}
-	p.tree = srf.NewMeshTree(&p.mesh)
+	p.tree = srf.NewMeshTreeBy(&p.mesh, stop)
 	return p
 }
 
@@ -85,18 +97,18 @@ func newClearancePart(hg core.HGroup, sh *srf.SShell) *clearancePart {
 // With bySolid, a part of several solids is taken by its solids, a
 // shell's and a mesh's pieces with each hollow's inside kept with the
 // piece round it (clearance_solids.go).
-func (sk *Sketch) clearanceParts(upTo core.HGroup, bySolid bool) []*clearancePart {
-	parts, meshes, before := sk.assemblyParts(upTo, nil)
+func (sk *Sketch) clearanceParts(upTo core.HGroup, bySolid bool, stop func()) []*clearancePart {
+	parts, meshes, before := sk.assemblyParts(upTo, stop)
 	var out []*clearancePart
 	// A solid before the assembly made as triangles has no shell to be a
 	// part by, and is one by its mesh, first, as MassProperties takes it.
 	for _, mp := range meshes {
 		if before != nil && mp.g == before.H {
-			out = append(out, meshClearancePart(mp.g, bySolid, &mp.mesh)...)
+			out = append(out, meshClearancePart(mp.g, bySolid, &mp.mesh, stop)...)
 		}
 	}
 	for _, p := range parts {
-		cp := newClearancePart(p.g, p.shell)
+		cp := newClearancePart(p.g, p.shell, stop)
 		if bySolid {
 			if solids := shellSolids(cp); solids != nil {
 				out = append(out, solids...)
@@ -107,7 +119,7 @@ func (sk *Sketch) clearanceParts(upTo core.HGroup, bySolid bool) []*clearancePar
 	}
 	for _, mp := range meshes {
 		if before == nil || mp.g != before.H {
-			out = append(out, meshClearancePart(mp.g, bySolid, &mp.mesh)...)
+			out = append(out, meshClearancePart(mp.g, bySolid, &mp.mesh, stop)...)
 		}
 	}
 	return out
@@ -115,8 +127,8 @@ func (sk *Sketch) clearanceParts(upTo core.HGroup, bySolid bool) []*clearancePar
 
 // meshClearancePart is the part of group hg made of the triangles of m,
 // which it takes; with bySolid, its solids, where it is several.
-func meshClearancePart(hg core.HGroup, bySolid bool, m *srf.SMesh) []*clearancePart {
-	mp := &clearancePart{g: hg}
+func meshClearancePart(hg core.HGroup, bySolid bool, m *srf.SMesh, stop func()) []*clearancePart {
+	mp := &clearancePart{g: hg, stop: stop}
 	mp.mesh.Triangles = append(mp.mesh.Triangles, m.Triangles...)
 	for i := range mp.mesh.Triangles {
 		mp.mesh.Triangles[i].Tag = -1
@@ -126,7 +138,7 @@ func meshClearancePart(hg core.HGroup, bySolid bool, m *srf.SMesh) []*clearanceP
 			return solids
 		}
 	}
-	mp.tree = srf.NewMeshTree(&mp.mesh)
+	mp.tree = srf.NewMeshTreeBy(&mp.mesh, stop)
 	return []*clearancePart{mp}
 }
 
@@ -135,7 +147,9 @@ func meshClearancePart(hg core.HGroup, bySolid bool, m *srf.SMesh) []*clearanceP
 // less lists every pair's. Parts that touch or overlap have a gap of 0:
 // Interferences tells which overlap.
 func (sk *Sketch) Clearances(upTo core.HGroup, below float64) []Clearance {
-	return sk.clearances(upTo, below, false)
+	// Never stopped, so without an error.
+	found, _ := sk.ClearancesContext(context.Background(), upTo, below)
+	return found
 }
 
 // ClearancesWithin is Clearances with each part of several solids, as a
@@ -144,25 +158,32 @@ func (sk *Sketch) Clearances(upTo core.HGroup, below float64) []Clearance {
 // between the solids of one part are listed too, and a gap to such a
 // part says which of its solids it is to.
 func (sk *Sketch) ClearancesWithin(upTo core.HGroup, below float64) []Clearance {
-	return sk.clearances(upTo, below, true)
+	found, _ := sk.ClearancesWithinContext(context.Background(), upTo, below)
+	return found
 }
 
-func (sk *Sketch) clearances(upTo core.HGroup, below float64, bySolid bool) []Clearance {
+// run is the work of ClearancesContext, ended by stop where it isn't
+// nil, ck what it found and how far it came.
+func (ck *clearanceCheck) run(sk *Sketch, upTo core.HGroup, below float64, bySolid bool, stop func()) {
 	limit := below
 	if limit <= 0 {
 		limit = math.Inf(1)
 	}
-	parts := sk.clearanceParts(upTo, bySolid)
-	var found []Clearance
+	parts := sk.clearanceParts(upTo, bySolid, stop)
+	ck.pairs = len(parts) * (len(parts) - 1) / 2
+	defer func() {
+		// Where the check is stopped the pairs done are still in order.
+		slices.SortStableFunc(ck.found, func(x, y Clearance) int { return cmp.Compare(x.Gap, y.Gap) })
+	}()
 	for i := range parts {
 		for j := i + 1; j < len(parts); j++ {
+			parts[i].check()
 			if c, ok := clearanceOf(parts[i], parts[j], limit); ok {
-				found = append(found, c)
+				ck.found = append(ck.found, c)
 			}
+			ck.done++
 		}
 	}
-	slices.SortStableFunc(found, func(x, y Clearance) int { return cmp.Compare(x.Gap, y.Gap) })
-	return found
 }
 
 // clearanceOf is the gap between parts a and b, if it is less than
@@ -263,6 +284,7 @@ func follow(a, b *clearancePart, sa, sb *srf.SSurface, pa, pb geom.Vector) (geom
 		return s.Project(q, 0).P
 	}
 	for range 50 {
+		a.check()
 		qa := onto(a, sa, pb)
 		qb := onto(b, sb, qa)
 		moved := qa.Minus(pa).Magnitude() + qb.Minus(pb).Magnitude()

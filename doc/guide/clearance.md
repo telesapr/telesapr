@@ -92,6 +92,26 @@ r := group.Analyze().WallThickness(1.5) // points thinner than 1.5 mm
 fmt.Println(r.Thinnest.Thickness, len(r.Thin), r.Samples)
 ```
 
+A check of a large assembly or of fine threads can take seconds or minutes. In the window,
+**Stop** in the progress window ends it; the screen then says that it was stopped and how far it
+came, and lists no wall. A script gives the check a context, which ends it soon after it is done,
+in the middle of a part too:
+
+```go
+ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+defer cancel()
+gaps, err := doc.Assembly.ClearancesContext(ctx, 1) // also ClearancesWithinContext
+r, err2 := group.Analyze().WallThicknessContext(ctx, 1.5)
+if err != nil || err2 != nil {
+	fmt.Println("stopped:", err, err2)
+}
+```
+
+What a stopped check returns is what it had found, and proves nothing about the rest: a pair of
+parts not compared may be nearer than the nearest gap listed, and the thinnest wall found so far
+is not the thinnest. The error (`*sketch.ClearancesStopped`, `*sketch.WallThicknessStopped`) says
+how many pairs of parts or solids were done and unwraps to why the context was done.
+
 The MCP `measure` tool reports both when asked with `gaps` and `walls`
 ([Drawing with an AI model](ai.md)).
 

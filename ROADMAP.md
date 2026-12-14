@@ -163,7 +163,7 @@ edition 4, where we stand on each, and the exchange check (`scripts/step-exchang
 | Item | State |
 |---|---|
 | Dockable property browser | takigo decides; lowest |
-| Stopping a long check | Show Interfering Parts and `Assembly.InterferencesContext` can be stopped (`doc/dev-notes/progress-window.md`); Clearance and Walls, and an `Interferences` call in a script the user stops, run to their end |
+| Stopping a long check | Show Interfering Parts, Clearance and Walls and their script calls (`Assembly.InterferencesContext`, `ClearancesContext`, `WallThicknessContext`) can be stopped (`doc/dev-notes/progress-window.md`); the browser, with one thread, runs them to their end |
 
 ### F6 IGES import and export
 

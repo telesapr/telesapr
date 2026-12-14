@@ -15,7 +15,7 @@ import (
 // that encloses a negative volume, a hollow's inside, goes with the
 // smallest piece of positive volume it lies in. A piece lying in none,
 // as the inside of an open mesh, is a solid of its own.
-func solidsOf(pieces []srf.SMesh) [][]int {
+func solidsOf(pieces []srf.SMesh, stop func()) [][]int {
 	vols := make([]float64, len(pieces))
 	trees := make([]*srf.MeshTree, len(pieces))
 	for i := range pieces {
@@ -36,11 +36,14 @@ func solidsOf(pieces []srf.SMesh) [][]int {
 		}
 		best := -1
 		for j := range pieces {
+			if stop != nil {
+				stop()
+			}
 			if vols[j] < 0 || (best >= 0 && vols[j] >= vols[best]) {
 				continue
 			}
 			if trees[j] == nil {
-				trees[j] = srf.NewMeshTree(&pieces[j])
+				trees[j] = srf.NewMeshTreeBy(&pieces[j], stop)
 			}
 			if pieceInside(&pieces[i], trees[j]) {
 				best = j
@@ -78,7 +81,9 @@ func pieceInside(in *srf.SMesh, tree *srf.MeshTree) bool {
 // triangles still tagged by their places in the whole shell. A shell
 // of one solid gives nil.
 func shellSolids(p *clearancePart) []*clearancePart {
+	p.check()
 	pieces := p.shell.Pieces()
+	p.check()
 	if len(pieces) < 2 {
 		return nil
 	}
@@ -99,7 +104,9 @@ func shellSolids(p *clearancePart) []*clearancePart {
 // meshSolids takes a part that is a mesh apart into its solids, by its
 // pieces (meshPieces, solidsOf); a mesh of one solid gives nil.
 func meshSolids(p *clearancePart) []*clearancePart {
+	p.check()
 	pieces := meshPieces(&p.mesh)
+	p.check()
 	if len(pieces) < 2 {
 		return nil
 	}
@@ -109,17 +116,17 @@ func meshSolids(p *clearancePart) []*clearancePart {
 // solidsFrom makes a part of each solid of pieces, the part p's pieces;
 // nil where they are one solid.
 func (p *clearancePart) solidsFrom(pieces []srf.SMesh) []*clearancePart {
-	solids := solidsOf(pieces)
+	solids := solidsOf(pieces, p.stop)
 	if len(solids) < 2 {
 		return nil
 	}
 	out := make([]*clearancePart, len(solids))
 	for k, s := range solids {
-		sp := &clearancePart{g: p.g, solid: k + 1, shell: p.shell, chord: p.chord, stray: p.stray}
+		sp := &clearancePart{g: p.g, solid: k + 1, shell: p.shell, chord: p.chord, stray: p.stray, stop: p.stop}
 		for _, i := range s {
 			sp.mesh.Triangles = append(sp.mesh.Triangles, pieces[i].Triangles...)
 		}
-		sp.tree = srf.NewMeshTree(&sp.mesh)
+		sp.tree = srf.NewMeshTreeBy(&sp.mesh, p.stop)
 		out[k] = sp
 	}
 	return out

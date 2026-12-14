@@ -68,6 +68,9 @@ func (r *WallReport) measureNear(w *clearancePart, below float64, cw *cornerWalk
 	var seeds []wallSample
 	var near []int
 	for i := range n {
+		if i&63 == 0 {
+			w.check()
+		}
 		t := w.tree.Triangle(i)
 		f, ok := newWallFrame(t)
 		if !ok {

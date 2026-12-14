@@ -72,6 +72,7 @@ func init() {
 		"MesherEarClip":               reflect.ValueOf(srf.MesherEarClip),
 		"NewMeshMeta":                 reflect.ValueOf(srf.NewMeshMeta),
 		"NewMeshTree":                 reflect.ValueOf(srf.NewMeshTree),
+		"NewMeshTreeBy":               reflect.ValueOf(srf.NewMeshTreeBy),
 		"NewSTriMeta":                 reflect.ValueOf(srf.NewSTriMeta),
 		"NewWrap":                     reflect.ValueOf(srf.NewWrap),
 		"OriginFor":                   reflect.ValueOf(srf.OriginFor),

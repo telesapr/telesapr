@@ -2,6 +2,7 @@ package sketch
 
 import (
 	"cmp"
+	"context"
 	"errors"
 	"fmt"
 	"math"
@@ -97,35 +98,45 @@ const (
 // doesn't stop on another standing on it; a model that assembles
 // nothing is one part. The model must have been generated.
 func (sk *Sketch) WallThickness(upTo core.HGroup, below float64) (WallReport, error) {
+	// Never stopped, so without an error of that kind.
+	return sk.WallThicknessContext(context.Background(), upTo, below)
+}
+
+// run is the work of WallThicknessContext, ended by stop where it isn't
+// nil. Where it ends the report is what had been measured by then.
+func (r *WallReport) run(sk *Sketch, upTo core.HGroup, below float64, stop func(), ck *wallCheck) error {
 	g := sk.Group(upTo)
 	if g == nil {
-		return WallReport{}, fmt.Errorf("g%03x doesn't exist", upTo.V)
+		return fmt.Errorf("g%03x doesn't exist", upTo.V)
 	}
-	parts := sk.clearanceParts(upTo, true)
+	parts := sk.clearanceParts(upTo, true, stop)
 	if len(parts) == 0 && len(g.RunningShell.Surface) > 0 && !g.RunningShell.BooleanFailed {
-		parts = append(parts, newClearancePart(upTo, &g.RunningShell))
+		parts = append(parts, newClearancePart(upTo, stoppable(&g.RunningShell, stop), stop))
 	}
 	if len(parts) == 0 {
 		g.GenerateDisplayItems(sk)
 		if g.DisplayMesh.IsEmpty() {
-			return WallReport{}, errors.New("there is no solid at the group")
+			return errors.New("there is no solid at the group")
 		}
-		w := &clearancePart{g: upTo, chord: sk.Tol().ChordTolMm()}
+		w := &clearancePart{g: upTo, chord: sk.Tol().ChordTolMm(), stop: stop}
 		w.mesh.Triangles = append(w.mesh.Triangles, g.DisplayMesh.Triangles...)
 		for i := range w.mesh.Triangles {
 			w.mesh.Triangles[i].Tag = -1
 		}
-		w.tree = srf.NewMeshTree(&w.mesh)
+		w.tree = srf.NewMeshTreeBy(&w.mesh, stop)
 		parts = append(parts, w)
 	}
-	r := WallReport{Thinnest: ThinSpot{Thickness: math.Inf(1)}}
+	ck.parts = len(parts)
 	r.Step = wallStep(parts, below)
+	defer func() {
+		slices.SortStableFunc(r.Thin, func(a, b ThinSpot) int { return cmp.Compare(a.Thickness, b.Thickness) })
+	}()
 	for _, w := range parts {
 		r.Tolerance = max(r.Tolerance, 2*w.chord)
 		r.measure(w, below)
+		ck.done++
 	}
-	slices.SortStableFunc(r.Thin, func(a, b ThinSpot) int { return cmp.Compare(a.Thickness, b.Thickness) })
-	return r, nil
+	return nil
 }
 
 // wallStep is the longest piece of a triangle a first pass measures at
@@ -166,6 +177,14 @@ type wallSample struct {
 // it found, and takes in what each found.
 func (r *WallReport) measure(w *clearancePart, below float64) {
 	var found []wallSample
+	ended := false
+	defer func() {
+		if !ended {
+			// Stopped: what was measured so far is kept, as it was
+			// measured, not followed onto the surfaces.
+			r.keep(found, below)
+		}
+	}()
 	for i := range w.mesh.Triangles {
 		found = r.measureTriangle(w, i, cutsFor(&w.mesh.Triangles[i], r.Step), found)
 	}
@@ -205,6 +224,7 @@ func (r *WallReport) measure(w *clearancePart, below float64) {
 		reach = max(found[0].spot.Thickness+4*w.chord, below+2*w.chord)
 	}
 	for k, f := range found {
+		w.check()
 		s := f.spot
 		if k < wallRefineMost && s.Thickness <= reach+geom.LengthEps {
 			s = w.refineWall(s)
@@ -214,6 +234,21 @@ func (r *WallReport) measure(w *clearancePart, below float64) {
 		}
 		if s.Thickness < below {
 			r.Thin = append(r.Thin, s)
+		}
+	}
+	ended = true
+}
+
+// keep takes in what a part measured before its measuring was stopped:
+// the points thinner than below, and the thinnest, as measured on the
+// mesh.
+func (r *WallReport) keep(found []wallSample, below float64) {
+	for _, f := range found {
+		if f.spot.Thickness < r.Thinnest.Thickness {
+			r.Thinnest = f.spot
+		}
+		if f.spot.Thickness < below {
+			r.Thin = append(r.Thin, f.spot)
 		}
 	}
 }
@@ -228,6 +263,7 @@ func cutsFor(tr *srf.STriangle, step float64) int {
 // measureTriangle measures triangle i of the part at the middles of the
 // n² pieces its sides cut into n make, and adds what it found to found.
 func (r *WallReport) measureTriangle(w *clearancePart, i, n int, found []wallSample) []wallSample {
+	w.check()
 	tr := w.tree.Triangle(i)
 	nv := tr.Normal()
 	if nv.Magnitude() < 1e-12 {

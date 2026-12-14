@@ -39,7 +39,7 @@ the window runs it until the window is mapped (300 ms at most) and 30 ms more.
 
 ## Work that can be stopped
 
-Show Interfering Parts (`withStop`, `pkg/ui/progress.go`) is the one so far. The window has a Stop
+Show Interfering Parts and the gap and wall checks of Clearance and Walls (`withStop`, `pkg/ui/progress.go`). The window has a Stop
 button (`platform.StoppableProgressShower`), and the work runs on a goroutine of its own, so that
 the loop's is free to take the press: it waits for the work and updates the window every 20 ms.
 The work only reads the model, and the window holds everything else that would come into it, as
@@ -52,6 +52,15 @@ the meshes. Unlike a pace (`PaceBy`) it leaves them running on all the processor
 panicking, recovered in `untilDone`: the loops are many calls deep and have no result to say it
 in. On an M9x0.75 screw in its nut (0.5 to 0.7 s at chord tolerances of 0.02 to 0.3 %) the check
 ended at most 0.13 s after its time was up, over 40 moments spread through it.
+
+The clearance and wall checks (`pkg/sketch/clearance_stop.go`) follow the same pattern. Their parts
+carry the stop too: the shell's, for the triangulation, and a `clearancePart.stop` that the search
+for the nearest points of two meshes (`srf.NewMeshTreeBy`, looked at every 64 pairs of leaves and
+while a tree is built), the following of points onto surfaces (`follow`), the solids' separation
+and the wall rays call. Measured on a screw with two nuts, the stop costs nothing beyond the noise of a shared machine (a
+context that is never done sets none); a time limit ended each check 1 to 4 ms after it, in the middle of the
+check. A stopped wall check keeps the points it had measured, as measured on the mesh; the window
+shows none of them, since the thinnest of them is not the model's.
 
 The browser has one thread, which can't take a click meanwhile: the check there runs to its end.
 

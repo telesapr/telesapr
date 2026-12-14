@@ -16,6 +16,9 @@ type MeshTree struct {
 	tri   []STriangle
 	idx   []int32
 	nodes []meshNode
+	// stop is what the searches over two trees call, now and then, to
+	// end a long one from outside (NewMeshTreeBy); nil for none.
+	stop func()
 }
 
 // meshNode is a box of the tree: a leaf holds triangles idx[first :
@@ -29,10 +32,47 @@ type meshNode struct {
 // meshLeaf is how many triangles a leaf holds at most.
 const meshLeaf = 4
 
+// meshStopNode is how many triangles a node of the tree holds at least
+// for the build to look at its stop before it, and meshStopEvery how
+// many pairs of leaves a search visits between two looks.
+const (
+	meshStopNode  = 512
+	meshStopEvery = 64
+)
+
+// walkStop counts the leaves a search over two trees visits, and calls
+// the stop of one of them every meshStopEvery.
+type walkStop struct {
+	stop func()
+	n    int
+}
+
+func newWalkStop(t, o *MeshTree) walkStop {
+	if t.stop != nil {
+		return walkStop{stop: t.stop}
+	}
+	return walkStop{stop: o.stop}
+}
+
+func (w *walkStop) tick() {
+	if w.stop != nil {
+		if w.n++; w.n%meshStopEvery == 0 {
+			w.stop()
+		}
+	}
+}
+
 // NewMeshTree is the tree of m's triangles. It holds them as they are;
 // m must not change while the tree is used.
-func NewMeshTree(m *SMesh) *MeshTree {
-	t := &MeshTree{tri: m.Triangles, idx: make([]int32, len(m.Triangles))}
+func NewMeshTree(m *SMesh) *MeshTree { return NewMeshTreeBy(m, nil) }
+
+// NewMeshTreeBy is NewMeshTree for a tree that can be stopped: stop, when
+// not nil, is called while the tree is built and by the searches over it
+// and another tree (Nearest, Crossings), often enough that a long one
+// ends soon after it panics, which it is to do to end the work. It is
+// called from the goroutine of the search only, and must be quick.
+func NewMeshTreeBy(m *SMesh, stop func()) *MeshTree {
+	t := &MeshTree{tri: m.Triangles, idx: make([]int32, len(m.Triangles)), stop: stop}
 	for i := range t.idx {
 		t.idx[i] = int32(i)
 	}
@@ -52,6 +92,11 @@ func (t *MeshTree) Triangle(i int) *STriangle { return &t.tri[i] }
 // the middle along the longest side of their centres' box, and is its
 // index.
 func (t *MeshTree) build(first, end int32) int32 {
+	// A node of a few hundred triangles or more is a sort of its own;
+	// the smaller are too quick to look between.
+	if t.stop != nil && end-first >= meshStopNode {
+		t.stop()
+	}
 	at := int32(len(t.nodes))
 	t.nodes = append(t.nodes, meshNode{left: -1, right: -1, first: first, n: end - first})
 	lo, hi := boxOf(t.tri[t.idx[first]])
@@ -110,19 +155,21 @@ func (t *MeshTree) Nearest(o *MeshTree, limit float64) (MeshNearest, bool) {
 	if len(t.nodes) == 0 || len(o.nodes) == 0 {
 		return best, false
 	}
-	t.nearest(o, 0, 0, &best)
+	ws := newWalkStop(t, o)
+	t.nearest(o, 0, 0, &best, &ws)
 	return best, best.A >= 0
 }
 
 // nearest looks for a pair nearer than best in nodes i of t and j of
 // o, the nearer child first so that best shrinks early.
-func (t *MeshTree) nearest(o *MeshTree, i, j int32, best *MeshNearest) {
+func (t *MeshTree) nearest(o *MeshTree, i, j int32, best *MeshNearest, ws *walkStop) {
 	a, b := &t.nodes[i], &o.nodes[j]
 	if best.Dist == 0 || boxDistance(a.lo, a.hi, b.lo, b.hi) >= best.Dist {
 		return
 	}
 	switch {
 	case a.left < 0 && b.left < 0:
+		ws.tick()
 		for _, ti := range t.idx[a.first : a.first+a.n] {
 			for _, oi := range o.idx[b.first : b.first+b.n] {
 				d, p, q := triangleDistance(&t.tri[ti], &o.tri[oi])
@@ -136,15 +183,15 @@ func (t *MeshTree) nearest(o *MeshTree, i, j int32, best *MeshNearest) {
 		if boxDistance(t.nodes[c1].lo, t.nodes[c1].hi, b.lo, b.hi) < boxDistance(t.nodes[c0].lo, t.nodes[c0].hi, b.lo, b.hi) {
 			c0, c1 = c1, c0
 		}
-		t.nearest(o, c0, j, best)
-		t.nearest(o, c1, j, best)
+		t.nearest(o, c0, j, best, ws)
+		t.nearest(o, c1, j, best, ws)
 	default:
 		c0, c1 := b.left, b.right
 		if boxDistance(a.lo, a.hi, o.nodes[c1].lo, o.nodes[c1].hi) < boxDistance(a.lo, a.hi, o.nodes[c0].lo, o.nodes[c0].hi) {
 			c0, c1 = c1, c0
 		}
-		t.nearest(o, i, c0, best)
-		t.nearest(o, i, c1, best)
+		t.nearest(o, i, c0, best, ws)
+		t.nearest(o, i, c1, best, ws)
 	}
 }
 
@@ -155,18 +202,20 @@ func (t *MeshTree) Crossings(o *MeshTree, f func(a, b int, at geom.Vector) bool)
 	if len(t.nodes) == 0 || len(o.nodes) == 0 {
 		return
 	}
-	t.crossings(o, 0, 0, f)
+	ws := newWalkStop(t, o)
+	t.crossings(o, 0, 0, f, &ws)
 }
 
 // crossings is Crossings within nodes i of t and j of o, false once f
 // returned false.
-func (t *MeshTree) crossings(o *MeshTree, i, j int32, f func(a, b int, at geom.Vector) bool) bool {
+func (t *MeshTree) crossings(o *MeshTree, i, j int32, f func(a, b int, at geom.Vector) bool, ws *walkStop) bool {
 	a, b := &t.nodes[i], &o.nodes[j]
 	if boxDistance(a.lo, a.hi, b.lo, b.hi) > 0 {
 		return true
 	}
 	switch {
 	case a.left < 0 && b.left < 0:
+		ws.tick()
 		for _, ti := range t.idx[a.first : a.first+a.n] {
 			for _, oi := range o.idx[b.first : b.first+b.n] {
 				if d, p, _ := triangleDistance(&t.tri[ti], &o.tri[oi]); d == 0 && !f(int(ti), int(oi), p) {
@@ -176,9 +225,9 @@ func (t *MeshTree) crossings(o *MeshTree, i, j int32, f func(a, b int, at geom.V
 		}
 		return true
 	case b.left < 0 || a.left >= 0 && diagonal(a) >= diagonal(b):
-		return t.crossings(o, a.left, j, f) && t.crossings(o, a.right, j, f)
+		return t.crossings(o, a.left, j, f, ws) && t.crossings(o, a.right, j, f, ws)
 	default:
-		return t.crossings(o, i, b.left, f) && t.crossings(o, i, b.right, f)
+		return t.crossings(o, i, b.left, f, ws) && t.crossings(o, i, b.right, f, ws)
 	}
 }
 

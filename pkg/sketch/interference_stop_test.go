@@ -124,9 +124,9 @@ func TestInterferencesStopSoon(t *testing.T) {
 	d := linkedScrew(t)
 	d.Groups()
 	sk := d.Host().Sketch()
-	start := time.Now()
-	sk.Interferences(sk.ActiveGroup())
-	ctx, cancel := context.WithTimeout(context.Background(), time.Since(start)/4)
+	// Not a part of the whole check's time, taken first: on a busy machine
+	// one run can take many times another's. The whole takes over a second.
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
 	defer cancel()
 	_, _, err := sk.InterferencesContext(ctx, sk.ActiveGroup())
 	if end, _ := ctx.Deadline(); time.Since(end) > 5*time.Second {

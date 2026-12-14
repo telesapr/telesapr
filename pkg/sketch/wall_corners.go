@@ -68,6 +68,7 @@ func (r *WallReport) walkCorners(w *clearancePart, below float64, cw *cornerWalk
 		slices.SortStableFunc(next, func(a, b wallSample) int { return cmp.Compare(a.spot.Thickness, b.spot.Thickness) })
 		var more []wallSample
 		for _, f := range next {
+			w.check()
 			p := [2]int{f.tri, f.hit}
 			if f.hit < 0 || cw.seen[p] {
 				continue

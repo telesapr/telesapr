@@ -55,3 +55,35 @@ func TestInterferenceStop(t *testing.T) {
 		t.Errorf("after that %d messages, the last %+v", n, p.DialogsShown[n-1])
 	}
 }
+
+// TestClearanceStop presses Stop in the progress window of the gap check
+// and of the wall check of the Clearance and Walls screen: each says it
+// was stopped and what is not known, never that no two parts are near or
+// that no wall is thin; left alone, each comes to its end.
+func TestClearanceStop(t *testing.T) {
+	t.Parallel()
+	ss, p := screwAndNut(t)
+	p.OnStoppableProgress = func(*headless.Progress) bool { return true }
+	ss.MenuClearance()
+	c := &ss.TW.clearance
+	ss.checkClearances()
+	if pr := onlyProgress(t, p); !pr.Stoppable {
+		t.Errorf("progress window %+v, want one with a Stop button", pr)
+	}
+	if !strings.Contains(c.err, "Stopped") || !strings.Contains(c.err, "gap not listed may be nearer") && !strings.Contains(c.err, "not known") || c.checked {
+		t.Errorf("after a stopped gap check: error %q, checked %v", c.err, c.checked)
+	}
+	ss.checkWalls()
+	if !strings.Contains(c.err, "Stopped") || !strings.Contains(c.err, "not known") || c.walls != nil {
+		t.Errorf("after a stopped wall check: error %q, walls %v", c.err, c.walls)
+	}
+	if ss.progress != nil {
+		t.Error("the application still holds the progress window")
+	}
+
+	p.OnStoppableProgress = nil
+	ss.checkClearances()
+	if c.err != "" || !c.checked || len(c.clearances) == 0 {
+		t.Errorf("left alone, the gap check gave error %q, checked %v, %d gaps", c.err, c.checked, len(c.clearances))
+	}
+}

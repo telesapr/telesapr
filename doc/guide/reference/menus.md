@@ -204,7 +204,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Check Solid | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> | `GroupAnalysis.Check` |
 | Group Dependencies |  | `GroupHistory.DependsOn`, `GroupHistory.UsedBy`, `GroupHistory.OwnSources` |
 | Ray-Cast Check |  | `GroupAnalysis.RayCheck`, `GroupAnalysis.Probe` |
-| Clearance and Walls... |  | `Assembly.Clearances`, `Assembly.ClearancesWithin`, `GroupAnalysis.WallThickness` |
+| Clearance and Walls... |  | `Assembly.Clearances`, `Assembly.ClearancesWithin`, `GroupAnalysis.WallThickness`, `Assembly.ClearancesContext`, `Assembly.ClearancesWithinContext`, `GroupAnalysis.WallThicknessContext` |
 | Show Naked Edges | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | `GroupAnalysis.Check` |
 | Show Underconstrained Points | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | `Entity.Free`, `Group.Dof` |
 | Trace Point | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> | none: draws a point's path in the window; Assembly.MotionStudy reports positions |

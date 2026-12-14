@@ -106,6 +106,7 @@ func (s *SShell) refineGrazingOnce(a, b *SShell, tol float64) bool {
 	// halve[curve][segment's lower index] marks the segments to halve.
 	halve := map[int]map[int]bool{}
 	for c, ends := range grid {
+		s.checkStop()
 		for _, e := range ends {
 			p := s.Curve[e.curve].Points[e.at].P
 			for dx := int64(-1); dx <= 1; dx++ {
@@ -129,6 +130,7 @@ func (s *SShell) refineGrazingOnce(a, b *SShell, tol float64) bool {
 	}
 	halved := false
 	for ci, segs := range halve {
+		s.checkStop()
 		sc := &s.Curve[ci]
 		sA, sB := sc.SurfaceA(a, b), sc.SurfaceB(a, b)
 		pts := make([]SCurvePt, 0, len(sc.Points)+len(segs))

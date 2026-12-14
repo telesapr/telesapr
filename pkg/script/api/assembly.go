@@ -396,6 +396,45 @@ func (m AssemblyMenu) Clearances(below float64) (found []Clearance) {
 	return found
 }
 
+// ClearancesContext is Clearances that stops soon after ctx is done, as
+// one made by context.WithTimeout, in the middle of meshing a part, of
+// looking for the nearest points of two parts and of following them onto
+// the surfaces too. It then returns the gaps found so far, the nearest
+// first, and an error, a *sketch.ClearancesStopped, that says how many of
+// the pairs of parts were compared and unwraps to why the context was
+// done. Gaps found with an error are right, but the list proves nothing
+// of the pairs not compared: one of them may be nearer than the nearest
+// listed, or the only one under below. Not stopped, it is what Clearances
+// returns, with no error. The drawing can go on being used.
+func (m AssemblyMenu) ClearancesContext(ctx context.Context, below float64) (found []Clearance, err error) {
+	return m.clearancesContext(ctx, below, false)
+}
+
+// ClearancesWithinContext is ClearancesWithin that stops soon after ctx
+// is done, as ClearancesContext does, with what it returns when it has.
+func (m AssemblyMenu) ClearancesWithinContext(ctx context.Context, below float64) (found []Clearance, err error) {
+	return m.clearancesContext(ctx, below, true)
+}
+
+func (m AssemblyMenu) clearancesContext(ctx context.Context, below float64, bySolid bool) (found []Clearance, err error) {
+	if ctx == nil {
+		fail("the clearance check needs a context, as context.Background()")
+	}
+	d := m.d
+	d.readMesh(func(sk *sketch.Sketch) {
+		var cs []sketch.Clearance
+		if bySolid {
+			cs, err = sk.ClearancesWithinContext(ctx, sk.ActiveGroup(), below)
+		} else {
+			cs, err = sk.ClearancesContext(ctx, sk.ActiveGroup(), below)
+		}
+		for _, c := range cs {
+			found = append(found, clearanceOf(d, c))
+		}
+	})
+	return found, err
+}
+
 // ClearancesWithin is Clearances with each part of several solids, as
 // a linked assembly, taken by its solids, and a part linked as a mesh
 // by its pieces (Analyze > Clearance and Walls, "solids within

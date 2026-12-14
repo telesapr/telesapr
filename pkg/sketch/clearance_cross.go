@@ -52,6 +52,7 @@ func (p *clearancePart) measuredStray() float64 {
 	const run = 256
 	p.shell.ProjectIndependently(func() {
 		par.For((len(off)+run-1)/run, func(k int) {
+			p.check()
 			for i := k * run; i < min((k+1)*run, len(off)); i++ {
 				off[i] = triangleStray(p.surface(p.mesh.Triangles[i].Tag), &p.mesh.Triangles[i])
 			}
@@ -105,11 +106,12 @@ func (p *clearancePart) finer() *clearancePart {
 	if p.shell == nil {
 		return p
 	}
+	p.check()
 	t := p.shell.Tol
 	fine := srf.Tol(t.ChordTolMm()/4, 2*t.MaxSegments()).WithMesher(t.Mesher()).WithAngle(t.AngleDeg())
 	sh := p.shell.FollowedAt(fine).Clone()
 	sh.SetTolerance(fine)
-	f := newClearancePart(p.g, &sh)
+	f := newClearancePart(p.g, &sh, p.stop)
 	if p.solid == 0 {
 		return f
 	}

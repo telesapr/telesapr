@@ -4528,9 +4528,17 @@
 						"decl": "func (m AssemblyMenu) Clearances(below float64) (found []Clearance)",
 						"text": "Clearances are the gaps between the parts of the assembly up to the\nactive group that are less than below mm, the nearest first (Analyze\n\u003e Clearance and Walls); a below of 0 lists every pair's. The parts\nare those Interferences checks, and a part with no shell, as a linked\nmesh, is taken by its triangles. Parts that touch or overlap have a\ngap of 0."
 					},
+					"ClearancesContext": {
+						"decl": "func (m AssemblyMenu) ClearancesContext(ctx context.Context, below float64) (found []Clearance, err error)",
+						"text": "ClearancesContext is Clearances that stops soon after ctx is done, as\none made by context.WithTimeout, in the middle of meshing a part, of\nlooking for the nearest points of two parts and of following them onto\nthe surfaces too. It then returns the gaps found so far, the nearest\nfirst, and an error, a *sketch.ClearancesStopped, that says how many of\nthe pairs of parts were compared and unwraps to why the context was\ndone. Gaps found with an error are right, but the list proves nothing\nof the pairs not compared: one of them may be nearer than the nearest\nlisted, or the only one under below. Not stopped, it is what Clearances\nreturns, with no error. The drawing can go on being used."
+					},
 					"ClearancesWithin": {
 						"decl": "func (m AssemblyMenu) ClearancesWithin(below float64) (found []Clearance)",
 						"text": "ClearancesWithin is Clearances with each part of several solids, as\na linked assembly, taken by its solids, and a part linked as a mesh\nby its pieces (Analyze \u003e Clearance and Walls, \"solids within\nparts\"): the gaps between the solids of one part are\nlisted too, and Clearance.SolidA and SolidB say which solid of a part\na gap is to."
+					},
+					"ClearancesWithinContext": {
+						"decl": "func (m AssemblyMenu) ClearancesWithinContext(ctx context.Context, below float64) (found []Clearance, err error)",
+						"text": "ClearancesWithinContext is ClearancesWithin that stops soon after ctx\nis done, as ClearancesContext does, with what it returns when it has."
 					},
 					"Concentric": {
 						"decl": "func (m AssemblyMenu) Concentric(a, b Entity) []Constraint",
@@ -6739,9 +6747,17 @@
 						"decl": "func (v GroupAnalysis) Clearances(below float64) []Clearance",
 						"text": "Clearances are the gaps less than below mm between the parts of the\nassembly up to and with this group, the nearest first, as\nAssembly.Clearances finds them up to the active group; a below of 0\nlists every pair's."
 					},
+					"ClearancesContext": {
+						"decl": "func (v GroupAnalysis) ClearancesContext(ctx context.Context, below float64) (found []Clearance, err error)",
+						"text": "ClearancesContext is Clearances that stops soon after ctx is done, as\nAssembly.ClearancesContext does, and gives what it does: the gaps found\nso far and an error that says how far it came, which proves nothing of\nthe pairs not compared."
+					},
 					"ClearancesWithin": {
 						"decl": "func (v GroupAnalysis) ClearancesWithin(below float64) []Clearance",
 						"text": "ClearancesWithin is Clearances with each part of several solids taken\nby its solids, as Assembly.ClearancesWithin."
+					},
+					"ClearancesWithinContext": {
+						"decl": "func (v GroupAnalysis) ClearancesWithinContext(ctx context.Context, below float64) (found []Clearance, err error)",
+						"text": "ClearancesWithinContext is ClearancesWithin that stops soon after ctx\nis done, as ClearancesContext does."
 					},
 					"MassProperties": {
 						"decl": "func (v GroupAnalysis) MassProperties() (r sketch.MassReport)",
@@ -6774,6 +6790,10 @@
 					"WallThickness": {
 						"decl": "func (v GroupAnalysis) WallThickness(below float64) (r sketch.WallReport)",
 						"text": "WallThickness measures the walls of the model up to and with this\ngroup, in mm, as Analyze \u003e Clearance and Walls does: from the middle\nof each triangle of each part's mesh, square to it, into the solid to\nwhere it leaves the part again. It lists the points thinner than\nbelow, the thinnest first, or with a below of 0 only the thinnest\n(WallReport.Thinnest). Each solid is measured alone, a part of\nseveral taken by its solids as Assembly.ClearancesWithin takes them,\na hollow's inside with the solid round it. Between the points, the corners of where\none triangle covers another a ray joined them across are measured\ntoo, so a spot thinner than the points about it, as under a narrow\ngroove's tip, is found; WallReport.Tolerance is how far each\nthickness may be from the true one at its point."
+					},
+					"WallThicknessContext": {
+						"decl": "func (v GroupAnalysis) WallThicknessContext(ctx context.Context, below float64) (r sketch.WallReport, err error)",
+						"text": "WallThicknessContext is WallThickness that stops soon after ctx is\ndone, as one made by context.WithTimeout, in the middle of meshing a\npart and between two rays too. It then returns the report of what was\nmeasured so far and an error, a *sketch.WallThicknessStopped, that\nsays how many solids were measured to their end and unwraps to why the\ncontext was done. A report returned with an error proves nothing of the\nwalls not measured: its Thinnest is the thinnest of the points\nmeasured, not of the model, and Thin may lack a spot thinner than\nbelow. Not stopped, it is what WallThickness returns, with no error.\nThe drawing can go on being used."
 					}
 				}
 			},
@@ -8798,6 +8818,18 @@
 				"text": "Clearance is the gap between two parts: the groups that made them, the least distance between them, 0 where they touch or overlap, and the nearest points of each.",
 				"kind": "struct"
 			},
+			"ClearancesStopped": {
+				"text": "ClearancesStopped is the error of a check of gaps that was stopped: Done of Pairs, the pairs of parts, were compared.",
+				"kind": "struct",
+				"methods": {
+					"Error": {
+						"decl": "func (e *ClearancesStopped) Error() string"
+					},
+					"Unwrap": {
+						"decl": "func (e *ClearancesStopped) Unwrap() error"
+					}
+				}
+			},
 			"Clipboard": {
 				"text": "Clipboard holds copied requests, and the constraints among them.",
 				"kind": "struct",
@@ -9979,9 +10011,17 @@
 						"decl": "func (sk *Sketch) Clearances(upTo core.HGroup, below float64) []Clearance",
 						"text": "Clearances are the gaps between the parts of the model up to group upTo that are less than below, the nearest first; a below of 0 or less lists every pair's."
 					},
+					"ClearancesContext": {
+						"decl": "func (sk *Sketch) ClearancesContext(ctx context.Context, upTo core.HGroup, below float64) ([]Clearance, error)",
+						"text": "ClearancesContext is Clearances that ends soon after ctx is done, also inside the meshing of a part, the search for the nearest points of two meshes and the following of them onto the surfaces, and gives the processors back."
+					},
 					"ClearancesWithin": {
 						"decl": "func (sk *Sketch) ClearancesWithin(upTo core.HGroup, below float64) []Clearance",
 						"text": "ClearancesWithin is Clearances with each part of several solids, as a linked assembly or a part a cut parted, taken by its solids, and a mesh by its pieces: the gaps between the solids of one part are listed too, and a gap to such a part says which of its solids it is to."
+					},
+					"ClearancesWithinContext": {
+						"decl": "func (sk *Sketch) ClearancesWithinContext(ctx context.Context, upTo core.HGroup, below float64) ([]Clearance, error)",
+						"text": "ClearancesWithinContext is ClearancesWithin that can be stopped, as ClearancesContext is, and with the same limits on what a stopped result tells."
 					},
 					"CommentConstraint": {
 						"decl": "func (sk *Sketch) CommentConstraint(base core.Constraint, pt core.HEntity, text string) (core.Constraint, error)",
@@ -11288,6 +11328,10 @@
 						"decl": "func (sk *Sketch) WallThickness(upTo core.HGroup, below float64) (WallReport, error)",
 						"text": "WallThickness measures the walls of the parts of the model up to group upTo, and lists the points thinner than below; with a below of 0 or less, only the thinnest."
 					},
+					"WallThicknessContext": {
+						"decl": "func (sk *Sketch) WallThicknessContext(ctx context.Context, upTo core.HGroup, below float64) (WallReport, error)",
+						"text": "WallThicknessContext is WallThickness that ends soon after ctx is done, also inside the meshing of a part and between two rays, and gives the processors back."
+					},
 					"WriteEquationsExceptFor": {
 						"decl": "func (sk *Sketch) WriteEquationsExceptFor(hg core.HGroup, hc core.HConstraint, l *[]core.Equation)",
 						"text": "WriteEquationsExceptFor appends the equations of group hg: those of its constraints except hc, of its entities, and of the group itself."
@@ -11452,6 +11496,18 @@
 			"WallReport": {
 				"text": "WallReport is the thickness of the walls of the model's parts.",
 				"kind": "struct"
+			},
+			"WallThicknessStopped": {
+				"text": "WallThicknessStopped is the error of a wall check that was stopped: Done of Parts, the solids measured, were measured to their end; the one stopped in the middle of, if any, is in the report as far as it came, by its Samples.",
+				"kind": "struct",
+				"methods": {
+					"Error": {
+						"decl": "func (e *WallThicknessStopped) Error() string"
+					},
+					"Unwrap": {
+						"decl": "func (e *WallThicknessStopped) Unwrap() error"
+					}
+				}
 			}
 		},
 		"funcs": {
@@ -12415,7 +12471,8 @@
 					}
 				},
 				"makers": [
-					"NewMeshTree"
+					"NewMeshTree",
+					"NewMeshTreeBy"
 				]
 			},
 			"Mesher": {
@@ -14028,6 +14085,10 @@
 			"NewMeshTree": {
 				"decl": "func NewMeshTree(m *SMesh) *MeshTree",
 				"text": "NewMeshTree is the tree of m's triangles."
+			},
+			"NewMeshTreeBy": {
+				"decl": "func NewMeshTreeBy(m *SMesh, stop func()) *MeshTree",
+				"text": "NewMeshTreeBy is NewMeshTree for a tree that can be stopped: stop, when not nil, is called while the tree is built and by the searches over it and another tree (Nearest, Crossings), often enough that a long one ends soon after it panics, which it is to do to end the work."
 			},
 			"NewSTriMeta": {
 				"decl": "func NewSTriMeta(face FaceID, color core.RGBA) STriMeta",

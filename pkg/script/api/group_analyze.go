@@ -1,6 +1,9 @@
 package api
 
 import (
+	"context"
+	"errors"
+
 	"github.com/telesapr/telesapr/pkg/check"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
@@ -93,6 +96,31 @@ func (v GroupAnalysis) WallThickness(below float64) (r sketch.WallReport) {
 		}
 	})
 	return r
+}
+
+// WallThicknessContext is WallThickness that stops soon after ctx is
+// done, as one made by context.WithTimeout, in the middle of meshing a
+// part and between two rays too. It then returns the report of what was
+// measured so far and an error, a *sketch.WallThicknessStopped, that
+// says how many solids were measured to their end and unwraps to why the
+// context was done. A report returned with an error proves nothing of the
+// walls not measured: its Thinnest is the thinnest of the points
+// measured, not of the model, and Thin may lack a spot thinner than
+// below. Not stopped, it is what WallThickness returns, with no error.
+// The drawing can go on being used.
+func (v GroupAnalysis) WallThicknessContext(ctx context.Context, below float64) (r sketch.WallReport, err error) {
+	if ctx == nil {
+		fail("WallThicknessContext needs a context, as context.Background()")
+	}
+	g := v.g
+	g.d.readSolidOf(g.H, func(sk *sketch.Sketch) {
+		group := g.get(sk)
+		r, err = sk.WallThicknessContext(ctx, group.H, below)
+		if _, stopped := errors.AsType[*sketch.WallThicknessStopped](err); err != nil && !stopped {
+			fail("%s: %v", groupDescription(group), err)
+		}
+	})
+	return r, err
 }
 
 // Mesh is the triangle mesh of the model up to and with this group.
@@ -210,6 +238,40 @@ func (v GroupAnalysis) Clearances(below float64) []Clearance {
 // by its solids, as Assembly.ClearancesWithin.
 func (v GroupAnalysis) ClearancesWithin(below float64) []Clearance {
 	return v.clearances(below, true)
+}
+
+// ClearancesContext is Clearances that stops soon after ctx is done, as
+// Assembly.ClearancesContext does, and gives what it does: the gaps found
+// so far and an error that says how far it came, which proves nothing of
+// the pairs not compared.
+func (v GroupAnalysis) ClearancesContext(ctx context.Context, below float64) (found []Clearance, err error) {
+	return v.clearancesContext(ctx, below, false)
+}
+
+// ClearancesWithinContext is ClearancesWithin that stops soon after ctx
+// is done, as ClearancesContext does.
+func (v GroupAnalysis) ClearancesWithinContext(ctx context.Context, below float64) (found []Clearance, err error) {
+	return v.clearancesContext(ctx, below, true)
+}
+
+func (v GroupAnalysis) clearancesContext(ctx context.Context, below float64, bySolid bool) (found []Clearance, err error) {
+	if ctx == nil {
+		fail("the clearance check needs a context, as context.Background()")
+	}
+	g := v.g
+	g.d.readSolidOf(g.H, func(sk *sketch.Sketch) {
+		group := g.get(sk)
+		var cs []sketch.Clearance
+		if bySolid {
+			cs, err = sk.ClearancesWithinContext(ctx, group.H, below)
+		} else {
+			cs, err = sk.ClearancesContext(ctx, group.H, below)
+		}
+		for _, c := range cs {
+			found = append(found, clearanceOf(g.d, c))
+		}
+	})
+	return found, err
 }
 
 func (v GroupAnalysis) clearances(below float64, bySolid bool) (found []Clearance) {
