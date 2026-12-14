@@ -93,6 +93,7 @@ func load(data []byte, path string, o link.Options) (doc *Document, err error) {
 	sk := doc.Sketch
 	sk.Entities = sk.Entities[:0]
 	doc.Mesh, doc.Shell, doc.Mass = srf.SMesh{}, srf.SShell{}, sketch.FileMaterial{}
+	doc.FlatTriangles = 0
 	if !link.ReloadAll(sk, path, o) {
 		return nil, ErrCancelled
 	}
@@ -144,6 +145,7 @@ func loadLinked(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, re
 	rep.Datums = doc.Sketch.Datums
 	rep.Threads = doc.Sketch.LinkThreads()
 	rep.Sources = link.SourcesOf(doc.Sketch, path)
+	rep.AddFlat(doc.FlatTriangles)
 	if doc.Mass.IsSet() {
 		rep.Material = doc.Mass
 	} else if d, one := doc.Sketch.OwnDensity(); one {

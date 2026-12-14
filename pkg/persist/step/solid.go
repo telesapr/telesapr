@@ -34,8 +34,9 @@ import (
 //
 // A plane needs no grid: its face is one, bounded by the curves. What
 // the importer can't hold exactly, an offset surface say, makes the
-// shape an error, and the caller falls back to the mesh; a curve or
-// surface of a degree above 5 is held within lowDegreeTol.
+// shape an error, and the file's other shapes are read without it
+// (solidfile.go); a curve or surface of a degree above 5 is held within
+// lowDegreeTol.
 
 // solidUse is an edge as a bound of a face runs along it.
 type solidUse struct {
@@ -1417,7 +1418,7 @@ func (b *solidBuilder) gridFace(f *Face, g *faceGrid) error {
 				c := cells[ps[k].cell]
 				q := ps[k].smps[0]
 				eu, ev := g.pointEps(q, c)
-				if _, on := c.perimeter(q.u, q.v, eu, ev); on {
+				if s, on := c.perimeter(q.u, q.v, eu, ev); on && !c.passing(int(s), prev.smps[0], q, ps[k].smps[len(ps[k].smps)-1], eu, ev) {
 					breakAt[k] = true
 				}
 			}
@@ -1633,7 +1634,7 @@ func (g *faceGrid) withFolds(ps []gridPiece, cells []*gridCell) ([]gridPiece, er
 	onSide := func(q uvSample, cell int) bool {
 		c := cells[cell]
 		eu, ev := g.pointEps(q, c)
-		_, on := c.perimeter(q.u, q.v, 0.01*eu, 0.01*ev)
+		_, on := c.perimeter(q.u, q.v, onSideReach*eu, onSideReach*ev)
 		return on
 	}
 	var out []gridPiece
@@ -1747,6 +1748,10 @@ func (g *faceGrid) pointEps(q uvSample, c *gridCell) (eu, ev float64) {
 	return math.Max(eu, 1e-6*wu), math.Max(ev, 1e-6*wv)
 }
 
+// onSideReach is the part of its reach (pointEps) within which a point
+// lies on a cell's side, not only near it.
+const onSideReach = 0.01
+
 // perimeter is where (u, v), on the cell's side, lies round it counter-
 // clockwise from its corner (u0, v0), in [0, 4): a unit a side. A point
 // within reach of two sides, by a corner, is on the first of bottom,
@@ -1764,7 +1769,7 @@ func (c *gridCell) perimeter(u, v, epsU, epsV float64) (float64, bool) {
 	eu, ev := epsU/(c.u1-c.u0), epsV/(c.v1-c.v0)
 	// Each side's distance in its reach: bottom, right, top, left.
 	d := [4]float64{math.Abs(fv) / ev, math.Abs(fu-1) / eu, math.Abs(fv-1) / ev, math.Abs(fu) / eu}
-	side := slices.IndexFunc(d[:], func(x float64) bool { return x <= 0.01 })
+	side := slices.IndexFunc(d[:], func(x float64) bool { return x <= onSideReach })
 	if side < 0 {
 		side = slices.IndexFunc(d[:], func(x float64) bool { return x <= 1 })
 	}
@@ -1783,6 +1788,30 @@ func (c *gridCell) perimeter(u, v, epsU, epsV float64) (float64, bool) {
 		return s, true
 	}
 	return 0, false
+}
+
+// passing reports whether a bound that comes from a, by the joint q, to
+// z only passes near the cell's side k at q, within its reach (pointEps)
+// but not on it, and lies nearer to it at one of the others: it goes on
+// to the side, where it is cut, or comes from there. Broken at q, its
+// last short piece was a run along the side from the side to itself, and
+// the run before it went round the cell's side instead of on into it:
+// "the bounds in a cell cross", for a thread's flank on a cylinder whose
+// spline had a knot 0.0018 mm from the grid's line.
+func (c *gridCell) passing(k int, a, q, z uvSample, epsU, epsV float64) bool {
+	off := func(p uvSample) float64 {
+		switch k {
+		case 0:
+			return math.Abs(p.v-c.v0) / epsV
+		case 1:
+			return math.Abs(p.u-c.u1) / epsU
+		case 2:
+			return math.Abs(p.v-c.v1) / epsV
+		}
+		return math.Abs(p.u-c.u0) / epsU
+	}
+	at := off(q)
+	return at > onSideReach && min(off(a), off(z)) < at-onSideReach
 }
 
 // sideCurve is the part of side k of the cell's patch from perimeter
@@ -2067,60 +2096,24 @@ func (b *solidBuilder) walk(g *faceGrid, c *gridCell) ([]cellLoop, [4]bool, erro
 }
 
 // SolidFile reads a STEP file's shapes, placed, as one shell of solids,
-// or says why a shape can't be read as one: the caller keeps the mesh.
-func SolidFile(path string, tol srf.Tolerance) (sh *srf.SShell, faces int, err error) {
+// or says why they can't be read as one: the caller keeps the mesh.
+func SolidFile(path string, tol srf.Tolerance) (s *Solid, err error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	defer func() {
 		// A file this reader didn't foresee must not take the program
 		// down with it.
 		if r := recover(); r != nil {
-			sh, err = nil, fmt.Errorf("step: %v", r)
+			s, err = nil, fmt.Errorf("step: %v", r)
 		}
 	}()
 	f, err := Parse(data)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	return ReadModel(f).Solid(tol)
-}
-
-// Solid is the model's placed shapes as one shell of solids, each
-// shape's faces given identities of their own, and the faces read.
-func (m *Model) Solid(tol srf.Tolerance) (*srf.SShell, int, error) {
-	if len(m.Placements) == 0 {
-		return nil, 0, errors.New("the file holds no solid or shell that can be read")
-	}
-	shapes := map[int]*srf.SShell{}
-	out := &srf.SShell{Tol: tol}
-	faces := 0
-	for k, pl := range m.Placements {
-		sh := shapes[pl.Shape]
-		if sh == nil {
-			var err error
-			if sh, err = m.ShellOf(pl.Shape, srf.OriginFor(uint32(pl.Shape+1), 0), tol); err != nil {
-				return nil, 0, fmt.Errorf("shape %d: %w", pl.Shape+1, err)
-			}
-			shapes[pl.Shape] = sh
-		}
-		q, ok := pl.T.rotation()
-		if !ok {
-			return nil, 0, fmt.Errorf("placement %d mirrors or stretches its shape", k+1)
-		}
-		var placed srf.SShell
-		placed.MakeFromTransformationOf(sh, pl.T.T, q, 1)
-		faces += len(m.Shapes[pl.Shape].Faces)
-		if k == 0 {
-			out = &placed
-			continue
-		}
-		var both srf.SShell
-		both.MakeFromAssemblyOf(out, &placed)
-		out = &both
-	}
-	return out, faces, nil
 }
 
 // rotation is the transform's matrix as a rotation, if it is one.

@@ -40,6 +40,10 @@ type Document struct {
 	// entities.
 	Mesh  srf.SMesh
 	Shell srf.SShell
+	// FlatTriangles is how many flat triangles stand in Shell for parts
+	// of linked STEP files that could not be read exactly, for files that
+	// link this one (sketch.Sketch.FlatTriangles).
+	FlatTriangles int
 	// Mass is what the model weighs by for files that link it, where the
 	// file says: a model of one density set on its own groups has none.
 	Mass sketch.FileMaterial
@@ -153,6 +157,11 @@ func (d *decoder) file(f *File) {
 			d.mesh(n)
 		case "shell":
 			d.shell(n)
+		case "flat-triangles":
+			if d.doc.FlatTriangles = d.intField(n); d.doc.FlatTriangles < 0 {
+				d.warn(n.Pos, "a count of triangles below none; skipped")
+				d.doc.FlatTriangles = 0
+			}
 		case "mass":
 			d.mass(n)
 		case "telesapr":

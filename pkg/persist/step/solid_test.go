@@ -515,7 +515,7 @@ func BenchmarkSolidNIST3(b *testing.B) {
 		if err != nil {
 			b.Fatal(err)
 		}
-		if _, _, err := ReadModel(f).Solid(srf.Tolerance{}); err != nil {
+		if _, err := ReadModel(f).Solid(srf.Tolerance{}); err != nil {
 			b.Fatal(err)
 		}
 	}

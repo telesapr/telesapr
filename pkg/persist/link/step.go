@@ -176,9 +176,10 @@ func IsStep(path string) bool {
 }
 
 // linkStepSolid reads a STEP file as a solid (roadmap D3): its points
-// as linkStep gives them, and its shapes as one exact shell; a file
-// that can't be read as one links as linkStep links it, with the reason
-// in the report.
+// as linkStep gives them, and its shapes as one shell, exact but for the
+// shapes the report names, which are made of triangles; a file that
+// can't be read as one links as linkStep links it, with the reason in
+// the report.
 func linkStepSolid(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, rep *Report) ([]core.Entity, bool) {
 	ents, ok := linkStep(path, sk, m, sh, rep)
 	if !ok {
@@ -191,7 +192,7 @@ func linkStepSolid(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell,
 	if err != nil {
 		return nil, false
 	}
-	solid, faces, err := step.SolidFile(path, srf.Tol(res.Report.ChordTol, sk.SegmentLimit()))
+	solid, err := step.SolidFile(path, srf.Tol(res.Report.ChordTol, sk.SegmentLimit()))
 	if err != nil {
 		why := fmt.Sprintf("read as a mesh, not a solid: %v", err)
 		if rep.Problem != "" {
@@ -201,13 +202,22 @@ func linkStepSolid(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell,
 		return ents, true
 	}
 	m.Clear()
-	*sh = *solid
+	*sh = *solid.Shell
 	// The mesh is not used: what is said of it goes, and the solid is
 	// checked as every group's is.
 	if r := res.Report; r.BrokenSolids > 0 {
 		r.BrokenSolids = 0
 		rep.Problem = r.Problem()
 	}
-	rep.Info = append(rep.Info, fmt.Sprintf("read as a solid, %s exact", plural(faces, "face")))
+	if len(solid.Flat) == 0 {
+		rep.Info = append(rep.Info, fmt.Sprintf("read as a solid, %s exact", plural(solid.Faces, "face")))
+		return ents, true
+	}
+	rep.Info = append(rep.Info, fmt.Sprintf("read as a solid, %d of %s exact", solid.Exact, plural(solid.Faces, "face")))
+	for _, f := range solid.Flat {
+		rep.Flat += f.Triangles
+		rep.Problem = joinProblems(rep.Problem, fmt.Sprintf("%s is made of %s, not its own faces: %v",
+			f.Name, plural(f.Triangles, "flat triangle"), f.Err))
+	}
 	return ents, true
 }

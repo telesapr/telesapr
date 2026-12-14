@@ -107,8 +107,20 @@ A curve or surface of degree above 5 is converted to degree 5 in pieces, within 
 Files are written to a tolerance, so their edges miss their faces a little. The reader accepts
 edges up to 0.001 mm off their faces.
 
-A file that can't be read as a solid comes in as the reference mesh instead, and the screen says
-why: "read as a mesh, not a solid: ...".
+In a file of several parts, a part whose faces can't be read exactly doesn't cost the others theirs.
+It is made of flat triangles, each a face of its own, and the screen says which part it is, and why:
+`"clip" is made of 440 flat triangles, not its own faces: ...`. The line above then counts the exact
+faces, as "read as a solid, 216 of 265 faces exact".
+
+Such a part can be measured, mated and weighed. A cut or a join through its triangles may fail, and
+the group that makes it then says so; tick **force NURBS surfaces to triangle mesh** on that group.
+A drawing that links a model with such a part in it says so on the link's screen, as "440 flat
+triangles in it for parts of a linked STEP file that could not be read exactly", and checks its own
+cuts the same way.
+
+A file comes in as the reference mesh instead when none of its parts can be read exactly, or when
+one of them has no closed mesh to take triangles from, or too many triangles. The screen then says
+"read as a mesh, not a solid: ...", with the part and the reason.
 
 ## From a script
 
@@ -125,7 +137,8 @@ part.AsLink().SetAsSolid(false)                                      // back to 
 ## Not yet
 
 - CSG solids and swept solids in a STEP file are named on the screen and not read.
-- A tessellated STEP file (triangles only) links as a mesh, never as a solid.
+- A tessellated STEP file (triangles only) links as a mesh, never as a solid. A part of triangles
+  beside others with faces is made of its triangles, as above.
 - A STEP file whose edges lie further than 0.001 mm from their faces is not read as a solid.
 - An IDF file gives the board alone: the parts placed on it are not read.
 - Validation properties of a part used in an assembly, when the part holds no shapes of its own

@@ -11,6 +11,7 @@ package link
 
 import (
 	"errors"
+	"fmt"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -33,6 +34,9 @@ type Loader func(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell) (
 type Report struct {
 	Info    []string
 	Problem string
+	// Flat counts the triangles in the shell in place of the surfaces of
+	// what could not be read exactly (sketch.Group.LinkFlat).
+	Flat int
 	// Model is set for a file that is a model, with parameters it was
 	// regenerated with or saved with, and configurations.
 	Model          bool
@@ -45,6 +49,17 @@ type Report struct {
 	// Sources are the files a model's solid was made from, as its file
 	// records them, or as its regeneration read them (SourcesOf).
 	Sources []Source
+}
+
+// AddFlat says of a model that n flat triangles stand in its solid for
+// parts of the STEP files it links, itself or through its links, that
+// could not be read exactly; nothing for none.
+func (r *Report) AddFlat(n int) {
+	if n == 0 {
+		return
+	}
+	r.Flat += n
+	r.Info = append(r.Info, fmt.Sprintf("%s in it for parts of a linked STEP file that could not be read exactly", plural(n, "flat triangle")))
 }
 
 // clone is a copy of r that shares nothing with it.
@@ -218,6 +233,7 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 		g.ImpMesh.Clear()
 		g.ImpShell.Clear()
 		g.LinkInfo, g.LinkProblem, g.LinkParts = nil, "", nil
+		g.LinkFlat = 0
 		g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations, g.LinkDatums = false, nil, nil, nil
 		g.LinkThreads, g.LinkStamps = nil, nil
 		g.LinkMaterial = sketch.FileMaterial{}
@@ -262,7 +278,7 @@ func reloadAll(sk *sketch.Sketch, saveFile string, o Options, ctx *loadCtx) bool
 				*ctx.deps = append(*ctx.deps, deps...)
 			}
 			if loaded {
-				g.LinkInfo, g.LinkProblem = rep.Info, rep.Problem
+				g.LinkInfo, g.LinkProblem, g.LinkFlat = rep.Info, rep.Problem, rep.Flat
 				g.LinkModelRead, g.LinkPartParameters, g.LinkConfigurations = rep.Model, rep.Parameters, rep.Configurations
 				g.LinkDatums = rep.Datums
 				g.LinkThreads = rep.Threads

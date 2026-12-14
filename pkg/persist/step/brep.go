@@ -3,6 +3,7 @@ package step
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"strings"
@@ -39,8 +40,10 @@ type Placement struct {
 // Shape is a solid or a shell: a list of faces, or for a tessellated
 // one (AP242) its triangles.
 type Shape struct {
-	ID    int
-	Kind  string
+	ID   int
+	Kind string
+	// Name is the name of the product the shape is of, or "".
+	Name  string
 	Faces []*Face
 	Tris  [][3]geom.Vector
 }
@@ -82,9 +85,12 @@ type Edge struct {
 	// Sense tells whether the edge runs along the curve's parameter.
 	Sense bool
 
-	once sync.Once
-	poly []geom.Vector
-	err  error
+	// poly is the curve sampled at chord tolerance polyTol, kept for the
+	// faces either side (polyline), or err why it can't be.
+	mu      sync.Mutex
+	polyTol float64
+	poly    []geom.Vector
+	err     error
 }
 
 // Transform maps p to M p + T.
@@ -2194,8 +2200,38 @@ func ReadModel(f *File) *Model {
 		}
 	}
 	m.errDetail = errs
+	nameShapes(f, m, asm, spaces)
 	m.Validations = readValidations(f, asm, spaces)
 	return m
+}
+
+// nameShapes gives each shape its product's name, matched through the
+// spaces it is in (spaces[i] for shape i). One two products hold takes
+// the first's, by the file's numbers.
+func nameShapes(f *File, m *Model, asm *assembly, spaces [][]int) {
+	for _, pd := range slices.Sorted(maps.Keys(asm.repsOfPD)) {
+		for _, i := range asm.shapesOf(pd, spaces) {
+			if m.Shapes[i].Name == "" {
+				m.Shapes[i].Name = productName(f, pd)
+			}
+		}
+	}
+}
+
+// shapesOf are the shapes product definition pd holds itself, in its
+// own space, not those of the products assembled in it.
+func (a *assembly) shapesOf(pd int, spaces [][]int) []int {
+	own := map[int]bool{}
+	for _, r := range a.repsOfPD[pd] {
+		own[a.find(r)] = true
+	}
+	var out []int
+	for i, in := range spaces {
+		if slices.ContainsFunc(in, func(s int) bool { return own[s] }) {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 // reversedFace is f turned over, as ISO 10303-42's face_reverse turns

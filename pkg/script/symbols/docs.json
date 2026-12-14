@@ -4578,7 +4578,7 @@
 					},
 					"LinkStep": {
 						"decl": "func (m AssemblyMenu) LinkStep(path, name string, asSolid bool) (Group, error)",
-						"text": "LinkStep links a STEP file as Link does, as a solid when asSolid is\nset: its faces exact, so the solid takes part in Booleans, fillets\nand the rest as a solid made here does. A file that can't be read as\na solid comes in as a reference mesh, and g.AsLink().Problem() says why."
+						"text": "LinkStep links a STEP file as Link does, as a solid when asSolid is\nset: its faces exact, so the solid takes part in Booleans, fillets\nand the rest as a solid made here does. A part of the file that can't\nbe read exactly is made of flat triangles beside the others' faces,\nand a file that can't be read as a solid comes in as a reference mesh;\ng.AsLink().Problem() says which and why."
 					},
 					"MotionStudy": {
 						"decl": "func (m AssemblyMenu) MotionStudy(param string, from, to float64, steps int, frames string) (out []MotionFrame, err error)",
@@ -10208,6 +10208,10 @@
 					"FixLink": {
 						"decl": "func (sk *Sketch) FixLink(hg core.HGroup) ([]core.HConstraint, error)",
 						"text": "FixLink holds the part of link group hg where it now is: it locks the part's origin where it is, and gives the part's normal the same orientation as the reference plane it lies along, both constraints of hg."
+					},
+					"FlatTriangles": {
+						"decl": "func (sk *Sketch) FlatTriangles() int",
+						"text": "FlatTriangles is how many flat triangles the model's links have put in its solid, as LinkFlat counts them, for a model that links this one: its Booleans go through them too, and the file keeps the count beside the solid it saves."
 					},
 					"Follow": {
 						"decl": "func (sk *Sketch) Follow(old *Sketch)",

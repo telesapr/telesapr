@@ -3,7 +3,6 @@ package step
 import (
 	"fmt"
 	"math"
-	"slices"
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -107,15 +106,7 @@ func readValidations(f *File, asm *assembly, spaces [][]int) []Validation {
 		if !v.HasVolume && !v.HasArea && !v.HasCentre {
 			continue
 		}
-		own := map[int]bool{}
-		for _, r := range asm.repsOfPD[pd] {
-			own[asm.find(r)] = true
-		}
-		for i, in := range spaces {
-			if slices.ContainsFunc(in, func(s int) bool { return own[s] }) {
-				v.Shapes = append(v.Shapes, i)
-			}
-		}
+		v.Shapes = asm.shapesOf(pd, spaces)
 		if len(v.Shapes) == 0 {
 			if asm.child[pd] {
 				continue

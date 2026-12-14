@@ -218,6 +218,12 @@ type Group struct {
 	// saved; reloading the links fills them.
 	LinkInfo    []string
 	LinkProblem string
+	// LinkFlat is how many flat triangles stand in the linked solid for
+	// parts of a STEP file that could not be read exactly: the linked
+	// file itself, its parts named in LinkProblem, or one that a linked
+	// model links in turn (link_flat.go). Not saved; reloading the links
+	// fills it.
+	LinkFlat int
 	// LinkParts is the bill of materials of a linked model: the parts
 	// it places by linking files in turn, each File named relative to
 	// the file holding this sketch (roadmap 29.3). Not saved; reloading

@@ -22,10 +22,16 @@ const (
 var errTrim = errors.New("its bounds could not be laid out on its surface")
 
 // polyline is the edge's points from start to end, its curve divided
-// so that no chord is further than tol from it. It is computed once
-// and shared by the faces on both sides, so they meet exactly.
+// so that no chord is further than tol from it. It is kept, and so
+// shared by the faces on both sides, which then meet exactly; another
+// tolerance divides it again.
 func (e *Edge) polyline(tol float64) ([]geom.Vector, error) {
-	e.once.Do(func() { e.poly, e.err = sampleEdge(e, tol) })
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.poly == nil && e.err == nil || e.polyTol != tol {
+		e.poly, e.err = sampleEdge(e, tol)
+		e.polyTol = tol
+	}
 	return e.poly, e.err
 }
 

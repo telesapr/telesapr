@@ -642,3 +642,34 @@ constraint 0x3 angle {
 		}
 	}
 }
+
+// The count of flat triangles in the shell is written beside it, and
+// only where there are some, so other files keep their bytes; a count
+// that can't be is skipped with a report.
+func TestFlatTrianglesInFiles(t *testing.T) {
+	t.Parallel()
+	doc := fullDocument()
+	plain := doc.Encode()
+	if strings.Contains(string(plain), "flat-triangles") {
+		t.Error("a count of none written")
+	}
+	doc.FlatTriangles = 12
+	data := doc.Encode()
+	if got := strings.Replace(string(data), "flat-triangles 12\n", "", 1); len(got) == len(data) {
+		t.Fatalf("no count in:\n%s", data)
+	}
+	got, err := Decode(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.FlatTriangles != 12 || len(got.Warnings) > 0 || string(got.Encode()) != string(data) {
+		t.Errorf("read back %d, warnings %v", got.FlatTriangles, got.Warnings)
+	}
+	got, err = Decode([]byte("telesapr 2\nflat-triangles -3\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.FlatTriangles != 0 || len(got.Warnings) != 1 {
+		t.Errorf("a negative count: read %d, warnings %v", got.FlatTriangles, got.Warnings)
+	}
+}

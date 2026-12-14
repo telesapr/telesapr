@@ -190,6 +190,7 @@ its place. The value it drives keeps its default, 1 for copies and 0 otherwise.
 | `entity <handle> <type> { ... }` | A generated entity, see "Generated data". |
 | `mesh { ... }` | The last group's triangle mesh, see "Generated data". |
 | `shell { ... }` | The last group's exact shell, see "Generated data". |
+| `flat-triangles <count>` | How many of the shell's flat triangles stand for parts of linked STEP files that could not be read exactly, see "Shell"; left out for none. |
 | `mass { ... }` | What the model weighs by for a file that links it, see "Mass". |
 
 ### Order
@@ -197,7 +198,7 @@ its place. The value it drives keeps its default, 1 for copies and 0 otherwise.
 The writer puts statements in this order: header, `units`, `active`, parameters in the user's
 order, configurations, `active-configuration`, datums in the order they were named, `drawing`,
 groups in their `order`, ties by handle, then requests, constraints, styles, values and
-entities, each by handle, then `mesh`, `shell` and `mass`. A reader accepts any order of the top-level statements after the header.
+entities, each by handle, then `mesh`, `shell`, `flat-triangles` and `mass`. A reader accepts any order of the top-level statements after the header.
 
 The printer separates top-level statements with a blank line before every block and wherever
 the statement name changes, so runs of `value` lines stay together. Blocks are indented by two
@@ -640,6 +641,12 @@ shell {
 was a vertex of the original curve. Degrees and control point indices run from 0 to 5
 (`srf.MaxDegree`); readers before step 11 took them up to 3 and refuse a higher one.
 
+`flat-triangles`, a statement of its own after the shell, is the count of the faces that are
+triangles in place of a part's own surfaces, where the model links a STEP file read as a solid with
+such a part, itself or through the models it links. A Boolean through them can leave gaps without
+failing, so a model that links this one checks the solids of its own Booleans when the count is
+above none. A link that regenerates the model counts them anew.
+
 ## Versions
 
 The header names the major version. A reader refuses a file with a newer major version, with
@@ -752,6 +759,9 @@ tell when that model is older than its parts.
 
 Version 2 gained the statement `mass` on 2026-12-12 (see "Mass"). A reader from before skips it
 with a report, and weighs a link by its own density alone.
+
+Version 2 gained the statement `flat-triangles` on 2026-12-14 (see "Shell"). A reader from before
+skips it with a report, and does not check a Boolean through those triangles.
 
 `testdata/tlspr/v1` and `testdata/tlspr/v2` hold files that every later reader must load.
 

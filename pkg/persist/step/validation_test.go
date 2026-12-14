@@ -2,6 +2,7 @@ package step
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -128,5 +129,27 @@ func TestValidationPropertiesAbsent(t *testing.T) {
 	}
 	if r := res.Report; r.Validated != 0 || len(r.Mismatches) > 0 || r.Problem() != "" {
 		t.Errorf("validated %d, problem %q", r.Validated, r.Problem())
+	}
+}
+
+// TestEdgesAtFinerTolerance triangulates one shape twice, the second
+// time finer, as the check of a file's declared volume does: its edges
+// are divided again with its faces. They kept the first time's points,
+// so that a small part of a large assembly was said not to be what the
+// file declares, whose mesh only followed its rims too coarsely.
+func TestEdgesAtFinerTolerance(t *testing.T) {
+	t.Parallel()
+	const r, h, tol = 3.5, 2, 0.001
+	read := func(sh *Shape, tol float64) float64 {
+		rep := Report{Reasons: map[string]int{}, Details: map[string]string{}}
+		return measure(tessellateShape(sh, tol, &rep).faces).volume
+	}
+	sh := slantedSector(t, r, h, 0.1, 0.6)
+	want := math.Pi * r * r * h / 4
+	if v := read(sh, 0.2); math.Abs(v-want) < 0.01*want {
+		t.Errorf("volume %g at a coarse tolerance, too near %g to tell", v, want)
+	}
+	if v := read(sh, tol); math.Abs(v-want) > 20*tol {
+		t.Errorf("volume %g at a fine one after it, want %g", v, want)
 	}
 }

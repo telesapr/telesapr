@@ -1,5 +1,8 @@
 # STEP exchange
 
+Refreshed 2026-12-14 on branch `step-whole-pen`, from devel 18b995df, after a joint of a bound near
+a line of its face's grid came to be read right, and a shape that can't be read to cost the others
+of its file nothing (see "A whole pen" below).
 Refreshed 2026-12-13 on branch `step-fine-threads`, from devel 47a44d33, after the reader came to
 find a point of a thread's flank on its own turn and to start a round face's grid at its seam (see
 "Fine threads" below).
@@ -440,6 +443,43 @@ the seam had given each circle a few chords more.
 
 Tested by `TestProjectOnFlank` and `TestThreadsReadBackFromStep` (screws, nuts, left-hand and
 two-start threads).
+
+## A whole pen, 2026-12-14
+
+A fountain pen's assembly (seven shapes, 265 faces), capped and posted, came in as a mesh when it
+was linked as a solid: "shape 1: face #2534: the bounds in a cell cross". So did its section alone,
+of which the face is: the crest of a thread, a strip a quarter of the way round its cylinder between
+two B-splines. Parts that touch had nothing to do with it.
+
+The bounds of a strip leave the widest gap half a turn from its middle, so the grid, a line every
+90 degrees from there (`clearStart`), has a line down the middle of the strip, where our writer's
+fit had put a knot, 0.0018 mm off. A bound is cut where it crosses a line, and its joints within
+reach of the line (`pointEps`, 0.002 mm, so that a cut dropped as too near a joint does no harm)
+count as on it. The joint broke the bound's run through the cell in two, and the walk round the cell
+went from the joint along the side. A joint that is near the side, but not on it, while the bound
+goes on to the side or comes from it, is passed now (`gridCell.passing`). `TestSolidKnotNearGridLine`
+reads quarters of a cylinder under a slanted top with the knot 0 to 0.005 mm from the line: 14 of 55
+failed, all with it 0.0011 or 0.0019 mm off.
+
+The link also said that the pen's medallion, the others' nibs, a piston and a finial were not what
+the file declares: 1 to 2% short. The parts that differ at the link's tolerance are measured again
+at a twentieth of it, but an edge kept the points it was first given (`Edge.polyline`), so the finer
+faces ended on the coarse rims.
+
+A shape that can't be read goes in as triangles now (`solidfile.go`), so one no longer costs the
+others their faces: before the fix above, that would have read 216 of the pen's 265 faces exact. A
+Boolean through thousands of thin triangles fails for one cut in seven of an M9x1 rod, more of finer
+meshes, and once left gaps without failing, so its solid is looked at (`pkg/sketch/link_flat.go`). A
+model that links that one looks at its own as well, at any depth: `Group.LinkFlat` counts the
+triangles, from the linked model's regeneration (`Sketch.FlatTriangles`) or from `flat-triangles` in
+its file. The count is saved because the solid alone doesn't tell: a thin triangular face may be a
+part's own.
+
+| File, linked as a solid | Before | After |
+|---|---|---|
+| section.step | mesh | 49 faces, sound |
+| pen.step, posted.step | mesh | 265 faces, each part sound |
+| the other two pens | 240 and 364 faces | the same |
 
 ## Traps
 

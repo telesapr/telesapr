@@ -141,6 +141,12 @@ comes out unsound where the mesh is sound says nothing. The one case known, a bl
 shoulder, reads sound since 2026-12-13; two rims that near with their vertices at different angles
 would still cross.
 
+Open: a shape that can't be read exactly goes into the solid as its triangles, and the others keep
+their faces (2026-12-14). The whole file is still a mesh where such a shape is an open shell, its
+triangles don't close or cross, or they are more than 20000, and where a placement mirrors its
+shape. A group with both a shell and a mesh would lift that, which every feature would have to take.
+A Boolean through the triangles of a thread fails for one cut in seven or more, and is said to.
+
 ## Features
 
 ### STEP to AP242

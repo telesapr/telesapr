@@ -86,3 +86,53 @@ END-ISO-10303-21;
 		t.Errorf("problem %q", rep.Problem)
 	}
 }
+
+// A file with a shape that can't be read exactly, here a tetrahedron of
+// triangles beside a box, keeps the box's faces when it is read as a
+// solid: the other goes in as flat triangles, and the link says which it
+// is and why. Where its triangles leave a gap the whole file is the
+// mesh, and the link says that.
+func TestLinkStepSolidInPart(t *testing.T) {
+	t.Parallel()
+	box, err := os.ReadFile(filepath.Join(stepShapes, "box.step"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := func(tris string) (srf.SMesh, srf.SShell, Report) {
+		more := `#90001=COORDINATES_LIST('',4,((100.,0.,0.),(106.,0.,0.),(100.,6.,0.),(100.,0.,6.)));
+#90002=TRIANGULATED_FACE('',#90001,0,(),$,(),(` + tris + `));
+#90003=TESSELLATED_SOLID('',(#90002),$);
+`
+		end := strings.LastIndex(string(box), "ENDSEC;")
+		path := filepath.Join(t.TempDir(), "two.step")
+		if err := os.WriteFile(path, []byte(string(box[:end])+more+string(box[end:])), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		var m srf.SMesh
+		var sh srf.SShell
+		var rep Report
+		if _, ok := linkStepSolid(path, &sketch.Sketch{}, &m, &sh, &rep); !ok {
+			t.Fatal("not linked")
+		}
+		return m, sh, rep
+	}
+
+	m, sh, rep := link("(1,3,2),(1,2,4),(1,4,3),(2,3,4)")
+	if len(m.Triangles) != 0 || len(sh.Surface) != 6+4 {
+		t.Errorf("%d triangles and %d surfaces, want the box's 6 and 4", len(m.Triangles), len(sh.Surface))
+	}
+	if !slices.Contains(rep.Info, "read as a solid, 6 of 7 faces exact") {
+		t.Errorf("info %q", rep.Info)
+	}
+	if !strings.Contains(rep.Problem, "shape 2 is made of 4 flat triangles, not its own faces: ") {
+		t.Errorf("problem %q", rep.Problem)
+	}
+
+	m, sh, rep = link("(1,3,2),(1,2,4),(1,4,3)")
+	if len(m.Triangles) == 0 || len(sh.Surface) != 0 {
+		t.Errorf("open: %d triangles and %d surfaces, want the mesh alone", len(m.Triangles), len(sh.Surface))
+	}
+	if !strings.Contains(rep.Problem, "read as a mesh, not a solid: shape 2: ") || !strings.Contains(rep.Problem, "3 naked edges") {
+		t.Errorf("open: problem %q", rep.Problem)
+	}
+}

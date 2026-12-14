@@ -121,6 +121,7 @@ func regenerate(part *sketch.Sketch, path string, sk *sketch.Sketch, cfg string,
 		}()
 	}
 	rep.Material = part.ModelMaterial()
+	rep.AddFlat(part.FlatTriangles())
 	return append([]core.Entity(nil), part.Entities...), problems, true
 }
 

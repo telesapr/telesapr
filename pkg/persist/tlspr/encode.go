@@ -55,7 +55,7 @@ func EncodeTree(sk *sketch.Sketch, _ Options) *File {
 	if !sk.NeedsMassSaved(mass) {
 		mass = sketch.FileMaterial{}
 	}
-	return encodeTree(sk, m, sh, mass)
+	return encodeTree(sk, m, sh, mass, sk.FlatTriangles())
 }
 
 // Encode writes the document as it was decoded, without regenerating
@@ -63,10 +63,10 @@ func EncodeTree(sk *sketch.Sketch, _ Options) *File {
 // document decoded from a file this package wrote encodes to the same
 // bytes.
 func (d *Document) Encode() []byte {
-	return Print(encodeTree(d.Sketch, &d.Mesh, &d.Shell, d.Mass))
+	return Print(encodeTree(d.Sketch, &d.Mesh, &d.Shell, d.Mass, d.FlatTriangles))
 }
 
-func encodeTree(sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, mass sketch.FileMaterial) *File {
+func encodeTree(sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, mass sketch.FileMaterial, flat int) *File {
 	f := &File{}
 	add := func(n *Node) { f.Nodes = append(f.Nodes, n) }
 	add(field("telesapr", Word(strconv.Itoa(Version))))
@@ -203,6 +203,9 @@ func encodeTree(sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, mass sketch.Fil
 	}
 	if sh != nil && (len(sh.Surface) > 0 || len(sh.Curve) > 0) {
 		add(encodeShell(sh))
+		if flat > 0 {
+			add(field("flat-triangles", Word(strconv.Itoa(flat))))
+		}
 	}
 	if mass.IsSet() {
 		add(encodeMass(mass))

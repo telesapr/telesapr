@@ -302,6 +302,11 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 
 		if combines && srcg.MeshCombine != CombineAssemble {
 			g.RunningShell.MergeCoincidentSurfaces()
+			if !g.RunningShell.BooleanFailed && sk.flatPartsBefore(g) {
+				// In the shell, as the kernel leaves it, for what reads
+				// that: Check Solid, and the parts' cuts.
+				g.RunningShell.BooleanFailed = !shellCloses(&g.RunningShell)
+			}
 		}
 
 		// If the Boolean failed, then we should note that in the text screen

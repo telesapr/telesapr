@@ -126,8 +126,10 @@ func (m AssemblyMenu) link(path, name string, seed func(sk *sketch.Sketch, hg co
 
 // LinkStep links a STEP file as Link does, as a solid when asSolid is
 // set: its faces exact, so the solid takes part in Booleans, fillets
-// and the rest as a solid made here does. A file that can't be read as
-// a solid comes in as a reference mesh, and g.AsLink().Problem() says why.
+// and the rest as a solid made here does. A part of the file that can't
+// be read exactly is made of flat triangles beside the others' faces,
+// and a file that can't be read as a solid comes in as a reference mesh;
+// g.AsLink().Problem() says which and why.
 func (m AssemblyMenu) LinkStep(path, name string, asSolid bool) (Group, error) {
 	d := m.d
 	g, err := d.Assembly.Link(path, name)

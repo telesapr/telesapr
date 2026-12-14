@@ -78,6 +78,7 @@ func (sk *Sketch) NewShellJob() *ShellJob {
 		if g := sk.Group(c.Groups[i].H); g != nil {
 			c.Groups[i].ImpEntity, c.Groups[i].ImpMesh, c.Groups[i].ImpShell = g.ImpEntity, g.ImpMesh, g.ImpShell
 			c.Groups[i].LinkInfo, c.Groups[i].LinkProblem = g.LinkInfo, g.LinkProblem
+			c.Groups[i].LinkFlat = g.LinkFlat
 			c.Groups[i].LinkLoaded, c.Groups[i].LinkModelRead = g.LinkLoaded, g.LinkModelRead
 			c.Groups[i].LinkPartParameters, c.Groups[i].LinkConfigurations = g.LinkPartParameters, g.LinkConfigurations
 			c.Groups[i].LinkDatums = g.LinkDatums
