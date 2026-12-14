@@ -22,7 +22,8 @@ import (
 // has a corner at the arc parameter of that point (rollingBall.kinks):
 // its patches are two rows, and the mitre's section is fitted in two
 // spans, the first of which the smaller end copies; the smaller's wall
-// is cut back along the second.
+// is cut back along the second. Chamfers of two distances are ranked by
+// the one on their own wall (creaseSize).
 
 // kinkedEnd reports whether end k of the chain is the larger at a mitre
 // of two radii.
@@ -46,14 +47,25 @@ func (rb *rollingBall) mateRank(k int) int {
 	if rb.closed || end == nil || !end.mitre || end.mate == rb {
 		return 0
 	}
+	own, mate := rb.creaseSize(k), end.mate.creaseSize(end.mateK)
 	switch {
-	case end.mate.r < rb.r || end.mate.r == rb.r && end.deeper:
+	case mate < own || mate == own && end.deeper:
 		return -1
-	case end.mate.r > rb.r || end.mate.r == rb.r && end.mate.ends[end.mateK].deeper:
+	case mate > own || mate == own && end.mate.ends[end.mateK].deeper:
 		return 1
 	}
 	return 0
 }
+
+// creaseSize is the chain's size on the creased side of mitre or pivot
+// end k, its own wall's: the ball's radius, or a chamfer's distance
+// there. It is what sets how deep the chain's foot meets the crease, so
+// which of two chains is the larger at a mitre, whatever a chamfer's
+// distance on the face they share.
+func (rb *rollingBall) creaseSize(k int) float64 { return rb.d[1-rb.sharedSide(k)] }
+
+// sharedSize is the chain's size on the face end k shares with its mate.
+func (rb *rollingBall) sharedSize(k int) float64 { return rb.d[rb.sharedSide(k)] }
 
 // sharedSide is the side of end k whose face both chains share, at a
 // mitre: the side with no ban.

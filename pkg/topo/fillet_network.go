@@ -129,21 +129,9 @@ func (t *Topology) twoDistances(fe *filletEdge, d1, d2 float64, first srf.FaceID
 	if fe.circ {
 		m = fe.curve.PointAt(0.5)
 	}
-	if !(d2 > 0) || math.IsInf(d2, 0) {
-		return filletErr(m, "a chamfer's second distance must be more than zero")
-	}
-	id0, id1 := t.Faces[fe.f[0]].ID, t.Faces[fe.f[1]].ID
-	k := 0
-	switch first {
-	case 0:
-		if id1 < id0 {
-			k = 1
-		}
-	case id0:
-	case id1:
-		k = 1
-	default:
-		return filletErr(m, "the face the chamfer's first distance is on is not at the edge")
+	k, err := t.firstSide(fe.f, d2, first, m)
+	if err != nil {
+		return err
 	}
 	fe.ss[k], fe.ss[1-k] = d1, d2
 	return fe.fits(m)
@@ -551,10 +539,7 @@ func filletOnCurvedEnd(sh *srf.SShell, p FilletPick, r float64, origin uint32, f
 	} else if e, err = t.wholeEdge(p.A, p.B); err != nil {
 		return err
 	}
-	if p.R != 0 {
-		r = p.R
-	}
-	return rollingBallFillet(sh, t, e, r, origin, flat)
+	return rollingBallFillet(sh, t, e, p.size(r), origin, flat)
 }
 
 // filletPicks is FilletPicks in one stage. A rounded edge's chain does
@@ -649,7 +634,7 @@ func filletPicksWith(sh *srf.SShell, picks []FilletPick, r float64, origin uint3
 					return filletErr(midpoint(t.Edges[e].Points), rollingAloneMsg+
 						": pick it alone, or with edges whose fillets don't meet its own (%v)", err)
 				}
-				rerr := rollingBallFillet(sh, t, e, pr, origin, flat)
+				rerr := rollingBallFillet(sh, t, e, p.size(r), origin, flat)
 				if errors.Is(rerr, errNotRolling) || rerr != nil && strings.Contains(err.Error(), "large") {
 					// Step 10's reason, of size, says more.
 					return err

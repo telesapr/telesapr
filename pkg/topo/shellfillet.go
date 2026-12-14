@@ -427,7 +427,7 @@ func (fs *filletedShell) cavity(kept map[srf.FaceID]bool) (*srf.SShell, error) {
 func (fs *filletedShell) cut(inner *srf.SShell, picks []FilletPick, origin uint32, flat bool) (*srf.SShell, error) {
 	again := inner.Clone()
 	err := FilletPicks(inner, picks, picks[0].R, origin, flat)
-	if err == nil || !flat || len(picks) > 1 || picks[0].D2 != 0 {
+	if err == nil || !flat || len(picks) > 1 {
 		return inner, err
 	}
 	// A chamfer along part of a circle, as of a revolve of less than a

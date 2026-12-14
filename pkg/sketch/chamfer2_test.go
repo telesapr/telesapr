@@ -2,6 +2,7 @@ package sketch_test
 
 import (
 	"math"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -190,6 +191,79 @@ func TestChamferTwoDistancesCircle(t *testing.T) {
 	took2 := before - c.Analyze().Check().Volume
 	if math.Abs(took2-took) < 0.1 {
 		t.Fatalf("swapping the distances took %g, as before", took2)
+	}
+}
+
+// The rim where a cylinder meets a ball, which only the rolling ball
+// cuts, chamfered by two distances: the second was ignored there, with
+// nothing said (seen 2026-12-13). The cut is the solid less its section
+// with the corner cut off straight, turned: the same after a swap as
+// with the distances given the other way round, and after saving and
+// loading.
+func TestChamferTwoDistancesBall(t *testing.T) {
+	t.Parallel()
+	// A rod of 4, its end domed to a ball of 6.
+	z := math.Sqrt(20)
+	d := api.New()
+	d.Edit.SetChordTolerance(0.005)
+	d.Features.SketchIn(d.Workplane("ZX"), "")
+	axis := d.Sketch.Line(api.V(0, 0, -9), api.V(0, 0, 15))
+	axis.SetConstruction(true)
+	d.Sketch.Arc(api.V(0, 0, 0), api.V(0, 0, 6), api.V(4, 0, z))
+	d.Sketch.Polyline(false, api.V(4, 0, z), api.V(4, 0, -6), api.V(0, 0, -6), api.V(0, 0, 6))
+	g := d.Features.Lathe(axis, "")
+	if p := g.Problem(); p != "" {
+		t.Fatal(p)
+	}
+	// cut is what distances down along the cylinder and across the ball
+	// take from the domed rod: pi times the integral of the radius
+	// squared, down the cylinder, up the cone and back along the ball.
+	cut := func(down, across float64) float64 {
+		a0 := math.Atan2(z, 4)
+		a1 := a0 + 2*math.Asin(across/12)
+		r, h := 6*math.Cos(a1), 6*math.Sin(a1)
+		ball := func(a float64) float64 { return 216 * (math.Sin(a) - math.Pow(math.Sin(a), 3)/3) }
+		return math.Pi * (-16*down + (h-z+down)*(16+4*r+r*r)/3 + ball(a0) - ball(a1)) * -1
+	}
+	before := g.Analyze().Volume()
+	c := d.Features.ChamferSolid([]api.SolidEdge{g.Solid().EdgeAt(api.V(4, 0, z))}, 1, "")
+	took := func(g api.Group) float64 {
+		t.Helper()
+		if r := g.Analyze().Check(); g.Problem() != "" || !r.Sound() {
+			t.Fatalf("%q, %s", g.Problem(), r.String())
+		}
+		return before - g.Analyze().Volume()
+	}
+	near := func(got, want float64) bool { return math.Abs(got-want) < 0.01*want }
+	if got := took(c); !near(got, cut(1, 1)) {
+		t.Errorf("at 1 took %g, want %g", got, cut(1, 1))
+	}
+	c.AsChamfer().SetSecondDistance(2.5)
+	down, across := 1.0, 2.5
+	if s := c.Solid(); s.FaceAt(api.V(0, 0, 6)).ID() < s.FaceAt(api.V(4, 0, 0)).ID() {
+		down, across = across, down
+	}
+	one := took(c)
+	if !near(one, cut(down, across)) {
+		t.Errorf("at 1 and 2.5 took %g, want %g", one, cut(down, across))
+	}
+	// Not roundTrip: a lathe's chamfer comes back with other last digits,
+	// at one distance too (ROADMAP.md).
+	file := filepath.Join(t.TempDir(), "ball.tlspr")
+	if err := d.File.Save(file); err != nil {
+		t.Fatal(err)
+	}
+	back, err := api.Open(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back.Edit.SetChordTolerance(0.005)
+	if got := took(back.Group(c.Name())); math.Abs(got-one) > 1e-4 {
+		t.Errorf("loaded, took %g, saved %g", got, one)
+	}
+	c.AsChamfer().SwapDistances()
+	if got := took(c); !near(got, cut(across, down)) {
+		t.Errorf("swapped, took %g, want %g", got, cut(across, down))
 	}
 }
 

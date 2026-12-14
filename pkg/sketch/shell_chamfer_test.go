@@ -261,14 +261,13 @@ func TestShellChamferedKinds(t *testing.T) {
 		edges    []api.Vec
 		rounded  []api.Vec
 		open, at api.Vec
-		second   bool
 	}{
 		"a barrel with a collar": {func(d *api.Doc) api.Group {
 			return d.Features.Lathe(lathed(d, func() {
 				d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(8, 0, 0), api.V(8, 0, 20), api.V(14, 0, 20),
 					api.V(14, 0, 40), api.V(6, 0, 55), api.V(0, 0, 55))
 			}), "")
-		}, []api.Vec{api.V(8, 0, 20), api.V(14, 0, 40)}, []api.Vec{api.V(14, 0, 20), api.V(6, 0, 55)}, down, api.V(2, 0, 0), true},
+		}, []api.Vec{api.V(8, 0, 20), api.V(14, 0, 40)}, []api.Vec{api.V(14, 0, 20), api.V(6, 0, 55)}, down, api.V(2, 0, 0)},
 		"a cap with a domed end": {func(d *api.Doc) api.Group {
 			return d.Features.Lathe(lathed(d, func() {
 				end := 20 + 10*math.Sqrt2
@@ -277,29 +276,29 @@ func TestShellChamferedKinds(t *testing.T) {
 				d.Sketch.Arc(api.V(0, 0, 20), api.V(0, 0, end), api.V(10, 0, 30))
 				d.Sketch.Line(api.V(0, 0, end), api.V(0, 0, 0))
 			}), "")
-		}, []api.Vec{api.V(10, 0, 30)}, nil, down, api.V(1, 0, 0), false},
+		}, []api.Vec{api.V(10, 0, 30)}, nil, down, api.V(1, 0, 0)},
 		"a quarter revolve": {func(d *api.Doc) api.Group {
 			return d.Features.Revolve(lathed(d, func() {
 				d.Sketch.Polyline(true, api.V(8, 0, 0), api.V(20, 0, 0), api.V(20, 0, 15), api.V(8, 0, 15))
 			}), 90, "")
-		}, []api.Vec{api.V(20*math.Cos(0.7), -20*math.Sin(0.7), 0)}, nil, up, api.V(10, -10, 15), false},
+		}, []api.Vec{api.V(20*math.Cos(0.7), -20*math.Sin(0.7), 0)}, nil, up, api.V(10, -10, 15)},
 		"a drafted cup": {func(d *api.Doc) api.Group {
 			d.Sketch.Circle(api.V(0, 0, 0), 14)
 			g := d.Features.Extrude(20, "")
 			g.AsExtrude().SetDraft(-3)
 			return g
-		}, []api.Vec{api.V(14, 0, 0)}, nil, up, api.V(2, 3, 20), true},
+		}, []api.Vec{api.V(14, 0, 0)}, nil, up, api.V(2, 3, 20)},
 		"a block with a round boss": {func(d *api.Doc) api.Group {
 			d.Sketch.Rect(api.V(-20, -20, 0), api.V(20, 20, 0))
 			d.Features.Extrude(10, "")
 			d.Features.SketchIn(d.Workplane("XY"), "")
 			d.Sketch.Circle(api.V(0, 0, 0), 9)
 			return d.Features.Extrude(25, "")
-		}, []api.Vec{api.V(9, 0, 10)}, []api.Vec{api.V(9, 0, 25)}, down, api.V(15, 15, 0), true},
+		}, []api.Vec{api.V(9, 0, 10)}, []api.Vec{api.V(9, 0, 25)}, down, api.V(15, 15, 0)},
 	} {
 		for _, size := range []float64{0.4, 2.5} {
 			for _, second := range []float64{0, 1.5} {
-				if second != 0 && !c.second || testing.Short() && (size < 1 || name != "a quarter revolve") {
+				if testing.Short() && (size < 1 || name != "a quarter revolve") {
 					continue
 				}
 				t.Run(fmt.Sprintf("%s, %g and %g", name, size, second), func(t *testing.T) {
@@ -392,7 +391,7 @@ func TestShellChamferedFollows(t *testing.T) {
 
 // What can't keep its walls is refused by name, and the drawing is as it
 // was: a post out of a turned side, whose faces meet at an angle that
-// changes round its foot, where the chamfer is cut alike on both; a chamfer's own face taken away; a feature
+// changes round its foot; a chamfer's own face taken away; a feature
 // after the chamfer.
 func TestShellChamferedRefused(t *testing.T) {
 	t.Parallel()
@@ -421,7 +420,7 @@ func TestShellChamferedRefused(t *testing.T) {
 	d.Sketch.Circle(api.V(0, 0, 20), 6)
 	post := d.Features.Extrude(22, "")
 	f := d.Features.ChamferSolid([]api.SolidEdge{post.Solid().EdgeAt(api.V(12, 0, 26))}, 1, "")
-	refused(d, f, api.V(2, 1, 0), "inside it would need two distances to keep the wall 1 thick")
+	refused(d, f, api.V(2, 1, 0), "the angle between the faces changes along this chamfered edge")
 
 	d = api.New()
 	f = d.Features.ChamferSolid([]api.SolidEdge{barrel(d, 12, 40).Solid().EdgeAt(api.V(12, 0, 40))}, 3, "")

@@ -145,8 +145,7 @@ Details:
   wall can't always be kept to the thickness, and the shell is refused: give the edges that meet
   there one distance, or make the shell first.
 - A chamfer along an edge where the angle between the faces changes, as round a post out of a
-  turned side, is refused: make the shell first. So is one of two distances along part of a
-  circle.
+  turned side, is refused: make the shell first.
 - A chamfer past a rounded corner too small for it inside, where the corner's radius is smaller by
   the thickness, is refused.
 - Where fillets of unlike radii meet at a corner and the wall would come out thinner than asked,

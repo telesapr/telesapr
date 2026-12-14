@@ -73,6 +73,16 @@ func insideMitres(rbs []*rollingBall) error {
 		qb, err := end.mate.creaseFoot(end.mateK)
 		return qa, qb, err
 	}
+	// deeper ranks end k and its mate, of feet qa and qb.
+	deeper := func(rb *rollingBall, k int, qa, qb geom.Vector) {
+		end := rb.ends[k]
+		at := rb.t.Vertices[end.v].P
+		if qa.Minus(at).Magnitude() > qb.Minus(at).Magnitude() {
+			end.deeper = true
+		} else {
+			end.mate.ends[end.mateK].deeper = true
+		}
+	}
 	pivots := func(yield func(*rollingBall, int) bool) {
 		for _, rb := range rbs {
 			if rb.closed {
@@ -86,12 +96,20 @@ func insideMitres(rbs []*rollingBall) error {
 		}
 	}
 	for rb, k := range pivots {
-		if rb.r == rb.ends[k].mate.r {
+		end := rb.ends[k]
+		if rb.creaseSize(k) == end.mate.creaseSize(end.mateK) {
 			qa, qb, err := feet(rb, k)
 			if err != nil {
 				return err
 			}
 			if qa.Minus(qb).Magnitude() > math.Max(rb.tol, pivotSameFoot) {
+				if rb.sharedSize(k) != end.mate.sharedSize(end.mateK) {
+					// Chamfers of one distance on their walls and two on the
+					// face they share: of two sizes all the same, so a kinked
+					// mitre, not a patch from one distance to the other.
+					deeper(rb, k, qa, qb)
+					mitre(rb, k)
+				}
 				continue
 			}
 		}
@@ -109,13 +127,8 @@ func insideMitres(rbs []*rollingBall) error {
 			if err != nil {
 				return err
 			}
-			at := rb.t.Vertices[end.v].P
 			mitre(rb, k)
-			if qa.Minus(at).Magnitude() > qb.Minus(at).Magnitude() {
-				end.deeper = true
-			} else {
-				end.mate.ends[end.mateK].deeper = true
-			}
+			deeper(rb, k, qa, qb)
 			changed = true
 		}
 	}

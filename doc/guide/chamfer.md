@@ -87,6 +87,12 @@ each edge's second face.
 The first face is the one the edge's name gives first. If that turns out the wrong way round,
 *[swap]* exchanges the two distances. *[same]* makes it a chamfer of one distance again.
 
+Each distance is measured straight from the edge to where the cut meets the face, square to the
+edge. On a flat face, a cylinder or a cone's side that is also the distance along the face. On a
+ball it is the chord. The cut is flat from one to the other, so a long distance along a ball with
+a short one up the rod standing on it takes away more of the ball than it fills. Edges between
+curved faces take two distances like any other, and so do the corners of a pocket's rim.
+
 From a script:
 
 ```go
@@ -163,6 +169,7 @@ In a script, `Solid` gives a group's faces, edges and vertices. `Edge(name)`, `E
 
 - A chamfer by a distance and an angle.
 - A chamfer of two distances on circular edges that meet other chamfered edges at a corner.
+- Pieces of one smooth edge between curved faces picked together with different distances.
 - Where the wedge fallback can't cut an edge either (a concave edge, or one on a curved face),
   the group gives the reason the normal cut failed.
 - Chamfers meeting above a sharp edge that they would cut at two points, or at a corner where

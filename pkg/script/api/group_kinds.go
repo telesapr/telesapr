@@ -700,9 +700,8 @@ func (v ChamferGroup) SecondDistance() (mm float64) {
 // SetSecondDistance makes a chamfer of two distances: Distance on each
 // edge's first face and mm on the second; 0 makes it a chamfer of one
 // distance again. SetExpr with sketch.GroupValC gives it an expression
-// in the document's unit. A chamfer of two distances can't have edges
-// that meet at a corner it cuts by its local edit; there it cuts each
-// straight edge by a wedge instead, and a circular edge not at all.
+// in the document's unit. Each distance is measured straight from the
+// edge to where the cut meets the face, on curved faces too.
 func (v ChamferGroup) SetSecondDistance(mm float64) {
 	g := v.g
 	g.d.change(func(sk *sketch.Sketch) {

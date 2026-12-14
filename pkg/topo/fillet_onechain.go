@@ -20,12 +20,13 @@ import (
 // errNotOneChain says that filletOneChain doesn't take the picks.
 var errNotOneChain = errors.New("topo: the picks aren't one closed chain")
 
-// filletOneChain rounds picks of sh with radius r, or chamfers them
-// where flat, by the rolling ball along the closed chain they make. Every
-// piece of the chain must be picked or, where fresh is given, be fresh:
-// an edge a stage before made (filletInStages), as the arcs a rib's
-// rounded uprights leave on its foot. errNotOneChain where the picks
-// aren't such a chain; the shell is changed only when it is rounded.
+// filletOneChain rounds picks of sh, all of one size of their own or of
+// radius r, or chamfers them where flat, by the rolling ball along the
+// closed chain they make. Every piece of the chain must be picked or,
+// where fresh is given, be fresh: an edge a stage before made
+// (filletInStages), as the arcs a rib's rounded uprights leave on its
+// foot. errNotOneChain where the picks aren't such a chain; the shell is
+// changed only when it is rounded.
 func filletOneChain(sh *srf.SShell, picks []FilletPick, r float64, origin uint32, flat bool, fresh func(t *Topology, e int) bool) error {
 	if len(picks) < 2 {
 		return errNotOneChain
@@ -37,19 +38,22 @@ func filletOneChain(sh *srf.SShell, picks []FilletPick, r float64, origin uint32
 		return errNotOneChain
 	}
 	picked := map[int]bool{}
-	first := -1
-	for _, p := range picks {
+	first, size, two, differ := -1, blendSize{}, false, false
+	sizes := pickSizes(picks, r)
+	for i, p := range picks {
 		e, err := t.PickEdge(p)
 		if err != nil {
 			return errNotOneChain
 		}
-		if p.R != 0 && math.Abs(p.R-r) > geom.LengthEps {
-			return errNotOneChain
-		}
 		picked[e] = true
 		if first < 0 || t.generalBlendEdge(e) && !t.generalBlendEdge(first) {
-			first = e
+			first, size = e, sizes[i]
 		}
+		two = two || flat && p.D2 != 0
+		differ = differ || math.Abs(sizes[i].r-sizes[0].r) > geom.LengthEps
+	}
+	if differ && !two {
+		return errNotOneChain
 	}
 	pieces, _, closed := t.blendChain(first)
 	if !closed {
@@ -71,12 +75,37 @@ func filletOneChain(sh *srf.SShell, picks []FilletPick, r float64, origin uint32
 			return errNotOneChain
 		}
 	}
-	if err := rollingBallFillet(&cp, t, first, r, origin, flat); err != nil {
+	if two {
+		if err := t.onePair(first, size, picks, sizes); err != nil {
+			return byRollingBall(err)
+		}
+	}
+	if err := rollingBallFillet(&cp, t, first, size, origin, flat); err != nil {
 		if errors.Is(err, errNotRolling) {
 			return errNotOneChain
 		}
 		return byRollingBall(err)
 	}
 	*sh = cp
+	return nil
+}
+
+// onePair refuses chamfer picks of two distances, of sizes sizes, that
+// don't give the chain through edge first one pair all the way round:
+// each piece's first distance is on a face of that piece's own.
+func (t *Topology) onePair(first int, size blendSize, picks []FilletPick, sizes []blendSize) error {
+	rb, err := t.newChain(first, size, true)
+	if err != nil {
+		return err
+	}
+	for i, p := range picks {
+		e, err := t.PickEdge(p)
+		if err != nil {
+			return err
+		}
+		if err := rb.sameSize(e, sizes[i]); err != nil {
+			return err
+		}
+	}
 	return nil
 }

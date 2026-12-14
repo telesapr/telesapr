@@ -3,6 +3,7 @@
 Refreshed 2026-11-19 at branches `pocket-curved-crease`, `fillet-end-leaning-wall`, `pocket-crease-lean-back`, `rim-fine-tol-corner`, `apex-seam-chamfer`, `pivot-shared-seam`, `step-seam-corners`, `seam-near-point` and `dish-chamfer-wall-foot`; 2026-11-20 at `step-chamfer-one-face` and `step-dish-rims`; 2026-11-23 at `fillet-foot-at-edge`.
 Refreshed 2026-11-23 at `wrapped-cutback-speed`: a chain's sections at once.
 Refreshed 2026-11-24 at `chamfer-section-spacing`: a chamfer's sections by how its edge bends.
+Refreshed 2026-12-14 at `chamfer-second-distance`: a chamfer's two distances on one edge.
 Refreshed 2026-11-24 at `fillet-foot-below-edge`: a foot below the floor all along, the wall taken whole.
 
 Where two rolling-ball chains end at one vertex with a crease between their walls that the ball
@@ -80,7 +81,36 @@ which the setbacks make in OpenCASCADE's 10 faces, came out of the rolling ball 
 (`TestFilletBlendCorner`). Chamfers never took that
 road: chamfers of two distances meeting two at a time pass step 10's corner check.
 
+## One edge's two distances (2026-12-14)
+
+A chain's chamfer has a distance for each side (`rollingBall.d`, from `blendSize`); until then the
+second was dropped wherever a pick went to the rolling ball: alone (`rollingBallFillet`,
+`filletOnCurvedEnd`), round one closed chain (`filletOneChain`) and in mitres
+(`rollingBallFilletsAt`). A distance is the straight one from the edge to the foot on the face, in
+the section square to the edge, as one distance always was; `r`, the larger of the two, is only the
+scale the searches step by.
+
+- Which of two chains is the larger at a mitre, the one kinked, goes by the distance on its own
+  wall (`creaseSize`), which sets how deep its foot meets the crease, not by the one on the shared
+  face. On a flat pocket's rim the volumes are the closed form's, ∫ab dh at a corner, to the last
+  digit (`TestChamferTwoRollingPocketRim`).
+- Chains alike on their walls and not on the shared face, their feet at two depths, are kinked at
+  the deeper one, as chains beside a kink are: a corner patch is made for chains alike on both.
+- The flat can pass through the part of a curved face it takes away: 0.3 up a rod and 2.5 along the
+  ball it stands on digs 0.04 mm into the ball and takes more than it fills. The solid is the one
+  asked for, its volume going to the integral's as the chords shrink (0.0003 off at 0.0003 mm).
+  Refusing it was tried and dropped: the dish's y+ rim at 2 and 2.5, whose flat runs 0.03 mm over
+  the cone's tip, and a loft's crease near where it fades do the same.
+- `sameSize` refuses picks along one chain at sizes that differ; the first was taken before.
+- A circle between a cylinder and a ball, convex and concave, at 0.3 to 2.5 a side: within a tenth
+  of the chord tolerance over the chamfer's width of the integral (`TestChamferTwoRollingCoaxial`).
+  The lens's mitres lie within 1e-4 of the outline's inset integrated; 2 by 0.5 against 0.5 by 2 is
+  refused at a chord tolerance of 0.001 mm, its mitre's sections not fitted. The dish's corners lie
+  within 0.013% of OpenCASCADE's (`Part::Chamfer`) at 0.002 mm, 0.03% at 0.01.
+
 ## Chamfers of two distances in a curved face (2026-11-18)
+
+Here each edge has one distance, the same on both its faces, and the two differ between edges.
 
 Refused at rd13, "the fillet's two sides don't meet in a mitre here", from `insideMitreRoot`: it
 looked for the band where the mate's swept surface lies above the point between two rises, as a

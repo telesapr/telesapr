@@ -18,7 +18,7 @@ func RollingBallAlong(sh *srf.SShell, a, b geom.Vector, r float64, flat bool) er
 	if err != nil {
 		return err
 	}
-	return rollingBallFillet(sh, t, e, r, 1<<30, flat)
+	return rollingBallFillet(sh, t, e, blendSize{r: r}, 1<<30, flat)
 }
 
 // FilletPicksSetback rounds the picks as FilletPicks does, but with a

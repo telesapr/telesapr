@@ -61,6 +61,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A STEP file read as a solid came in as a mesh with no faces where an edge of one round face had a joint within 0.002 mm of a line the reader cuts the face along, as a quarter of a cylinder does halfway round: a fountain pen of seven parts lost all its faces by one thread of its grip ("the bounds in a cell cross").
 - A linked STEP file no longer says that a small part of a large assembly "is not what the file declares it to be" where only the triangles it was measured by were too coarse: it was measured again with finer faces, but the same coarse edges.
 - A STEP file of a nut threaded part of the way through, without a chamfer, is sound when linked as a solid: the narrow ring where the thread ends came in with its two edges crossing, with nothing said.
+- A chamfer's second distance is kept on edges between curved faces and edges that end on a curved face: a rod's domed end, the mouth of a hole through a ball, an upright under a domed lid, the rim of a pocket, alone or meeting at its corners. It was ignored there, with nothing said, and the edge cut at the first distance on both faces. A drawing with such a chamfer changes shape when it is regenerated. Shells of solids chamfered so follow both distances too, also along part of a circle.
+- Edges picked together that are pieces of one smooth edge, chamfered or rounded at sizes that differ, are refused where the faces are curved; all were cut at the first one's size, with nothing said. Pieces that all have one size of their own, other than the group's, are now cut.
 
 ## [0.6.15] - 2026-12-05
 

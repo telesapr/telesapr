@@ -4704,7 +4704,7 @@
 					},
 					"SetSecondDistance": {
 						"decl": "func (v ChamferGroup) SetSecondDistance(mm float64)",
-						"text": "SetSecondDistance makes a chamfer of two distances: Distance on each\nedge's first face and mm on the second; 0 makes it a chamfer of one\ndistance again. SetExpr with sketch.GroupValC gives it an expression\nin the document's unit. A chamfer of two distances can't have edges\nthat meet at a corner it cuts by its local edit; there it cuts each\nstraight edge by a wedge instead, and a circular edge not at all."
+						"text": "SetSecondDistance makes a chamfer of two distances: Distance on each\nedge's first face and mm on the second; 0 makes it a chamfer of one\ndistance again. SetExpr with sketch.GroupValC gives it an expression\nin the document's unit. Each distance is measured straight from the\nedge to where the cut meets the face, on curved faces too."
 					},
 					"SwapDistances": {
 						"decl": "func (v ChamferGroup) SwapDistances()",

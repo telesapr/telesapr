@@ -52,7 +52,7 @@ func TestRollingBallOnEnvelope(t *testing.T) {
 			t.Fatal(err)
 		}
 		const r = 2.0
-		rb, err := tp.newRollingBall(tp.curvedEdgeAt(rbv(math.Sqrt(91), 3, 4)), r, false)
+		rb, err := tp.newRollingBall(tp.curvedEdgeAt(rbv(math.Sqrt(91), 3, 4)), blendSize{r: r}, false)
 		if err != nil {
 			t.Fatal(err)
 		}

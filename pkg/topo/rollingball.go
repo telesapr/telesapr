@@ -100,7 +100,10 @@ type rollingBall struct {
 	// independently (srf.SShell.ProjectIndependently), so that a
 	// section is the same whatever was projected before it.
 	atOnce bool
+	// r is the ball's radius, or a chamfer's distance, the larger of its
+	// two; d a chamfer's distances on side 0's faces and on side 1's.
 	r      float64
+	d      [2]float64
 	flat   bool
 	sigma  float64 // 1 for a convex edge, whose ball lies inside the solid
 	pieces []ChainPiece
@@ -421,8 +424,8 @@ func (t *Topology) generalBlendEdge(e int) bool {
 }
 
 // newRollingBall works out the chain through edge e and its sides.
-func (t *Topology) newRollingBall(e int, r float64, flat bool) (*rollingBall, error) {
-	rb, err := t.newChain(e, r, flat)
+func (t *Topology) newRollingBall(e int, size blendSize, flat bool) (*rollingBall, error) {
+	rb, err := t.newChain(e, size, flat)
 	if err != nil {
 		return nil, err
 	}
@@ -435,7 +438,7 @@ func (t *Topology) newRollingBall(e int, r float64, flat bool) (*rollingBall, er
 // newChain is the chain through edge e, its sides and its ends, the ends
 // of its own that meet in a mitre marked; finish traces it, when every
 // mitre's ends are known.
-func (t *Topology) newChain(e int, r float64, flat bool) (*rollingBall, error) {
+func (t *Topology) newChain(e int, size blendSize, flat bool) (*rollingBall, error) {
 	at := midpoint(t.Edges[e].Points)
 	pieces, verts, closed := t.blendChain(e)
 	if !closed {
@@ -445,7 +448,7 @@ func (t *Topology) newChain(e int, r float64, flat bool) (*rollingBall, error) {
 	if closed {
 		pieces, verts = t.closeAtSquareSeam(pieces, verts)
 	}
-	rb := &rollingBall{t: t, r: r, flat: flat, pieces: pieces, verts: verts, closed: closed}
+	rb := &rollingBall{t: t, flat: flat, pieces: pieces, verts: verts, closed: closed}
 	// Each piece's faces, side by side with the first's.
 	fs := t.EdgeFaces(pieces[0].Edge)
 	first := fs
@@ -478,6 +481,14 @@ func (t *Topology) newChain(e int, r float64, flat bool) (*rollingBall, error) {
 			}
 		}
 	}
+	d, err := t.sizeOn(e, size, flat)
+	if err != nil {
+		return nil, err
+	}
+	if !slices.Contains(rb.side[0], t.EdgeFaces(e)[0]) {
+		d[0], d[1] = d[1], d[0]
+	}
+	rb.d, rb.r = d, math.Max(d[0], d[1])
 	rb.addPoleFaces()
 	rb.tol = math.Max(t.shell.Tol.ChordTolMm()/10, 1e-6)
 	if !closed {
@@ -1326,7 +1337,7 @@ func (rb *rollingBall) ballSectionBy(s float64, robust bool) (rbSection, error) 
 
 // chamferSection is a chamfer's section at arc length s along the edge:
 // in the plane square to the edge there, the line between the points of
-// each face at the chamfer's distance from the edge.
+// each face at the chamfer's distance on it from the edge.
 func (rb *rollingBall) chamferSection(s float64) (rbSection, error) {
 	x, d := rb.along(s)
 	near := rb.nearEnd(s)
@@ -1359,7 +1370,7 @@ func (rb *rollingBall) chamferSection(s float64) (rbSection, error) {
 		if rb.sigma*dir.Dot(at[1-k].n) > 0 {
 			dir = dir.ScaledBy(-1)
 		}
-		q := p.Plus(dir.ScaledBy(rb.r / apart(dir)))
+		q := p.Plus(dir.ScaledBy(rb.d[k] / apart(dir)))
 		converged := false
 		for range 100 {
 			f := rb.footNear(k, q, near)
@@ -1368,7 +1379,7 @@ func (rb *rollingBall) chamferSection(s float64) (rbSection, error) {
 				break
 			}
 			e := y.Minus(p).WithMagnitude(1)
-			qn := p.Plus(e.ScaledBy(rb.r / apart(e)))
+			qn := p.Plus(e.ScaledBy(rb.d[k] / apart(e)))
 			moved := qn.Minus(q).Magnitude()
 			q = qn
 			if moved < 1e-11*math.Max(1, rb.r) {
@@ -1928,10 +1939,10 @@ const runOffAcrossTol = 1e-7
 const maxRunOffSplits = 3
 
 // rollingBallFillet rounds the closed edge through edge e, between two
-// curved faces, with radius r, as the package comment above says. The
+// curved faces, at size, as the package comment above says. The
 // fillet's patches get origin as their origin and sheet.
-func rollingBallFillet(sh *srf.SShell, t *Topology, e int, r float64, origin uint32, flat bool) error {
-	rb, err := t.newRollingBall(e, r, flat)
+func rollingBallFillet(sh *srf.SShell, t *Topology, e int, size blendSize, origin uint32, flat bool) error {
+	rb, err := t.newRollingBall(e, size, flat)
 	if err != nil {
 		return err
 	}

@@ -69,12 +69,8 @@ func (t *Topology) chamferedEdges(st FilletStep, after *Topology) ([]chamferedEd
 		if err := add(ce); err != nil {
 			return nil, err
 		}
-		if last := &out[len(out)-1]; p.D2 != 0 && !t.cutAs(*last, after) {
-			// The rolling ball cuts a chamfer at its first distance on both
-			// faces, whatever the second.
-			if last.d[0], last.d[1] = p.radius(st.R), p.radius(st.R); !t.cutAs(*last, after) {
-				return nil, shellErr(midpoint(t.Edges[e].Points), "how far back the chamfer goes here can't be told from the solid")
-			}
+		if last := out[len(out)-1]; p.D2 != 0 && !t.cutAs(last, after) {
+			return nil, shellErr(midpoint(t.Edges[e].Points), "how far back the chamfer goes here can't be told from the solid")
 		}
 	}
 	for i := 0; i < len(out); i++ { //nolint:intrange // out grows while it is walked
@@ -602,20 +598,6 @@ func (fs *filletedShell) runPicks(t, it *Topology, run []insideEdge) ([]FilletPi
 		}
 		return it.insidePick(ie, d, 1e-7*fs.thick)
 	}
-	alike := false
-	for _, ie := range run {
-		if p := pick(ie, d); p.D2 == 0 || !it.needsRollingBall(ie.e, p.R) || it.cutsTwo(p, ie.e) {
-			continue
-		}
-		// The rolling ball cuts alike on both faces.
-		alike = true
-		if concave {
-			d[0] = min(d[0], d[1])
-		} else {
-			d[0] = max(d[0], d[1])
-		}
-		d[1] = d[0]
-	}
 	var picks []FilletPick
 	covered := map[int]bool{}
 	for _, ie := range run {
@@ -625,10 +607,6 @@ func (fs *filletedShell) runPicks(t, it *Topology, run []insideEdge) ([]FilletPi
 		}
 		for _, cs := range ie.sections {
 			if math.Abs(cs.height(x)-max(0, cs.depth)) > 0.05*fs.thick {
-				if alike {
-					return nil, shellErr(midpoint(t.Edges[ie.ce.e].Points), "a chamfer here cuts alike on both faces, "+
-						"and inside it would need two distances to keep the wall %g thick: make the shell first, then the chamfer", fs.thick)
-				}
 				return nil, shellErr(midpoint(t.Edges[ie.ce.e].Points), "the angle between the faces changes along this chamfered edge, "+
 					"and no one chamfer inside keeps the wall %g thick along it: make the shell first, then the chamfer", fs.thick)
 			}
@@ -660,27 +638,6 @@ func (t *Topology) insidePick(ie insideEdge, d [2]float64, same float64) FilletP
 		p.D2, p.First = d[1], t.Faces[f].ID
 	}
 	return p
-}
-
-// cutsTwo reports whether the chamfer p of edge e, of two distances, is
-// cut at both; true too where it can't be cut alone, which tells nothing.
-func (t *Topology) cutsTwo(p FilletPick, e int) bool {
-	sh := t.shell.Clone()
-	if FilletPicks(&sh, []FilletPick{p}, p.R, workOrigins+1<<25, true) != nil {
-		return true
-	}
-	after, err := Build(&sh)
-	if err != nil {
-		return true
-	}
-	ce := chamferedEdge{e: e, d: [2]float64{p.R, p.D2}}
-	if t.Faces[t.EdgeFaces(e)[0]].ID != p.First {
-		ce.d[0], ce.d[1] = p.D2, p.R
-	}
-	if ce.concave, err = t.edgeGoesIn(e); err != nil {
-		return true
-	}
-	return t.cutAs(ce, after)
 }
 
 // cover marks edge e and those it goes on into smoothly, which a pick of

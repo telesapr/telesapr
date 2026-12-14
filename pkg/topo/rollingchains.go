@@ -21,29 +21,32 @@ import (
 var errNotMitred = errors.New("topo: the chains don't meet in mitres")
 
 // rollingBallFillets rounds the chains through edges, each with its
-// radius of radii, or chamfers them where flat, where every end of every
+// size of sizes, or chamfers them where flat, where every end of every
 // chain meets another's in a mitre; errNotMitred where they don't. The
 // chains' patches get origins origin, origin+1, and so on.
-func rollingBallFillets(sh *srf.SShell, t *Topology, edges []int, radii []float64, origin uint32, flat bool) error {
-	return rollingBallFilletsAt(sh, t, edges, radii, origin, flat, false)
+func rollingBallFillets(sh *srf.SShell, t *Topology, edges []int, sizes []blendSize, origin uint32, flat bool) error {
+	return rollingBallFilletsAt(sh, t, edges, sizes, origin, flat, false)
 }
 
 // rollingBallFilletsAt is rollingBallFillets; with partial, a chain's end
 // that meets no other chain ends at its face as a lone chain's does
 // (linkMitresAt).
-func rollingBallFilletsAt(sh *srf.SShell, t *Topology, edges []int, radii []float64, origin uint32, flat, partial bool) error {
+func rollingBallFilletsAt(sh *srf.SShell, t *Topology, edges []int, sizes []blendSize, origin uint32, flat, partial bool) error {
 	var rbs []*rollingBall
-	taken := map[int]bool{}
+	taken := map[int]int{}
 	for i, e := range edges {
-		if taken[e] {
+		if j, ok := taken[e]; ok {
+			if err := rbs[j].sameSize(e, sizes[i]); err != nil {
+				return err
+			}
 			continue
 		}
-		rb, err := t.newChain(e, radii[i], flat)
+		rb, err := t.newChain(e, sizes[i], flat)
 		if err != nil {
 			return err
 		}
 		for _, pc := range rb.pieces {
-			taken[pc.Edge] = true
+			taken[pc.Edge] = len(rbs)
 		}
 		rbs = append(rbs, rb)
 	}
@@ -267,7 +270,6 @@ func blendMitred(rbs []*rollingBall, spans int, fitCuts bool) ([]*rbBlend, error
 // The shell is changed only when it succeeds.
 func filletMitredPicks(sh *srf.SShell, t *Topology, picks []FilletPick, r float64, origin uint32, flat bool) error {
 	edges := make([]int, 0, len(picks))
-	radii := pickRadii(picks, r)
 	for _, p := range picks {
 		var e int
 		var err error
@@ -285,7 +287,7 @@ func filletMitredPicks(sh *srf.SShell, t *Topology, picks []FilletPick, r float6
 	}
 	var cp srf.SShell
 	cp.MakeFromCopyOf(sh)
-	if err := rollingBallFillets(&cp, t, edges, radii, origin, flat); err != nil {
+	if err := rollingBallFillets(&cp, t, edges, pickSizes(picks, r), origin, flat); err != nil {
 		return err
 	}
 	*sh = cp
@@ -314,23 +316,11 @@ func filletCornerPicks(sh *srf.SShell, picks []FilletPick, r float64, origin uin
 	}
 	var cp srf.SShell
 	cp.MakeFromCopyOf(sh)
-	if err := rollingBallFilletsAt(&cp, t, edges, pickRadii(picks, r), origin, flat, true); err != nil {
+	if err := rollingBallFilletsAt(&cp, t, edges, pickSizes(picks, r), origin, flat, true); err != nil {
 		return err
 	}
 	*sh = cp
 	return nil
-}
-
-// pickRadii are the picks' radii, r for a pick with none of its own.
-func pickRadii(picks []FilletPick, r float64) []float64 {
-	radii := make([]float64, len(picks))
-	for i, p := range picks {
-		radii[i] = r
-		if p.R != 0 {
-			radii[i] = p.R
-		}
-	}
-	return radii
 }
 
 // setKinks finds the kink of every chain's larger end at a mitre of two
@@ -360,8 +350,8 @@ func setKinks(rbs []*rollingBall) error {
 	for range rbs {
 		changed := false
 		for _, rb := range rbs {
-			for _, end := range rb.ends {
-				if rb.closed || end == nil || !end.mitre || end.mate == rb || end.mate.r != rb.r || end.deeper || end.mate.ends[end.mateK].deeper {
+			for k, end := range rb.ends {
+				if rb.closed || end == nil || !end.mitre || end.mate == rb || rb.mateRank(k) != 0 {
 					continue
 				}
 				back := (end.ban[0] < 0) != (end.mate.ends[end.mateK].ban[0] < 0)

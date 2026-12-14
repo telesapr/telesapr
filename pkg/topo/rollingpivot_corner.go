@@ -129,8 +129,9 @@ func newPivotFrame(a *rbBlend, ka int, b *rbBlend, kb int) (*pivotFrame, error) 
 	if ra.flat != rbb.flat {
 		return nil, filletErr(vp, "a fillet and a chamfer can't meet at an inside corner")
 	}
-	if ra.r != rbb.r {
-		// Two radii meet in a kinked mitre (insideMitres), not here.
+	if ra.creaseSize(ka) != rbb.creaseSize(kb) || ra.sharedSize(ka) != rbb.sharedSize(kb) {
+		// Two radii, or chamfers unlike on either face, meet in a kinked
+		// mitre (insideMitres), not here.
 		return nil, filletErr(vp, "fillets of two radii can't meet in a corner patch at an inside corner")
 	}
 	if len(ra.kinks) > 0 || len(rbb.kinks) > 0 || ra.copiesKink() || rbb.copiesKink() {
