@@ -202,6 +202,21 @@ func (c *SCurve) chordEnd(p geom.Vector) chordEnd {
 	return e
 }
 
+// chordSpan is the parameters of the exact curve c at the ends of a chord
+// from p to q.
+func (c *SCurve) chordSpan(p, q chordEnd) (tp, tq float64) {
+	tp, tq = p.t, q.t
+	if start := c.Exact.Start(); start.Equals(c.Exact.Finish()) {
+		// A closed curve's end is at both ends of its parameter.
+		if tp > 0.5 && tq < 0.5 && p.p.Equals(start) {
+			tp = 0
+		} else if tp > 0.5 && tq < 0.5 && q.p.Equals(start) {
+			tq = 1
+		}
+	}
+	return tp, tq
+}
+
 // fillChord appends to pts the points of c between p and q, two of its
 // points, that bring its chords within tol of it, by halving. False
 // where c is marched and not found between them.
@@ -215,15 +230,7 @@ func (c *SCurve) fillChord(sA, sB *SSurface, pts []SCurvePt, p, q chordEnd, tol 
 	}
 	var m geom.Vector
 	if c.IsExact {
-		tp, tq := p.t, q.t
-		if start := c.Exact.Start(); start.Equals(c.Exact.Finish()) {
-			// A closed curve's end is at both ends of its parameter.
-			if tp > 0.5 && tq < 0.5 && p.p.Equals(start) {
-				tp = 0
-			} else if tp > 0.5 && tq < 0.5 && q.p.Equals(start) {
-				tq = 1
-			}
-		}
+		tp, tq := c.chordSpan(p, q)
 		m = c.Exact.PointAt((tp + tq) / 2)
 		if m.Minus(mid).Magnitude() > half {
 			return pts, false

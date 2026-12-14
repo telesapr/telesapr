@@ -736,6 +736,13 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 						p = srfB.PointAt(u, v)
 					}
 				}
+				if i < own {
+					q, ok := sc.crossingOnChord(srfB, srfA, other, se.A, se.B, p)
+					if !ok {
+						continue
+					}
+					p = q
+				}
 				if missesCurve(sc, p, s.Tol.ChordTolMm()) || !seedOnPatch(srfB, srfA, other, p, i < own) ||
 					i >= own && !(u > 0 && u < 1 && v > 0 && v < 1 && p.OnLineSegment(se.A, se.B, s.Tol.ChordTolMm())) {
 					continue

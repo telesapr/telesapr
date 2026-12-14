@@ -32,8 +32,8 @@ func sharedByOracles(a, b *check.Oracle, dz float64, lo, hi geom.Vector, n int) 
 // in phase their ridges collide, by the volume the oracles share; 0.45
 // of a pitch along the flanks only touch, and half a pitch along they
 // run a twentieth of a pitch into each other, a collision 0.05 mm
-// thick. The Boolean of their shells fails, their helical flanks lying
-// on each other, and the volume is their meshes'; the collisions were
+// thick. Where the Boolean of their shells fails, their helical flanks
+// lying on each other, the volume is their meshes'; the collisions were
 // once lost in the skin the meshes of parts that only touch share, the
 // thin one until the surfaces told them apart (2026-12-12).
 func TestInterferencesOfAThreadByOracle(t *testing.T) {

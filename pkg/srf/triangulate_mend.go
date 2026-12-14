@@ -33,9 +33,10 @@ import (
 // left as it is.
 //
 // surfs are the surfaces ms are the meshes of, one each: the shell's,
-// or those of one of its parts (TriangulateBySurface).
-func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) {
-	s.mendDelaunayCrossings(ms, surfs)
+// or those of one of its parts (TriangulateBySurface). It tells what
+// mendDelaunayCrossings does.
+func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) (off bool) {
+	off = s.mendDelaunayCrossings(ms, surfs)
 	s.paced()
 	stacked := stackedFaces(ms)
 	s.paced()
@@ -44,7 +45,7 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) {
 		some = some || strays[i] || stacked[i]
 	}
 	if !some {
-		return
+		return off
 	}
 	mc := newMeshCheck(ms, s)
 	// open is, once asked, the shell's edges with no mate: a T-junction
@@ -72,6 +73,7 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) {
 		surfs[i].triangulate(s, &m, meshCDT)
 		ms[i] = m
 	}
+	return off
 }
 
 // mendDelaunayCrossings meshes again by the ear clipper each face the
@@ -83,7 +85,13 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) {
 // trims, keep clear of each other (TestLoftSweep). A face meshed again
 // is checked again against the faces beside it, and they against it,
 // for a few rounds.
-func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) {
+//
+// It tells whether one of those meshes left its surface (partsBy): on a
+// cone whose rims have points in other places the ear clipper fans
+// chords across the whole patch, which close and cross nothing, and the
+// solid lost a tenth of the cone. A mesh so made says nothing of whether
+// the solid is sound (meshUnsound).
+func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) (off bool) {
 	byCDT := make([]bool, len(ms))
 	some := false
 	for i := range ms {
@@ -91,7 +99,7 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) {
 		some = some || byCDT[i]
 	}
 	if !some || len(ms) < 2 {
-		return
+		return false
 	}
 	for range 3 {
 		mc := newMeshCheck(ms, s)
@@ -103,15 +111,30 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) {
 			}
 		}
 		if len(bad) == 0 {
-			return
+			return off
 		}
 		for _, i := range bad {
 			var m SMesh
 			surfs[i].triangulate(s, &m, meshEar)
+			off = off || partsBy(&ms[i], &m) > earMeshStrayTol*surfs[i].Tol.ChordTolMm()
 			ms[i] = m
 			byCDT[i] = false
 		}
 	}
+	return off
+}
+
+// partsBy is how far two meshes of one face part on the average: the
+// volume between them, which their shared outline closes, over the area.
+func partsBy(m, n *SMesh) float64 {
+	area := 0.0
+	for i := range m.Triangles {
+		area += m.Triangles[i].Area()
+	}
+	if area == 0 {
+		return 0
+	}
+	return math.Abs(m.CalculateVolume()-n.CalculateVolume()) / area
 }
 
 // meshCheck is a shell's meshes joined and their k-d tree, to tell

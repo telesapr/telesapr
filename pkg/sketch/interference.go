@@ -363,10 +363,10 @@ func meshOverlap(a, b *piece) (m srf.SMesh, v float64, ok bool) {
 }
 
 // overlap is the volume and the triangles a and b share, and false if
-// the Boolean failed, or made a solid that isn't closed: at a chord
-// tolerance coarser than the gap between two threads, chords of the one
-// pass through the other, and faces of either were kept whole for lying
-// inside it, with a volume of their own that nothing was shared in.
+// the Boolean failed, or made a solid that isn't closed, whose volume is
+// that of faces kept whole with nothing shared in them: the kernel makes
+// such a one fail (srf.SShell.MakeFromBoolean) but where a or b was
+// unsound itself.
 func overlap(a, b *srf.SShell) (float64, srf.SMesh, bool) {
 	var x srf.SShell
 	x.MakeFromIntersectionOf(a, b)

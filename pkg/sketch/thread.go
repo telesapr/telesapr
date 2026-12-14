@@ -593,8 +593,8 @@ type ThreadResult struct {
 	// its first start, or a cosmetic thread's sketch. The thread's last
 	// group is left active.
 	Group core.HGroup
-	// Sound tells whether the solid came out whole: both Booleans
-	// succeeded and the mesh is watertight.
+	// Sound tells whether the solid came out whole: its Booleans
+	// succeeded and the last one's mesh is watertight.
 	Sound bool
 }
 
@@ -644,6 +644,21 @@ func (sk *Sketch) threadIsSound(tg threadGroups) bool {
 		}
 	}
 	return true
+}
+
+// threadIsWhole tells whether the Booleans of the thread of hg succeeded
+// and the last of its solids came out sound, whatever the meshes of
+// those before.
+func (sk *Sketch) threadIsWhole(hg core.HGroup) bool {
+	tg, err := sk.threadGroupsOf(hg)
+	if err != nil {
+		return false
+	}
+	solids := tg.solids()
+	if slices.ContainsFunc(solids, func(h core.HGroup) bool { return sk.Group(h).BooleanFailed }) {
+		return false
+	}
+	return len(solids) > 0 && sk.solidIsSound(solids[len(solids)-1])
 }
 
 // solidIsSound tells whether the group made its solid, its Boolean

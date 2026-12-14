@@ -15,13 +15,14 @@ import (
 // fill the bore, the group saying by how much (roadmap K3). Since
 // 2026-12-06 a pin 0.6 of the tolerance over is made as drawn: its circle
 // on the plate's top, within the sag of the bore's chords, is put on the
-// top by the bore's arc, and nothing is moved.
+// top by the bore's arc, and nothing is moved. So is one 0.3 over since
+// 2026-12-14: where the bore's chords cross the pin, the bore does not.
 func TestPinOverBoreFused(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
 		f     float64
 		fused bool
-	}{{0.3, true}, {0.6, false}} {
+	}{{0.15, true}, {0.3, false}, {0.6, false}} {
 		d, _ := plateWithHole(t, 10)
 		var chord float64
 		d.With(func(sk *sketch.Sketch) { chord = sk.Tol().ChordTolMm() })

@@ -10,7 +10,9 @@ import (
 	"github.com/telesapr/telesapr/pkg/internal/par"
 )
 
-// MakeFromBoolean sets s to the boolean combination of a and b.
+// MakeFromBoolean sets s to the boolean combination of a and b. Where
+// that can't be made, or comes out not closed though a and b were,
+// BooleanFailed is set.
 func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	defer trace.StartRegion(context.Background(), "boolean").End()
 	s.BooleanFailed = false
@@ -35,6 +37,8 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 		// An engaged thread's result is checked even where no radii were
 		// fused: nothing in regeneration meshes it to tell.
 		s.retryFused(a, b, drawn, wide, op)
+	} else {
+		s.retryOpen(a, drawn, op)
 	}
 }
 

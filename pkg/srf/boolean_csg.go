@@ -480,10 +480,15 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 						*finds = addTouch(*finds, q)
 					}
 				}
-				if missesCurve(c, pi.P, tolOf(srfA).ChordTolMm()) {
-					missed = true
+				q, ok := c.crossingOnChord(pi.Srf, srfA, srfB, prev.P, p.P, pi.P)
+				if !ok {
+					// A crossing a hair past the chord's end is the next
+					// chord's, and halving this one would only bring it
+					// nearer the face it ends beside.
+					missed = missed || missesCurve(c, pi.P, 0) || !pi.P.OnLineSegment(prev.P, p.P, tolOf(srfA).ChordTolMm())
 					continue
 				}
+				pi.P = q
 				// A split at the segment's end is none: the curve has a
 				// vertex there. Where pi.Srf meets srfA or srfB smoothly,
 				// as the next patch of a face does across the seam the
@@ -507,7 +512,7 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 			il = kept
 		}
 		if missed {
-			if more, d, ok := halveMissed(c, pts, depth, k); ok {
+			if more, d, ok := halveMissed(c, srfA, srfB, pts, depth, k); ok {
 				pts, depth = more, d
 				k--
 				continue

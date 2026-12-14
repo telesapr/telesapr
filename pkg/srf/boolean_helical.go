@@ -8,22 +8,24 @@ import (
 	"github.com/telesapr/telesapr/pkg/geom"
 )
 
-// snapTrimEndsToCurves puts each end of s's trims, a helix's patch's,
-// on the point of its curve it stands for. The ends are taken from the
-// trim's polygon in s's parameters, back onto s; a point of a curve the
-// other operand's patch of the same helicoid gave (its corner) lies off
-// s by the fitted rise's stray, past LengthEps, and the trim, not finding
-// its end among the curve's points, ran on to the curve's end. Every
-// later Boolean on the solid rebuilds the trims so, whether or not its
-// operands are helices (an empty one's union, a group's with the solid
-// so far): so the patch's screw is fitted here, not taken from
-// markHelixMates, and only where an end is missing. Other surfaces'
-// trims are left as they were.
+// snapTrimEndsToCurves puts each end of s's trims on the point of its
+// curve it stands for. The ends are taken from the trim's polygon in s's
+// parameters, back onto s, and a point of the curve can lie off s by more
+// than LengthEps: the trim, not finding its end among the curve's points,
+// ran on to the curve's end. On a helix's patch that is a point the other
+// operand's patch of the same helicoid gave (its corner), off s by the
+// fitted rise's stray; every later Boolean on the solid rebuilds the
+// trims so, whether or not its operands are helices (an empty one's
+// union, a group's with the solid so far): so the patch's screw is fitted
+// here, not taken from markHelixMates, and only where an end is missing.
+// On any other surface it is a vertex made one with another near it
+// (fuseVertices): a thread's corner on a chamfer's cone, 0.0001 mm off
+// the cone, whose trim ran past the flank's.
 func (s *SSurface) snapTrimEndsToCurves(sh *SShell) {
-	if s.DegN != helixRiseDegree {
-		return
-	}
 	tol := -1.0
+	if s.DegN != helixRiseDegree {
+		tol = s.Tol.ChordTolMm() * fuseVertexTol
+	}
 	for i := range s.Trim {
 		tr := &s.Trim[i]
 		c := sh.FindCurve(tr.Curve)

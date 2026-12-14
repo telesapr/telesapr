@@ -915,7 +915,14 @@ func (s *SShell) TriangulateInto(mesh *SMesh) {
 // surface's apart, in the order of the shell's surfaces: to tell, of a
 // point of the mesh, which surface it stands for.
 func (s *SShell) TriangulateBySurface() []SMesh {
-	ms := make([]SMesh, len(s.Surface))
+	ms, _ := s.triangulateBySurface()
+	return ms
+}
+
+// triangulateBySurface is TriangulateBySurface, and whether a mesh mended
+// where it crossed another left its surface (mendDelaunayCrossings).
+func (s *SShell) triangulateBySurface() (ms []SMesh, off bool) {
+	ms = make([]SMesh, len(s.Surface))
 	strays := make([]bool, len(s.Surface))
 	if len(s.Surface) < 2 || par.Workers() < 2 || s.pace != nil {
 		for i := range s.Surface {
@@ -938,19 +945,19 @@ func (s *SShell) TriangulateBySurface() []SMesh {
 			for i := range s.Surface {
 				surfs[i] = &s.Surface[i]
 			}
-			s.mendCrossings(ms, strays, surfs)
+			off = s.mendCrossings(ms, strays, surfs)
 			break
 		}
 		pms, pstrays, surfs := make([]SMesh, len(part)), make([]bool, len(part)), make([]*SSurface, len(part))
 		for k, i := range part {
 			pms[k], pstrays[k], surfs[k] = ms[i], strays[i], &s.Surface[i]
 		}
-		s.mendCrossings(pms, pstrays, surfs)
+		off = s.mendCrossings(pms, pstrays, surfs) || off
 		for k, i := range part {
 			ms[i] = pms[k]
 		}
 	}
-	return ms
+	return ms, off
 }
 
 // surfaceParts are the shell's surfaces, by index, in the parts of an

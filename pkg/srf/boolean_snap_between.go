@@ -61,10 +61,17 @@ func (s *SShell) retryFused(a, b, drawn, wide *SShell, op SurfaceCombineAs) {
 	}
 }
 
-// meshUnsound says whether s's mesh has naked edges or crosses itself.
+// meshUnsound says whether s's mesh has naked edges or crosses itself, or
+// had to leave a surface not to.
 func (s *SShell) meshUnsound() bool {
 	var m SMesh
-	s.TriangulateInto(&m)
+	ms, off := s.triangulateBySurface()
+	if off {
+		return true
+	}
+	for i := range ms {
+		m.Triangles = append(m.Triangles, ms[i].Triangles...)
+	}
 	if m.IsEmpty() {
 		return false
 	}

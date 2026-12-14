@@ -41,6 +41,7 @@ func TestThreadsReadBackFromStep(t *testing.T) {
 		{designation: "M9x1.25", diameter: 9, length: 5, nut: true},
 		{designation: "M9xPh1P0.5", diameter: 9, length: 3, nut: true},
 		{designation: "M10", diameter: 10, length: 5, chamfer: true},
+		{designation: "M30x0.75", diameter: 30, length: 10, chamfer: true},
 	}
 	for _, c := range cases {
 		t.Run(fmt.Sprintf("%s_%g_nut=%v_chamfer=%v", c.designation, c.length, c.nut, c.chamfer), func(t *testing.T) {
@@ -67,7 +68,7 @@ func TestThreadsReadBackFromStep(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := export.WriteStep(f, sk, g.get(sk), export.Options{Scale: 1, Tol: sk.Tol(), StepOneSurfacePerFace: true}); err != nil {
+			if err := export.WriteStep(f, sk, g.get(sk), export.Options{Scale: 1, Tol: sk.Tol(), StepOneSurfacePerFace: true, Warn: func(msg string) { t.Error(msg) }}); err != nil {
 				t.Fatal(err)
 			}
 			if err := f.Close(); err != nil {

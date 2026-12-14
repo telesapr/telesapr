@@ -124,6 +124,21 @@ func TestInterferencesOfACapAndBarrel(t *testing.T) {
 // for, and what interferes there with the nut turned.
 func threadedPair(t *testing.T, r, bore, length float64, screw, nut ThreadOptions) func(tol float64) func(turn string) []Interference {
 	t.Helper()
+	linked := linkedPair(t, r, bore, length, screw, nut)
+	return func(tol float64) func(turn string) []Interference {
+		d, _, _, turned := linked(tol)
+		return func(turn string) []Interference {
+			turned(turn)
+			found, _ := d.Assembly.Interferences()
+			return found
+		}
+	}
+}
+
+// linkedPair is the drawing of threadedPair, with the groups of the two
+// parts and what turns the nut.
+func linkedPair(t *testing.T, r, bore, length float64, screw, nut ThreadOptions) func(tol float64) (d *Doc, gs, gn Group, turned func(turn string)) {
+	t.Helper()
 	part := func(name string, at float64, o ThreadOptions, profile ...Vec) string {
 		d := New()
 		d.Features.SketchIn(d.Workplane("ZX"), "profile")
@@ -143,22 +158,22 @@ func threadedPair(t *testing.T, r, bore, length float64, screw, nut ThreadOption
 		{part("screw", r, screw, V(0, 0, -length), V(r, 0, -length), V(r, 0, 0), V(r+1, 0, 0), V(r+1, 0, 30), V(0, 0, 30)), "screw"},
 		{part("nut", bore, nut, V(bore, 0, -length-5), V(r+2, 0, -length-5), V(r+2, 0, -0.1), V(bore, 0, -0.1)), "nut"},
 	}
-	return func(tol float64) func(turn string) []Interference {
-		d := New()
+	return func(tol float64) (d *Doc, gs, gn Group, turned func(turn string)) {
+		d = New()
 		d.Edit.SetChordTolerance(tol)
-		for _, p := range files {
-			if _, err := d.Assembly.LinkAt(p[0], p[1]); err != nil {
-				t.Fatal(err)
-			}
+		var err error
+		if gs, err = d.Assembly.LinkAt(files[0][0], files[0][1]); err != nil {
+			t.Fatal(err)
+		}
+		if gn, err = d.Assembly.LinkAt(files[1][0], files[1][1]); err != nil {
+			t.Fatal(err)
 		}
 		d.Sketch.Anywhere3D()
 		mate := d.Assembly.Screw(d.Datums.Get("screw.thread"), d.Datums.Get("nut.thread"), 0)
-		return func(turn string) []Interference {
+		return d, gs, gn, func(turn string) {
 			if err := d.Params.Set(mate.Turn, turn); err != nil {
 				t.Fatal(err)
 			}
-			found, _ := d.Assembly.Interferences()
-			return found
 		}
 	}
 }

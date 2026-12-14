@@ -9,6 +9,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/check"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
 )
@@ -166,5 +167,48 @@ func TestThreadsEngagedFaceToFace(t *testing.T) {
 	u.TriangulateInto(&m)
 	if r := check.Solid(&u, &m); !u.BooleanFailed && !r.Sound() {
 		t.Error("the union is unsound and not said to have failed")
+	}
+}
+
+// An M9x0.75 screw and nut clear of each other by less than the chord
+// tolerance, the nut united with the screw, cut from it and intersected
+// with it: chords of the one's crest pass through the other's flank, and
+// from 0.2 % on the kernel kept whole flanks in a solid that wasn't
+// closed, and didn't say so. Turned by -200° the two are free; by 100°
+// the nut's end is 0.1 into the screw's shoulder, 12.38 mm³ of it.
+func TestThreadsNearerThanTheTolerance(t *testing.T) {
+	t.Parallel()
+	linked := linkedPair(t, 4.5, 4.1, 10,
+		ThreadOptions{Designation: "M9x0.75", Class: "6g"}, ThreadOptions{Designation: "M9x0.75", Class: "6H"})
+	type near struct {
+		tol    float64
+		turn   string
+		shared float64
+	}
+	// A case is all three Booleans, a second or two each.
+	for _, c := range sweep.Pick([]near{
+		{0.3, "-200", 0}, {0.2, "100", 12.38}, {0.5, "100", 12.38}, {0.3, "100", 12.38}, {0.5, "-200", 0}, {0.1, "-200", 0},
+	}, 5) {
+		t.Run(fmt.Sprintf("%g_%s", c.tol, c.turn), func(t *testing.T) {
+			t.Parallel()
+			_, screw, nut, turned := linked(c.tol)
+			turned(c.turn)
+			// Linked, the nut is put beside the screw, not joined with it.
+			one, both := screw.Analyze().Check().Volume, nut.Analyze().Check().Volume
+			made := func(how sketch.CombineAs) float64 {
+				nut.SetCombine(how)
+				r := nut.Analyze().Check()
+				if nut.Problem() != "" || !r.Sound() {
+					t.Errorf("combined as %d: %s, problem %q", how, r.String(), nut.Problem())
+				}
+				return r.Volume
+			}
+			union, less, shared := made(sketch.CombineUnion), made(sketch.CombineDifference), made(sketch.CombineIntersection)
+			// Made at a finer tolerance than the parts, the solids are a
+			// few thousandths larger.
+			if math.Abs(shared-c.shared) > 0.1 || math.Abs(less+shared-one) > 0.005*one || math.Abs(union-less-(both-one)) > 0.005*one {
+				t.Errorf("union %.2f, difference %.2f, intersection %.2f of %.2f and %.2f, want %.2f shared", union, less, shared, one, both-one, c.shared)
+			}
+		})
 	}
 }

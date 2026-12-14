@@ -111,16 +111,13 @@ const missTol = 100 * geom.LengthEps
 
 // missesCurve reports whether p, a split of the exact curve c refined
 // onto the surface its chord crossed, lies off c by more than the chord
-// tolerance tol (and missTol): the chord crossed the surface where the
+// tol (and missTol): the chord crossed the surface where the
 // curve does not, as a long arc's chords, sagging past the chord
 // tolerance where the curve has all its segments, dip into a cone whose
 // circle in the arc's plane lies just inside it (TestBooleanTouchingRingSweep).
 // Refined onto a surface it does not meet, the split stands where the
 // two come closest; split there, the curve gets a vertex off itself, the
 // marcher a seed there, and the faces' trims a crossing that is none.
-// Within the chord tolerance the two are taken to touch, as the
-// Booleans' fusing of near contacts takes them (snapBetween), and the
-// split is kept.
 func missesCurve(c *SCurve, p geom.Vector, tol float64) bool {
 	if !c.IsExact {
 		return false
@@ -130,12 +127,64 @@ func missesCurve(c *SCurve, p geom.Vector, tol float64) bool {
 	return c.Exact.PointAt(t).Minus(p).Magnitude() > math.Max(missTol, tol)
 }
 
+// crossingOnChord is where the curve c, between sA and sB, crosses srf
+// between a and b, the ends of one of its chords, and whether it does: p
+// is the chord's hit on srf, refined onto srf and c.
+//
+// Where c runs beside srf nearer than its chord sags, the hit is not c's
+// crossing. A fine thread's crest runs beside the chamfer's cone for a
+// quarter of a turn, climbing 0.19 mm in it, and where it passes the
+// rod's edge by 0.004 mm its chords sag 0.013: a chord crosses the cone
+// twice where the crest does not at all, or near where the crest does a
+// second time. Refined, such a hit lies off the curve, or past the
+// chord's end, on the crossing the next chord has too, a thousandth of a
+// millimetre from where that one finds it. Taken for crossings, the two
+// gave the cone's cut two seeds where it has one, or one it has not; the
+// march stopped at the wrong one, and the cut was left open, however the
+// thread was started (M30x0.75 over 10 mm). So such a hit is held to the
+// curve: bisected along it where the chord's ends lie on either side of
+// srf, and none where they lie on one.
+func (c *SCurve) crossingOnChord(srf, sA, sB *SSurface, a, b, p geom.Vector) (geom.Vector, bool) {
+	on := func(q geom.Vector) bool {
+		if c.IsExact {
+			return !missesCurve(c, q, 0)
+		}
+		return onSurface(sA, q) && onSurface(sB, q)
+	}
+	d := b.Minus(a)
+	slop := splitEndTol * d.Magnitude()
+	if p.Minus(a).Dot(d) >= -slop && p.Minus(b).Dot(d) <= slop && on(p) {
+		return p, true
+	}
+	var q geom.Vector
+	var ok bool
+	switch {
+	case c.IsExact:
+		ta, tb := c.chordSpan(c.chordEnd(a), c.chordEnd(b))
+		q, ok = srf.bisectCrossing(func(t float64) geom.Vector { return c.Exact.PointAt(ta + t*(tb-ta)) }, d.Magnitude())
+	case sA != nil && sB != nil:
+		var u, v float64
+		if u, v, ok = srf.crossingAlongTrim(sA, sB, a, b); ok {
+			q = srf.PointAt(u, v)
+		}
+	default:
+		// One of its surfaces dropped by an earlier Boolean, c is known by
+		// its chords alone.
+		return p, true
+	}
+	if !ok || offPatch(srf, q, geom.LengthEps) || !on(q) {
+		return p, false
+	}
+	return q, true
+}
+
 // missDepth is how many times halveMissed halves a segment of a curve
 // whose chord crosses a surface the curve does not meet.
 const missDepth = 6
 
-// halveMissed puts the exact curve c's own point in between pts[k-1]
-// and pts[k], whose chord crosses a surface c misses (missesCurve), and
+// halveMissed puts a point of the curve c, between sA and sB, in between
+// pts[k-1] and pts[k], whose chord crosses a surface c does not cross
+// there (crossingOnChord), and
 // gives the points and the depths of their segments (depth, nil for all
 // 0 at first), or false where that segment was halved missDepth times
 // or its ends are not on c. An exact curve is cut into no more than the
@@ -145,7 +194,7 @@ const missDepth = 6
 // it crossed its chords, which put the hole's circle inside the ring's
 // face and the two meshes through each other (TestBooleanTouchingRingSweep).
 // Followed more closely there, the ring's chords keep to its side.
-func halveMissed(c *SCurve, pts []SCurvePt, depth []int, k int) ([]SCurvePt, []int, bool) {
+func halveMissed(c *SCurve, sA, sB *SSurface, pts []SCurvePt, depth []int, k int) ([]SCurvePt, []int, bool) {
 	if depth == nil {
 		// The first put in: pts are still the curve's own, which an
 		// insertion in place would overwrite.
@@ -156,8 +205,16 @@ func halveMissed(c *SCurve, pts []SCurvePt, depth []int, k int) ([]SCurvePt, []i
 		return pts, depth, false
 	}
 	a, b := pts[k-1].P, pts[k].P
-	ta, _ := c.Exact.ClosestPointTo(a, true)
-	tb, _ := c.Exact.ClosestPointTo(b, true)
+	if !c.IsExact {
+		mid, ok := c.midpointOn(sA, sB, a, b)
+		if !ok {
+			return pts, depth, false
+		}
+		d := depth[k] + 1
+		depth[k] = d
+		return slices.Insert(pts, k, SCurvePt{P: mid}), slices.Insert(depth, k, d), true
+	}
+	ta, tb := c.chordSpan(c.chordEnd(a), c.chordEnd(b))
 	if !c.Exact.PointAt(ta).EqualsTol(a, missTol) || !c.Exact.PointAt(tb).EqualsTol(b, missTol) {
 		return pts, depth, false
 	}

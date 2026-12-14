@@ -129,9 +129,10 @@ func TestInterferencesOfALinkedAssembly(t *testing.T) {
 
 // An M8 screw and its nut, of clearance 0, linked side by side: in
 // phase their ridges collide; 0.45 of a pitch along, the nut's ridges
-// lie midway between the screw's and their flanks only touch. The
-// Boolean of their shells fails on the flanks lying on each other, and
-// their surfaces tell what their meshes share from a skin. The volume,
+// lie midway between the screw's and their flanks only touch. In phase
+// the Boolean of their shells is made at a finer chord tolerance than
+// the drawing's; 0.45 along it fails on the flanks lying on each other,
+// and their surfaces tell what their meshes share from a skin. The volume,
 // and that of a collision thinner than such a skin, are checked against
 // the oracles of the two in pkg/check (TestInterferencesOfAThreadByOracle).
 func TestInterferencesOfAThread(t *testing.T) {
@@ -145,8 +146,8 @@ func TestInterferencesOfAThread(t *testing.T) {
 		t.Fatal(err)
 	}
 	found, _ := d.Assembly.Interferences()
-	if len(found) != 1 || !found[0].Approximate || found[0].Volume < 15 || found[0].Volume > 30 {
-		t.Errorf("in phase: %+v, want about 20 mm³ by the meshes", found)
+	if len(found) != 1 || found[0].Failed || math.Abs(found[0].Volume-20.86) > 0.5 {
+		t.Errorf("in phase: %+v, want 20.86 mm³", found)
 	}
 	nut.AsLink().Move(api.V(0, 0, 0.45*1.25))
 	if found, _ := d.Assembly.Interferences(); len(found) != 0 {

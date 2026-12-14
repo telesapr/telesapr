@@ -83,7 +83,9 @@ func TestBetweenContactSweep(t *testing.T) {
 		default:
 			op = SurfaceInter
 		}
-		slack := 2e-3*math.Max(want, 1) + area*math.Abs(eps)
+		// As drawn, the sliver two sides cut of each other is as thick as
+		// the chords of the one sag past the other, too.
+		slack := 2e-3*math.Max(want, 1) + area*(math.Abs(eps)+chord/10)
 		var out SShell
 		out.MakeFromBoolean(a, b, op)
 		if out.BooleanFailed {
@@ -106,25 +108,29 @@ func TestBetweenContactSweep(t *testing.T) {
 	}).Require(t)
 }
 
-// TestBetweenFusedSaysHowFar unites a pin 0.03 mm under a bore's size at
-// a chord tolerance of 0.1 mm: as drawn the Boolean fails, fused the pin
-// fills the bore, and the shell says by how much it moved (Fused); a pin
-// of the bore's size, or 0.2 mm over it, moves nothing. Nor does one
-// 0.03 mm over it since 2026-12-06: the pin's circle on the ring's ends,
-// within the sag of the bore's chords, is put on the ends by the bore's
-// arc (sideByTrimCurve), and the union is made as drawn.
+// TestBetweenFusedSaysHowFar unites a ball 0.03 mm under its seat's size
+// at a chord tolerance of 0.1 mm: as drawn the mesh crosses itself, fused
+// the ball fills the seat, and the shell says by how much it moved
+// (Fused); a ball of the seat's size, or 0.2 mm over it, moves nothing.
+// Nor does a pin 0.03 mm over or under its bore's size, whose circle on
+// the ring's ends lies within the sag of the bore's chords: that side is
+// told by the bore's arc (sideByTrimCurve), and where the chords cross
+// the pin the bore does not (crossingOnChord).
 func TestBetweenFusedSaysHowFar(t *testing.T) {
 	t.Parallel()
 	tol := Tol(0.1, 20)
-	for _, c := range []struct{ eps, fused float64 }{{-0.03, 0.03}, {0.03, 0}, {0, 0}, {0.2, 0}} {
-		a, b, _ := betweenPair("pin", c.eps, tol)
+	for _, c := range []struct {
+		fixture    string
+		eps, fused float64
+	}{{"seat", -0.03, 0.03}, {"seat", 0, 0}, {"seat", 0.2, 0}, {"pin", -0.03, 0}, {"pin", 0.03, 0}, {"pin", 0, 0}, {"pin", 0.2, 0}} {
+		a, b, _ := betweenPair(c.fixture, c.eps, tol)
 		var out SShell
 		out.MakeFromBoolean(a, b, SurfaceUnion)
 		if math.Abs(out.Fused-c.fused) > 1e-6 {
-			t.Errorf("eps %g: fused %g, want %g", c.eps, out.Fused, c.fused)
+			t.Errorf("%s, eps %g: fused %g, want %g", c.fixture, c.eps, out.Fused, c.fused)
 		}
 		if out.BooleanFailed || !meshIsSound(&out) {
-			t.Errorf("eps %g: failed %v, sound %v", c.eps, out.BooleanFailed, meshIsSound(&out))
+			t.Errorf("%s, eps %g: failed %v, sound %v", c.fixture, c.eps, out.BooleanFailed, meshIsSound(&out))
 		}
 	}
 }

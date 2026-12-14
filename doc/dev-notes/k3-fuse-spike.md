@@ -1677,3 +1677,76 @@ the same loaded machine.
   `helix_touches_1.5`), which is why only an intersection has them.
 - A nut on a screw at a phase that no mate gives, crests on roots but flanks crossing, is still
   refused: no helicoid is shared, so none of this applies.
+
+## A thread beside a chamfer's cone (thread-solids, 2026-12-14)
+
+M30x0.75 chamfered over 10 mm was unsound at every one of the 32 ways of starting it. The lead
+angle is under half a degree, so the crest and the foot of the ridge run beside the circles of the
+chamfer's cones for tens of degrees, nearer than their chords sag: 0.004 mm where a chord sags
+0.013.
+
+**Cause.** `copySplitAgainst` and the marcher's seeds both take the points where an edge's *chords*
+cross the other operand's face and refine them onto the edge. A chord that sags through the cone
+crosses it where its curve does not, or twice near the one place where the curve does. Refined,
+such a hit lands off the curve, or on the true crossing from the wrong chord, 0.0025 mm from where
+the right chord finds it. Exact curves were let off within the chord tolerance, marched ones were
+not asked at all. Two seeds where the cone's cut has one stop the march at the wrong one; a seed
+where it has none starts a march to nowhere.
+
+**Built.** `crossingOnChord` holds each hit to the curve: kept where it lies on the curve and
+between the chord's ends, else bisected along the curve where the ends lie on either side of the
+face, else none. Where there is none the chord is halved (`halveMissed`, now for marched curves
+too), so that the trims keep to the side the curve is on. Not where the hit lies a hair past the
+chord's end: that crossing is the next chord's, and halving brought a ring's seam that leaves the
+pot's side at a tangent so near it that its side could not be told (2 of the 144 of
+`TestHandleOnPotSweep`).
+
+One fault was left, the chamfer's cut open with no failure said: a vertex `fuseVertices` had moved
+0.0001 mm was no longer where a trim of the cone ended, and the trim ran on to the curve's end.
+`snapTrimEndsToCurves`, made for helices' patches, now does every surface's.
+
+Tried and left out: skipping a split that grazes the face near a chord's end (it moved the
+mismatch to the next face), and a shorter probe beside an edge when classifying (no effect: the
+points themselves were wrong).
+
+**M30x0.5** is a second thing. Where its ridge runs out of the root beside the circle the root ends
+in, the two's chords cross on the root cylinder (0.016 mm of sag, the helix 0.002 to 0.009 above
+the circle), and the helix group's mesh crosses itself at every start, though its trims are right
+and the chamfer then cuts the place away. All starts were refused and the last was left, which was
+open. `redrawThread` now takes the first start whose last solid is sound where none has every one
+sound. Bounding the thread's own tolerance by its lead (a chord sags less than it climbs at
+0.2 P²/R) would do without the search, at 0.003 mm instead of 0.025: not tried.
+
+**Meshes that leave their surface.** With more near Booleans made as drawn, a cone 0.003 mm off
+its countersink came out closed and 3 % short: where the two cones' meshes crossed, the mender
+meshed them by the ear clipper, whose chords went across the whole patch. `meshUnsound` now takes
+such a mesh for unsound (`partsBy`), and the pair is fused as before. The mesh drawn of two
+operands that near, never asked by a Boolean, can still be so.
+
+**Result.** 624 threads, rods and nuts of M20 to M40 x0.75 and M30x0.5, x1 and x1.5, 5 to 20 mm
+long, chamfered or not, to the end of the part or short of it, at 0.05 %, 0.3 % and the default
+tolerance: 59 were unsound, all chamfered, and none is now. The volumes of the 565 others moved by
+0.05 % at most. The 59 took 86 s each to be refused on a loaded machine and take 15 s
+(`TestFineThreadsOfWideRods` keeps twelve of the 624). Pins 0.03 mm over or under a bore's size at a
+chord tolerance of 0.1 mm, fused before, are now made as drawn (`TestBetweenFusedSaysHowFar`).
+
+## Threads nearer than the chord tolerance (thread-solids, 2026-12-14)
+
+An M9x0.75 screw 6g and its nut 6H, 10 mm long, linked by a screw mate, at chord tolerances of 0.1
+to 0.5 % and turns of -200°, 37° and 100°. The union and the difference did what the intersection
+was known to: at 0.2 % and 100° each of the three left 19 naked edges, at 0.3 % and -200° 78, at 0.5
+% 290, and `BooleanFailed` was not set.
+
+**Telling it.** In a closed solid every stretch of an edge bounds one face each way, so the trims of
+each curve, as arrows, add to nothing. `trimsOpen` sums them: under 0.2 ms where meshing the solid
+takes as long as half the Boolean or more, so every Boolean is asked. It agreed with the mesh on
+every case above. Where it says open, the mesh is asked too (`meshUnsound`), and the operands',
+since an assembly whose parts stand in each other is open before the Boolean.
+
+**Making it right.** `retryFiner`, at half the chord tolerance and then a quarter, made every open
+or failed one of the pair sound, in 0.9 to 1.3 s at 0.2 % where one made as drawn takes 0.25 to 0.4.
+It is tried for two threads alone: the other open Booleans found by the tests (an inside touching a
+shell's wall along a line, a sweep's corner fill) are open at any tolerance, and two more Booleans
+would be spent on saying so. They now set `BooleanFailed`; their callers had looked at the mesh
+themselves and refuse as before. An M8 screw and nut of clearance 0, in phase, whose intersection
+failed and was estimated by the meshes, is exact now.

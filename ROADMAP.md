@@ -1,6 +1,6 @@
 # Roadmap
 
-What is left to build, as of 2026-12-12. Only open work is listed. What is built is described in
+What is left to build, as of 2026-12-14. Only open work is listed. What is built is described in
 `doc/guide`, `doc/guide/ai.md` and `doc/dev-notes/done-audit.md`; `doc/dev-notes/done-audit.md` also
 holds the definition of done. The history of each item, what was made and what was tried, is in
 the dev-notes it names and in the roadmaps before: `git show 08f4d702:ROADMAP.md` (to 2026-12-05)
@@ -70,7 +70,8 @@ fillet gained.
 | A lathe, revolve or helix of a profile that crosses the axis (`ErrProfileCrossesAxis`) | refused | Fold the profile's two sides onto one and unite them for a lathe; a partial turn or a helix sweeps them apart |
 | Loops either side of a turn's axis meeting (`ErrTurnedProfilesOverlap`, `pkg/sketch/turned_overlap.go`): the leaning pair revolved 30° and 90° | refused by name; lathes, revolves and helices are united (helices since 2026-12-06 and 2026-12-08: rectangles 6 high at pitches 7 to 12, half a turn to three turns, chords 0.01 and 0.003 mm, all sound; `srf.markHelixMates`, `k3-fuse-spike.md`) | The leaning pair's failures (trims of the flat ends where the leaning caps cross) not followed |
 | A chamfer's wedge, which cuts where the edit of the faces can't (`chamferWedge`, `pkg/sketch/chamfer.go`; seen 2026-12-12) | runs twice the distance past both ends of what it cuts, with nothing said. A line along part of an edge: 0 to 10 of a 40 mm edge loses 28 mm³ to a chamfer of 2, not 20. A distance of a rounded corner's radius or more (2 or 3 at a radius of 2, a 30 by 20 block): only the picked side is cut, by a plane across the corners, though the chamfer goes on round them at 1 | Not followed: stop the wedge where the solid goes on, and give the edit's reason at a rounded corner. Both change drawings that have such chamfers |
-| A screw of `M30x0.75` chamfered over 10 mm (seen 2026-12-13) | unsound as made | Not looked into. Its STEP export warns of a face left out |
+| A chamfered thread so fine that its helix group's mesh crosses itself at every start (`M30x0.5`; `redrawThread`, `pkg/sketch/thread_edit.go`) | sound since 2026-12-14, but made only after all 32 starts are tried: 25 s for 5 mm, on a loaded machine | A tolerance bounded by the lead, 0.2 P²/R, so that the first start is sound: finer groups, and every fine thread's points move |
+| The mesh of two curved faces nearer than the chord tolerance, drawn or exported (`mendDelaunayCrossings`, `pkg/srf/triangulate_mend.go`) | where the two meshes cross, the ear clipper's may be taken, which can cut across the patch: a cone 0.003 mm off its countersink, 3 % short. A Boolean that checks its mesh sees it (`partsBy`) | Keep the Delaunay mesh there and bring its points nearer; lofts twisted a third of a turn (`TestLoftSweep`) need the ear clipper's today |
 | A lathe with a chamfer, saved and opened (seen 2026-12-13) | changes in its last digits at the first regeneration, then stays | Not looked into; no wrong solid seen |
 | A helix whose turns lie three deep (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`): a profile more than twice the pitch along the axis | refused by name before any Boolean (`helixTurnsDeep`); up to twice the pitch the helix is the union of its half turns since 2026-12-08 | The union of half turns at pitches 2.5, 2 and 1.5 (rectangle 6 high) leaves a cap's edge open where another cap's corner lies on the seam between two half turns, a vertex one side of the line keeps and the other has not; pieces of other sizes (0.4 turn) failed more. Not followed |
 
@@ -113,12 +114,12 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   bore's at 0.02 to 0.1, gives an open or self-crossing mesh with no refusal (the two faces lie
   nearer than their chords' sag; `TestCutterBesideEdgeSweep` keeps its tops a tenth of the
   tolerance off).
-- **Threads nearer than the chord tolerance (2026-12-13):** the intersection of an M9x0.75 6g screw
-  and its 6H nut, free of each other by 0.1 mm, keeps whole flanks at 0.15 % and coarser (62 to 627
-  open edges) and `BooleanFailed` is not set; a union or a cut of the two may do the same. The
-  interference check tells the open solid and asks the meshes and surfaces (`overlap`,
-  `pkg/sketch/interference.go`); the kernel does not: `retryFused` asks for soundness only where
-  faces lie on each other.
+- **Threads nearer than the chord tolerance, their meshes (2026-12-14):** a screw and a nut clear of
+  each other by less than the chords sag are united into a closed solid (`retryOpen`,
+  `pkg/srf/boolean_open.go`), but where its trims close at the tolerance asked for its mesh can
+  still cross itself between the two threads: M9x0.75 6g in 6H at 0.2 %, 8 to 48 crossing edges at
+  turns of -200° and 37°. Analyze > Check finds them; the group says nothing. Meshing every
+  union of two threads to tell takes from half as long as the union to as long.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,
