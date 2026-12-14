@@ -12,8 +12,8 @@ import (
 // climbs so little that it runs beside the circles of the chamfer's
 // cones, and of the end faces, nearer than its chords sag for an eighth
 // of a turn and more: M30x0.75 over 10 mm was unsound however it was
-// started. M30x0.5 over the whole of 5 mm has its helix's solid meshed
-// with a crossing at every start, which the chamfer cuts away.
+// started. M30x0.5 over the whole of 5 mm had its helix's solid meshed
+// with a crossing at every start (TestFineThreadFirstDrawn, pkg/sketch).
 func TestFineThreadsOfWideRods(t *testing.T) {
 	t.Parallel()
 	type fine struct {

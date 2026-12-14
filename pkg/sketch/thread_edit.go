@@ -161,10 +161,11 @@ func (sk *Sketch) EditThread(hg core.HGroup, o ThreadOptions) (ThreadResult, err
 // solid comes out sound or none is left; a try past 0 is after the one
 // before, as the groups stand. Where no way makes every one of the
 // thread's solids sound, the first whose last solid is sound is taken:
-// the foot of a fine ridge runs out of the root beside the circle where
-// the root ends, nearer than the chords of the two sag, and their
-// meshes cross there in the helix group's solid however the thread is
-// started (M30x0.5), but the chamfer cuts the place away.
+// the meshes of faces nearer than their chords sag can cross in the
+// ridges' solid where the chamfer then cuts the place away. A fine ridge
+// beside the cone it comes out of, the one case known (M30x0.5), is
+// cured where the solid is made (srf.SShell.MatchEdgesBeside), so that
+// the first way does.
 func (sk *Sketch) redrawThread(hg core.HGroup, o ThreadOptions, try int) (ThreadResult, error) {
 	whole := -1
 	if try > 0 && sk.threadIsWhole(hg) {
@@ -172,6 +173,7 @@ func (sk *Sketch) redrawThread(hg core.HGroup, o ThreadOptions, try int) (Thread
 	}
 	for {
 		res, d, err := sk.redrawThreadOnce(hg, o, try)
+		res.Drawn = try + 1
 		if err != nil || res.Sound || !d.retries() {
 			return res, err
 		}
@@ -185,6 +187,7 @@ func (sk *Sketch) redrawThread(hg core.HGroup, o ThreadOptions, try int) (Thread
 		if whole >= 0 {
 			if whole != try-1 {
 				res, _, err = sk.redrawThreadOnce(hg, o, whole)
+				res.Drawn = try + 1
 			}
 			res.Sound = err == nil && sk.threadIsWhole(hg)
 		}

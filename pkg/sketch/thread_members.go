@@ -73,6 +73,19 @@ func (sk *Sketch) ThreadOfGroup(hg core.HGroup) (core.HGroup, bool) {
 	return h, ok
 }
 
+// makesThread tells whether g makes one of the solids of a modelled
+// thread: the turning or the boring, a start's ridges or the chamfer.
+func (sk *Sketch) makesThread(g *Group) bool {
+	if g.Type != GroupHelix && g.Type != GroupLathe {
+		return false
+	}
+	if g.Thread.IsThread() {
+		return true
+	}
+	hg, ok := sk.ThreadOfGroup(g.H)
+	return ok && !sk.Group(hg).Thread.Cosmetic
+}
+
 // MoveThread moves the thread whose helix group is hg, all its groups
 // together, to just before group before in the history, or to the end
 // for the zero handle, as MoveGroup moves one group: a move that would

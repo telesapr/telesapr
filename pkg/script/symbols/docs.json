@@ -13577,6 +13577,10 @@
 						"decl": "func (s *SShell) MakeSectionEdgesInto(n geom.Vector, d float64, sel *SEdgeList, sbl *SBezierList)",
 						"text": "MakeSectionEdgesInto reports the trim curves of the shell's planar faces that lie in the plane n."
 					},
+					"MatchEdgesBeside": {
+						"decl": "func (s *SShell) MatchEdgesBeside() bool",
+						"text": "MatchEdgesBeside gives the edges of s that run beside each other on one of its faces, nearer than their chords sag, points at the same places, where s's mesh crosses itself for want of them, and reports whether it did."
+					},
 					"MergeCoincidentSurfaces": {
 						"decl": "func (s *SShell) MergeCoincidentSurfaces()",
 						"text": "MergeCoincidentSurfaces merges coincident, same-color planes that share an edge into one surface carrying all of their trims."

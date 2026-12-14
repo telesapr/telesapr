@@ -1709,13 +1709,10 @@ Tried and left out: skipping a split that grazes the face near a chord's end (it
 mismatch to the next face), and a shorter probe beside an edge when classifying (no effect: the
 points themselves were wrong).
 
-**M30x0.5** is a second thing. Where its ridge runs out of the root beside the circle the root ends
-in, the two's chords cross on the root cylinder (0.016 mm of sag, the helix 0.002 to 0.009 above
-the circle), and the helix group's mesh crosses itself at every start, though its trims are right
-and the chamfer then cuts the place away. All starts were refused and the last was left, which was
-open. `redrawThread` now takes the first start whose last solid is sound where none has every one
-sound. Bounding the thread's own tolerance by its lead (a chord sags less than it climbs at
-0.2 P²/R) would do without the search, at 0.003 mm instead of 0.025: not tried.
+**M30x0.5** is a second thing: its helix group's mesh crosses itself at every start, though its
+trims are right and the chamfer then cuts the place away. All starts were refused and the last was
+left, which was open. `redrawThread` now takes the first start whose last solid is sound where none
+has every one sound. What crosses, and the cure that leaves nothing to search, is the next section.
 
 **Meshes that leave their surface.** With more near Booleans made as drawn, a cone 0.003 mm off
 its countersink came out closed and 3 % short: where the two cones' meshes crossed, the mender
@@ -1729,6 +1726,54 @@ tolerance: 59 were unsound, all chamfered, and none is now. The volumes of the 5
 0.05 % at most. The 59 took 86 s each to be refused on a loaded machine and take 15 s
 (`TestFineThreadsOfWideRods` keeps twelve of the 624). Pins 0.03 mm over or under a bore's size at a
 chord tolerance of 0.1 mm, fused before, are now made as drawn (`TestBetweenFusedSaysHowFar`).
+
+## A fine ridge beside the cone it comes out of (fine-thread-first-start, 2026-12-14)
+
+A chamfered M30x0.5 was drawn all 32 ways (`redrawThread`) before one was taken, M40x0.5 and M60x0.75
+too, or up to a dozen ways where one had every solid sound.
+
+**What crosses.** The ridge comes out of the cone the turning ends in foot first. Between the circle
+where the cone has the foot's radius (14.679 mm) and the foot's own edge, a sliver of the foot's face
+shows, 0 to 0.013 mm wide over the 5° of one chord. Both edges are chorded at 0.025 mm and sag up to
+0.016, but at different places: where the foot's chord is furthest in, the circle has a point. So the
+flank on the one chord passes through the cone on the other. At a coarser lead the sliver is wider
+than the sag within a chord of where the two edges meet.
+
+**Built.** `SShell.MatchEdgesBeside` gives the two edges points at the same places: for each point of
+an edge of a face within twice the chord tolerance of another of its edges, the nearest point of that
+other's curve. The chords then sag alike and the faces keep their sides. It only adds points, on the
+curves, and only where the solid's mesh crosses itself without them and does not with them; the solid
+is else left to the bit. The pipeline asks it of the solids of a modelled thread alone
+(`Sketch.makesThread`). A thread with no edges that near costs the search of its trims, 2 to 10 ms of
+the 0.4 to 1.7 s of processor a thread golden's regeneration takes; one with them, a mesh (0.1 to 0.3 s,
+two of the 21 goldens). No golden moves.
+
+The crossing is looked for in the mesh at the solid's own tolerance (`meshCrosses`): refined where
+faces lie near (`nearMesh`, below) it would be clear, and refined anew each time it is drawn.
+
+**Why not the others.**
+
+- *Stopping the search early* at a start whose last solid is sound leaves the helix group crossing
+  itself: whoever shows, checks or exports that group, or suppresses the chamfer, has an unsound
+  solid. And a thread that has a wholly sound start, the 12th of a blind M30x0.5, would have lost it
+  or have been searched for as long as before.
+- *A tolerance bounded by the lead* (a chord sags less than it climbs at 0.2 P²/R) is 0.003 mm for
+  M30x0.5 in place of 0.025: some three times the points on every curve of every thread that fine,
+  the sound ones too, and all that is made from them.
+
+**Result.** 504 chamfered threads of fourteen sizes from M12x0.35 and M16x0.25 to M80x1 and M100x1, rods and
+nuts, 5 to 20 mm long, to the part's end or short of it, at 0.05 %, 0.3 % and the default tolerance:
+each has every solid sound at the first start, and so have 180 without a chamfer. Of 136 of them also
+made without the points, 56 were sound at the first start and 26 were tried every way; none was
+unsound in the end. The volumes at the first start and at the one found by the search agree to
+0.002 % (12 threads). An M30x0.5 stud 5 mm long took 33 drawings and 15 s on a quiet machine, 110 s
+of processor on a loaded one, and takes one drawing, 5 s of processor loaded; over the 136 the mean
+went from 52 s of processor to 9.
+
+The order of `redrawThread` stands for whatever is left: every solid sound first, then the last alone.
+A thread saved at a later start keeps it, its solids to the bit; only a thread made or edited anew
+takes the first. Opening a file searches nothing: the start is in the drawing, and regeneration never
+calls `redrawThread` (`TestFineThreadFirstDrawn` reads one back and compares the bytes).
 
 ## Threads nearer than the chord tolerance (thread-solids, 2026-12-14)
 

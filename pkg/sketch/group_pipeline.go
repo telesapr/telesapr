@@ -307,6 +307,11 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 				// that: Check Solid, and the parts' cuts.
 				g.RunningShell.BooleanFailed = !shellCloses(&g.RunningShell)
 			}
+			if sk.makesThread(g) {
+				// A fine ridge runs beside the cone it comes out of, and
+				// the meshes of the two cross there.
+				g.RunningShell.MatchEdgesBeside()
+			}
 		}
 
 		// If the Boolean failed, then we should note that in the text screen

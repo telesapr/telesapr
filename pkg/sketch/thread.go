@@ -596,6 +596,9 @@ type ThreadResult struct {
 	// Sound tells whether the solid came out whole: its Booleans
 	// succeeded and the last one's mesh is watertight.
 	Sound bool
+	// Drawn is how many ways of drawing a modelled thread were tried
+	// until one came out sound: 1 where the first did.
+	Drawn int
 }
 
 // AddThread makes a screw thread on the circle or arc he, along its
@@ -628,7 +631,7 @@ func (sk *Sketch) AddThread(he core.HEntity, o ThreadOptions) (ThreadResult, err
 	d.keepLengthDims(tg.helix)
 
 	sk.GenerateAllTyped(GenerateAll)
-	res := ThreadResult{Group: tg.helix, Sound: sk.threadIsSound(tg)}
+	res := ThreadResult{Group: tg.helix, Sound: sk.threadIsSound(tg), Drawn: 1}
 	if !res.Sound && d.retries() {
 		return sk.redrawThread(tg.helix, o, 1)
 	}
