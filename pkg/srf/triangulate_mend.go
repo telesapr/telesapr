@@ -14,8 +14,7 @@ import (
 // ms[i]) or holds a sliver (earMeshSlivers) and is unsound in the
 // shell's, an edge of its triangles crossing the shell's mesh or having
 // no mate there, or an edge of another surface's crossing its triangles,
-// and each whose triangles lie on another's
-// (stackedFaces). The ear clipper fans long chords across a patch ruled
+// and each whose triangles lie on another's (stackedFaces). The ear clipper fans long chords across a patch ruled
 // one way or a trimmed corner, which pass a trim point on the wrong side
 // and cross the face beyond (roadmap K4); on a plane it clips slivers
 // along a straight trim, whose planes, turned anyhow, the face's own
@@ -34,9 +33,9 @@ import (
 //
 // surfs are the surfaces ms are the meshes of, one each: the shell's,
 // or those of one of its parts (TriangulateBySurface). It tells what
-// mendDelaunayCrossings does.
-func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) (off bool) {
-	off = s.mendDelaunayCrossings(ms, surfs)
+// mendDelaunayCrossings does, and asked is that one's.
+func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface, asked bool) (off bool) {
+	s, surfs, off = s.mendDelaunayCrossings(ms, strays, surfs, asked)
 	s.paced()
 	stacked := stackedFaces(ms)
 	s.paced()
@@ -76,22 +75,63 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface) (of
 	return off
 }
 
-// mendDelaunayCrossings meshes again by the ear clipper each face the
-// constrained Delaunay mesher meshed whose mesh crosses the shell's,
-// or is crossed by it. Two faces that come within the chord tolerance
-// of each other, as the sides of a triangle lofted a third of a turn
-// round near its corners, have meshes each within it of its own surface
-// that may cross there; the ear clipper's rows, one per point of the
-// trims, keep clear of each other (TestLoftSweep). A face meshed again
-// is checked again against the faces beside it, and they against it,
-// for a few rounds.
+// mendDelaunayCrossings mends the faces the constrained Delaunay mesher
+// meshed whose mesh crosses the shell's, or is crossed by it. Two faces
+// that come within the chord tolerance of each other, as the sides of a
+// triangle lofted a third of a turn round near its corners, have meshes
+// each within it of its own surface that may cross there.
+//
+// The ear clipper is asked first (mendByEars): its rows, one per point of
+// the trims, often keep clear of each other, at no more triangles than
+// there were. Where they cross still, or left their surfaces, the
+// Delaunay meshes are refined instead (nearMesh), and a solid that can't
+// be mended so either keeps meshes that cross, for a check or an export
+// to find, not ones that left their surfaces and say nothing. The
+// refined meshes have more points on the curves between them than the
+// shell: of and on are the shell and the surfaces they are the meshes of,
+// to mesh more of them by, and are s and surfs where nothing was refined.
+//
+// asked is for a Boolean asking whether its solid is sound at the
+// tolerance it was made at (meshUnsound): then nothing is refined, and
+// off tells whether a mesh left its surface (partsBy).
+func (s *SShell) mendDelaunayCrossings(ms []SMesh, strays []bool, surfs []*SSurface, asked bool) (of *SShell, on []*SSurface, off bool) {
+	drawn := slices.Clone(ms)
+	byEars, off := s.mendByEars(ms, surfs)
+	if asked || len(byEars) == 0 {
+		return s, surfs, off
+	}
+	far := 0.0
+	for _, i := range byEars {
+		s.paced()
+		far = max(far, surfs[i].earMeshLeaves(&drawn[i], &ms[i]))
+	}
+	if far == 0 && len((&nearMesh{of: s, ms: ms}).crossings()) == 0 {
+		return s, surfs, false
+	}
+	n := newNearMesh(s, drawn, strays, surfs)
+	switch {
+	case n.refine():
+		copy(ms, n.ms)
+		copy(strays, n.strays)
+		return n.of, n.surfs, false
+	case far > earMeshStrayTol && n.crossed:
+		copy(ms, drawn)
+	}
+	return s, surfs, false
+}
+
+// mendByEars meshes again by the ear clipper each face the constrained
+// Delaunay mesher meshed whose mesh crosses the shell's (ms), is crossed
+// by it or is open; a face meshed again is checked again against the
+// faces beside it, and they against it, for a few rounds. It lists those
+// faces.
 //
 // It tells whether one of those meshes left its surface (partsBy): on a
 // cone whose rims have points in other places the ear clipper fans
 // chords across the whole patch, which close and cross nothing, and the
 // solid lost a tenth of the cone. A mesh so made says nothing of whether
 // the solid is sound (meshUnsound).
-func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) (off bool) {
+func (s *SShell) mendByEars(ms []SMesh, surfs []*SSurface) (byEars []int, off bool) {
 	byCDT := make([]bool, len(ms))
 	some := false
 	for i := range ms {
@@ -99,7 +139,7 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) (off bool)
 		some = some || byCDT[i]
 	}
 	if !some || len(ms) < 2 {
-		return false
+		return nil, false
 	}
 	for range 3 {
 		mc := newMeshCheck(ms, s)
@@ -111,7 +151,7 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) (off bool)
 			}
 		}
 		if len(bad) == 0 {
-			return off
+			break
 		}
 		for _, i := range bad {
 			var m SMesh
@@ -120,8 +160,41 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, surfs []*SSurface) (off bool)
 			ms[i] = m
 			byCDT[i] = false
 		}
+		byEars = append(byEars, bad...)
 	}
-	return off
+	return byEars, off
+}
+
+// earMeshLeaves is how far, in chord tolerances, ear, the ear clipper's
+// mesh of s, leaves the surface where drawn, the Delaunay one, keeps to
+// it: 0 where it is nowhere twice as far from it as that and as the
+// tolerance.
+func (s *SSurface) earMeshLeaves(drawn, ear *SMesh) float64 {
+	f := s.apart()
+	tol := s.Tol.ChordTolMm()
+	far := f.meshStray(ear)
+	if far <= 2*tol || far <= 2*f.meshStray(drawn) {
+		return 0
+	}
+	return far / tol
+}
+
+// meshStray is how far the middles of m's triangles and of their sides
+// lie from s at most, m being a mesh of it.
+func (s *SSurface) meshStray(m *SMesh) float64 {
+	far := 0.0
+	for i := range m.Triangles {
+		t := &m.Triangles[i]
+		for _, p := range [...]geom.Vector{
+			t.A.Plus(t.B).Plus(t.C).ScaledBy(1.0 / 3),
+			t.A.Plus(t.B).ScaledBy(0.5), t.B.Plus(t.C).ScaledBy(0.5), t.C.Plus(t.A).ScaledBy(0.5),
+		} {
+			var u, v float64
+			s.ClosestPointToUV(p, &u, &v, false)
+			far = max(far, s.PointAt(u, v).Minus(p).Magnitude())
+		}
+	}
+	return far
 }
 
 // partsBy is how far two meshes of one face part on the average: the

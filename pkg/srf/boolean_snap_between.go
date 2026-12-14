@@ -28,9 +28,9 @@ func snapBetween(a, b *SShell) *SShell {
 // and keeps it if it is sound, saying how far b moved (Fused). Where it
 // isn't either, the Boolean of a and drawn, b before anything of it was
 // fused, is made at a finer chord tolerance (retryFiner). Where none is
-// sound and a and b are, the Boolean fails: its mesh open along the
-// meeting, the solid was not what was drawn, and nothing in
-// regeneration meshes it to tell.
+// sound, nor s once its mesh is refined (soundRefined), and a and b are,
+// the Boolean fails: its mesh open along the meeting, the solid was not
+// what was drawn, and nothing in regeneration meshes it to tell.
 //
 // Where helicoids of the two lie on each other, a nut's flanks on its
 // screw's, neither is tried: a radius moved turns the flanks a hair off
@@ -56,7 +56,7 @@ func (s *SShell) retryFused(a, b, drawn, wide *SShell, op SurfaceCombineAs) {
 			return
 		}
 	}
-	if !s.BooleanFailed && !a.meshUnsound() && !b.meshUnsound() {
+	if !s.BooleanFailed && !s.soundRefined() && !a.meshUnsound() && !b.meshUnsound() {
 		s.BooleanFailed = true
 	}
 }
@@ -64,21 +64,35 @@ func (s *SShell) retryFused(a, b, drawn, wide *SShell, op SurfaceCombineAs) {
 // meshUnsound says whether s's mesh has naked edges or crosses itself, or
 // had to leave a surface not to.
 func (s *SShell) meshUnsound() bool {
-	var m SMesh
-	ms, off := s.triangulateBySurface()
-	if off {
-		return true
+	ms, off := s.triangulateBySurface(true)
+	return off || !meshesClose(ms)
+}
+
+// soundRefined says whether s, unsound meshed at its own tolerance
+// (meshUnsound), is sound as it is drawn, its mesh refined where two of
+// its faces lie nearer each other than that (nearMesh).
+func (s *SShell) soundRefined() bool {
+	if s.BooleanFailed || s.trimsOpen() {
+		return false
 	}
+	ms, _ := s.triangulateBySurface(false)
+	return meshesClose(ms)
+}
+
+// meshesClose reports whether ms, a shell's meshes, close and cross
+// nothing.
+func meshesClose(ms []SMesh) bool {
+	var m SMesh
 	for i := range ms {
 		m.Triangles = append(m.Triangles, ms[i].Triangles...)
 	}
 	if m.IsEmpty() {
-		return false
+		return true
 	}
 	var naked SEdgeList
 	var inters, leaks bool
 	SKdNodeFrom(&m).MakeCertainEdgesInto(&naked, EdgeNakedOrSelfInter, true, &inters, &leaks, 0)
-	return inters || leaks || len(naked.Edges) > 0
+	return !inters && !leaks && len(naked.Edges) == 0
 }
 
 // largestMove is how far any point of a grid over b's curved patches

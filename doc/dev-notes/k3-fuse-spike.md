@@ -1720,8 +1720,8 @@ sound. Bounding the thread's own tolerance by its lead (a chord sags less than i
 **Meshes that leave their surface.** With more near Booleans made as drawn, a cone 0.003 mm off
 its countersink came out closed and 3 % short: where the two cones' meshes crossed, the mender
 meshed them by the ear clipper, whose chords went across the whole patch. `meshUnsound` now takes
-such a mesh for unsound (`partsBy`), and the pair is fused as before. The mesh drawn of two
-operands that near, never asked by a Boolean, can still be so.
+such a mesh for unsound (`partsBy`), and the pair is fused as before. The mesh drawn is refined
+there since (the last section).
 
 **Result.** 624 threads, rods and nuts of M20 to M40 x0.75 and M30x0.5, x1 and x1.5, 5 to 20 mm
 long, chamfered or not, to the end of the part or short of it, at 0.05 %, 0.3 % and the default
@@ -1750,3 +1750,52 @@ shell's wall along a line, a sweep's corner fill) are open at any tolerance, and
 would be spent on saying so. They now set `BooleanFailed`; their callers had looked at the mesh
 themselves and refuse as before. An M8 screw and nut of clearance 0, in phase, whose intersection
 failed and was estimated by the meshes, is exact now.
+
+## The meshes of faces nearer than their chords (near-face-meshes, 2026-12-14)
+
+Two faces nearer each other than their chords sag have Delaunay meshes that cross. The ear clipper's,
+taken there, crossed too (a pin 0.003 mm off its bore at a chord tolerance of 0.1, 144 edges) or
+fanned across the patch (a cone as near its countersink: nothing crosses, 4.1 tolerances off the
+surface, 3.0 % of the volume).
+
+**What is done** (`nearMesh`, `triangulate_near.go`). The ear clipper is asked first, and its meshes
+kept where they cross nothing and stay within two tolerances of the surface, or twice what the
+Delaunay ones stray: the meshes of every drawing that was sound are what they were. Otherwise the
+Delaunay meshes are taken back and refined: the two faces get the tolerance the gap at the crossings
+asks for (the middle one of them, as beside an edge the two share the gap is nothing), the curves that
+trim them get points enough for it (`SCurve.followed`), and every face on those curves is meshed
+again, so the mesh stays closed. Most need one round. The shell itself is not changed: the points are
+the mesh's alone.
+
+**Lofts twisted a third of a turn** crossed however fine the faces were. Their sides share straight
+edges, which sag from nothing and so had one chord: one long flat triangle of each face on it, turned
+as the face is at neither end. A straight edge between two faces that cross is cut in four each round
+(`straightBetween`); one round cures them (`TestLoftTwistedSidesMesh`). The second loft there was
+0.3 % out by the ear clipper, sound and silent.
+
+**Where it is given up.** Surfaces that cross or touch have no gap. `cutThrough` tells the first by the
+crossing edges' ends, which lie either side of the other surface; a second finer mesh with no fewer
+crossings than the first tells the rest. Without the two, 260000 triangles were made for nothing. The
+mesh is then as before, unless the ear clipper's strays more than four tolerances: the Delaunay one is
+kept, which crosses and is found by a check. Between two and four it still says nothing.
+
+**Booleans ask as before.** `meshUnsound` asks the mesh at the solid's own tolerance, nothing refined:
+taking a refined mesh for an answer would leave pairs as drawn that are fused now, and move them.
+
+**Tried and left out.** The tolerance cut by 16 at most a round and by the least gap: 62000 triangles
+where 11000 do.
+
+**Result.** Pins, cones, drilled tips and ball seats 0.003 to 0.03 mm off or into their seats, made as
+drawn: all sound, unions within 1.5 % of a fine mesh's volume; a ball 0.03 mm into a plate is
+left crossing, as the two surfaces do. The cross's difference in `TestFittedTubeTouchingExact`, open
+before, is sound. An M30x0.5 chamfered over 5 mm is sound at an earlier start, since its helix
+group's mesh no longer crosses: 17.7 s before, 1.2 s now.
+
+**Screws in their nuts.** 288 Booleans of M9x0.75 (6g/6H, 4h/5H), M6 (6g/6H, 4h/4H), M12xPh4.5P1.5 and
+M30x0.75 at 0.1 to 0.5 % and turns of -200°, 37°, 155° and 290°: 24 had meshes that crossed, at 8 to
+2688 edges, with nothing said, and 8 unions of the close classes at 0.5 % were refused. All are sound
+now, and the volumes of the three Booleans agree to 0.8 % of the screw's. The 256 others have the
+triangles they had. The refused ones had right trims at every tolerance `retryFiner` tried and crossed
+at each: where none is sound at its own tolerance, the first that is once refined is taken
+(`soundRefined`), and `retryFused` no longer refuses a solid that is. Drawing a union refined takes 0.3
+to 1 s where it took 0.1 to 0.5.

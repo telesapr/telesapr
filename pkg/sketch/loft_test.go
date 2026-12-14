@@ -205,6 +205,37 @@ func TestLoftSweep(t *testing.T) {
 	}.Run(loft).Require(t)
 }
 
+// The sides of a triangle lofted a third of a turn round twist about the
+// straight edges they share. Meshed as fine as the tolerance asks inside
+// and with one chord on such an edge, the two beside it crossed, and
+// were meshed with long chords off them instead, the second one's volume
+// 0.3 % out; with points on the edge they are clear, and it is the
+// loft's to a few parts in ten thousand.
+func TestLoftTwistedSidesMesh(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		scale, height float64
+		turn          int
+	}{{0.3, 10, 1}, {1, 50, -1}} {
+		d := api.New()
+		d.With(func(sk *sketch.Sketch) { sk.ChordTolPct = 0.001 })
+		bottom := d.Features.SketchIn(d.Workplane("XY"), "")
+		ngon(d, 3, 10, 0)
+		top := d.Features.SketchAt(above(d, c.height), api.V(1, 0, 0), api.V(0, 1, 0), "")
+		ngon(d, 3, 10*c.scale, c.height)
+		l := d.Features.Loft(bottom, top, "")
+		l.AsLoft().SetTurn((c.turn + 3) % 3)
+		rep := l.Analyze().Check()
+		if !rep.Sound() {
+			t.Errorf("%+v: %s", c, rep.String())
+		}
+		want := twistedVolume(c.height, 1.5*100*math.Sin(2*math.Pi/3), c.scale, 2*math.Pi/3*float64(c.turn))
+		if math.Abs(rep.Volume-want) > 5e-4*want {
+			t.Errorf("%+v: volume %g, want %g", c, rep.Volume, want)
+		}
+	}
+}
+
 // A loft joined to a block below it: from a profile on the block's top,
 // inside it, on its bottom, below it and above it; flat sides, saddles
 // and a circle's cones. Each Boolean finds the loft's faces where they

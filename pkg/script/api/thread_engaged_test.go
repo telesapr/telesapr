@@ -212,3 +212,50 @@ func TestThreadsNearerThanTheTolerance(t *testing.T) {
 		})
 	}
 }
+
+// Screws and nuts whose trims are right at the chord tolerance asked for
+// or near it, and whose flanks lie nearer each other than their chords
+// sag: the meshes of their union crossed between the threads, at 8 edges
+// to 2900, with nothing said, or the union was refused where that was so
+// at finer tolerances too (the 4h screws in their 4H and 5H nuts at
+// 0.5 %). The flanks are meshed finer there. Of 288 Booleans over six
+// pairs, 0.1 to 0.5 % and four turns, 32 were unsound or refused before.
+func TestCloseThreadsMeshedClear(t *testing.T) {
+	t.Parallel()
+	type pair struct {
+		thread, screw, nut string
+		r, bore, length    float64
+		tol                float64
+		turn               string
+	}
+	for _, c := range sweep.Pick([]pair{
+		{"M9x0.75", "6g", "6H", 4.5, 4.1, 10, 0.2, "-200"},
+		{"M9x0.75", "4h", "5H", 4.5, 4.1, 10, 0.2, "290"},
+		{"M6", "4h", "4H", 3, 2.5, 8, 0.5, "37"},
+		{"M9x0.75", "6g", "6H", 4.5, 4.1, 10, 0.2, "37"},
+		{"M12xPh4.5P1.5", "6g", "6H", 6, 5.2, 10, 0.3, "37"},
+		{"M9x0.75", "4h", "5H", 4.5, 4.1, 10, 0.5, "-200"},
+		{"M30x0.75", "6g", "6H", 15, 14.6, 6, 0.2, "37"},
+		{"M6", "6g", "6H", 3, 2.5, 8, 0.3, "290"},
+	}, 5) {
+		t.Run(fmt.Sprintf("%s_%s%s_%g_%s", c.thread, c.screw, c.nut, c.tol, c.turn), func(t *testing.T) {
+			t.Parallel()
+			_, screw, nut, turned := linkedPair(t, c.r, c.bore, c.length,
+				ThreadOptions{Designation: c.thread, Class: c.screw}, ThreadOptions{Designation: c.thread, Class: c.nut})(c.tol)
+			turned(c.turn)
+			one, both := screw.Analyze().Check().Volume, nut.Analyze().Check().Volume
+			made := func(how sketch.CombineAs) float64 {
+				nut.SetCombine(how)
+				r := nut.Analyze().Check()
+				if nut.Problem() != "" || !r.Sound() {
+					t.Errorf("combined as %d: %s, problem %q", how, r.String(), nut.Problem())
+				}
+				return r.Volume
+			}
+			union, less, shared := made(sketch.CombineUnion), made(sketch.CombineDifference), made(sketch.CombineIntersection)
+			if math.Abs(less+shared-one) > 0.01*one || math.Abs(union-less-(both-one)) > 0.01*one {
+				t.Errorf("union %.2f, difference %.2f, intersection %.2f of %.2f and %.2f", union, less, shared, one, both-one)
+			}
+		})
+	}
+}

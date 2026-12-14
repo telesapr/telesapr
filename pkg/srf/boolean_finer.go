@@ -26,14 +26,16 @@ const finerSagSteps = 8
 // right the trims are; at half the gap none can. The operands are
 // followed at the finer tolerance too, as the outlines' chords sag as
 // the faces do. The result keeps it (finer), so that what is made of
-// it does not chord it coarser again. It reports whether s is such a
-// result.
+// it does not chord it coarser again. Where no result is sound so, the
+// first that is once its mesh is refined is taken (soundRefined). It
+// reports whether s is such a result.
 func (s *SShell) retryFiner(a, b *SShell, gap float64, op SurfaceCombineAs) bool {
 	was := s.Tol
 	chord := min(gap, was.ChordTolMm()) / 2
+	var tried []SShell
 	for range finerTries {
 		if chord <= geom.LengthEps {
-			return false
+			break
 		}
 		// A chord's sag falls with the square of its length, so the most
 		// segments a curve is cut into rises by the root.
@@ -41,22 +43,31 @@ func (s *SShell) retryFiner(a, b *SShell, gap float64, op SurfaceCombineAs) bool
 		fine := was.withChord(chord, n)
 		fa, ok := a.followedAt(fine)
 		if !ok {
-			return false
+			break
 		}
 		fb, ok := b.followedAt(fine)
 		if !ok {
-			return false
+			break
 		}
 		var w SShell
 		w.Tol, w.pace, w.stop = fine, s.pace, s.stop
 		w.Touch = s.Touch
 		w.makeBoolean(fa, snapOperands(fa, fb, op), op)
+		w.finer = fine
 		if !w.BooleanFailed && !w.meshUnsound() {
-			w.finer = fine
 			*s = w
 			return true
 		}
+		tried = append(tried, w)
 		chord /= 2
+	}
+	// Threads of a close fit lie nearer than the chords sag even there,
+	// and cross though the trims are right: a mesh refined is clear.
+	for i := range tried {
+		if tried[i].soundRefined() {
+			*s = tried[i]
+			return true
+		}
 	}
 	return false
 }

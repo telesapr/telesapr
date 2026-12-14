@@ -13,8 +13,10 @@ Refreshed 2026-11-03 at `c4e18d1a`; measured again 2026-11-04 (below). The spike
   shown or scripted.
 - The mender (`triangulate_mend.go`, candidates in `triangulate_check.go`) works both ways. A
   face the CDT meshed whose mesh crosses the shell's, or has an edge with no mate there, is meshed
-  again by the ear clipper, in rounds until none does (`mendDelaunayCrossings`); then, as before,
-  a face the ear clipper meshed badly is meshed again by the CDT.
+  again by the ear clipper, in rounds until none does (`mendByEars`). Where they cross still, or
+  left their surfaces, the CDT's meshes are refined where they cross instead (`nearMesh`,
+  2026-12-14; `k3-fuse-spike.md`, its last section). Then, as before, a face the ear clipper
+  meshed badly is meshed again by the CDT.
 - The branch `k4-cdt-spike` adds nothing `devel` lacks: its mesher came in as `b33ac6f7`.
 
 ## How the mesher works
