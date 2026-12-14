@@ -1,5 +1,12 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-14: threads beside a chamfer's cone, a fine ridge beside the cone it comes out of,
+threads nearer than the chord tolerance (`trimsOpen`, `retryFiner`), and the meshes of faces nearer
+than their chords sag (`nearMesh`). See the last four sections.
+
+Refreshed 2026-12-12 (k3-thread-flanks): threads that overlap thinly or lie on each other are
+intersected. See "Threads screwed into each other".
+
 Refreshed 2026-12-10 (review-helix-kernel): a helix whose own turns meet unites its half turns
 as a balanced tree, a level's unions at once (`joinPairwise`); forty turns in 11 s where they
 took 35. See "Half turns united as a tree" under "Loops turned onto each other".

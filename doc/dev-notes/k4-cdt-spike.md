@@ -1,6 +1,7 @@
 # K4: the constrained Delaunay mesher
 
-Refreshed 2026-11-03 at `c4e18d1a`; measured again 2026-11-04 (below). The spike's full results and its tables are in
+Refreshed 2026-12-14: meshes that cross where faces lie nearer than their chords sag are refined
+(`nearMesh`, under "State"). Refreshed 2026-11-03 at `c4e18d1a`; measured again 2026-11-04 (below). The spike's full results and its tables are in
 `git show c4e18d1a:doc/dev-notes/k4-cdt-spike.md`.
 
 ## State

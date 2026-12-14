@@ -20,11 +20,13 @@ item is sized only after a two-day spike on its hardest fixture.
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter crossing a bore under 1°, a cutter a hair outside a bore |
-| 4 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
-| 5 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
-| 6 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
-| 7 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
-| 8 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
+| 4 | [K5 STEP repair](#k5-step-repair-and-accounting-rules) | kernel foundation | ? | The corpus reads sound; shapes not read exactly still come in as triangles |
+| 5 | [OpenGL leftovers](#opengl-leftovers) | defects | ? | Windows only, and needs a Windows machine; software drawing works there |
+| 6 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
+| 7 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
+| 8 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
+| 9 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
+| 10 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
 
 ## Open defects
 
@@ -37,7 +39,7 @@ refused with a message.
 
 | Item | State | Approach |
 |---|---|---|
-| A foot running past a side: a circular fillet's foot running into a side leaning more than 53° off square to the face, or whose plane runs on above the face into the solid (a rod beside a side leaning out 45°); a solid standing in a curved side's cutter below the face; a hole's rim whose cut into a ledge below a curved side's foot reaches past the side; the cut touching the foot exactly | refused (`contactsClear`, `filletPastSides`, `curvedSide.blocked`, `curvedSide.cutsBelow`); the exact touch at 0.500 is made at the nearest size that closes (`footClearSize`): the Boolean finds the point (`srf.exactTouch`) but the disc's side below the cut is a sliver that meshes open (K4's). `TestFilletPastConeSide`, family of 64 makes 62 | Carry a marched edge's points into the plane's exact arc on a cone, so a ledge's top doesn't split in two (`k3-fuse-spike.md`, "The ring below a ledge's foot"). Five chamfers and fillets of 3.5 failing in the cut back (holes 0.5 and 0.8 from a drafted disc's rim, 0.5 from an upright one's) not looked into |
+| A foot running past a side: a circular fillet's foot running into a side leaning more than 53° off square to the face, or whose plane runs on above the face into the solid (a rod beside a side leaning out 45°); a solid standing in a curved side's cutter below the face; a hole's rim whose cut into a ledge below a curved side's foot reaches past the side; the cut touching the foot exactly | refused (`contactsClear`, `filletPastSides`, `curvedSide.blocked`, `curvedSide.cutsBelow`); the exact touch at 0.500 is made at the nearest size that closes (`footClearSize`): the Boolean finds the point (`srf.exactTouch`) but the disc's side below the cut is a sliver that meshes open (the mesher's, `doc/dev-notes/k4-cdt-spike.md`). `TestFilletPastConeSide`, family of 64 makes 62 | Carry a marched edge's points into the plane's exact arc on a cone, so a ledge's top doesn't split in two (`k3-fuse-spike.md`, "The ring below a ledge's foot"). Five chamfers and fillets of 3.5 failing in the cut back (holes 0.5 and 0.8 from a drafted disc's rim, 0.5 from an upright one's) not looked into |
 | Run-offs: an end running off both its faces taking material away at either (`bothRunOffs`), and two cuts crossing where a next face or the end face is curved (`crossedRunOffs`) | refused by name; no fixture reaches either. `slantConePlate`: four chamfers of 4 open where the flat leaves the cone | Taking material away at one of two: close that side as `closeRunOff` closes an away end (`splitAway`), the other with `closeNext`. Curved crossings: m where the shared line meets a curved end face, the edge from x to m as `sharedCurve` follows one |
 | A foot running below its face's edge with the next face all along onto a face other than a flat one both ends run onto, or with the other side's foot past it too (`wholeRunOff`, `rollingrunoff_whole.go`); the trough's rim from 7, whose top's foot reaches the block's side | refused by name, or as not closed | A curved floor: `wholeRunOff` with the next face's surface, grown as `closeDips` grows it, once a fixture reaches it |
 | A raised band's foot on a cylinder, wrapped arches (`BenchmarkFilletWrappedArch` 0.74 s, the barrel's regeneration with the chamfer 4.8 s) | slow | Left on one core: the faces cut back (`cutBack`, mostly `dipsOn`'s heights), which edit the shell in turn and project from cached starts (`SSurface.Cached`; found at once they would differ in their last bits), and the halvings that end a mitre's searches |
@@ -177,7 +179,7 @@ Built: `cmd/telesapr-web`, `make wasm` (`doc/dev-notes/browser.md`). Left:
 
 | Item | Size |
 |---|---|
-| Module size: 39.0 MB after `wasm-opt`, 11.47 MB gzipped. Further cuts would cost a feature (`doc/dev-notes/browser.md` Size) | open, nothing cheap left |
+| Module size: 44.8 MB after `wasm-opt`, 12.96 MB gzipped on 2026-12-14; 39.0 and 11.47 on 2026-11-04 (`doc/dev-notes/browser.md` Size) | open; nothing cheap was left in November, what came in since is not looked into |
 
 ## Waiting for the user
 

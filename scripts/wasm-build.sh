@@ -4,7 +4,7 @@
 #
 #   scripts/wasm-build.sh [out-dir]
 #
-# The program is about 40 MB. If wasm-opt (binaryen) is on PATH, or at
+# The program is about 45 MB. If wasm-opt (binaryen) is on PATH, or at
 # $WASM_OPT, it is shrunk with it. No compressed copy is written: the
 # host compresses it on the way (the project site's Cloudflare, to about
 # 11 MB). scripts/wasm-serve.py serves it for trying it locally.

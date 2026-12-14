@@ -1,6 +1,6 @@
 # Running in the browser
 
-Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
+Refreshed 2026-12-14: the module's size measured again ("Size"). Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
 and plan (2026-10-21 to 10-29); the old text is `git show c4e18d1a:doc/dev-notes/browser-wasm-spike.md`.
 
 The editor builds for `GOOS=js GOARCH=wasm` (`cmd/telesapr-web`, landed 7907a288) on its own
@@ -12,7 +12,7 @@ platform, `pkg/platform/web`, drawing with `pkg/render/webgl`. The site's "Try i
     make wasm                                  # scripts/wasm-build.sh bin/web
     scripts/wasm-serve.py bin/web 8080         # then open http://localhost:8080/
 
-`?model=<url>` opens a model once the editor is up. The program is about 40 MB after `wasm-opt`
+`?model=<url>` opens a model once the editor is up. The program is about 45 MB after `wasm-opt`
 (binaryen, used when on PATH or in `$WASM_OPT`). No compressed copy is written: SourceForge's
 project web ignores `.htaccess` and could not send one, and the Cloudflare in front of it
 compresses the `.wasm` with brotli, to about 11 MB. `scripts/wasm-serve.py` sends it uncompressed.
@@ -147,9 +147,14 @@ code pages 0.2 MB.
 | The STEP cache without `encoding/gob`, `go build -ldflags=-s` | 42.18 MB | 11.53 MB | |
 | Before the cache's format, after `wasm-opt -Oz` | 39.42 MB | 11.57 MB | 10.33 MB |
 | The STEP cache without `encoding/gob`, after `wasm-opt -Oz` | 38.96 MB | 11.47 MB | 10.22 MB |
+| 2026-12-14 (a4228289, go1.27.4), `go build -ldflags=-s` | 48.45 MB | 13.02 MB | |
+| 2026-12-14, after `wasm-opt -Oz` (version 130) | 44.76 MB | 12.96 MB | 11.47 MB |
 
 Brotli at its highest quality takes the first row to 8.92 MB; a host that compresses on the way
 uses a faster level, which is nearer the column's.
+
+The 5.8 MB that came in between 2026-11-04 and 2026-12-14 are not broken down by package. The user's
+guide is not among them: its pages and pictures (`doc/guide/embed.go`) are not in the browser's build.
 
 - `net` came in only for the agent's Unix socket (`pkg/script/agent`, `pkg/ui/agent.go`), which a
   browser can't have: Go's js port answers it from an in-process stand-in that nothing outside the

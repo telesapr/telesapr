@@ -19,6 +19,12 @@ window and the others turning and sliding with it. This is what was found on dev
 what is decided, and the order of work. It is the working note of the package: its commits add
 what they find here.
 
+"What exists" to "Leftovers" are the plan, with what was added to its "Design" later. Some of the
+names it uses were built under others, or have changed since. In the code the block is a `mechanismSpan`
+(`pkg/sketch/mechanism.go`), the loop over it `regenRun` (`generate_span.go`), the pull `pullPart`
+(`mechanism_pull.go`), and the four-bar example `examples/scripts/fourbar`. The "Built" sections
+name what is there.
+
 ## What exists
 
 - A linked part is placed by seven parameters of its group, a move and a quaternion
