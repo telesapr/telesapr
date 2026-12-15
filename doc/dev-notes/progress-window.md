@@ -1,6 +1,6 @@
 # The progress window
 
-Refreshed 2026-12-13.
+Refreshed 2026-12-15: the stop reaches the interference check's surface witness.
 
 Opening a file, saving one and exporting one show a window with a line of text and a bar, from
 when the dialogs that chose the file have closed until the work ends. `pkg/ui/progress.go` starts
@@ -51,7 +51,10 @@ time: the parts' shells carry a stop (`srf.SShell.StopBy`), called in the loops 
 the meshes. Unlike a pace (`PaceBy`) it leaves them running on all the processors. It ends them by
 panicking, recovered in `untilDone`: the loops are many calls deep and have no result to say it
 in. On an M9x0.75 screw in its nut (0.5 to 0.7 s at chord tolerances of 0.02 to 0.3 %) the check
-ended at most 0.13 s after its time was up, over 40 moments spread through it.
+ended at most 0.13 s after its time was up, over 40 moments spread through it. The witness that
+measures a piece's surfaces after the meshes (`piece.surfaces`, `interference_witness.go`) takes
+its part from the piece's shell with that shell's stop (`srf.SShell.Stop`), or measuring a
+thread's mesh stray ran on after Stop (`TestPieceSurfacesStopped`).
 
 The clearance and wall checks (`pkg/sketch/clearance_stop.go`) follow the same pattern. Their parts
 carry the stop too: the shell's, for the triangulation, and a `clearancePart.stop` that the search

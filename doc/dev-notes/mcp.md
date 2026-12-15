@@ -1,6 +1,7 @@
 # The MCP server
 
-Refreshed 2026-12-06: trying a script on a copy (built, `try_script`, protocol 9). 2026-12-04:
+Refreshed 2026-12-15: a try's child goes first to the out-of-memory killer, Stop stops a try all
+the while, a stuck report doesn't hold the try. 2026-12-06: trying a script on a copy (built, `try_script`, protocol 9). 2026-12-04:
 the same, designed. 2026-11-20: prompts, resources, export's link; the drawing changed behind
 the model's back; what the evaluation found.
 

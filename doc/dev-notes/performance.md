@@ -5,6 +5,7 @@ Refreshed 2026-11-03 at `c4e18d1a`; the rolling ball's feet 2026-11-17, its mitr
 and checking the result 2026-11-18, a fillet made once where it was made twice 2026-11-18. Refreshed
 2026-11-18 (branch `chamfer-nondeterminism`): a map's order in the kernel (Traps); a corner hole's patches solved faster 2026-11-18.
 Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections at once and kept.
+Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -168,6 +169,16 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   and 1.484 s, `BenchmarkFilletWrappedArchAdd` 1.482 s and 1.478 s), and the processor time
   about 8% less; on 4 cores (`-cpu 4`, three runs each) 2.04 to 2.13 s to 1.89 to 1.90 s, and
   the Add 2.04 to 2.08 s to 1.85 to 1.89 s. The fixtures' hashes are those before.
+- A filleted pen cap with two wrapped patterns took 46 s to export as STL (2026-12-15). 42% of
+  its processor time was the mesh check's `meshCheck.pierced` (`pkg/srf/triangulate_mend.go`),
+  which walked every edge of every other face's mesh through the tree of each face the mender
+  flagged. A crossing counts only within `LengthEps` of a triangle, so a triangle wholly outside
+  the face's box, with 10 `LengthEps` of slack, is passed over (`TestMeshCheckPierced` covers a
+  crossing just past a side): 46 s to 22 s. Then a rolling-ball fillet on its own
+  (`filletOnCurvedEnd`, `pkg/topo/fillet_network.go`) built its topology, whose `Build` turns the
+  faces' closest-point grids off on return, so the ball's feet and `dipsOn` evaluated a 20 by 20
+  grid afresh for about half a million nearest points; it keeps them now: 22 s to 18 s. The
+  points found are the same, and the export is byte-identical.
 
 ## Open
 
