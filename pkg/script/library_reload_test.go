@@ -77,7 +77,9 @@ func (c *libraryConsole) wantError(line string, want ...string) {
 			c.t.Errorf("%s: %v, want an error saying %q", line, err, w)
 		}
 	}
-	if strings.Contains(err.Error(), "@") || strings.Contains(err.Error(), "~") {
+	// The library's folder is said as it is, and on Windows its short
+	// name can have a ~ in it, as C:\Users\RUNNER~1.
+	if said := strings.ReplaceAll(err.Error(), c.dir, ""); strings.Contains(said, "@") || strings.Contains(said, "~") {
 		c.t.Errorf("%s: the error names a version: %v", line, err)
 	}
 }

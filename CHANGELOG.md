@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Built with Go 1.27.5, which fixes vulnerabilities in the `net/http` and `encoding/json` packages of Go 1.27.4 (GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).
+
 ## [0.7.0] - 2026-12-15
 
 ### Added
