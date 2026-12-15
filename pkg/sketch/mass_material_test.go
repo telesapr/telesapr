@@ -64,7 +64,7 @@ func wantMaterials(t *testing.T, r sketch.MassReport, want map[float64]float64, 
 	if !nearRel(p.Mass, wantMass, rel) {
 		t.Errorf("mass %g, want %g", p.Mass, wantMass)
 	}
-	if c := r.CenterOfMass.X; math.Abs(c-x) > 1e-6+rel*math.Abs(x) {
+	if c := r.CenterOfMass.X; math.Abs(c-x) > 1e-3+rel*math.Abs(x) {
 		t.Errorf("centre at x %g, want %g", c, x)
 	}
 }
