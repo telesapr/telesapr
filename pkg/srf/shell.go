@@ -153,6 +153,10 @@ func (s *SShell) PaceBy(pace func()) { s.pace = pace }
 // them. The stop goes with the shell as the pace does.
 func (s *SShell) StopBy(stop func()) { s.stop = stop }
 
+// Stop is the stop s was given (StopBy), nil for none: for the work on
+// a shell made of s, or on its mesh, to end with s's.
+func (s *SShell) Stop() func() { return s.stop }
+
 // checkStop calls the stop s was given (StopBy), if any.
 func (s *SShell) checkStop() {
 	if s.stop != nil {

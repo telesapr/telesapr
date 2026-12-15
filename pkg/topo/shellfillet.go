@@ -3,6 +3,7 @@ package topo
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -135,12 +136,25 @@ func (b ShellBase) insides(t *Topology, sh *srf.SShell, thick float64) []insideW
 		})
 	}
 	if len(b.Parts) > 1 {
-		ways = append(ways, func(opened map[int]bool) (*srf.SShell, error) {
+		// The second way makes the inside the first checked, again
+		// another way: the check, which builds the parts' insides, is
+		// the first's where the faces opened are the same, as they are
+		// in a ShellFilleted.
+		var checked struct {
+			opened map[int]bool
+			err    error
+		}
+		check := func(opened map[int]bool) (*srf.SShell, error) {
 			inner, _, err := checkedJoinedInside(t, sh, b.Parts, opened, thick)
+			checked.opened, checked.err = maps.Clone(opened), err
 			return inner, err
-		}, func(opened map[int]bool) (*srf.SShell, error) {
-			if _, _, err := checkedJoinedInside(t, sh, b.Parts, opened, thick); err != nil {
-				return nil, err
+		}
+		ways = append(ways, check, func(opened map[int]bool) (*srf.SShell, error) {
+			if checked.opened == nil || !maps.Equal(checked.opened, opened) {
+				_, _ = check(opened)
+			}
+			if checked.err != nil {
+				return nil, checked.err
 			}
 			inner, _, err := joinedInside(t, sh, b.Parts, opened, buriedFace, thick, true)
 			return inner, err
@@ -195,30 +209,8 @@ func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thi
 			}
 			continue
 		}
-		t, err := Build(st.Before)
-		if err != nil {
+		if err := fs.readFillet(k); err != nil {
 			return nil, err
-		}
-		for _, p := range st.Picks {
-			e, err := t.PickEdge(p)
-			if err != nil {
-				return nil, err
-			}
-			for _, f := range t.EdgeFaces(e) {
-				id := t.Faces[f].ID
-				if !fs.open[id] {
-					continue
-				}
-				if p.radius(st.R) <= thick {
-					fs.partly[id] = true
-					continue
-				}
-				if _, flat := t.planarNormal(f); !flat {
-					return nil, shellErr(midpoint(t.Edges[e].Points), "a curved face is taken away whose edge is rounded by more than the thickness; "+
-						"a shell opens flat faces with such edges only")
-				}
-				fs.curls[id] = true
-			}
 		}
 	}
 	if len(fs.curls) == 0 {
@@ -243,6 +235,76 @@ func newFilletedShell(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thi
 		}
 	}
 	return fs, nil
+}
+
+// readFillet takes note of how the fillet step k rounded the edges of
+// the faces taken away: those it was given and those it went on into.
+func (fs *filletedShell) readFillet(k int) error {
+	t, after, err := stepTopologies(fs.sh, fs.steps, k)
+	if err != nil {
+		return err
+	}
+	rounded, err := t.roundedEdges(fs.steps[k], after)
+	if err != nil {
+		return err
+	}
+	for _, re := range rounded {
+		for _, f := range t.EdgeFaces(re.e) {
+			id := t.Faces[f].ID
+			if !fs.open[id] {
+				continue
+			}
+			if re.r <= fs.thick {
+				fs.partly[id] = true
+				continue
+			}
+			if _, flat := t.planarNormal(f); !flat {
+				return shellErr(midpoint(t.Edges[re.e].Points), "a curved face is taken away whose edge is rounded by more than the thickness; "+
+					"a shell opens flat faces with such edges only")
+			}
+			fs.curls[id] = true
+		}
+	}
+	return nil
+}
+
+// roundedEdge is an edge a fillet rounded, and its radius.
+type roundedEdge struct {
+	e int
+	r float64
+}
+
+// roundedEdges are the edges the fillet st rounded, after being the
+// solid it made: those picked, and those they go on into smoothly, which
+// a fillet follows as a chamfer does (chamferedEdges), at the radius of
+// the edge they go on from.
+func (t *Topology) roundedEdges(st FilletStep, after *Topology) ([]roundedEdge, error) {
+	var out []roundedEdge
+	seen := map[int]bool{}
+	for _, p := range st.Picks {
+		e, err := t.PickEdge(p)
+		if err != nil {
+			return nil, err
+		}
+		if !seen[e] {
+			seen[e] = true
+			out = append(out, roundedEdge{e, p.radius(st.R)})
+		}
+	}
+	for i := 0; i < len(out); i++ { //nolint:intrange // out grows while it is walked
+		re := out[i]
+		for _, v := range t.Edges[re.e].V {
+			for _, x := range t.Vertices[v].Edges {
+				xf := t.EdgeFaces(x)
+				if seen[x] || xf[0] < 0 || xf[1] < 0 || !t.runsOn(re.e, x, v) || after.hasEdge(t.Edges[x].Points) {
+					continue
+				}
+				seen[x] = true
+				out = append(out, roundedEdge{x, re.r})
+			}
+		}
+	}
+	return out, nil
 }
 
 // readChamfer takes note of what the chamfer step k cut and made.
@@ -694,52 +756,89 @@ const wallSamples = 64
 // fillets are left out, as those of a cavity run straight out past
 // fillets that curl in are.
 func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bool, chamfers bool) (thicker float64, err error) {
-	oc, ic := fs.sh.Clone(), cavity.Clone()
-	var rims []int
-	bases := map[srf.FaceID]bool{}
+	wm := fs.newWallMeasure(cavity, kept, chamfers)
+	if err := wm.outsideWalls(); err != nil {
+		return 0, err
+	}
+	if err := wm.insideWalls(); err != nil {
+		return 0, err
+	}
+	return wm.thicker, nil
+}
+
+// wallMeasure is the measuring of a shell's walls (measureWalls): the
+// meshes of the solid and of its cavity, surface by surface and whole.
+type wallMeasure struct {
+	fs       *filletedShell
+	chamfers bool
+	// oc and ic are copies of the solid and the cavity, outside and
+	// inside their meshes by surface, om and im whole.
+	oc, ic          srf.SShell
+	outside, inside []srf.SMesh
+	om, im          srf.SMesh
+	// rims are the faces of the base taken away, bases the identities
+	// of its faces, and tol how far a wall may be off the thickness.
+	rims  []int
+	bases map[srf.FaceID]bool
+	tol   float64
+	// thicker is how much thicker than asked the wall was found.
+	thicker float64
+}
+
+func (fs *filletedShell) newWallMeasure(cavity *srf.SShell, kept map[srf.FaceID]bool, chamfers bool) *wallMeasure {
+	wm := &wallMeasure{fs: fs, chamfers: chamfers, oc: fs.sh.Clone(), ic: cavity.Clone(), bases: map[srf.FaceID]bool{},
+		tol: max(3*fs.sh.Tol.ChordTolMm(), 0.02*fs.thick)}
 	for f := range fs.baseTopo.Faces {
 		id := fs.baseTopo.Faces[f].ID
-		bases[id] = true
+		wm.bases[id] = true
 		if fs.open[id] && !kept[id] {
-			rims = append(rims, f)
+			wm.rims = append(wm.rims, f)
 		}
 	}
-	tol := max(3*fs.sh.Tol.ChordTolMm(), 0.02*fs.thick)
-	outside, inside := oc.TriangulateBySurface(), ic.TriangulateBySurface()
-	var om, im srf.SMesh
-	for i := range outside {
-		om.Triangles = append(om.Triangles, outside[i].Triangles...)
+	wm.outside, wm.inside = wm.oc.TriangulateBySurface(), wm.ic.TriangulateBySurface()
+	for i := range wm.outside {
+		wm.om.Triangles = append(wm.om.Triangles, wm.outside[i].Triangles...)
 	}
-	for i := range inside {
-		im.Triangles = append(im.Triangles, inside[i].Triangles...)
+	for i := range wm.inside {
+		wm.im.Triangles = append(wm.im.Triangles, wm.inside[i].Triangles...)
 	}
-	// measure calls fn with points of m, the triangles they are the middles
-	// of and their distances to other.
-	measure := func(m, other *srf.SMesh, atRims bool, fn func(tr *srf.STriangle, p geom.Vector, d float64) error) error {
-		for j := 0; j < len(m.Triangles); j += 1 + len(m.Triangles)/wallSamples {
-			tr := &m.Triangles[j]
-			p := tr.A.Plus(tr.B).Plus(tr.C).ScaledBy(1.0 / 3)
-			if !atRims && fs.baseTopo.nearFaces(rims, p, fs.thick) {
-				continue
-			}
-			if err := fn(tr, p, other.DistanceFrom(p, 0)); err != nil {
-				return err
-			}
+	return wm
+}
+
+// measure calls fn with points of m, the triangles they are the middles
+// of and their distances to other; with atRims, those by the faces taken
+// away too.
+func (wm *wallMeasure) measure(m, other *srf.SMesh, atRims bool, fn func(tr *srf.STriangle, p geom.Vector, d float64) error) error {
+	fs := wm.fs
+	for j := 0; j < len(m.Triangles); j += 1 + len(m.Triangles)/wallSamples {
+		tr := &m.Triangles[j]
+		p := tr.A.Plus(tr.B).Plus(tr.C).ScaledBy(1.0 / 3)
+		if !atRims && fs.baseTopo.nearFaces(wm.rims, p, fs.thick) {
+			continue
 		}
-		return nil
+		if err := fn(tr, p, other.DistanceFrom(p, 0)); err != nil {
+			return err
+		}
 	}
-	for i := range outside {
+	return nil
+}
+
+// outsideWalls measures the wall from the solid's faces the fillets and
+// chamfers made to the cavity.
+func (wm *wallMeasure) outsideWalls() error {
+	fs, tol := wm.fs, wm.tol
+	for i := range wm.outside {
 		fs.sh.Paced()
-		if bases[faceID(&oc.Surface[i])] {
+		if wm.bases[faceID(&wm.oc.Surface[i])] {
 			continue
 		}
-		flat := fs.flat[faceID(&oc.Surface[i])]
-		if chamfers && !flat {
+		flat := fs.flat[faceID(&wm.oc.Surface[i])]
+		if wm.chamfers && !flat {
 			continue
 		}
-		if err := measure(&outside[i], &im, flat, func(tr *srf.STriangle, p geom.Vector, d float64) error {
+		if err := wm.measure(&wm.outside[i], &wm.im, flat, func(tr *srf.STriangle, p geom.Vector, d float64) error {
 			if flat {
-				atRim := fs.baseTopo.nearFaces(rims, p, fs.thick)
+				atRim := fs.baseTopo.nearFaces(wm.rims, p, fs.thick)
 				if atRim && fs.byEatenRim(p) {
 					return nil
 				}
@@ -748,8 +847,8 @@ func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bo
 				// is measured from the narrower, whose points lie square
 				// to the other, but for those by a floor.
 				if !atRim && d > fs.thick+tol && fs.byConcave(p) {
-					if x := squareTo(&im, p, tr.Normal().WithMagnitude(-1)); !math.IsInf(x, 1) {
-						thicker = max(thicker, min(x, d)-fs.thick)
+					if x := squareTo(&wm.im, p, tr.Normal().WithMagnitude(-1)); !math.IsInf(x, 1) {
+						wm.thicker = max(wm.thicker, min(x, d)-fs.thick)
 					}
 				}
 			}
@@ -761,31 +860,38 @@ func (fs *filletedShell) measureWalls(cavity *srf.SShell, kept map[srf.FaceID]bo
 			}
 			return shellErr(p, errThinCorner, fs.thick)
 		}); err != nil {
-			return 0, err
+			return err
 		}
 	}
-	for i := range inside {
+	return nil
+}
+
+// insideWalls measures the wall from the cavity's faces the fillets and
+// chamfers made again to the solid.
+func (wm *wallMeasure) insideWalls() error {
+	fs, tol := wm.fs, wm.tol
+	for i := range wm.inside {
 		fs.sh.Paced()
-		if ic.Surface[i].Origin < workOrigins+1<<16 {
+		if wm.ic.Surface[i].Origin < workOrigins+1<<16 {
 			continue
 		}
-		flat := fs.steps[(ic.Surface[i].Origin-workOrigins)>>16-1].Flat
-		if chamfers && !flat {
+		flat := fs.steps[(wm.ic.Surface[i].Origin-workOrigins)>>16-1].Flat
+		if wm.chamfers && !flat {
 			continue
 		}
-		if err := measure(&inside[i], &om, false, func(_ *srf.STriangle, p geom.Vector, d float64) error {
+		if err := wm.measure(&wm.inside[i], &wm.om, false, func(_ *srf.STriangle, p geom.Vector, d float64) error {
 			if flat && d < fs.thick-tol {
 				return shellErr(p, errThinChamfer, fs.thick)
 			}
 			if d > fs.thick+tol && !(flat && fs.byConcave(p)) {
-				thicker = max(thicker, d-fs.thick)
+				wm.thicker = max(wm.thicker, d-fs.thick)
 			}
 			return nil
 		}); err != nil {
-			return 0, err
+			return err
 		}
 	}
-	return thicker, nil
+	return nil
 }
 
 // nearFaces reports whether p is nearer than d to the surface of one of

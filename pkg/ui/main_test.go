@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	}
 	// TestAgentTry starts this binary as a try's telesapr-cli.
-	if os.Getenv(tryChildEnv) == "1" {
+	if os.Getenv(tryChildEnv) != "" {
 		os.Exit(fakeTryChild(os.Args[1:]))
 	}
 	ttf.DefaultFonts = ttf.NewFontList([]string{fixtures.Path("Gentium-R.ttf")})

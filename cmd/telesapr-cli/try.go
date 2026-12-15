@@ -100,6 +100,7 @@ func applySettings(host *ui.ScriptHost, set *agent.Settings) {
 // stdout as a line of JSON and what came of it to the report file. Its
 // status is a failure only when there is no report to read.
 func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, library, scriptFile string, form map[string]string, stdout, stderr io.Writer) int {
+	agent.GoFirst()
 	src, err := os.ReadFile(scriptFile)
 	if err != nil {
 		fmt.Fprintf(stderr, "Cannot read '%s': %v\n", scriptFile, err)
@@ -112,21 +113,8 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 	}
 	start := time.Now()
 	rep := &tryReport{path: cf.report}
-	if cf.timeout > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, cf.timeout)
-		defer cancel()
-		// The context stops a script at its next statement, but not a
-		// statement that runs on, a long Boolean, nor the copy's load:
-		// a while after the limit the child ends itself, as the
-		// program that started it would have killed it, had it been
-		// there to.
-		end := time.AfterFunc(cf.timeout+agent.TryGrace(cf.timeout), func() {
-			_ = rep.write(agent.Tried{Result: agent.Result{Error: timedOut(cf.timeout)}, TimedOut: true})
-			os.Exit(exitScript)
-		})
-		defer end.Stop()
-	}
+	ctx, unlimit := limitTry(ctx, cf.timeout, rep)
+	defer unlimit()
 	// What the scripts print, and what the program has to say while
 	// they run, is the report's: standard output is the progress's.
 	// What loading the copy has to say, of a linked file missing or a
@@ -146,31 +134,12 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 		// Told as progress too, for a try stopped before its report.
 		progress(agent.Progress{Message: strings.TrimSpace(said), Output: said})
 	}
-	opts := script.Options{
-		Host:    host,
-		Stdout:  out,
-		Stderr:  out,
-		Library: library,
-		Open:    func(path string) (api.Host, error) { return scriptSession(path, out) },
-		New: func() api.Host {
-			h, _ := scriptSession("", out)
-			return h
-		},
-	}
-	if set != nil && set.Guarded {
-		files, done, err := agent.GuardFiles(sketchFolder(host), set.Folders, library)
-		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return exitScript
-		}
-		defer done()
-		opts.Files = files
-	}
-	engine, err := script.New(opts)
+	engine, done, err := tryEngine(host, set, library, out)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return exitScript
 	}
+	defer done()
 	tried, err := agent.NewSession(engine, out).TryHere(ctx, code, cf.saveAs, progress)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -186,6 +155,55 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 		return exitScript
 	}
 	return exitOK
+}
+
+// limitTry is ctx ended after timeout, if not 0, with the program ended
+// a grace after that, its report written; unlimit stops both.
+func limitTry(ctx context.Context, timeout time.Duration, rep *tryReport) (limited context.Context, unlimit func()) {
+	if timeout <= 0 {
+		return ctx, func() {}
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	// The context stops a script at its next statement, but not a
+	// statement that runs on, a long Boolean, nor the copy's load: a
+	// while after the limit the child ends itself, as the program that
+	// started it would have killed it, had it been there to.
+	end := time.AfterFunc(timeout+agent.TryGrace(timeout), func() {
+		_ = rep.write(agent.Tried{Result: agent.Result{Error: timedOut(timeout)}, TimedOut: true})
+		os.Exit(exitScript)
+	})
+	return ctx, func() {
+		end.Stop()
+		cancel()
+	}
+}
+
+// tryEngine is the engine a try's script runs in on the copy host, with
+// what it prints captured in out and its files guarded where set says;
+// done removes the guard's folder.
+func tryEngine(host *ui.ScriptHost, set *agent.Settings, library string, out *agent.Capture) (e *script.Engine, done func(), err error) {
+	opts := script.Options{
+		Host:    host,
+		Stdout:  out,
+		Stderr:  out,
+		Library: library,
+		Open:    func(path string) (api.Host, error) { return scriptSession(path, out) },
+		New: func() api.Host {
+			h, _ := scriptSession("", out)
+			return h
+		},
+	}
+	done = func() {}
+	if set != nil && set.Guarded {
+		if opts.Files, done, err = agent.GuardFiles(sketchFolder(host), set.Folders, library); err != nil {
+			return nil, nil, err
+		}
+	}
+	if e, err = script.New(opts); err != nil {
+		done()
+		return nil, nil, err
+	}
+	return e, done, nil
 }
 
 // timedOut is the error of a try stopped at its time limit d, as the

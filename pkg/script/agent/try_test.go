@@ -33,7 +33,8 @@ func TestMain(m *testing.M) {
 
 // fakeChild is a try's child that tells, in its report's output, what
 // it was given: "report" says so, "sleep" never ends, "fail" fails
-// before writing a report.
+// before writing a report, and "oom" prints the score the out-of-memory
+// killer goes by after GoFirst (Linux).
 func fakeChild(mode string, args []string) int {
 	switch mode {
 	case "sleep":
@@ -43,6 +44,15 @@ func fakeChild(mode string, args []string) int {
 	case "fail":
 		fmt.Fprintln(os.Stderr, "Cannot load 'copy.tlspr': broken")
 		return 2
+	case "oom":
+		GoFirst()
+		score, err := os.ReadFile("/proc/self/oom_score_adj")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		fmt.Print(string(score))
+		return 0
 	}
 	flags := map[string]string{}
 	var files []string

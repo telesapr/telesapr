@@ -369,18 +369,30 @@ const agentTryPrompt = "ai try> "
 
 // Try runs a program's script on a copy of the drawing, in a child
 // telesapr-cli (agent.Session.Try): the drawing is left alone, so
-// once it is copied another script may run in the console. The user is asked
+// once it is copied another script may run in the console, and Script >
+// Stop stops the try still. The user is asked
 // first if the setting says to, since the script may write files, and
 // the console shows it and what it cost.
 func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(agent.Progress)) (agent.Tried, error) {
 	c := b.c
-	var s *agent.Session
+	var (
+		s   *agent.Session
+		key int
+	)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	err := b.onLoop(func() (err error) {
-		if s, err = c.agentSession(); err != nil {
-			return err
-		}
+	if err := b.onLoop(func() (err error) {
+		s, err = c.agentSession()
+		return err
+	}); err != nil {
+		return agent.Tried{}, err
+	}
+	// The user isn't asked of a try that can't be made. Off the loop: a
+	// try being copied holds the session while it waits for the loop.
+	if err := s.CanTry(); err != nil {
+		return agent.Tried{}, err
+	}
+	err := b.onLoop(func() error {
 		// The copy would be of a drawing half changed.
 		if c.busy {
 			return errors.New("another script is running in TeleSAPR; wait for it to end, or ask the user to stop it with Script > Stop")
@@ -392,9 +404,10 @@ func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(age
 		shown := strings.ReplaceAll(strings.TrimRight(t.Code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentTryPrompt)))
 		c.print(platform.ConsoleInput, agentTryPrompt+shown+"\n")
 		// The copy is taken on the loop later: till then the console
-		// is busy, so that no script starts there in between, and
-		// Script > Stop stops the try.
-		c.busy, c.cancel = true, cancel
+		// is busy, so that no script starts there in between. Script >
+		// Stop stops the try then and after.
+		c.setBusy(cancel)
+		key = c.addTry(cancel)
 		return nil
 	})
 	if err != nil {
@@ -402,11 +415,12 @@ func (b consoleBackend) Try(ctx context.Context, t agent.Trying, report func(age
 	}
 	tr, err := s.TryCopied(ctx, t, func() {
 		_ = b.onLoop(func() error {
-			c.busy, c.cancel = false, nil
+			c.setBusy(nil)
 			return nil
 		})
 	}, report)
 	_ = b.onLoop(func() error {
+		c.endTry(key)
 		switch {
 		case err != nil:
 			c.print(platform.ConsoleError, "error: "+err.Error()+"\n")

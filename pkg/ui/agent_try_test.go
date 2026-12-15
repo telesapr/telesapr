@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
 	"github.com/telesapr/telesapr/pkg/platform"
@@ -20,8 +21,13 @@ const tryChildEnv = "TELESAPR_TEST_UI_TRY_CHILD"
 
 // fakeTryChild is telesapr-cli run --report as far as the window sees
 // it: it says in its report what it was given, the settings as they
-// came and how many groups the copy has.
+// came and how many groups the copy has; as tryChildEnv's "sleep", it
+// runs on till it is killed.
 func fakeTryChild(args []string) int {
+	if os.Getenv(tryChildEnv) == "sleep" {
+		fmt.Println(`{"message":"started"}`)
+		time.Sleep(time.Hour)
+	}
 	flags := map[string]string{}
 	var files []string
 	for i := 1; i < len(args); i++ {
@@ -135,6 +141,98 @@ func TestAgentTry(t *testing.T) {
 		}
 		if a.ss.Console().Busy() {
 			t.Error("the console is busy after a refused try")
+		}
+	})
+}
+
+// Script > Stop stops a program's try after its copy is taken, when the
+// console is free again, and is greyed only when nothing runs; a try
+// that can't be made, as with no telesapr-cli, isn't asked about.
+func TestAgentTryStopped(t *testing.T) {
+	t.Parallel()
+	a := newAgentApp(t)
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	setChild := func(c agent.Child) {
+		a.on(func() {
+			s, err := a.ss.Console().agentSession()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			s.SetChild(c)
+		})
+	}
+	stopGreyed := func() (greyed bool) {
+		// As the menu shows it, which refreshEnabled keeps.
+		a.on(func() {
+			enabled, known := a.ss.GW.enabledState[cmdScriptStop]
+			if !known {
+				t.Error("the menu has no Stop")
+			}
+			greyed = !enabled
+		})
+		return greyed
+	}
+	setChild(agent.Child{Path: self, Env: []string{tryChildEnv + "=sleep"}})
+	a.on(func() { a.ss.AgentConfirm = false })
+	if !stopGreyed() {
+		t.Error("Stop is offered with nothing running")
+	}
+	started := make(chan struct{}, 1)
+	done := make(chan agent.Tried, 1)
+	go func() {
+		tr, err := a.r.Try(context.Background(), agent.Trying{Code: "1"}, func(agent.Progress) {
+			select {
+			case started <- struct{}{}:
+			default:
+			}
+		})
+		if err != nil {
+			t.Error(err)
+		}
+		done <- tr
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Minute):
+		t.Fatal("the try's child didn't start")
+	}
+	if stopGreyed() {
+		t.Error("Stop is greyed while a try runs")
+	}
+	a.on(func() {
+		if a.ss.Console().Busy() {
+			t.Error("the console is busy once the copy is taken")
+		}
+		a.ss.MenuScript(cmdScriptStop)
+	})
+	select {
+	case tr := <-done:
+		if tr.Error != "the try was stopped" {
+			t.Errorf("a try stopped from the menu gives %+v", tr)
+		}
+	case <-time.After(time.Minute):
+		t.Fatal("Script > Stop didn't stop the try")
+	}
+	if !stopGreyed() {
+		t.Error("Stop is still offered after the try")
+	}
+
+	setChild(agent.Child{Path: filepath.Join(t.TempDir(), "none")})
+	var asked int
+	a.on(func() {
+		a.ss.AgentConfirm = true
+		asked = len(a.p.DialogsShown)
+	})
+	if _, err := a.r.Try(context.Background(), agent.Trying{Code: "1"}, nil); err == nil {
+		t.Error("a try with no child was made")
+	}
+	a.on(func() {
+		if len(a.p.DialogsShown) != asked {
+			t.Error("the user was asked about a try that can't be made")
 		}
 	})
 }

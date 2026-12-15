@@ -29,7 +29,7 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 			return "no point is traced"
 		}
 	case cmdScriptStop:
-		if ss.console == nil || !ss.console.Busy() {
+		if ss.console == nil || !ss.console.Busy() && !ss.console.Trying() {
 			return "no script is running"
 		}
 	case cmdOpenPart:

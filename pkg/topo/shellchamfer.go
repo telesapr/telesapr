@@ -229,37 +229,8 @@ func (t *Topology) insideChamfer(ce chamferedEdge, move [2]float64, thick, part 
 	if !ok {
 		return cs, false
 	}
-	// into are the directions from x, where the faces meet, into them.
-	into := func(x geom.Vector) (u [2]geom.Vector, along geom.Vector) {
-		_, n0 := footOn(s[0], x)
-		_, n1 := footOn(s[1], x)
-		along = n0.Cross(n1).WithMagnitude(1)
-		n := [2]geom.Vector{n0, n1}
-		for k := range u {
-			u[k] = along.Cross(n[k]).WithMagnitude(1)
-			if (u[k].Dot(n[1-k]) > 0) != ce.concave {
-				u[k] = u[k].ScaledBy(-1)
-			}
-		}
-		return u, along
-	}
-	u, along := into(p)
-	// The chamfer's ends: the points of the faces at its setbacks.
-	var ends [2]geom.Vector
-	for k := range ends {
-		dir := u[k]
-		for range 100 {
-			x := p.Plus(dir.ScaledBy(ce.d[k]))
-			foot, _ := footOn(s[k], x)
-			to := foot.Minus(p)
-			to = to.Minus(along.ScaledBy(to.Dot(along))).WithMagnitude(1)
-			moved := to.Minus(dir).Magnitude()
-			if dir = to; moved < 1e-12 {
-				break
-			}
-		}
-		ends[k] = p.Plus(dir.ScaledBy(ce.d[k]))
-	}
+	u, along := intoFaces(s, p, ce.concave)
+	ends := chamferEnds(s, p, u, along, ce.d)
 	cs.mid = ends[0].Plus(ends[1]).ScaledBy(0.5)
 	across := ends[1].Minus(ends[0]).WithMagnitude(1)
 	out := along.Cross(across).WithMagnitude(1)
@@ -271,25 +242,16 @@ func (t *Topology) insideChamfer(ce chamferedEdge, move [2]float64, thick, part 
 	if ce.concave {
 		cs.depth = -cs.depth
 	}
-	iu, ialong := into(q)
+	iu, ialong := intoFaces(s, q, ce.concave)
 	cs.cos = iu[0].Dot(iu[1])
 	if cs.depth <= 0 {
 		return cs, true
 	}
 	// Where the chamfer moved in meets the faces moved in.
 	for k := range ends {
-		x := ends[k].Minus(out.ScaledBy(thick))
-		for range 50 {
-			foot, n := footOn(s[k], x)
-			slope := n.Dot(across)
-			if math.Abs(slope) < 1e-9 {
-				return cs, false
-			}
-			step := (-move[k] - x.Minus(foot).Dot(n)) / slope
-			x = x.Plus(across.ScaledBy(step))
-			if math.Abs(step) < 1e-11 {
-				break
-			}
+		x, ok := movedMeet(s[k], ends[k].Minus(out.ScaledBy(thick)), across, move[k])
+		if !ok {
+			return cs, false
 		}
 		to := x.Minus(q)
 		iu[k] = to.Minus(ialong.ScaledBy(to.Dot(ialong)))
@@ -297,6 +259,63 @@ func (t *Topology) insideChamfer(ce chamferedEdge, move [2]float64, thick, part 
 	}
 	cs.cos = iu[0].Dot(iu[1]) / (cs.d[0] * cs.d[1])
 	return cs, true
+}
+
+// intoFaces are the directions from x, where the faces of the surfaces s
+// meet at an edge that goes in where concave, into them, square to the
+// edge, and the edge's direction.
+func intoFaces(s [2]*srf.SSurface, x geom.Vector, concave bool) (u [2]geom.Vector, along geom.Vector) {
+	_, n0 := footOn(s[0], x)
+	_, n1 := footOn(s[1], x)
+	along = n0.Cross(n1).WithMagnitude(1)
+	n := [2]geom.Vector{n0, n1}
+	for k := range u {
+		u[k] = along.Cross(n[k]).WithMagnitude(1)
+		if (u[k].Dot(n[1-k]) > 0) != concave {
+			u[k] = u[k].ScaledBy(-1)
+		}
+	}
+	return u, along
+}
+
+// chamferEnds are the ends of a chamfer at p of an edge along along: the
+// points of the faces s, set back by d from p, from the directions u
+// into them on.
+func chamferEnds(s [2]*srf.SSurface, p geom.Vector, u [2]geom.Vector, along geom.Vector, d [2]float64) [2]geom.Vector {
+	var ends [2]geom.Vector
+	for k := range ends {
+		dir := u[k]
+		for range 100 {
+			x := p.Plus(dir.ScaledBy(d[k]))
+			foot, _ := footOn(s[k], x)
+			to := foot.Minus(p)
+			to = to.Minus(along.ScaledBy(to.Dot(along))).WithMagnitude(1)
+			moved := to.Minus(dir).Magnitude()
+			if dir = to; moved < 1e-12 {
+				break
+			}
+		}
+		ends[k] = p.Plus(dir.ScaledBy(d[k]))
+	}
+	return ends
+}
+
+// movedMeet is where the line through x along across meets the face s
+// moved in by move; false where the line runs along it.
+func movedMeet(s *srf.SSurface, x, across geom.Vector, move float64) (geom.Vector, bool) {
+	for range 50 {
+		foot, n := footOn(s, x)
+		slope := n.Dot(across)
+		if math.Abs(slope) < 1e-9 {
+			return x, false
+		}
+		step := (-move - x.Minus(foot).Dot(n)) / slope
+		x = x.Plus(across.ScaledBy(step))
+		if math.Abs(step) < 1e-11 {
+			break
+		}
+	}
+	return x, true
 }
 
 // sharpBelow is the depth at which a chamfer inside is no more than the

@@ -34,3 +34,11 @@ func FilletPicksSetback(sh *srf.SShell, picks []FilletPick, r float64, origin ui
 func FilletPicksSetbackMixed(sh *srf.SShell, picks []FilletPick, r float64, origin uint32) error {
 	return filletPicksSetback(sh, picks, r, origin, false)
 }
+
+// FilletedShellRims is the check ShellFilleted makes first of the faces
+// open, taken away from what steps made, sh, at walls thick: how their
+// edges are rounded.
+func FilletedShellRims(sh *srf.SShell, steps []FilletStep, open []srf.FaceID, thick float64) error {
+	_, err := newFilletedShell(sh, steps, open, thick)
+	return err
+}

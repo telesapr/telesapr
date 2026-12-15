@@ -55,6 +55,9 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A `try_script` whose window was closed or killed no longer leaves `telesapr-cli` running the script: the child keeps the time limit itself (`telesapr-cli run --timeout`) and stops at it, and on Linux it ends with the window.
 - The question asked before a `try_script` now says the script is tried on a copy of the drawing, with Try and Don't Try, and names the file the copy is saved to with `save_as`; it asked as for a script run on the drawing.
 - A `try_script` ends at its time limit also when the AI program has stopped reading how far it is; it waited for ever, and every later try with it.
+- On Linux a script tried with `try_script` that uses up the memory is ended with its `telesapr-cli`, which the system now takes first, and not the window holding the drawing.
+- Script > Stop stops a script an AI program tries on a copy of the drawing all the while it runs; once the copy was taken it ran on to its time limit, up to an hour, and Stop was greyed. The console and menus show a try as busy while the copy is taken.
+- A `try_script` that can't be made, with no `telesapr-cli` beside the window or in a browser, is refused without asking the user first.
 - `try_script` tells a program in its data too (`saveError`) that the copy couldn't be saved with `save_as`; only the text said so.
 - `telesapr-cli run --report` fills the script's form with `--set`, and refuses a value the form doesn't take; `--set` was passed over with nothing said.
 - The wall check follows its thinnest walls onto the solid's faces where a curve has run out of segments, and its tolerance says how far the mesh strays there: a tube of 200 mm radius with a wall of 1 mm measured 0.96 mm, or 0.41 mm at 7 segments a curve, each given as within 0.01 mm.

@@ -26,8 +26,9 @@ import (
 // and all, with the settings it is regenerated with; it is written to
 // a temporary folder and a child telesapr-cli run works on it
 // (doc/dev-notes/mcp.md, "Trying a script on a copy"). A child, and not
-// a second engine here, so that a script that loops or exhausts memory
-// takes down only the child, and a time limit can stop it.
+// a second engine here, so that a time limit can stop a script that
+// loops, and one that exhausts memory takes down the child, not the
+// window (GoFirst).
 
 // Trying is what Try tries.
 type Trying struct {
@@ -176,6 +177,22 @@ func (s *Session) SetChild(c Child) {
 	s.child = c
 }
 
+// CanTry is why the session's tries can't be made, nil where they can:
+// a browser's page starts no telesapr-cli, and one may not be found.
+func (s *Session) CanTry() error {
+	s.mu.Lock()
+	c := s.child
+	s.mu.Unlock()
+	p, err := c.path()
+	if err != nil {
+		return err
+	}
+	if _, err := exec.LookPath(p); err != nil {
+		return fmt.Errorf("finding %s, which a try runs: %w", p, err)
+	}
+	return nil
+}
+
 // drawingCopy is a drawing as a try takes it.
 type drawingCopy struct {
 	data     []byte
@@ -304,24 +321,10 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 		return Tried{}, fmt.Errorf("making the try's folder: %w", err)
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	settings, err := json.Marshal(c.settings)
+	args, err := writeTry(dir, c, t)
 	if err != nil {
-		return Tried{}, fmt.Errorf("writing the settings: %w", err)
+		return Tried{}, err
 	}
-	for name, data := range map[string][]byte{tryCopy: c.data, trySettings: settings, tryScript: []byte(t.Code)} {
-		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
-			return Tried{}, fmt.Errorf("writing the try's %s: %w", name, err)
-		}
-	}
-	args := []string{"run", "--settings", filepath.Join(dir, trySettings), "--report", filepath.Join(dir, tryReport),
-		"--timeout", t.Timeout.String()}
-	if c.as != "" {
-		args = append(args, "--as", c.as)
-	}
-	if t.SaveAs != "" {
-		args = append(args, "--save-as", t.SaveAs)
-	}
-	args = append(args, filepath.Join(dir, tryCopy), filepath.Join(dir, tryScript))
 
 	// The child keeps the time limit itself, and reports what it did
 	// by then; it is killed only if it doesn't stop, and dies with
@@ -358,22 +361,56 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 			Error: fmt.Sprintf("the try was stopped at its time limit of %s", t.Timeout)},
 			WallSeconds: wall, TimedOut: true}, nil
 	}
+	out, err := readTried(dir, runErr, stderr.String())
+	if err != nil {
+		return Tried{}, err
+	}
+	out.WallSeconds = wall
+	return out, nil
+}
+
+// writeTry writes the copy, its settings and the script of t to the
+// try's folder dir, and gives the child's arguments.
+func writeTry(dir string, c drawingCopy, t Trying) ([]string, error) {
+	settings, err := json.Marshal(c.settings)
+	if err != nil {
+		return nil, fmt.Errorf("writing the settings: %w", err)
+	}
+	for name, data := range map[string][]byte{tryCopy: c.data, trySettings: settings, tryScript: []byte(t.Code)} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o600); err != nil {
+			return nil, fmt.Errorf("writing the try's %s: %w", name, err)
+		}
+	}
+	args := []string{"run", "--settings", filepath.Join(dir, trySettings), "--report", filepath.Join(dir, tryReport),
+		"--timeout", t.Timeout.String()}
+	if c.as != "" {
+		args = append(args, "--as", c.as)
+	}
+	if t.SaveAs != "" {
+		args = append(args, "--save-as", t.SaveAs)
+	}
+	return append(args, filepath.Join(dir, tryCopy), filepath.Join(dir, tryScript)), nil
+}
+
+// readTried reads the report the child left in the try's folder dir; an
+// error where it left none, with why the child ended, runErr, and what
+// it said on standard error.
+func readTried(dir string, runErr error, stderr string) (Tried, error) {
 	var out Tried
 	data, err := os.ReadFile(filepath.Join(dir, tryReport))
 	if err == nil {
 		err = json.Unmarshal(data, &out)
 	}
-	if err != nil {
-		if runErr != nil {
-			err = runErr
-		}
-		if msg := strings.TrimSpace(stderr.String()); msg != "" {
-			return Tried{}, fmt.Errorf("trying the script: %w: %s", err, msg)
-		}
-		return Tried{}, fmt.Errorf("trying the script: %w", err)
+	if err == nil {
+		return out, nil
 	}
-	out.WallSeconds = wall
-	return out, nil
+	if runErr != nil {
+		err = runErr
+	}
+	if msg := strings.TrimSpace(stderr); msg != "" {
+		return Tried{}, fmt.Errorf("trying the script: %w: %s", err, msg)
+	}
+	return Tried{}, fmt.Errorf("trying the script: %w", err)
 }
 
 // progressLines reads the child's standard output, a Progress as JSON

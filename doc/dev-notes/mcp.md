@@ -232,7 +232,9 @@ code to a temporary folder and starts
 with `exec.CommandContext` on a context with the time limit and a grace (`TryGrace`). Reasons, as designed:
 - A script runs its changes through the window's loop (`ScriptHost.Run`), so a copy in the
   window would either queue behind the user or need a second host and engine beside the first.
-- A run that loops or exhausts memory takes down only the child. The time limit kills the
+- A run that loops or exhausts memory takes down only the child: on Linux the child sets its
+  `oom_score_adj` to 1000 (`agent.GoFirst`), so the out-of-memory killer takes it before the
+  window; elsewhere it is only likely to, being the largest process. The time limit kills the
   process; a yaegi step can't be stopped mid-statement (`Engine.stale`).
 - The cost is the reload. For the cap, loading takes about 1.5 s of a 10 s run (on
   2026-12-04: 10.0 s wall in all, 8.5 s in the script). The result reports the split.
@@ -242,7 +244,9 @@ adds the user's confirmation, refuses while a script runs in the console (the co
 drawing half changed), and shows the code after `ai try>` and a line with the time. The check is
 made in one turn of the loop and the copy taken in a later one, so the console is held busy from
 the check until the copy is taken (`Session.TryCopied` says when), and no console script starts
-between them; Script > Stop then stops the try (`TestTryCopied`). The child's
+between them; Script > Stop stops the try then and after, while the console is free again
+(`ScriptConsole.tries`, `TestTryCopied`, `TestAgentTryStopped`). A try that can't be made (no
+`telesapr-cli` found, or in a browser) is refused before the user is asked (`Session.CanTry`). The child's
 side is `Session.TryHere` (`try_child.go`), called by `run --report` (`cmd/telesapr-cli/try.go`).
 
 **Settings the copy carries.** A `.tlspr` file does not hold the application's settings. The

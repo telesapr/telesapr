@@ -41,7 +41,8 @@ opened again in the middle of a conversation.
 - A script that fails changes nothing: what it did before the error is taken back. The model is
   told the line, what went wrong and the statement that failed, so it can correct the script.
 - **Script > Stop** stops a running script. The model is told, and that the variables it had
-  defined are gone.
+  defined are gone. It stops a script the model tries on a copy of the drawing too, also while
+  you go on in the console.
 - You can go on working while the model works. If you change the drawing between two of its
   calls (draw, delete, undo, change a dimension, open another file), its next script,
   description, picture, measurement, export or open starts with a line telling it so, and

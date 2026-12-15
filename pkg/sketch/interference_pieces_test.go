@@ -2,6 +2,7 @@ package sketch
 
 import (
 	"math"
+	"sync/atomic"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -83,5 +84,21 @@ func TestMayShare(t *testing.T) {
 		if got := mayShare(c.a.whole, c.b.whole); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
+	}
+}
+
+// A piece's surfaces, made where a Boolean fails, answer the stop of its
+// shell past its meshing too: in the tree of the mesh and the measuring
+// of its stray, which takes seconds for a thread.
+func TestPieceSurfacesStopped(t *testing.T) {
+	t.Parallel()
+	// Called from the goroutines of the meshing's loops.
+	var calls atomic.Int64
+	sh := stoppable(box(geom.Vector{}, geom.Vector{X: 10, Y: 10, Z: 10}), func() { calls.Add(1) })
+	sh.TriangulateBySurface()
+	meshing := calls.Swap(0)
+	(&piece{shell: sh}).surfaces()
+	if got := calls.Load(); got <= meshing {
+		t.Errorf("the stop was called %d times making the surfaces, %d of them meshing", got, meshing)
 	}
 }

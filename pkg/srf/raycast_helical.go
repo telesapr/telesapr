@@ -64,31 +64,10 @@ func fitHelical(s *SSurface) (helicalPatch, bool) {
 	if size < geom.LengthEps {
 		return helicalPatch{}, false
 	}
-	// Each of these is (R - I) v for the screw's rotation R, so square
-	// to its axis: a row's second step less its first, and a step
-	// across the profile at the half-way row less the same at the
-	// start.
-	var sq []geom.Vector
-	for i := range 3 {
-		sq = append(sq, p2[i].Minus(p1[i]).Minus(p1[i].Minus(p0[i])))
-		for j := i + 1; j < 3; j++ {
-			sq = append(sq, p1[j].Minus(p1[i]).Minus(p0[j].Minus(p0[i])))
-		}
-	}
-	var axis geom.Vector
-	best := 0.0
-	for i := range sq {
-		for j := i + 1; j < len(sq); j++ {
-			c := sq[i].Cross(sq[j])
-			if m := c.Magnitude(); m > best {
-				best, axis = m, c
-			}
-		}
-	}
-	if best < 1e-12*size*size*size*size {
+	axis, ok := screwAxis(p0, p1, p2, size)
+	if !ok {
 		return helicalPatch{}, false
 	}
-	axis = axis.WithMagnitude(1)
 	// The row farthest from the axis gives the turn and the rise.
 	far := 0
 	for i := range 3 {
@@ -113,10 +92,48 @@ func fitHelical(s *SSurface) (helicalPatch, bool) {
 	h := helicalPatch{axis: axis, k: rise / phi}
 	h.e1 = axis.NormalDir(0).WithMagnitude(1)
 	h.e2 = axis.Cross(h.e1).WithMagnitude(1)
-	// The axis's point in the plane square to it: the rotation carries
-	// p0 onto p1 there, about it.
-	a := geom.Point2d{U: p0[far].Dot(h.e1), V: p0[far].Dot(h.e2)}
-	b := geom.Point2d{U: p1[far].Dot(h.e1), V: p1[far].Dot(h.e2)}
+	if h.pt, ok = h.axisPoint(p0[far], p1[far], phi); !ok || !h.foldsOnto(s) {
+		return helicalPatch{}, false
+	}
+	return h, true
+}
+
+// screwAxis is the direction of the axis of the screw that carries a
+// patch about size across along itself, from its samples at the start
+// (p0), the middle (p1) and the end (p2) of three of its rows.
+func screwAxis(p0, p1, p2 [3]geom.Vector, size float64) (geom.Vector, bool) {
+	// Each of these is (R - I) v for the screw's rotation R, so square
+	// to its axis: a row's second step less its first, and a step
+	// across the profile at the half-way row less the same at the
+	// start.
+	var sq []geom.Vector
+	for i := range 3 {
+		sq = append(sq, p2[i].Minus(p1[i]).Minus(p1[i].Minus(p0[i])))
+		for j := i + 1; j < 3; j++ {
+			sq = append(sq, p1[j].Minus(p1[i]).Minus(p0[j].Minus(p0[i])))
+		}
+	}
+	var axis geom.Vector
+	best := 0.0
+	for i := range sq {
+		for j := i + 1; j < len(sq); j++ {
+			c := sq[i].Cross(sq[j])
+			if m := c.Magnitude(); m > best {
+				best, axis = m, c
+			}
+		}
+	}
+	if best < 1e-12*size*size*size*size {
+		return geom.Vector{}, false
+	}
+	return axis.WithMagnitude(1), true
+}
+
+// axisPoint is the point of h's axis in the plane square to it through
+// the origin: the rotation by phi about it carries p0 onto p1 there.
+func (h helicalPatch) axisPoint(p0, p1 geom.Vector, phi float64) (geom.Vector, bool) {
+	a := geom.Point2d{U: p0.Dot(h.e1), V: p0.Dot(h.e2)}
+	b := geom.Point2d{U: p1.Dot(h.e1), V: p1.Dot(h.e2)}
 	cs, sn := math.Cos(phi), math.Sin(phi)
 	// (I - R) c = b - R a.
 	ru, rv := cs*a.U-sn*a.V, sn*a.U+cs*a.V
@@ -124,12 +141,15 @@ func fitHelical(s *SSurface) (helicalPatch, bool) {
 	m00, m01, m10, m11 := 1-cs, sn, -sn, 1-cs
 	det := m00*m11 - m01*m10
 	if math.Abs(det) < 1e-12 {
-		return helicalPatch{}, false
+		return geom.Vector{}, false
 	}
 	cu, cv := (bu*m11-m01*bv)/det, (m00*bv-m10*bu)/det
-	h.pt = h.e1.ScaledBy(cu).Plus(h.e2.ScaledBy(cv))
+	return h.e1.ScaledBy(cu).Plus(h.e2.ScaledBy(cv)), true
+}
 
-	// Every sample folds onto the first row's.
+// foldsOnto reports whether every sample of s folds onto its first
+// row's, by h: whether h is s's screw.
+func (h helicalPatch) foldsOnto(s *SSurface) bool {
 	tol := h.foldTol()
 	for i := range 5 {
 		u := float64(i) / 4
@@ -140,22 +160,22 @@ func fitHelical(s *SSurface) (helicalPatch, bool) {
 			p := s.PointAt(u, float64(j)/8)
 			r, _, okj := h.fold(p)
 			if ok != okj {
-				return helicalPatch{}, false
+				return false
 			}
 			if !ok {
 				// On the axis: the row runs along it.
 				continue
 			}
 			if math.Abs(r-r0) > tol {
-				return helicalPatch{}, false
+				return false
 			}
 			th = h.unwrapped(p, th)
 			if w := h.height(p) - h.k*th; math.Abs(w-w0) > tol {
-				return helicalPatch{}, false
+				return false
 			}
 		}
 	}
-	return h, true
+	return true
 }
 
 // angle is p's angle about the axis, from e1 towards e2.

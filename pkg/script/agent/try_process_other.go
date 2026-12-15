@@ -9,3 +9,7 @@ import "os/exec"
 func runProcess(cmd *exec.Cmd) error {
 	return cmd.Run()
 }
+
+// GoFirst would have the system take this program first when memory
+// runs out; it is the Linux kernel's alone.
+func GoFirst() {}

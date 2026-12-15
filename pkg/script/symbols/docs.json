@@ -13625,6 +13625,10 @@
 						"decl": "func (s *SShell) SetTolerance(t Tolerance)",
 						"text": "SetTolerance gives the shell and its surfaces the tolerance t."
 					},
+					"Stop": {
+						"decl": "func (s *SShell) Stop() func()",
+						"text": "Stop is the stop s was given (StopBy), nil for none: for the work on a shell made of s, or on its mesh, to end with s's."
+					},
 					"StopBy": {
 						"decl": "func (s *SShell) StopBy(stop func())",
 						"text": "StopBy has the Booleans made into s and its triangulation call stop between the steps of their long loops, as PaceBy has them call pace, but with the loops still run at once: stop is called from several goroutines, often, and must be quick."

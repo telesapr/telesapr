@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"os"
 	"os/exec"
 	"runtime"
 	"syscall"
@@ -16,4 +17,14 @@ func runProcess(cmd *exec.Cmd) error {
 	defer runtime.UnlockOSThread()
 	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
 	return cmd.Run()
+}
+
+// GoFirst has the system's out-of-memory killer take this program
+// before any other, as a try's child calls it: a script that exhausts
+// memory then ends the child, not the window that started it, which
+// holds the user's drawing. Raising its own score needs no privilege;
+// where it can't be raised the child is still the largest process, which
+// the killer takes first anyway.
+func GoFirst() {
+	_ = os.WriteFile("/proc/self/oom_score_adj", []byte("1000"), 0)
 }

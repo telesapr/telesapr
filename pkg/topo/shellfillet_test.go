@@ -172,3 +172,42 @@ func TestShellFilletedSweep(t *testing.T) {
 		return err
 	}).Require(t)
 }
+
+// A fillet goes on round a rounded outline from the one line picked: a
+// face taken away beside only the arcs it went on into is rounded there
+// all the same. Opened, the corner's cylinder, rounded by more than the
+// thickness, is refused as a curved face with such an edge; rounded by
+// less, it is not.
+func TestShellFilletedRimsFollowOn(t *testing.T) {
+	t.Parallel()
+	tol := srf.Tol(0.03, 1000)
+	for _, r := range []float64{0.5, 2} {
+		sh := roundedBox(40, 30, 7, 20, tol)
+		for i := range sh.Surface {
+			sh.Surface[i].Face = srf.FaceID(i + 1)
+		}
+		before := sh.Clone()
+		tp := build(t, &before)
+		var pick topo.FilletPick
+		var corner srf.FaceID
+		for e := range tp.Edges {
+			ps := tp.Edges[e].Points
+			if a, b := ps[0], ps[len(ps)-1]; tp.Straight(e) && a.Z == 0 && b.Z == 0 && pick.R == 0 {
+				pick = topo.FilletPick{A: a, B: b, R: r}
+			}
+		}
+		for f := range tp.Faces {
+			if s := tp.Surface(f); s.DegM > 1 || s.DegN > 1 {
+				corner = tp.Faces[f].ID
+			}
+		}
+		cur := before.Clone()
+		if err := topo.FilletPicks(&cur, []topo.FilletPick{pick}, 1, 1<<29, false); err != nil {
+			t.Fatal(err)
+		}
+		err := topo.FilletedShellRims(&cur, []topo.FilletStep{{Before: &before, Picks: []topo.FilletPick{pick}}}, []srf.FaceID{corner}, 1)
+		if refused := err != nil && strings.Contains(err.Error(), "a curved face is taken away"); refused != (r > 1) {
+			t.Errorf("radius %g, the corner taken away: %v", r, err)
+		}
+	}
+}

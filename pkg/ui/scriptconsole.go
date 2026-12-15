@@ -27,6 +27,11 @@ type ScriptConsole struct {
 	// busy is whether something runs, and cancel stops it.
 	busy   bool
 	cancel context.CancelFunc
+	// tries stop the tries of a program's scripts on copies of the
+	// drawing that run, by the order they began in; once a try has its
+	// copy, the console is not busy.
+	tries   map[int]context.CancelFunc
+	lastTry int
 
 	// session runs the scripts of a program that draws by writing
 	// them, in the console's engine; capture keeps what such a script
@@ -231,6 +236,37 @@ func (c *ScriptConsole) show(visible bool) {
 // Busy reports whether a script is running.
 func (c *ScriptConsole) Busy() bool { return c.busy }
 
+// setBusy has the console busy with what cancel stops, or with nothing
+// for nil, its window and the menus told.
+func (c *ScriptConsole) setBusy(cancel context.CancelFunc) {
+	c.busy, c.cancel = cancel != nil, cancel
+	if c.window != nil {
+		c.window.SetBusy(c.busy)
+	}
+	c.ss.GW.refreshEnabled()
+}
+
+// Trying reports whether a program's script is being tried on a copy
+// of the drawing, which Stop stops.
+func (c *ScriptConsole) Trying() bool { return len(c.tries) > 0 }
+
+// addTry keeps the stop of a try that begins, and returns its key.
+func (c *ScriptConsole) addTry(cancel context.CancelFunc) int {
+	if c.tries == nil {
+		c.tries = map[int]context.CancelFunc{}
+	}
+	c.lastTry++
+	c.tries[c.lastTry] = cancel
+	c.ss.GW.refreshEnabled()
+	return c.lastTry
+}
+
+// endTry forgets the try of key k, which is over.
+func (c *ScriptConsole) endTry(k int) {
+	delete(c.tries, k)
+	c.ss.GW.refreshEnabled()
+}
+
 // start runs job as the console's script, on its own goroutine if
 // there is an event loop to keep alive; job returns what is to be
 // done on the loop when it is over, such as showing its result. It
@@ -241,11 +277,7 @@ func (c *ScriptConsole) start(job func(ctx context.Context) (done func())) {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	c.busy, c.cancel = true, cancel
-	if c.window != nil {
-		c.window.SetBusy(true)
-	}
-	c.ss.GW.refreshEnabled()
+	c.setBusy(cancel)
 	run := func() {
 		done := job(ctx)
 		c.onLoop(func() {
@@ -253,11 +285,7 @@ func (c *ScriptConsole) start(job func(ctx context.Context) (done func())) {
 				done()
 			}
 			cancel()
-			c.busy, c.cancel = false, nil
-			if c.window != nil {
-				c.window.SetBusy(false)
-			}
-			c.ss.GW.refreshEnabled()
+			c.setBusy(nil)
 		})
 	}
 	if c.poster != nil {
@@ -401,12 +429,17 @@ func (c *ScriptConsole) RunFile(path string, args ...string) {
 	})
 }
 
-// Stop stops the script that runs, at its next statement; with none
+// Stop stops the script that runs, at its next statement, or else the
+// tries of a program's scripts on copies of the drawing; with none
 // running it drops the statement that is half typed.
 func (c *ScriptConsole) Stop() {
 	switch {
 	case c.busy:
 		c.cancel()
+	case c.Trying():
+		for _, cancel := range c.tries {
+			cancel()
+		}
 	case c.engine != nil && c.engine.Pending():
 		c.engine.Reset()
 		c.print(platform.ConsoleInfo, "Dropped.\n")
