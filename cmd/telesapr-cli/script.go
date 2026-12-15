@@ -214,7 +214,7 @@ func runScript(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 		library = set.Library
 	}
 	if cf.report != "" {
-		return runTry(ctx, cf, set, sketchFile, library, rest[0], stdout, stderr)
+		return runTry(ctx, cf, set, sketchFile, library, rest[0], form, stdout, stderr)
 	}
 
 	host, err := copySession(sketchFile, cf.as, set, stderr)

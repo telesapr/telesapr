@@ -132,6 +132,20 @@ func (p *pacer) close() {
 	<-p.done
 }
 
+// closeWithin is close that waits no longer than d: a report still not
+// taken then is left to itself, and what is pending is dropped, so that
+// none is begun after it.
+func (p *pacer) closeWithin(d time.Duration) {
+	close(p.quit)
+	select {
+	case <-p.done:
+	case <-time.After(d):
+		p.mu.Lock()
+		p.pending, p.has = Progress{}, false
+		p.mu.Unlock()
+	}
+}
+
 // regenerationMessage is a report's message for a group begun.
 func regenerationMessage(group string, before, total int) string {
 	return fmt.Sprintf("regenerating %s, %d of %d", group, before+1, total)

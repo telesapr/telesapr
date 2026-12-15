@@ -62,7 +62,9 @@ func (r *WallReport) measureNear(w *clearancePart, below float64, cw *cornerWalk
 	// A wall no thinner than the thinnest by more than the meshes'
 	// tolerance tells nothing the thinnest doesn't, as across a ball,
 	// where every pair of triangles facing each other measures within it
-	// of its diameter.
+	// of its diameter. That is the chord tolerance here though the mesh
+	// may stray further (strays): one coarse curve would have the pairs
+	// between flat faces, which are exact, passed over too.
 	cutoff := max(below, cw.least-2*w.chord-geom.LengthEps)
 	looked := 0
 	var seeds []wallSample

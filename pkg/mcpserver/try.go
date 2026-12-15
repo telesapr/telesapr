@@ -52,6 +52,7 @@ type TryOutput struct {
 	Slowest          []agent.GroupTime   `json:"slowest,omitempty" jsonschema:"the groups that took longest while the script ran, slowest first"`
 	Solid            *agent.Measurement  `json:"solid,omitempty" jsonschema:"the copy's solid at the active group after the script, as measure gives it"`
 	SavedAs          string              `json:"savedAs,omitempty" jsonschema:"the file the copy was saved to, for save_as"`
+	SaveError        string              `json:"saveError,omitempty" jsonschema:"why the copy couldn't be saved, for save_as; the script itself ran"`
 	TimedOut         bool                `json:"timedOut,omitempty" jsonschema:"whether the try was stopped at its time limit"`
 	DrawingChanged   bool                `json:"drawingChanged,omitempty" jsonschema:"whether the user or another program changed the drawing since the last call"`
 }
@@ -139,6 +140,6 @@ func addTry(s *mcp.Server, b agent.Backend, seen *tracker) {
 		return out, TryOutput{Output: t.Output, Value: t.Value, Error: t.Error, Groups: groups,
 			ExpressionErrors: t.ExpressionErrors, LoadSeconds: t.LoadSeconds, ScriptSeconds: t.ScriptSeconds,
 			WallSeconds: t.WallSeconds, Regenerations: t.Regenerations, Slowest: t.Slowest, Solid: t.SolidData,
-			SavedAs: t.SavedAs, TimedOut: t.TimedOut, DrawingChanged: notice != ""}, nil
+			SavedAs: t.SavedAs, SaveError: t.SaveError, TimedOut: t.TimedOut, DrawingChanged: notice != ""}, nil
 	})
 }

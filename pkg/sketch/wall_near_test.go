@@ -33,3 +33,34 @@ func TestWallThicknessUnderADimple(t *testing.T) {
 		t.Fatalf("thinnest %g at %v, want 0.2 under the dimple's point (step %g)", r.Thinnest.Thickness, r.Thinnest.From, r.Step)
 	}
 }
+
+// A tube's wall where its circles run out of segments: the mesh strays
+// from the cylinders by far more than the chord tolerance, and the
+// thinnest wall measured on it, 0.4 of 1 mm with 7 segments a quarter,
+// is followed onto them all the same. The tolerance says how far the
+// points not followed may be off.
+func TestWallThicknessOutOfSegments(t *testing.T) {
+	t.Parallel()
+	for _, most := range []int{7, 20} {
+		d := api.New()
+		d.Edit.SetChordTolerance(0.001)
+		d.Edit.SetMaxSegments(most)
+		d.Features.SketchIn(d.Workplane("ZX"), "")
+		axis := d.Sketch.Line(api.V(0, 0, -5), api.V(0, 0, 105))
+		axis.SetConstruction(true)
+		d.Sketch.Polyline(true, api.V(199, 0, 0), api.V(200, 0, 0), api.V(200, 0, 100), api.V(199, 0, 100))
+		tube := d.Features.Lathe(axis, "tube")
+		if p := tube.Problem(); p != "" {
+			t.Fatal(p)
+		}
+		r := tube.Analyze().WallThickness(0.99)
+		if s := r.Thinnest; math.Abs(s.Thickness-1) > 1e-6 || !s.Refined {
+			t.Errorf("%d segments: thinnest %g, refined %t, want 1 on the surfaces", most, s.Thickness, s.Refined)
+		}
+		for _, s := range r.Thin {
+			if math.Abs(s.Thickness-1) > r.Tolerance {
+				t.Fatalf("%d segments: a wall of %g ± %g at %v, want 1 within it", most, s.Thickness, r.Tolerance, s.From)
+			}
+		}
+	}
+}

@@ -199,7 +199,9 @@ func (s *SSurface) intersectHelicalAndAxialPlane(b *SSurface, agnstA, agnstB *SS
 // zerosOn are the parameters in [0, 1] where f, sampled at
 // helicalRowSamples steps, is zero: a sample within LengthEps of it, as
 // the middle of a patch turned evenly about the plane cutting it is, or
-// a change of sign between two samples found by bisection.
+// a change of sign between two samples found by bisection. Of a run of
+// samples within LengthEps it gives the first, and the last sample
+// where the run goes on to it.
 func zerosOn(f func(float64) float64) []float64 {
 	var out []float64
 	prev := f(0)
@@ -210,8 +212,11 @@ func zerosOn(f func(float64) float64) []float64 {
 		x := float64(i) / helicalRowSamples
 		cur := f(x)
 		if math.Abs(cur) <= geom.LengthEps {
-			// Each end of a stretch lying at zero, as a profile's side
-			// on the cylinder's radius is.
+			// Where a stretch lying at zero starts, and its end where that
+			// is the patch's, as of a profile's side on the cylinder's
+			// radius. One that ends before is f touching zero or crossing
+			// it aslant, as f is analytic: one curve, and another at the
+			// stretch's end would lie all but on it.
 			if math.Abs(prev) > geom.LengthEps || i == helicalRowSamples {
 				out = append(out, x)
 			}

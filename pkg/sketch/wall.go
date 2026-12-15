@@ -26,7 +26,7 @@ import (
 // the triangles facing each other within the thinnest found that no
 // ray joined (wall_near.go). The two
 // ends of each ray lie on the mesh, each within
-// the chord tolerance of the surface; where both ends are on surfaces
+// what the mesh strays from the surface (clearancePart.strays); where both ends are on surfaces
 // of a part with a shell, the thinnest spots are followed onto those
 // surfaces as the clearance between parts is (Clearance.refine). A ray
 // that leaves through the mesh's fold at an edge, where the two faces
@@ -70,7 +70,9 @@ type WallReport struct {
 	// was; about the thinnest spots, the pieces were finer.
 	Step float64
 	// Tolerance is how far a thickness may be from the true one at that
-	// point: both ends of the ray lie on the mesh.
+	// point: both ends of the ray lie on the mesh, which strays from the
+	// surfaces by the chord tolerance, or by more where a curve ran out
+	// of segments.
 	Tolerance float64
 }
 
@@ -132,7 +134,7 @@ func (r *WallReport) run(sk *Sketch, upTo core.HGroup, below float64, stop func(
 		slices.SortStableFunc(r.Thin, func(a, b ThinSpot) int { return cmp.Compare(a.Thickness, b.Thickness) })
 	}()
 	for _, w := range parts {
-		r.Tolerance = max(r.Tolerance, 2*w.chord)
+		r.Tolerance = max(r.Tolerance, 2*w.strays())
 		r.measure(w, below)
 		ck.done++
 	}
@@ -177,13 +179,11 @@ type wallSample struct {
 // it found, and takes in what each found.
 func (r *WallReport) measure(w *clearancePart, below float64) {
 	var found []wallSample
-	ended := false
+	taken := 0 // how many of found the report has
 	defer func() {
-		if !ended {
-			// Stopped: what was measured so far is kept, as it was
-			// measured, not followed onto the surfaces.
-			r.keep(found, below)
-		}
+		// Stopped: what was measured so far and not yet taken in is
+		// kept, as it was measured, not followed onto the surfaces.
+		r.keep(found[taken:], below)
 	}()
 	for i := range w.mesh.Triangles {
 		found = r.measureTriangle(w, i, cutsFor(&w.mesh.Triangles[i], r.Step), found)
@@ -221,7 +221,7 @@ func (r *WallReport) measure(w *clearancePart, below float64) {
 	// enough to be listed, can't come to either, and isn't followed.
 	reach := 0.0
 	if len(found) > 0 {
-		reach = max(found[0].spot.Thickness+4*w.chord, below+2*w.chord)
+		reach = max(found[0].spot.Thickness+4*w.strays(), below+2*w.strays())
 	}
 	for k, f := range found {
 		w.check()
@@ -235,12 +235,12 @@ func (r *WallReport) measure(w *clearancePart, below float64) {
 		if s.Thickness < below {
 			r.Thin = append(r.Thin, s)
 		}
+		taken = k + 1
 	}
-	ended = true
 }
 
-// keep takes in what a part measured before its measuring was stopped:
-// the points thinner than below, and the thinnest, as measured on the
+// keep takes in what a part measured before its measuring was stopped
+// and the report hasn't: the points thinner than below, and the thinnest, as measured on the
 // mesh.
 func (r *WallReport) keep(found []wallSample, below float64) {
 	for _, f := range found {
@@ -406,7 +406,7 @@ func (w *clearancePart) refineWall(s ThinSpot) ThinSpot {
 	}
 	pa, pb, ok := follow(w, w, &w.shell.Surface[s.sa], &w.shell.Surface[s.sb], s.From, s.To)
 	t := pa.Minus(pb).Magnitude()
-	if !ok || math.Abs(t-s.Thickness) > 2*w.chord+geom.LengthEps {
+	if !ok || math.Abs(t-s.Thickness) > 2*w.strays()+geom.LengthEps {
 		return s
 	}
 	s.Thickness, s.From, s.To, s.Refined = t, pa, pb, true

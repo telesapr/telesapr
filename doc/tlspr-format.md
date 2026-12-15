@@ -786,7 +786,8 @@ It holds `density <real>` alone where the whole model has one density that its o
 say: that of the files it links. The numbers are rounded to ten digits. The statement is derived
 from the groups and the links, so it is written afresh by every save and not read into the model;
 it is read where a link reads the file as it was saved. A link that regenerates the model measures it instead. A `mass` whose
-volume, mass or density is negative or not a number is skipped with a report.
+volume, mass or density is negative or not a finite number, or whose centre or inertia isn't
+finite, is skipped with a report.
 
 A file whose groups have several densities and that has no `mass`, as one saved before 2026-12-12,
 gives a link none, and the link's group says to open it and save it.

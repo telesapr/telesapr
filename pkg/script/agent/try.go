@@ -221,7 +221,8 @@ func (s *Session) snapshot() (c drawingCopy, err error) {
 // Try runs code on a copy of the drawing in a child telesapr-cli, with
 // the drawing's settings, and says what came of it and what it cost;
 // the drawing, its undo and its revision are left alone. report, if not
-// nil, is told how far the script is, as RunWithProgress tells it. One
+// nil, is told how far the script is, as RunWithProgress tells it; a
+// report that doesn't return is left behind when the try is over. One
 // try runs at a time in a session; another waits for it. The error is
 // of a try that couldn't be made at all; a script that failed, ran out
 // of time or was stopped is a Tried.
@@ -278,6 +279,11 @@ func (s *Session) TryCopied(ctx context.Context, t Trying, copied func(), report
 	return runChild(ctx, child, c, t, report)
 }
 
+// tryPatience is how long a try that is over waits for what it doesn't
+// control: the child's output held open, and a report its caller is
+// still taking.
+const tryPatience = 2 * time.Second
+
 // The files of a try, in its temporary folder.
 const (
 	tryCopy     = "copy.tlspr"
@@ -332,12 +338,12 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 	}
 	cmd.Env = append(os.Environ(), "TMPDIR="+temp, "TMP="+temp, "TEMP="+temp)
 	cmd.Env = append(cmd.Env, child.Env...)
-	lines := &progressLines{report: report}
+	lines := newProgressLines(report)
 	stderr := &tailBuffer{max: 4 << 10}
 	cmd.Stdout, cmd.Stderr = lines, stderr
 	// The copying of the child's output ends this long after the child
 	// is killed, even if something it started holds the pipes.
-	cmd.WaitDelay = 2 * time.Second
+	cmd.WaitDelay = tryPatience
 
 	start := time.Now()
 	runErr := runProcess(cmd)
@@ -373,13 +379,26 @@ func runChild(ctx context.Context, child Child, c drawingCopy, t Trying, report 
 // progressLines reads the child's standard output, a Progress as JSON
 // on each line, and passes each on to report, until end. What the
 // script printed is kept too, for a try that has no report at its end.
+// The reports go by a pacer, which Write doesn't wait for: one that is
+// stuck, as on a socket whose other end stopped reading, would hold up
+// the copying of the child's output, and that the wait for the child,
+// whatever its WaitDelay.
 type progressLines struct {
-	report func(Progress)
+	// reports, if not nil, passes on the reports. The child paces them.
+	reports *pacer
 
 	mu      sync.Mutex
 	partial []byte
 	printed strings.Builder
-	ended   bool
+}
+
+// newProgressLines passes the child's reports to report, if not nil.
+func newProgressLines(report func(Progress)) *progressLines {
+	p := &progressLines{}
+	if report != nil {
+		p.reports = newPacer(report, 0)
+	}
+	return p
 }
 
 func (p *progressLines) Write(b []byte) (int, error) {
@@ -394,8 +413,8 @@ func (p *progressLines) Write(b []byte) (int, error) {
 		var pr Progress
 		if json.Unmarshal(p.partial[:i], &pr) == nil {
 			p.printed.WriteString(pr.Output)
-			if p.report != nil && !p.ended {
-				p.report(pr)
+			if p.reports != nil {
+				p.reports.add(pr)
 			}
 		}
 		p.partial = p.partial[i+1:]
@@ -405,9 +424,9 @@ func (p *progressLines) Write(b []byte) (int, error) {
 
 // end stops the reports: the try returns.
 func (p *progressLines) end() {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.ended = true
+	if p.reports != nil {
+		p.reports.closeWithin(tryPatience)
+	}
 }
 
 // output is what the script printed, as the reports told it.

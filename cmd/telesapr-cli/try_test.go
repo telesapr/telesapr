@@ -299,3 +299,24 @@ func TestMCPTry(t *testing.T) {
 		t.Errorf("the copy wasn't saved: %v", err)
 	}
 }
+
+// --set fills the form of a script run with --report as without; a
+// value it doesn't take runs nothing and writes no report.
+func TestRunReportForm(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	report := filepath.Join(dir, "report.json")
+	script := writeFile(t, dir, "s.go", "var form = Form{Fields: []Field{{Name: \"r\", Value: 5.0}}}\nfmt.Println(\"r is\", form.Float(\"r\"))\n")
+	for _, bad := range []string{"r=big", "q=1"} {
+		status, _, stderr := runScripting(t, "", "run", "--set", bad, "--report", report, script)
+		if _, err := os.Stat(report); status != exitScript || stderr == "" || err == nil {
+			t.Errorf("run --set %s --report: status %d, stderr %q, a report %t", bad, status, stderr, err == nil)
+		}
+	}
+	if status, _, stderr := runScripting(t, "", "run", "--set", "r=7.5", "--report", report, script); status != exitOK {
+		t.Fatalf("run --set --report: status %d, stderr %q", status, stderr)
+	}
+	if tr := readReport(t, report); tr.Error != "" || !strings.Contains(tr.Output, "r is 7.5") {
+		t.Errorf("the report is %+v", tr)
+	}
+}

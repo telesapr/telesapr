@@ -1166,7 +1166,12 @@ func (d *decoder) mass(n *Node) {
 		}
 	}
 	sound := func(v float64) bool { return v >= 0 && !math.IsInf(v, 1) }
-	if !sound(m.Density) || !sound(m.Mass) || !sound(m.Volume) || m.Mixed && m.Volume == 0 {
+	finite := func(vs ...float64) bool {
+		return !slices.ContainsFunc(vs, func(v float64) bool { return math.IsNaN(v) || math.IsInf(v, 0) })
+	}
+	c, in := m.CenterOfMass, m.Inertia
+	if !sound(m.Density) || !sound(m.Mass) || !sound(m.Volume) || m.Mixed && m.Volume == 0 ||
+		!finite(c.X, c.Y, c.Z) || !finite(slices.Concat(in[0][:], in[1][:], in[2][:])...) {
 		d.warn(n.Pos, "a mass of no solid; skipped")
 		*m = sketch.FileMaterial{}
 	}

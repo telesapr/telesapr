@@ -241,3 +241,31 @@ func BenchmarkClearanceChecks(b *testing.B) {
 		})
 	}
 }
+
+// TestWallCheckStoppedListsOnce stops a wall check while it takes its
+// points in: each is in the report once, followed onto the surfaces or
+// not, so no more of them than a check that came to its end lists.
+func TestWallCheckStoppedListsOnce(t *testing.T) {
+	t.Parallel()
+	d := api.New()
+	block(d, 0, 0, 10, 10, 1)
+	d.Groups()
+	sk := d.Host().Sketch()
+	whole := &countedCtx{Context: context.Background(), at: 1 << 40}
+	all, err := sk.WallThicknessContext(whole, sk.ActiveGroup(), 5)
+	if err != nil || len(all.Thin) == 0 {
+		t.Fatalf("unstopped: %d thin points, %v", len(all.Thin), err)
+	}
+	// The last calls are the taking in, one a point.
+	last := whole.calls.Load()
+	for _, back := range []int64{0, 10, int64(len(all.Thin)) / 2} {
+		r, err := sk.WallThicknessContext(&countedCtx{Context: context.Background(), at: last - back}, sk.ActiveGroup(), 5)
+		if err == nil {
+			t.Fatalf("stopped %d calls before the end, no error", back)
+		}
+		if len(r.Thin) != len(all.Thin) || r.Thinnest.Thickness != all.Thinnest.Thickness {
+			t.Errorf("stopped %d calls before the end: %d thin points, the thinnest %g; want %d and %g",
+				back, len(r.Thin), r.Thinnest.Thickness, len(all.Thin), all.Thinnest.Thickness)
+		}
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -290,5 +291,37 @@ func TestTrySettingsJSON(t *testing.T) {
 	if err := json.Unmarshal(data, &out); err != nil || out.Export == nil || *out.Export != *in.Export ||
 		out.ChordTolPct != in.ChordTolPct || out.Library != in.Library || len(out.Folders) != 1 {
 		t.Errorf("settings %+v came back as %+v, %v", in, out, err)
+	}
+}
+
+// A report its caller never takes, as one written to a socket whose
+// other end stopped reading, doesn't hold up the try's end, nor the try
+// after it, and none is begun once the try returned.
+func TestTryReportStuck(t *testing.T) {
+	t.Parallel()
+	s := newSession(t)
+	s.SetChild(tryChild(t, "sleep"))
+	stuck := make(chan struct{})
+	defer close(stuck)
+	var begun atomic.Int32
+	done := make(chan Tried, 1)
+	go func() {
+		tr, _ := s.Try(context.Background(), Trying{Code: "1", Timeout: 200 * time.Millisecond}, func(Progress) {
+			begun.Add(1)
+			<-stuck
+		})
+		done <- tr
+	}()
+	select {
+	case tr := <-done:
+		if !tr.TimedOut || tr.Output != "started\n" || begun.Load() != 1 {
+			t.Errorf("the try gives %+v with %d reports begun", tr, begun.Load())
+		}
+	case <-time.After(time.Minute):
+		t.Fatal("the try waits for a report that isn't taken")
+	}
+	s.SetChild(tryChild(t, "report"))
+	if tr, err := s.Try(context.Background(), Trying{Code: "1"}, nil); err != nil || tr.Error != "" {
+		t.Errorf("the try after it gives %+v, %v", tr, err)
 	}
 }

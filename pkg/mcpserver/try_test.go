@@ -25,6 +25,9 @@ func (tr *trier) Try(_ context.Context, t agent.Trying, report func(agent.Progre
 		return agent.Tried{Result: agent.Result{Output: "started\n", Error: "the try was stopped at its time limit of 1s"},
 			WallSeconds: 1, TimedOut: true}, nil
 	}
+	if t.SaveAs == "full.tlspr" {
+		return agent.Tried{SaveError: "the disk is full"}, nil
+	}
 	return agent.Tried{Result: agent.Result{Output: "made", Status: "active group g003-plate: solved",
 		Groups: []agent.GroupStatus{{Name: "g003-plate", Kind: "extrude", Active: true, Solved: true}}},
 		LoadSeconds: 1.5, ScriptSeconds: 8.5, WallSeconds: 10, Regenerations: 4,
@@ -72,6 +75,15 @@ func TestTryScript(t *testing.T) {
 	structured(t, res, &out)
 	if !out.TimedOut {
 		t.Errorf("a try past its time has %+v", out)
+	}
+
+	// The script ran, so the try didn't fail; the data says the copy
+	// isn't there.
+	res, text = call(t, cs, ToolTry, map[string]any{"code": code, "save_as": "full.tlspr"})
+	out = TryOutput{}
+	structured(t, res, &out)
+	if res.IsError || !strings.Contains(text, "couldn't be saved") || out.SaveError != "the disk is full" || out.SavedAs != "" {
+		t.Errorf("a copy that couldn't be saved reads %q, %+v", text, out)
 	}
 
 	res, text = call(t, cs, ToolTry, map[string]any{"code": code, "form": map[string]any{"r": "big"}})

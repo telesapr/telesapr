@@ -391,6 +391,34 @@ func TestOverflowingNumbersRead(t *testing.T) {
 	}
 }
 
+// A mass whose numbers aren't all finite is left out whole, and said so:
+// a link would weigh the part by them.
+func TestMassNotFinite(t *testing.T) {
+	t.Parallel()
+	read := func(volume, center, inertia string) *Document {
+		doc, err := Decode([]byte("telesapr 2\nmass {\n  volume " + volume + "\n  mass 30\n  center " + center +
+			"\n  inertia " + inertia + "\n}\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return doc
+	}
+	if doc := read("100", "1 2 3", "4 5 6 0 0 -1"); !doc.Mass.IsSet() || len(doc.Warnings) != 0 {
+		t.Errorf("a sound mass gives %+v, warnings %v", doc.Mass, doc.Warnings)
+	}
+	for _, c := range [][3]string{
+		{"NaN", "1 2 3", "4 5 6 0 0 0"},
+		{"100", "NaN 2 3", "4 5 6 0 0 0"},
+		{"100", "1 2 -1e999", "4 5 6 0 0 0"},
+		{"100", "1 2 3", "4 5 Inf 0 0 0"},
+		{"100", "1 2 3", "4 5 6 0 0 NaN"},
+	} {
+		if doc := read(c[0], c[1], c[2]); doc.Mass.IsSet() || len(doc.Warnings) != 1 {
+			t.Errorf("volume %s, centre %s, inertia %s gives %+v, warnings %v", c[0], c[1], c[2], doc.Mass, doc.Warnings)
+		}
+	}
+}
+
 func TestDecodeSortsByHandle(t *testing.T) {
 	t.Parallel()
 	src := `telesapr 1

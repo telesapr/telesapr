@@ -267,6 +267,10 @@ What was decided where the design was silent or was changed:
   standard error keeps the command's own errors (a file that won't load), which the parent quotes
   when there is no report. What the script prints is in the report; the progress lines' output
   is kept too, so a try stopped at its time limit still says what it printed.
+  The reports are passed on by a `pacer` on a goroutine of its own: one that is stuck, as on a
+  socket whose other end stopped reading, is left behind `tryPatience` after the child ended
+  (`TestTryReportStuck`); `exec.Cmd.Wait` waits for the copying of the output past `WaitDelay`,
+  so the copying must not wait for a report.
 - The time limit is 300 s by default and 3600 s at most (`DefaultTryTimeout`, `MaxTryTimeout`).
   A try stopped at it, or by the client, is a result with `timedOut` or "the try was stopped", not
   an error; a child that couldn't run or left no report is the tool's error, with its standard

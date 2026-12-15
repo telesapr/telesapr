@@ -95,15 +95,20 @@ func applySettings(host *ui.ScriptHost, set *agent.Settings) {
 	}
 }
 
-// runTry runs the script in scriptFile on the copy in sketchFile as the
-// AI connection runs one, writing each report of how far it is to
+// runTry runs the script in scriptFile, its form given the values form,
+// on the copy in sketchFile as the AI connection runs one, writing each report of how far it is to
 // stdout as a line of JSON and what came of it to the report file. Its
 // status is a failure only when there is no report to read.
-func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, library, scriptFile string, stdout, stderr io.Writer) int {
-	code, err := os.ReadFile(scriptFile)
+func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, library, scriptFile string, form map[string]string, stdout, stderr io.Writer) int {
+	src, err := os.ReadFile(scriptFile)
 	if err != nil {
 		fmt.Fprintf(stderr, "Cannot read '%s': %v\n", scriptFile, err)
 		return exitLoad
+	}
+	code, err := script.ApplyForm(string(src), form)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s: %v\n", scriptFile, err)
+		return exitScript
 	}
 	start := time.Now()
 	rep := &tryReport{path: cf.report}
@@ -166,7 +171,7 @@ func runTry(ctx context.Context, cf copyFlags, set *agent.Settings, sketchFile, 
 		fmt.Fprintln(stderr, err)
 		return exitScript
 	}
-	tried, err := agent.NewSession(engine, out).TryHere(ctx, string(code), cf.saveAs, progress)
+	tried, err := agent.NewSession(engine, out).TryHere(ctx, code, cf.saveAs, progress)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return exitScript
