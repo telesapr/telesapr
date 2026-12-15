@@ -277,15 +277,31 @@ func (mc *meshCheck) unsound(m *SMesh) bool {
 // cone from its base to a point on its top trim cuts through the solid,
 // and its own edges, each ending on a face it meets, cross nothing; the
 // flat face beyond, its fan reaching that point, does.
+//
+// A triangle of another surface wholly outside ms[i]'s box is passed
+// over: a crossing counts only within LengthEps of a triangle
+// (edgeCrossesWithin), so its edges can cross nothing there. A face's
+// mesh is small beside the shell's, and without the box each face
+// checked walked every other face's edges through its tree, the most
+// of a filleted and wrapped pen cap's regeneration and export.
 func (mc *meshCheck) pierced(ms []SMesh, i int) bool {
+	if ms[i].IsEmpty() {
+		return false
+	}
 	own := SMesh{Triangles: slices.Clone(ms[i].Triangles)}
 	ki := SKdNodeFrom(&own)
+	hi, lo := own.Bounding()
+	slack := geom.Vector{X: piercedBoxSlack, Y: piercedBoxSlack, Z: piercedBoxSlack}
+	hi, lo = hi.Plus(slack), lo.Minus(slack)
 	for j := range ms {
 		if j == i {
 			continue
 		}
 		for k := range ms[j].Triangles {
 			tr := &ms[j].Triangles[k]
+			if tr.outsideBox(hi, lo) {
+				continue
+			}
 			for e := range 3 {
 				mc.cnt++
 				var info EdgeOnInfo
@@ -294,6 +310,23 @@ func (mc *meshCheck) pierced(ms []SMesh, i int) bool {
 					return true
 				}
 			}
+		}
+	}
+	return false
+}
+
+// piercedBoxSlack is how far past a face's box pierced still checks
+// another face's triangles: past the LengthEps edgeCrossesWithin allows,
+// with room for the rounding of the crossing point.
+const piercedBoxSlack = 10 * lengthEps
+
+// outsideBox tells whether tr lies wholly outside the box from lo to hi
+// on some axis.
+func (tr *STriangle) outsideBox(hi, lo geom.Vector) bool {
+	for a := range 3 {
+		ea, eb, ec := tr.A.Element(a), tr.B.Element(a), tr.C.Element(a)
+		if max(ea, eb, ec) < lo.Element(a) || min(ea, eb, ec) > hi.Element(a) {
+			return true
 		}
 	}
 	return false

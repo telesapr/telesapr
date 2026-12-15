@@ -531,6 +531,11 @@ func filletOnCurvedEnd(sh *srf.SShell, p FilletPick, r float64, origin uint32, f
 	if err != nil {
 		return err
 	}
+	// The rolling ball projects its every step on the faces it rolls on,
+	// and its run-offs each point of its contact near another face's
+	// edge on that face: Build took the grids away again.
+	sh.KeepClosestGuesses(true)
+	defer sh.KeepClosestGuesses(false)
 	var e int
 	if p.Arc {
 		if e = t.curvedEdgeAt(p.At); e < 0 {
