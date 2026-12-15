@@ -9,6 +9,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-15
+
+### Fixed
+
+- The packages of 0.7.0, which its release didn't build: tests that fail only on Windows (reloading a library) and only on macOS (for its fused multiply-add) stopped the build there. 0.7.1 was never released, and its fix is here: built with Go 1.27.5, which fixes vulnerabilities in the `net/http` and `encoding/json` packages of Go 1.27.4. The program is otherwise that of 0.7.0.
+
 ## [0.7.1] - 2026-12-15
 
 ### Fixed
