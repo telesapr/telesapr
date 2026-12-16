@@ -49,13 +49,21 @@ rm -rf "$stage/arch"
 
 echo "==> $name.dmg"
 rm -f "$OUT/$name.dmg"
+# The v0.7.2 run died here with "No space left on device": the runner's
+# disk was full of build caches, and hdiutil's own estimate of the image
+# size may be short too. The caches are not needed any more, so they go,
+# the free space is printed, and the image gets room to spare (the
+# staged size plus a third and 64 MB) instead of the estimate.
+go clean -cache -testcache 2>/dev/null || true
+df -h "$OUT" >&2
+size_mb=$(( $(du -sk "$stage" | cut -f1) / 1024 * 4 / 3 + 64 ))
 # hdiutil fails now and then on the hosted runners ("Resource busy" while
 # the volume is detached, or a helper that dies), and -quiet hides why, so
 # it prints its errors and is tried again.
 made=
 for attempt in 1 2 3 4 5; do
     rm -f "$OUT/$name.dmg"
-    if hdiutil create -volname "TeleSAPR $VERSION" -srcfolder "$stage" -ov -format UDZO "$OUT/$name.dmg" &&
+    if hdiutil create -volname "TeleSAPR $VERSION" -srcfolder "$stage" -fs HFS+ -size "${size_mb}m" -ov -format UDZO "$OUT/$name.dmg" &&
         hdiutil verify -quiet "$OUT/$name.dmg"; then
         made=1
         break
