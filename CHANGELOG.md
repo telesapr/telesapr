@@ -9,6 +9,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-16
+
+### Fixed
+
+- The macOS package of 0.7.2, which its release didn't build: the disk image could not be made because the runner was out of space. The build caches are cleaned first and the image has an explicit size. The program is otherwise that of 0.7.2.
+
 ## [0.7.2] - 2026-12-15
 
 ### Fixed
