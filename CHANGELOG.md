@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- Desktop taskbars (KDE Plasma's, for one) group TeleSAPR's windows together, and apart from other programs made with takigo (takigo 0.5.2).
 - Quitting now frees the OpenGL contexts of the windows before the windows are closed. They were left to the end of the process, which may be what froze the desktop of a KDE Plasma Wayland session on Intel graphics ([#1](https://github.com/telesapr/telesapr/issues/1)).
 
 ## [0.7.3] - 2026-12-16
