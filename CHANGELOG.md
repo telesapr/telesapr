@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Quitting now frees the OpenGL contexts of the windows before the windows are closed. They were left to the end of the process, which may be what froze the desktop of a KDE Plasma Wayland session on Intel graphics ([#1](https://github.com/telesapr/telesapr/issues/1)).
+
 ## [0.7.3] - 2026-12-16
 
 ### Fixed

@@ -14,6 +14,8 @@ renderer (`pkg/render/soft`) with one log line.
 | Windows | `wgl` | cgo and a C compiler (amd64 only in the release) | pixel format on the window's DC; a GDI generic format is refused, so a machine with no GL driver draws in software |
 | macOS | `cgl` | cgo (takigo needs it there anyway) | `NSOpenGLContext`, legacy profile, in a view over the canvas view; a Retina-resolution surface, viewport scaled by `PixelRatio` |
 
+A window's context is freed when its drawing area is destroyed, before the native window goes (`newCanvas`, `pkg/platform/tkgui/canvas.go`), and when the window changes to the software renderer. `TestGLContextsFreedOnQuit` checks the order on quit. Until 2026-12-19 a quit left the contexts to the end of the process; issue 1 reports a desktop that froze on every quit (Plasma 6.6 on Wayland, Intel i915), not reproduced here, so whether the order was the cause is not known.
+
 Every backend has a stub for builds without cgo or with `-tags nogl`.
 
 Open work is in ROADMAP "OpenGL leftovers". Neither window backend runs in CI: both were tried by hand on a real machine.

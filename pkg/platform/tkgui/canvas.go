@@ -45,6 +45,11 @@ func newCanvas(w *Window) *canvas {
 	win.Class = "TeleSAPRCanvas"
 	win.Flags |= window.FlagFocusable
 	win.ReqWidth, win.ReqHeight = 300, 200
+	// The GL context draws on this window, from a connection of its own,
+	// so it goes before the window does. Left to the process's end, the
+	// driver and the compositor are to clean up a context whose window is
+	// gone already.
+	win.OnDestroy(c.dropGL)
 
 	disp := app.Dispatcher()
 	disp.Bind(win.PlatformID, event.ExposureMask, func(ev *event.Event) {

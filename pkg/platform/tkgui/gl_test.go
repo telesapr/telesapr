@@ -54,6 +54,7 @@ func TestGLWindowRendersFace(t *testing.T) {
 	var r render.ViewportCanvas
 	renders := 0
 	var centre [3]byte
+	var vendor string
 	w.Events().OnRender = func() {
 		if r == nil {
 			r = w.CreateRenderer(true)
@@ -64,6 +65,8 @@ func TestGLWindowRendersFace(t *testing.T) {
 		px := frame.RGBAAt(b.Dx()/2, b.Dy()/2)
 		centre = [3]byte{px.R, px.G, px.B}
 		w.PresentFrame(r)
+		// Asked here, since quitting frees the context.
+		vendor, _, _ = r.Ident()
 		renders++
 	}
 	w.SetVisible(true)
@@ -84,7 +87,7 @@ func TestGLWindowRendersFace(t *testing.T) {
 	if centre != [3]byte{red.Red, red.Green, red.Blue} {
 		t.Errorf("centre pixel %v, want the face colour %v", centre, red)
 	}
-	if vendor, _, _ := r.Ident(); vendor == "" {
+	if vendor == "" {
 		t.Error("no GL vendor")
 	}
 }
@@ -119,5 +122,60 @@ func TestGLWindowSwitchesRenderer(t *testing.T) {
 	)
 	if len(kinds) != 3 || kinds[0] != "gl" || kinds[1] != "soft" || kinds[2] != "gl" {
 		t.Errorf("renderers %v, want gl soft gl", kinds)
+	}
+}
+
+// destroyRecorder is a GL context that notes, when it is destroyed,
+// whether the window it draws on is still there.
+type destroyRecorder struct {
+	gl.WindowContext
+	w         *Window
+	destroyed int
+	hadWindow bool
+}
+
+func (d *destroyRecorder) Destroy() {
+	d.destroyed++
+	// takigo clears the ID as it destroys the native window.
+	d.hadWindow = d.w.canvas.Win.PlatformID != 0
+	d.WindowContext.Destroy()
+}
+
+// Quitting frees each window's GL context, and does it before the
+// window it draws on is destroyed.
+func TestGLContextsFreedOnQuit(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	p := requireGUI(t)
+	top := p.CreateWindow(platform.WindowToplevel, nil).(*Window)
+	tool := p.CreateWindow(platform.WindowTool, top).(*Window)
+	var recorders []*destroyRecorder
+	for _, w := range []*Window{top, tool} {
+		w.SetMinContentSize(200, 150)
+		w.SetVisible(true)
+	}
+	run(p, func() {
+		for _, w := range []*Window{top, tool} {
+			r := w.CreateRenderer(true)
+			if _, ok := r.(*gl.Renderer); !ok {
+				t.Errorf("renderer %T, want OpenGL", r)
+				continue
+			}
+			drawFace(w, r, core.NewRGBA(30, 200, 40, 255))
+			w.PresentFrame(r)
+			d := &destroyRecorder{WindowContext: w.canvas.glCtx, w: w}
+			w.canvas.glCtx = d
+			recorders = append(recorders, d)
+		}
+	})
+	if len(recorders) != 2 {
+		t.Fatalf("%d GL contexts, want 2", len(recorders))
+	}
+	for i, d := range recorders {
+		if d.destroyed != 1 {
+			t.Errorf("window %d: context destroyed %d times, want once", i, d.destroyed)
+		} else if !d.hadWindow {
+			t.Errorf("window %d: context destroyed after its window", i)
+		}
 	}
 }
