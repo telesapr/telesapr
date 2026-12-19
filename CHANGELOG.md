@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-19
+
 ### Fixed
 
 - Desktop taskbars (KDE Plasma's, for one) group TeleSAPR's windows together, and apart from other programs made with takigo (takigo 0.5.2).
