@@ -35,6 +35,11 @@ type HRequest struct {
 	V uint32
 }
 
+// MaxRequest is the greatest handle a request may have: its entities'
+// handles hold it above their own 16 bits, and the top bit is set on a
+// group's entities.
+const MaxRequest = 0x7fff
+
 func (h HRequest) Entity(i int) HEntity {
 	return HEntity{V: (h.V << 16) | uint32(i)}
 }

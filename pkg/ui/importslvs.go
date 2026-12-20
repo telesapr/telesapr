@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/persist/convert"
 	"github.com/telesapr/telesapr/pkg/persist/dxf"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
@@ -134,12 +135,24 @@ func (ss *Application) ImportDxf(filename string) {
 	}
 
 	// Before the import may leave the workplane, so undo brings it back.
+	unsaved, undo, redo := ss.SK.Unsaved, ss.SK.Undo, ss.SK.Redo
 	ss.UndoRemember()
 	res, err := dxf.ImportActive(ss.SK, data, ss.defaultTextHeight())
 	if res.Left3D {
 		ss.Message("This %s file contains entities with non-zero Z coordinate; "+
 			"the entire file will be imported as construction entities in 3d.", fileType)
 		ss.GW.EnsureValidActives()
+	}
+	if errors.Is(err, dxf.ErrTooMany) {
+		// The sketch is as it was, and so is what there is to undo, to
+		// redo and to save.
+		ss.SK.Undo, ss.SK.Redo = undo, redo
+		ss.afterUndoPop()
+		ss.UndoEnableMenus()
+		ss.SK.Unsaved = unsaved
+		ss.Error("This %s file has more entities than a drawing can hold, about %d. Nothing was imported.",
+			fileType, core.MaxRequest)
+		return
 	}
 	if err != nil {
 		ss.Error("Corrupted %s file.", fileType)

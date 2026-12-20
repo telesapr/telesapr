@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/internal/golden"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
 	"github.com/telesapr/telesapr/pkg/script/api"
@@ -111,5 +112,32 @@ func TestImportDxfPathEquivalence(t *testing.T) {
 					golden.FirstDifference(fromScript, fromUI))
 			}
 		})
+	}
+}
+
+// A DXF file with more entities than there is room for is refused with
+// a message, and leaves the drawing as it was: saved, with what there was
+// to undo and redo.
+func TestImportDxfTooMany(t *testing.T) {
+	t.Parallel()
+	ss, p := newTestApp(t)
+	p.DialogResponses = []platform.Response{platform.ResponseOK}
+	ss.SK.AddRequestOfType(sketch.RequestDatumPoint, false)
+	ss.SK.Requests[len(ss.SK.Requests)-1].H.V = core.MaxRequest - 1
+	ss.SK.GenerateAll()
+	// A step to undo and one to do again, which the import must leave.
+	ss.UndoRemember()
+	ss.UndoRemember()
+	ss.UndoUndo()
+	ss.SK.Unsaved = false
+	before := tlspr.Encode(ss.SK, tlspr.Options{})
+	ss.ImportDxf(filepath.Join("..", "..", "testdata", "importdxf", "basic.dxf"))
+	if got := tlspr.Encode(ss.SK, tlspr.Options{}); string(got) != string(before) || ss.SK.Unsaved || ss.SK.Undo.Cnt != 1 || ss.SK.Redo.Cnt != 1 {
+		t.Errorf("the refused import changed the drawing: unsaved %v, %d undo steps, %d redo", ss.SK.Unsaved, ss.SK.Undo.Cnt, ss.SK.Redo.Cnt)
+	}
+	if !slices.ContainsFunc(p.DialogsShown, func(d *headless.MessageDialog) bool {
+		return strings.Contains(d.Message+d.Description, "more entities than a drawing can hold")
+	}) {
+		t.Errorf("the dialogs shown: %+v", p.DialogsShown)
 	}
 }

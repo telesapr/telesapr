@@ -127,8 +127,9 @@ This picture is made by [`scenarios/export-import.scenario`](scenarios/export-im
 
 File > Import takes a DXF file into the active group's workplane. When the file has entities off
 its XY plane, they come in as construction entities in 3d. Entities of kinds it doesn't know are
-left out and counted. Choosing a `.dwg` file says that DWG is not supported, so save the drawing
-as DXF first.
+left out and counted. A drawing holds about 32,700 lines, arcs and other sketch entities, so a file
+with more is refused and nothing of it imported. Choosing a `.dwg` file says that DWG is not
+supported, so save the drawing as DXF first.
 
 Edit > Rotate Imported 90° turns a linked part a quarter turn (`AsLink().Rotate90` in a script).
 

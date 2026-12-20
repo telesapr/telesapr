@@ -1,9 +1,12 @@
 package dxf
 
 import (
+	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -130,6 +133,57 @@ func TestBlockInsertingItself(t *testing.T) {
 			}
 			if got := len(sk.Requests) - before; got != c.lines {
 				t.Errorf("%d lines imported, want %d", got, c.lines)
+			}
+		})
+	}
+}
+
+// nearlyFull is a sketch whose last request has a handle room below the
+// greatest, so that a file of a few entities fills it.
+func nearlyFull(room int) *sketch.Sketch {
+	sk := sketch.NewSketch()
+	sk.NewFile()
+	sk.GenerateAll()
+	sk.AddRequestOfType(sketch.RequestDatumPoint, false)
+	sk.Requests[len(sk.Requests)-1].H.V = uint32(core.MaxRequest - room)
+	sk.GenerateAll()
+	return sk
+}
+
+// A file with more entities than there are handles for is refused, and
+// leaves the sketch as it was, its workplane and undo with it, whether
+// they are lines, one polyline or a block's.
+func TestTooManyEntities(t *testing.T) {
+	t.Parallel()
+	var lines, polyline strings.Builder
+	polyline.WriteString("0\nLWPOLYLINE\n8\n0\n90\n101\n70\n0\n")
+	for i := range 101 {
+		x := strconv.Itoa(i * 10)
+		lines.WriteString("0\nLINE\n8\n0\n10\n" + x + "\n20\n0\n11\n" + x + "\n21\n5\n")
+		polyline.WriteString("10\n" + x + "\n20\n" + strconv.Itoa(i%2) + "\n")
+	}
+	for _, c := range []struct{ name, blocks, entities string }{
+		{"lines", "", lines.String()},
+		{"a polyline", "", polyline.String()},
+		{"a block", "0\nBLOCK\n8\n0\n2\nA\n70\n0\n10\n0\n20\n0\n" + lines.String() + "0\nENDBLK\n",
+			"0\nINSERT\n8\n0\n2\nA\n10\n0\n20\n0\n"},
+		{"lines off the plane", "", "0\nLINE\n8\n0\n10\n0\n20\n0\n30\n9\n11\n1\n21\n5\n31\n9\n" + lines.String()},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			data := dxfOf(c.blocks, c.entities)
+			sk := nearlyFull(80)
+			before, undo := tlspr.Encode(sk, tlspr.Options{}), sk.Undo.Cnt
+			if _, err := ImportActive(sk, data, 1); !errors.Is(err, ErrTooMany) {
+				t.Errorf("importing more than there is room for: %v", err)
+			}
+			if after := tlspr.Encode(sk, tlspr.Options{}); !bytes.Equal(after, before) || sk.Undo.Cnt != undo || !sk.LockedInWorkplane() {
+				t.Errorf("the refused import changed the sketch: %d requests, %d undo steps of %d", len(sk.Requests), sk.Undo.Cnt, undo)
+			}
+			roomy := nearlyFull(150)
+			had := len(roomy.Requests)
+			if _, err := ImportActive(roomy, data, 1); err != nil || len(roomy.Requests)-had < 100 {
+				t.Errorf("importing with room: %v, %d requests", err, len(roomy.Requests)-had)
 			}
 		})
 	}

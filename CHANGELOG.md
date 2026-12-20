@@ -12,10 +12,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Fixed
 
 - An AI program's `export` and `open` tools are kept to the allowed folders, as its scripts are. They could write and open files anywhere, without asking.
-- A script of an AI program no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the load is refused, unless the script lets the changes go first with `doc.File.ForgetChanges`. A script you run yourself still may.
+- A script of an AI program no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the script is stopped and what it did to the drawing taken back, unless it lets the changes go first with `doc.File.ForgetChanges`. A script you run yourself still may, but not from a goroutine it leaves running when it is over.
 - A DXF file with a block that inserts itself, straight or through another block, no longer crashes the program: the inner insert is skipped.
 - A DXF file in a Chinese or Korean code page (936, 949, 950) with a byte 0xFF in a text or a name no longer crashes the program.
 - A damaged font file with CFF2 outlines and no `head` table no longer crashes the program when the fonts are listed.
+- A DXF file with more entities than a drawing can hold, about 32,700, no longer crashes the program: it is refused, and the drawing stays as it was.
+- An AI program's `export` tool no longer writes to the temporary folder of its scripts, where the file was removed on quitting.
 
 ## [0.7.4] - 2026-12-19
 

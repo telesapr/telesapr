@@ -80,6 +80,11 @@ type dxfImport struct {
 	readBlock       *importBlock
 	insertInsert    *dxfread.Insert
 
+	// most is how many requests the sketch may have, and tooMany is
+	// set when an entity was left out for it.
+	most    int
+	tooMany bool
+
 	// points are the points by cell, newest first, as a lookup meets
 	// them.
 	points map[uint64][]importPoint
@@ -93,7 +98,21 @@ func newDxfImport(sk *sketch.Sketch, textHeight float64) *dxfImport {
 		blocks:     map[string]*importBlock{},
 		layers:     map[string]*dxfread.Layer{},
 		points:     map[uint64][]importPoint{},
+		most:       len(sk.Requests) + sk.RoomForRequests() - requestsPerEntity,
 	}
+}
+
+// requestsPerEntity is more than the requests any entity but a polyline
+// makes, a dimension's points and workplane among them.
+const requestsPerEntity = 16
+
+// full reports whether there is no room for another entity, or segment
+// of a polyline, and notes that one was left out.
+func (d *dxfImport) full() bool {
+	if len(d.sketch.Requests) > d.most {
+		d.tooMany = true
+	}
+	return d.tooMany
 }
 
 func (d *dxfImport) sk() *sketch.Sketch { return d.sketch }
@@ -231,10 +250,11 @@ func (d *dxfImport) addPendingDimension() bool {
 }
 
 // addPendingBlockEntity keeps an entity of the block being read, and
-// reports whether it did.
+// reports whether it did, or there is no room for the entity: either
+// way it isn't to be made now.
 func (d *dxfImport) addPendingBlockEntity(e any) bool {
 	if d.readBlock == nil {
-		return false
+		return d.full()
 	}
 	d.readBlock.entities = append(d.readBlock.entities, e)
 	return true
@@ -737,6 +757,9 @@ func (d *dxfImport) AddLWPolyline(data *dxfread.LWPolyline) {
 	needSwapX := data.ExtPoint.Z == -1.0
 
 	for i := range vNum {
+		if d.full() {
+			return
+		}
 		c0 := *data.Vertices[i]
 		c1 := *data.Vertices[(i+1)%n]
 
@@ -783,6 +806,9 @@ func (d *dxfImport) AddPolyline(data *dxfread.Polyline) {
 	needSwapX := data.ExtPoint.Z == -1.0
 
 	for i := range vNum {
+		if d.full() {
+			return
+		}
 		c0 := data.Vertices[i].BasePoint
 		c1 := data.Vertices[(i+1)%n].BasePoint
 
@@ -1271,6 +1297,10 @@ type Report struct {
 	Unknown int
 }
 
+// ErrTooMany is the error of a file with more entities than the sketch
+// has room for.
+var ErrTooMany = errors.New("more entities than a drawing can hold")
+
 // ErrCorrupt is the error of a file that doesn't parse as DXF.
 var ErrCorrupt = errors.New("corrupted DXF file")
 
@@ -1282,13 +1312,17 @@ func Has3D(data []byte) bool {
 }
 
 // Import adds the file's entities to the sketch's active group, in
-// its workplane or, if none is active, in 3d.
+// its workplane or, if none is active, in 3d. With ErrTooMany the sketch
+// has those there was room for; ImportActive leaves none.
 func Import(sk *sketch.Sketch, data []byte, o Options) (Report, error) {
 	importer := newDxfImport(sk, o.TextHeight)
 	importer.asConstruction = o.AsConstruction
 	importer.clearBlockTransform()
 	if !dxfread.Read(data, importer, true) {
 		return Report{}, ErrCorrupt
+	}
+	if importer.tooMany {
+		return Report{}, ErrTooMany
 	}
 	return Report{Unknown: importer.unknownEntities}, nil
 }
@@ -1306,9 +1340,12 @@ type ActiveResult struct {
 // File menu's Import does for a DXF: in the group's workplane, or, when
 // the file has a Z coordinate, as construction entities with the group
 // set free in 3d. The caller remembers the state for undo first, so
-// that undo brings the workplane back.
+// that undo brings the workplane back. A file with too many entities
+// (ErrTooMany) leaves the sketch as it was.
 func ImportActive(sk *sketch.Sketch, data []byte, textHeight float64) (ActiveResult, error) {
 	var res ActiveResult
+	var before sketch.UndoStack
+	sk.PushFromCurrentOnto(&before)
 	asConstruction := true
 	if sk.LockedInWorkplane() {
 		if Has3D(data) {
@@ -1319,6 +1356,10 @@ func ImportActive(sk *sketch.Sketch, data []byte, textHeight float64) (ActiveRes
 		}
 	}
 	rep, err := Import(sk, data, Options{AsConstruction: asConstruction, TextHeight: textHeight})
+	if errors.Is(err, ErrTooMany) {
+		sk.PopOntoCurrentFrom(&before)
+		return ActiveResult{}, err
+	}
 	res.Report = rep
 	return res, err
 }

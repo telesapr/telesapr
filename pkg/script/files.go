@@ -97,6 +97,20 @@ func (f *Files) Check(path string, write bool) error {
 	return fmt.Errorf("%s: %w: %s", path, ErrNotAllowed, f.describe(write))
 }
 
+// InTemp reports whether path is in the scripts' own folder, Temp,
+// which is removed with what is in it once they are done with.
+func (f *Files) InTemp(path string) bool {
+	if f.Temp == "" {
+		return false
+	}
+	temp, err := resolve(f.Temp)
+	if err != nil {
+		return false
+	}
+	resolved, err := resolve(path)
+	return err == nil && within(resolved, temp)
+}
+
 // describe says which folders a script may use, to say why a file was
 // refused.
 func (f *Files) describe(write bool) string {

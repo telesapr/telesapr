@@ -460,6 +460,16 @@ func (s *Sketch) AddRequest(r Request) core.HRequest {
 	return r.H
 }
 
+// RoomForRequests is how many requests can still be added before their
+// handles run out (core.MaxRequest).
+func (s *Sketch) RoomForRequests() int {
+	_, top, _ := s.LeftOut.topHandles()
+	for i := range s.Requests {
+		top = max(top, s.Requests[i].H.V)
+	}
+	return max(0, core.MaxRequest-int(top))
+}
+
 func (s *Sketch) AddEntity(e core.Entity) core.HEntity {
 	var top uint32
 	for i := range s.Entities {

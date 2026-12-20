@@ -3528,6 +3528,10 @@
 			"MaxPointsInEntity": {
 				"decl": "const MaxPointsInEntity"
 			},
+			"MaxRequest": {
+				"decl": "const MaxRequest",
+				"text": "MaxRequest is the greatest handle a request may have: its entities' handles hold it above their own 16 bits, and the top bit is set on a group's entities."
+			},
 			"MaxUnknowns": {
 				"decl": "const MaxUnknowns"
 			},
@@ -10805,6 +10809,10 @@
 					"Revision": {
 						"decl": "func (sk *Sketch) Revision() Revision",
 						"text": "Revision is the sketch's revision."
+					},
+					"RoomForRequests": {
+						"decl": "func (s *Sketch) RoomForRequests() int",
+						"text": "RoomForRequests is how many requests can still be added before their handles run out (core.MaxRequest)."
 					},
 					"RunningMeshGroupFor": {
 						"decl": "func (s *Sketch) RunningMeshGroupFor(h core.HGroup) *Group"

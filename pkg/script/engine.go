@@ -79,6 +79,13 @@ type evalHost interface {
 	EndEval()
 }
 
+// stoppedHost is a host that waits for a script it stopped: it is told
+// once the interpreter runs no statement more, before EndEval, from
+// another goroutine than its own.
+type stoppedHost interface {
+	ScriptStopped()
+}
+
 // Engine is an interpreter with a document. It runs one thing at a
 // time; only Cancel and Running may be called while it does.
 type Engine struct {
@@ -489,7 +496,11 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 		host.Run(eh.BeginEval)
 		defer host.Run(eh.EndEval)
 	}
-	return fn(ctx)
+	v, err := fn(ctx)
+	if sh, ok := host.(stoppedHost); ok && ctx.Err() != nil {
+		sh.ScriptStopped()
+	}
+	return v, err
 }
 
 // Eval runs source: statements, declarations or an expression, whose

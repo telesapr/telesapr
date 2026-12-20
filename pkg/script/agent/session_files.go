@@ -186,7 +186,9 @@ func wallsText(g api.Group, below float64) (string, WallInfo) {
 	return b.String(), data
 }
 
-// Export writes the drawing to a file.
+// Export writes the drawing to a file, but not in the folder the
+// session's scripts have to themselves when their files are guarded: it
+// goes with the session, and the file the user was told of with it.
 func (s *Session) Export(ctx context.Context, path string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -194,6 +196,10 @@ func (s *Session) Export(ctx context.Context, path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return "", err
+	}
+	if guard := s.engine.Files(); guard != nil && guard.InTemp(abs) {
+		return "", fmt.Errorf("exporting %s: that is the scripts' temporary folder, removed when TeleSAPR is done with them; "+
+			"export beside the drawing once it is saved, or ask the user to allow a folder", abs)
 	}
 	var xerr error
 	var notes []string

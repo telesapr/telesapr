@@ -228,18 +228,20 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 		shown := strings.ReplaceAll(strings.TrimRight(code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentPrompt)))
 		c.print(platform.ConsoleInput, agentPrompt+shown+"\n")
 		c.start(func(jobCtx context.Context) func() {
-			host := c.ss.ScriptHost()
-			c.onLoop(func() { host.keepUnsaved = true })
 			// The program's request ending stops the script too, and
 			// what the run finds of the drawing's revision is the
 			// request's (agent.WatchRevision).
-			runCtx, cancel := context.WithCancel(agent.KeepWatch(jobCtx, ctx))
-			stop := context.AfterFunc(ctx, cancel)
+			runCtx, cancel := context.WithCancelCause(agent.KeepWatch(jobCtx, ctx))
+			stop := context.AfterFunc(ctx, func() { cancel(nil) })
+			// Posted before anything the script does.
+			host := c.ss.ScriptHost()
+			run := &agentRun{stop: cancel, stopped: make(chan struct{})}
+			c.onLoop(func() { host.agentRun.Store(run) })
 			res, err := session.RunWithProgress(runCtx, code, report)
 			stop()
-			cancel()
+			cancel(nil)
 			return func() {
-				host.keepUnsaved = false
+				host.agentRun.Store(nil)
 				switch {
 				case err != nil:
 					c.print(platform.ConsoleError, "error: "+err.Error()+"\n")

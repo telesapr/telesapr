@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -9,7 +10,9 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -36,10 +39,10 @@ type ScriptHost struct {
 	// over it.
 	Original string
 
-	// keepUnsaved is whether the script that runs is an AI program's in
-	// the console's own interpreter: Load then refuses what agentHost's
-	// does. It is the loop's.
-	keepUnsaved bool
+	// agentRun is the run of an AI program's script, nil while none
+	// runs: Load then refuses what agentHost's does. It is set on the
+	// loop.
+	agentRun atomic.Pointer[agentRun]
 
 	// poster is the event loop, nil when there is none.
 	poster platform.LoopPoster
@@ -49,6 +52,9 @@ type ScriptHost struct {
 	// changed is whether the script's step has changed the sketch,
 	// and so been remembered for undo.
 	changed bool
+	// steps is how many steps of scripts run (BeginEval, EndEval), in
+	// the console or out of it; it is the loop's.
+	steps int
 	// runs counts the changes made in Run (RunChanges), and depth is
 	// how deep Run calls are nested; both are the loop's.
 	runs  uint64
@@ -185,6 +191,7 @@ func (h *ScriptHost) collect(fn func()) error {
 // say goes to the script's output rather than into dialogs, which
 // would stop the event loop under the script.
 func (h *ScriptHost) BeginEval() {
+	h.steps++
 	h.changed = false
 	h.ss.messageSink = h.message
 }
@@ -193,6 +200,7 @@ func (h *ScriptHost) BeginEval() {
 // windows show it.
 func (h *ScriptHost) EndEval() {
 	ss := h.ss
+	h.steps--
 	h.Regenerate()
 	ss.messageSink = nil
 	ss.GW.ClearNonexistentSelectionItems()
@@ -314,7 +322,7 @@ func (h *ScriptHost) Folder() (dir string) {
 // sketch that is open; that one stays if the file can't be read.
 func (h *ScriptHost) Load(path string) error {
 	ss := h.ss
-	if h.keepUnsaved {
+	if h.agentRun.Load() != nil || h.noScriptRuns() {
 		if err := h.refuseUnsaved(path); err != nil {
 			return err
 		}
@@ -338,19 +346,58 @@ func (h *ScriptHost) Load(path string) error {
 	return err
 }
 
+// noScriptRuns reports whether the application has no script running,
+// in the console or out of it: a call then comes from a goroutine that a
+// script which is over left behind. Whose that was, an AI program's or
+// the user's, isn't known, as they may share an interpreter. A goroutine
+// that calls while another script runs is taken for that one's.
+func (h *ScriptHost) noScriptRuns() bool {
+	return h.poster != nil && h.steps == 0
+}
+
+// agentRun is a run of an AI program's script.
+type agentRun struct {
+	// stop ends the run, for a reason.
+	stop context.CancelCauseFunc
+	// stopped is closed once the interpreter has been told to stop: it
+	// then runs no statement more.
+	stopped chan struct{}
+	once    sync.Once
+}
+
+// stopWait is how long a refused load waits for the interpreter to stop:
+// it takes no time, but the wait holds the event loop.
+const stopWait = 5 * time.Second
+
 // refuseUnsaved is the error of a load that would lose changes that
-// aren't saved, nil if there are none. It is said in the script's output
-// too, for a script that doesn't look at the error. It is no panic: one
-// in a goroutine a script started would end the program, and the changes
-// with it.
+// aren't saved, nil if there are none. An AI program's script that runs
+// is stopped for it, and doesn't get to its next statement, in a batch
+// or out of one: one that didn't look at the error would go on in the
+// user's drawing, and might save or export that over the file meant for
+// another. It is not stopped by a panic: one in a goroutine a script
+// started would end the program, and the changes with it.
 func (h *ScriptHost) refuseUnsaved(path string) error {
 	if !h.ss.SK.Unsaved {
 		return nil
 	}
-	if h.Messages != nil {
-		_, _ = fmt.Fprintf(h.Messages, "%s was not loaded: %v\n", path, agent.ErrUnsaved)
+	err := fmt.Errorf("loading %s: %w", path, agent.ErrUnsaved)
+	if run := h.agentRun.Load(); run != nil {
+		run.stop(err)
+		select {
+		case <-run.stopped:
+		case <-time.After(stopWait):
+		}
 	}
-	return agent.ErrUnsaved
+	return err
+}
+
+// ScriptStopped tells the host that the interpreter of a script that was
+// stopped runs no statement more. The engine calls it off the event
+// loop, which may be waiting for it (refuseUnsaved).
+func (h *ScriptHost) ScriptStopped() {
+	if run := h.agentRun.Load(); run != nil {
+		run.once.Do(func() { close(run.stopped) })
+	}
 }
 
 // agentHost is the host of the interpreter an AI program's scripts have

@@ -326,6 +326,10 @@ func (s *Session) run(ctx context.Context, code string, report func(Progress), r
 		res.Error = err.Error()
 		if errors.Is(err, context.Canceled) {
 			res.Error = "the script was stopped"
+			// Whoever stopped it may have said why.
+			if why := context.Cause(ctx); why != nil && !errors.Is(why, context.Canceled) {
+				res.Error += ": " + why.Error()
+			}
 		}
 		doc := s.engine.Doc()
 		if rb, ok := s.engine.Host().(rollbacker); ok && rollback {

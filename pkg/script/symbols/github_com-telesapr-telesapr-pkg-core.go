@@ -118,6 +118,7 @@ func init() {
 		"MaxBezierDegree":             reflect.ValueOf(constant.MakeFromLiteral("3", token.INT, 0)),
 		"MaxExpr":                     reflect.ValueOf(core.MaxExpr),
 		"MaxPointsInEntity":           reflect.ValueOf(constant.MakeFromLiteral("12", token.INT, 0)),
+		"MaxRequest":                  reflect.ValueOf(constant.MakeFromLiteral("32767", token.INT, 0)),
 		"MaxUnknowns":                 reflect.ValueOf(constant.MakeFromLiteral("2048", token.INT, 0)),
 		"MinExpr":                     reflect.ValueOf(core.MinExpr),
 		"NewBBox":                     reflect.ValueOf(core.NewBBox),
