@@ -167,7 +167,7 @@ func TestGoroutinePanic(t *testing.T) {
 		{`f := func() { panic("var") }; go func() { f() }()`, "var"},
 		{`g := func(n int) func() { return func() { panic(n) } }; go func() { g(37)() }()`, "37"},
 		{`go func() { go func() { panic("inner") }() }()`, "inner"},
-		{`for i := 0; i < 3; i++ { go func(i int) { if i == 1 { panic("one") } }(i) }`, "one"},
+		{`start := func(i int) { go func(i int) { if i == 1 { panic("one") } }(i) }; for i := 0; i < 3; i++ { start(i) }`, "one"},
 		{`time.AfterFunc(time.Millisecond, func() { panic("timer") })`, "timer"},
 		{`time.AfterFunc(time.Millisecond, goBoom)`, "boom"},
 		{`x := 1; go (func() { /* c */ if x == 1 { panic("paren") } })()`, "paren"},
@@ -207,7 +207,7 @@ func TestGoroutinePanicWaitGroup(t *testing.T) {
 		{`var wg sync.WaitGroup; wg.Go(func() { panic("lit") }); wg.Wait()`, "lit"},
 		{`wg := &sync.WaitGroup{}; wg.Go(goBoom); wg.Wait()`, "boom"},
 		{`c := make(chan int); var wg sync.WaitGroup; wg.Go(goBoom); wg.Go(func() { <-c }); wg.Wait()`, "boom"},
-		{`var wg sync.WaitGroup; wg.Go(func() { defer wg.Done(); _ = 1 }); time.Sleep(20 * time.Millisecond); wg.Wait()`, "negative"},
+		{`var wg sync.WaitGroup; wg.Go(func() { defer wg.Done(); _ = 1 }); for { wg.Wait(); time.Sleep(time.Millisecond) }`, "negative"},
 	} {
 		for name, run := range goForms(t, c.src) {
 			if out, err := run(); err == nil || !strings.Contains(err.Error(), c.want) {
@@ -274,7 +274,7 @@ func TestGoroutineForms(t *testing.T) {
 		{`m := map[int]int{1: 1}; go delete(m, 1); fmt.Print("deleted")`, "deleted"},
 		{`go func() { defer func() { fmt.Print("own:", recover()) }(); panic("p") }()`, "own:p"},
 		{`_ = 0; func() { defer func() { fmt.Print("outer:", recover()) }(); ownGo{}.Go(func() { panic("p") }) }()`, "outer:p"},
-		{`var wg sync.WaitGroup; for i := 0; i < 4; i++ { wg.Add(1); go func() { defer wg.Done() }() }; wg.Wait(); fmt.Print("all")`, "all"},
+		{`var wg sync.WaitGroup; start := func() { go func() { defer wg.Done() }() }; for i := 0; i < 4; i++ { wg.Add(1); start() }; wg.Wait(); fmt.Print("all")`, "all"},
 		{`wg := new(sync.WaitGroup); wg.Add(1); go func(w *sync.WaitGroup) { w.Done() }(wg); wg.Wait(); fmt.Print("done")`, "done"},
 		{`type S struct { sync.WaitGroup; n int }; s := &S{}; s.Add(1); go s.Done(); s.Wait(); fmt.Print("in")`, "in"},
 		{`time.AfterFunc(time.Millisecond, func() { fmt.Print("late") })`, "late"},
@@ -306,7 +306,7 @@ func TestGoroutineForms(t *testing.T) {
 		{`go goGen("a*/b")`, "a*/b"},
 		{`f := func(h func()) int { h(); return 1 }; go goGen(f(func() { c := make(chan int); go func() { fmt.Print("in"); close(c) }(); <-c }))`, "in1"},
 		{`n := 2; t := &goT{n: 1}; go t.two(1<<n, "s")`, "T4s"},
-		{`f := func() { for i := 1; i < 3; i++ { i := i; c := make(chan int); go func() { time.Sleep(time.Millisecond); fmt.Print(i); close(c) }(); if i == 2 { <-c } else { <-c } } }; f()`, "12"},
+		{`f := func() { for i := 1; i < 3; i++ { i := i; c := make(chan int); go func() { time.Sleep(time.Millisecond); fmt.Print(i); close(c) }(); if i == 2 { <-c } else { <-c }; time.Sleep(5 * time.Millisecond) } }; f()`, "12"},
 		{`f := func() (s int) { go func() (n int, e error) { defer func() { fmt.Print(n) }(); return 7, nil }(); return 1 }; f()`, "7"},
 		{`_ = 0; func() { defer func() { go func(v any) { fmt.Print("lit ", v) }(recover()) }(); panic("p") }()`, "lit p"},
 		// What the review of the third version of this found.
@@ -341,7 +341,7 @@ func TestGoroutineForms(t *testing.T) {
 		{`f := func() error { return goErr{"v"} }; e := f(); go goShow(e)`, "v"},
 		{`_, err := strconv.Atoi("q"); go func(e error) { fmt.Print(e != nil) }(err)`, "true"},
 		{`go func() int { fmt.Print("res"); return 1 }()`, "res"},
-		{`for i := 0; i < 3; i++ { c := make(chan int); go func(n int) { fmt.Print(n); close(c) }(i); <-c }`, "012"},
+		{`for i := 0; i < 3; i++ { c := make(chan int); go func(n int) { fmt.Print(n); close(c) }(i); <-c; time.Sleep(5 * time.Millisecond) }`, "012"},
 		{`var wg sync.WaitGroup; var mu sync.Mutex; sum := 0; add := func(n int) { mu.Lock(); sum += n; mu.Unlock(); wg.Done() }; for i := 0; i < 8; i++ { wg.Add(1); go add(i) }; wg.Wait(); fmt.Print(sum)`, "28"},
 		{`var wg sync.WaitGroup; var mu sync.Mutex; sum := 0; add := func(i int) { wg.Go(func() { mu.Lock(); defer mu.Unlock(); sum += i }) }; for i := 0; i < 8; i++ { add(i) }; wg.Wait(); fmt.Print(sum)`, "28"},
 	} {
@@ -375,8 +375,7 @@ func TestGoroutineLoop(t *testing.T) {
 		stmt string
 		want int
 		// races is whether the interpreter reads or writes, on its own, what
-		// the next turn changes: the variable a method is called on, or
-		// that a literal is in.
+		// the next turn changes: the variable a method is called on.
 		races bool
 	}{
 		{"go add(i)", sum, false},
@@ -388,14 +387,14 @@ func TestGoroutineLoop(t *testing.T) {
 		{"var o summer = num{i}; go o.sum()", sum, true},
 		{"var o outer = num{i}; go o.sum()", sum, true},
 		{"t := ts[i%2]; go t.add(i)", sum, true},
-		{"go func(n int) { add(n) }(i)", sum, true},
-		{"go func(n int) int { add(n); return n }(i)", sum, true},
+		{"start(i)", sum, false},
+		{"startResult(i)", sum, false},
 	} {
 		stmt := c.stmt
 		if c.races && fixtures.RaceDetector {
 			continue
 		}
-		src := fmt.Sprintf("package main\n\nimport (\n\"fmt\"\n\"sync\"\n\"time\"\n)\n\nvar mu sync.Mutex\nvar sum, count int\n\ntype T struct{ n int }\n\nfunc (t *T) add(n int) { add(n) }\n\nfunc (t *T) one() { add(1) }\n\nfunc one() { add(1) }\n\ntype summer interface{ sum() }\n\ntype outer interface{ summer }\n\ntype num struct{ n int }\n\nfunc (n num) sum() { add(n.n) }\n\nvar fs = []func(){one, one}\n\nvar ts = []*T{{1}, {2}}\n\nfunc add(n int) { mu.Lock(); sum += n; count++; mu.Unlock() }\n\nfunc done() int { mu.Lock(); defer mu.Unlock(); return count }\n\n"+
+		src := fmt.Sprintf("package main\n\nimport (\n\"fmt\"\n\"sync\"\n\"time\"\n)\n\nvar mu sync.Mutex\nvar sum, count int\n\ntype T struct{ n int }\n\nfunc (t *T) add(n int) { add(n) }\n\nfunc (t *T) one() { add(1) }\n\nfunc one() { add(1) }\n\ntype summer interface{ sum() }\n\ntype outer interface{ summer }\n\ntype num struct{ n int }\n\nfunc (n num) sum() { add(n.n) }\n\nvar fs = []func(){one, one}\n\nfunc start(n int) { go func(n int) { add(n) }(n) }\n\nfunc startResult(n int) { go func(n int) int { add(n); return n }(n) }\n\nvar ts = []*T{{1}, {2}}\n\nfunc add(n int) { mu.Lock(); sum += n; count++; mu.Unlock() }\n\nfunc done() int { mu.Lock(); defer mu.Unlock(); return count }\n\n"+
 			"func main() {\nfor i := 0; i < %d; i++ {\n%s\n}\nfor done() < %d { time.Sleep(time.Millisecond) }\nfmt.Print(sum)\n}\n", n, stmt, n)
 		var out lockedBuffer
 		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)

@@ -367,13 +367,15 @@ script stops, as if you had pressed Stop, and the error shows the `go` statement
 A goroutine that panics after its script is over only shows the error. TeleSAPR stays open either
 way.
 
-- A function literal may have arguments, as `go func(n int) { ... }(i)`. In a loop, give it the
-  loop's variable like that. One with results isn't caught if a parameter or a result has the name
-  of a type or a package in the results, as in `go func(part *part) *part { ... }(p)`.
+- In a loop, put the `go` in a function of its own, `func start(x int) { go func() { work(x) }() }`,
+  and call `start(x)`. The interpreter sometimes fails at a function literal that a loop starts
+  itself, and that closes TeleSAPR.
+- A function literal may have arguments, as `go func(n int) { ... }(i)`. One with results isn't
+  caught if a parameter or a result has the name of a type or a package in the results, as in
+  `go func(part *part) *part { ... }(p)`.
 - A panic in a function that `time.AfterFunc` or `context.AfterFunc` calls is caught too.
 - `go work()`, `go work(x)` and `go part.Update()` aren't caught: a panic in them closes TeleSAPR,
-  with everything unsaved in it. Write `go func() { work(x) }()`, or
-  `go func(x int) { work(x) }(x)` in a loop.
+  with everything unsaved in it. Write `go func() { work(x) }()`.
 - What `go work()`, `sync.WaitGroup.Go` or `doc.Batch` runs may start goroutines of its own, with
   `go func() { ... }()`. A panic in one of those may only be shown, without stopping the script.
 - A panic in a function given to `sync.WaitGroup.Go` comes out of `wg.Wait()`, where the script
