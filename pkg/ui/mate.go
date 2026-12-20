@@ -143,28 +143,9 @@ func isRound(e *core.Entity) bool {
 // makeMate runs mate, which makes the constraints of a mate by what, as
 // one step of undo, or says why it can't.
 func (ss *Application) makeMate(what string, mate func(d *api.Doc)) {
-	host := ss.ScriptHost()
-	host.BeginEval()
-	d := api.NewDoc(host)
-	err := func() (err error) {
-		defer func() {
-			if r := recover(); r != nil {
-				e, ok := r.(error)
-				if !ok {
-					panic(r)
-				}
-				err = e
-			}
-		}()
-		mate(d)
-		return nil
-	}()
-	if err != nil {
-		host.Rollback()
-	}
-	// The message after the evaluation: during it, a message goes to
-	// the script's sink and the user never sees it.
-	host.EndEval()
+	// The message after the step: during it, a message goes to the
+	// script's sink and the user never sees it.
+	err := ss.ScriptHost().inStep(mate)
 	if err != nil {
 		ss.Error("Can't make the %s mate: %s.", what, err.Error())
 	}

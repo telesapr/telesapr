@@ -316,6 +316,10 @@ func (m EditMenu) SelectedFaces() (faces []SolidFace) {
 func (m EditMenu) RunCommand(label string) (err error) {
 	d := m.d
 	d.h.Run(func() {
+		// A command may save or export.
+		if err = d.mayWrite(); err != nil {
+			return
+		}
 		sk := d.h.Sketch()
 		undo := sk.Undo.Write
 		err = d.h.RunCommand(label)

@@ -227,6 +227,8 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 		}
 		shown := strings.ReplaceAll(strings.TrimRight(code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentPrompt)))
 		c.print(platform.ConsoleInput, agentPrompt+shown+"\n")
+		// As it was when the session was chosen: the user may change it.
+		guarded := c.ss.AgentGuarded
 		c.start(func(jobCtx context.Context) func() {
 			// The program's request ending stops the script too, and
 			// what the run finds of the drawing's revision is the
@@ -235,7 +237,7 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 			stop := context.AfterFunc(ctx, func() { cancel(nil) })
 			// Posted before anything the script does.
 			host := c.ss.ScriptHost()
-			run := &agentRun{stop: cancel, stopped: make(chan struct{})}
+			run := &agentRun{guarded: guarded, stop: cancel, stopped: make(chan struct{})}
 			c.onLoop(func() { host.agentRun.Store(run) })
 			res, err := session.RunWithProgress(runCtx, code, report)
 			stop()

@@ -12,11 +12,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Fixed
 
 - An AI program's `export` and `open` tools are kept to the allowed folders, as its scripts are. They could write and open files anywhere, without asking.
-- A script of an AI program no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the script is stopped and what it did to the drawing taken back, unless it lets the changes go first with `doc.File.ForgetChanges`. A script you run yourself still may, but not from a goroutine it leaves running when it is over.
+- A script that an AI program runs in the window no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the script is stopped and what it did to the drawing taken back, unless it lets the changes go first with `doc.File.ForgetChanges`. What it deferred, as `defer doc.File.Save(...)`, can't save or export your drawing over the file it meant to open. A script you run yourself still may load, but not from a goroutine it leaves running when it is over. `telesapr-cli mcp --headless`, which has no drawing of yours open, loads as before.
+- A drawing that was saved stays so when a script of an AI program fails and what it changed is taken back. One whose unsaved changes the script let go with `doc.File.ForgetChanges` has them again.
 - A DXF file with a block that inserts itself, straight or through another block, no longer crashes the program: the inner insert is skipped.
 - A DXF file in a Chinese or Korean code page (936, 949, 950) with a byte 0xFF in a text or a name no longer crashes the program.
 - A damaged font file with CFF2 outlines and no `head` table no longer crashes the program when the fonts are listed.
-- A DXF file with more entities than a drawing can hold, about 32,700, no longer crashes the program: it is refused, and the drawing stays as it was.
+- A DXF file with more entities than a drawing can hold, about 32,700, no longer crashes the program: it is refused, and the drawing stays as it was. So it does, with what there was to undo, to redo and to save, after a damaged DXF file of which nothing can be read, from the menu or with `doc.File.ImportDXF`.
 - A panic in a goroutine that a script starts with `go func() { ... }()` no longer closes the program, with everything unsaved in it. The script stops and the error says which `go` statement started the goroutine. If the script is over by then, the error is only shown, to an AI program with the result of its next script. The same goes for functions given to `time.AfterFunc` and `context.AfterFunc`; a panic in one given to `sync.WaitGroup.Go` comes out of `Wait`. `go work()`, with a function that has a name, isn't covered: write `go func() { work() }()` ([Scripts](doc/guide/scripts.md), "Goroutines").
 - An AI program's `export` tool no longer writes to the temporary folder of its scripts, where the file was removed on quitting.
 

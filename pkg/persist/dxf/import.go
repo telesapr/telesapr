@@ -1318,11 +1318,14 @@ func Import(sk *sketch.Sketch, data []byte, o Options) (Report, error) {
 	importer := newDxfImport(sk, o.TextHeight)
 	importer.asConstruction = o.AsConstruction
 	importer.clearBlockTransform()
-	if !dxfread.Read(data, importer, true) {
-		return Report{}, ErrCorrupt
-	}
+	read := dxfread.Read(data, importer, true)
+	// A damaged file with too many is one with too many: ImportActive keeps
+	// what was read of a damaged one.
 	if importer.tooMany {
 		return Report{}, ErrTooMany
+	}
+	if !read {
+		return Report{}, ErrCorrupt
 	}
 	return Report{Unknown: importer.unknownEntities}, nil
 }
@@ -1334,6 +1337,9 @@ type ActiveResult struct {
 	// group was put free in 3d and everything was imported as
 	// construction; the caller says so to whoever asked.
 	Left3D bool
+	// Kept says, with an error, that the sketch has what was read of the
+	// file before its fault.
+	Kept bool
 }
 
 // ImportActive imports the file into the sketch's active group, as the
@@ -1341,11 +1347,14 @@ type ActiveResult struct {
 // the file has a Z coordinate, as construction entities with the group
 // set free in 3d. The caller remembers the state for undo first, so
 // that undo brings the workplane back. A file with too many entities
-// (ErrTooMany) leaves the sketch as it was.
+// (ErrTooMany), or a damaged one (ErrCorrupt) of which nothing was read,
+// leaves the sketch as it was; what was read of a damaged one stays
+// (Kept), as it may lack no more than its end.
 func ImportActive(sk *sketch.Sketch, data []byte, textHeight float64) (ActiveResult, error) {
 	var res ActiveResult
 	var before sketch.UndoStack
 	sk.PushFromCurrentOnto(&before)
+	requests, constraints := len(sk.Requests), len(sk.Constraints)
 	asConstruction := true
 	if sk.LockedInWorkplane() {
 		if Has3D(data) {
@@ -1356,7 +1365,8 @@ func ImportActive(sk *sketch.Sketch, data []byte, textHeight float64) (ActiveRes
 		}
 	}
 	rep, err := Import(sk, data, Options{AsConstruction: asConstruction, TextHeight: textHeight})
-	if errors.Is(err, ErrTooMany) {
+	res.Kept = errors.Is(err, ErrCorrupt) && (len(sk.Requests) != requests || len(sk.Constraints) != constraints)
+	if err != nil && !res.Kept {
 		sk.PopOntoCurrentFrom(&before)
 		return ActiveResult{}, err
 	}

@@ -32,6 +32,8 @@ type Doc struct {
 	// that join them, so that they are placed without the regeneration
 	// each would make first (Doc.settled).
 	joining bool
+	// refused is what a load that was refused keeps from being written.
+	refused refusal
 
 	File      FileMenu
 	Edit      EditMenu
@@ -256,6 +258,18 @@ func (d *Doc) changeOf(hg core.HGroup, fn func(sk *sketch.Sketch)) {
 		}
 		d.h.Changing()
 		fn(d.h.Sketch())
+	})
+}
+
+// changeFor is change for a fn that leaves the sketch as it was when it
+// fails: the step then hasn't changed it.
+func (d *Doc) changeFor(fn func(sk *sketch.Sketch) error) {
+	d.h.Run(func() {
+		if d.h.Sketch().AddedPending().V != 0 {
+			d.h.Regenerate()
+		}
+		// The caller has the error from fn.
+		_ = d.h.ChangingFor(func() error { return fn(d.h.Sketch()) })
 	})
 }
 

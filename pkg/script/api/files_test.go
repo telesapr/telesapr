@@ -179,7 +179,14 @@ func TestImportDXF(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("not a dxf file\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	d.Edit.Undo()
+	sk := d.Host().Sketch()
+	sk.Unsaved = false
+	undo, redo := sk.Undo.Cnt, sk.Redo.Cnt
 	if _, err := d.File.ImportDXF(bad); err == nil {
 		t.Error("a corrupt file imported")
+	}
+	if redo == 0 || sk.Unsaved || sk.Undo.Cnt != undo || sk.Redo.Cnt != redo {
+		t.Errorf("after the corrupt file: unsaved %v, %d to undo of %d, %d to redo of %d", sk.Unsaved, sk.Undo.Cnt, undo, sk.Redo.Cnt, redo)
 	}
 }

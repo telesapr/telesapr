@@ -188,6 +188,7 @@ type _github_com_telesapr_telesapr_pkg_script_api_Host struct {
 	WActivate              func(hg core.HGroup)
 	WAddGroup              func(g sketch.Group, seed func(sk *sketch.Sketch, hg core.HGroup)) core.HGroup
 	WChanging              func()
+	WChangingFor           func(fn func() error) error
 	WCommands              func() []string
 	WDeleteGroup           func(hg core.HGroup)
 	WDrawingSheetShown     func() bool
@@ -224,6 +225,9 @@ func (W _github_com_telesapr_telesapr_pkg_script_api_Host) AddGroup(g sketch.Gro
 }
 func (W _github_com_telesapr_telesapr_pkg_script_api_Host) Changing() {
 	W.WChanging()
+}
+func (W _github_com_telesapr_telesapr_pkg_script_api_Host) ChangingFor(fn func() error) error {
+	return W.WChangingFor(fn)
 }
 func (W _github_com_telesapr_telesapr_pkg_script_api_Host) Commands() []string {
 	return W.WCommands()

@@ -193,19 +193,7 @@ func (ss *Application) nameSolidDatum(name string) {
 		return
 	}
 	at := ss.selectedSolidAt()
-	host := ss.ScriptHost()
-	host.BeginEval()
-	d := api.NewDoc(host)
-	err := func() (err error) {
-		defer func() {
-			if r := recover(); r != nil {
-				e, isErr := r.(error)
-				if !isErr {
-					panic(r)
-				}
-				err = e
-			}
-		}()
+	err := ss.ScriptHost().inStep(func(d *api.Doc) {
 		solid := d.Active().Solid()
 		// Where it was picked, which a face or an edge neither flat nor
 		// round keeps (Datums.NameFaceAt).
@@ -219,13 +207,10 @@ func (ss *Application) nameSolidDatum(name string) {
 		default:
 			d.Datums.NameFace(name, solid.Face(uint32(face)))
 		}
-		return nil
-	}()
+	})
 	if err != nil {
-		host.Rollback()
 		ss.Error("Can't name it %s: %s.", name, err.Error())
 	}
-	host.EndEval()
 	ss.GW.ClearSelection()
 	ss.ScheduleShowTW()
 }

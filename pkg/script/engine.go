@@ -90,8 +90,11 @@ type stoppedHost interface {
 // time; only Cancel and Running may be called while it does.
 type Engine struct {
 	opts Options
-	doc  *api.Doc
-	i    *interp.Interpreter
+	// doc is the document of the interpreter's scripts; after a cancelled
+	// step it is the next one's, as the old keeps what its loads were
+	// refused (api.Doc). mu guards it.
+	doc *api.Doc
+	i   *interp.Interpreter
 	// library is what i has of the script library.
 	library *library
 
@@ -240,7 +243,7 @@ func newEngine(opts Options) (*Engine, error) {
 		opts.Args = []string{"script"}
 	}
 	e := &Engine{opts: opts}
-	e.doc = api.NewDoc(e.guard(opts.Host))
+	e.doc = e.newDoc()
 	if err := e.newInterpreter(); err != nil {
 		return nil, err
 	}
@@ -314,7 +317,9 @@ func (e *Engine) exports(gen uint64) interp.Exports {
 	key := apiPath + "/api"
 	pkg := make(map[string]reflect.Value, len(symbols.Symbols[key]))
 	maps.Copy(pkg, exports[key])
-	pkg["Current"] = reflect.ValueOf(func() *api.Doc { return e.doc })
+	// What an interpreter that was replaced left running keeps its own.
+	doc := e.Doc()
+	pkg["Current"] = reflect.ValueOf(func() *api.Doc { return doc })
 	pkg["Commands"] = reflect.ValueOf(func() []string {
 		if e.opts.Host == nil {
 			return nil
@@ -397,8 +402,17 @@ func typedFloats(pkg map[string]reflect.Value) map[string]reflect.Value {
 	return out
 }
 
+// newDoc is a document for an interpreter's scripts.
+func (e *Engine) newDoc() *api.Doc {
+	return api.NewDoc(e.guard(e.opts.Host))
+}
+
 // Doc is the document scripts run on.
-func (e *Engine) Doc() *api.Doc { return e.doc }
+func (e *Engine) Doc() *api.Doc {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.doc
+}
 
 // Host is the program around the document scripts run on, as the
 // engine was given it: a guarded script's document doesn't hand it out
@@ -507,7 +521,10 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 		e.mu.Lock()
 		e.running, e.cancel, e.current = false, nil, 0
 		// The interpreter's goroutine may run on after a cancellation.
-		e.stale = e.stale || ctx.Err() != nil
+		if ctx.Err() != nil {
+			e.stale = true
+			e.doc = e.newDoc()
+		}
 		e.mu.Unlock()
 		cancel()
 	}()

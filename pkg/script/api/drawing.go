@@ -70,7 +70,11 @@ func (m DrawingMenu) Export(path string) (err error) {
 		return err
 	}
 	dr := d.Drawing.Get()
-	d.read(func(*sketch.Sketch) { err = d.h.ExportDrawing(path, &dr) })
+	d.read(func(*sketch.Sketch) {
+		if err = d.mayWrite(); err == nil {
+			err = d.h.ExportDrawing(path, &dr)
+		}
+	})
 	return err
 }
 

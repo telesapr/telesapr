@@ -143,16 +143,18 @@ func (ss *Application) ImportDxf(filename string) {
 			"the entire file will be imported as construction entities in 3d.", fileType)
 		ss.GW.EnsureValidActives()
 	}
-	if errors.Is(err, dxf.ErrTooMany) {
+	if err != nil && !res.Kept {
 		// The sketch is as it was, and so is what there is to undo, to
 		// redo and to save.
 		ss.SK.Undo, ss.SK.Redo = undo, redo
 		ss.afterUndoPop()
 		ss.UndoEnableMenus()
 		ss.SK.Unsaved = unsaved
-		ss.Error("This %s file has more entities than a drawing can hold, about %d. Nothing was imported.",
-			fileType, core.MaxRequest)
-		return
+		if errors.Is(err, dxf.ErrTooMany) {
+			ss.Error("This %s file has more entities than a drawing can hold, about %d. Nothing was imported.",
+				fileType, core.MaxRequest)
+			return
+		}
 	}
 	if err != nil {
 		ss.Error("Corrupted %s file.", fileType)

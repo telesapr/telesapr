@@ -6281,7 +6281,7 @@
 					},
 					"ImportDXF": {
 						"decl": "func (m FileMenu) ImportDXF(path string) (ignored int, err error)",
-						"text": "ImportDXF adds the entities of a DXF file to the active group, as\nFile \u003e Import does: in the group's workplane, or, when the file has\nentities off the XY plane, as construction entities in 3d, leaving the\nworkplane (undo brings it back). It returns how many entities of\nkinds the importer doesn't know were left out. It is one step of undo."
+						"text": "ImportDXF adds the entities of a DXF file to the active group, as\nFile \u003e Import does: in the group's workplane, or, when the file has\nentities off the XY plane, as construction entities in 3d, leaving the\nworkplane (undo brings it back). It returns how many entities of\nkinds the importer doesn't know were left out. It is one step of undo;\na file of which nothing can be imported leaves the drawing as it was. Of\na damaged one, what could be read stays, and the error says so."
 					},
 					"Load": {
 						"decl": "func (m FileMenu) Load(path string) (err error)",
@@ -7724,6 +7724,10 @@
 						"decl": "func (h *SketchHost) Changing()",
 						"text": "Changing remembers the sketch for undo before the first change of\na script's step."
 					},
+					"ChangingFor": {
+						"decl": "func (h *SketchHost) ChangingFor(fn func() error) error",
+						"text": "ChangingFor is Changing for a fn that leaves the sketch as it was when\nit fails."
+					},
 					"Commands": {
 						"decl": "func (h *SketchHost) Commands() []string",
 						"text": "Commands is empty: a sketch with no window has no menu."
@@ -7755,6 +7759,10 @@
 					"FileName": {
 						"decl": "func (h *SketchHost) FileName() string",
 						"text": "FileName is the file the sketch was opened from or saved to."
+					},
+					"ForgetChanges": {
+						"decl": "func (h *SketchHost) ForgetChanges()",
+						"text": "ForgetChanges lets the sketch's unsaved changes go\n(FileMenu.ForgetChanges)."
 					},
 					"Hovered": {
 						"decl": "func (h *SketchHost) Hovered() sketch.Selection",
@@ -7790,7 +7798,7 @@
 					},
 					"Rollback": {
 						"decl": "func (h *SketchHost) Rollback() bool",
-						"text": "Rollback takes back what the script's last step changed, for good:\nit can't be done again as what Undo takes back can. It is false if\nthe step changed nothing."
+						"text": "Rollback takes back what the script's last step changed, for good:\nit can't be done again as what Undo takes back can. It is false if\nthe step changed nothing. A sketch that was saved before the step is\nso again, and one whose changes the step let go has them again."
 					},
 					"Run": {
 						"decl": "func (h *SketchHost) Run(fn func())",

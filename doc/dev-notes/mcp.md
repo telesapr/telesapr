@@ -112,6 +112,27 @@ used while the model's script runs is counted as the script's. Activating a grou
 though the model's next script then works in the group the user made active; `get_drawing` and
 the status of each run name the active group.
 
+## A load over unsaved changes
+
+In the window `ScriptHost.Load` refuses to replace a drawing with unsaved changes for a script of
+the model's, and stops the script (`refusedLoad`). yaegi runs what was deferred even so, when it
+is a call of compiled code, as `defer doc.File.Save(path)`, after `Session.run` has returned. So
+the refusal is kept in the document (`pkg/script/api/refused_load.go`): every call of package api
+that writes, and `Edit.RunCommand`, asks it first. The engine gives the interpreter that replaces
+a stopped one a document of its own, so the next script writes as ever.
+
+A load refused to a goroutine that a script left running stops nothing, and nothing is kept of it:
+the goroutine can still save. Telling its calls from those of later scripts, which share the
+document, was tried and dropped: a call in `doc.Batch` runs on the event loop, what `go work()` and
+`wg.Go` start isn't known to the engine, and a refusal kept by mistake blocks the user's own
+scripts. A script whose files aren't guarded can also save with `doc.Host()`, which is the host
+itself (`TestGoroutineHost`) and knows of no refusal.
+
+`ForgetChanges` in a script that fails is taken back too: the drawing has its unsaved changes
+again.
+
+What a script deferred can still edit the drawing after the rollback, as one more step of undo.
+
 ## Prompts
 
 `pkg/mcpserver/prompts.go` offers five prompts (`draw`, `check`, `explain`, `parametrize`,

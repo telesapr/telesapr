@@ -70,6 +70,11 @@ type Host interface {
 	// Changing is called before each change to the sketch, so that the
 	// first one in a script's step can be remembered for undo.
 	Changing()
+	// ChangingFor runs fn, which changes the sketch, or fails and leaves
+	// it as it was. It is Changing before one that changes it; after one
+	// that fails, the sketch has what there was to undo, to redo and to
+	// save, and the step has changed nothing more.
+	ChangingFor(fn func() error) error
 	// Remembered says that a change remembered n states for undo
 	// itself, as a menu command does: the first change of a script's
 	// step keeps the first of them, a later one keeps none, so that
@@ -145,6 +150,13 @@ type SketchHost struct {
 	sk       *sketch.Sketch
 	saveFile string
 	changed  bool
+	// wasUnsaved is whether the sketch had changes that weren't saved
+	// before the step's first change, or that state wasn't saved since:
+	// what Rollback leaves it with.
+	wasUnsaved bool
+	// forgot is whether the step let go changes that weren't saved
+	// (ForgetChanges), which Rollback brings back.
+	forgot bool
 	// runs counts the changes made in Run (RunChanges), and depth is
 	// how deep Run calls are nested.
 	runs  uint64
@@ -210,7 +222,7 @@ func (h *SketchHost) RunChanges() uint64 { return h.runs }
 
 // BeginEval starts a step of a script: its first change is remembered
 // for undo.
-func (h *SketchHost) BeginEval() { h.changed = false }
+func (h *SketchHost) BeginEval() { h.changed, h.forgot = false, false }
 
 // EndEval ends a step of a script: what it changed is regenerated.
 func (h *SketchHost) EndEval() { h.Regenerate() }
@@ -219,13 +231,25 @@ func (h *SketchHost) EndEval() { h.Regenerate() }
 // a script's step.
 func (h *SketchHost) Changing() {
 	if !h.changed {
-		h.changed = true
+		h.changed, h.wasUnsaved = true, h.sk.Unsaved || h.forgot
 		h.sk.UndoRemember()
 		return
 	}
 	// The step's undo state was remembered at its first change; a
 	// reader of the revision is to know of this one too.
 	h.sk.NoteChange()
+}
+
+// ChangingFor is Changing for a fn that leaves the sketch as it was when
+// it fails.
+func (h *SketchHost) ChangingFor(fn func() error) error {
+	changed, undo, redo, unsaved := h.changed, h.sk.Undo, h.sk.Redo, h.sk.Unsaved
+	h.Changing()
+	err := fn()
+	if err != nil {
+		h.changed, h.sk.Undo, h.sk.Redo, h.sk.Unsaved = changed, undo, redo, unsaved
+	}
+	return err
 }
 
 // Remembered folds the n steps of undo a change remembered itself into
@@ -236,7 +260,8 @@ func (h *SketchHost) Remembered(n int) {
 		return
 	}
 	if !h.changed {
-		h.changed = true
+		// The change has been made: whether there were others is gone.
+		h.changed, h.wasUnsaved = true, true
 		n--
 	}
 	h.sk.UndoDropNewest(n)
@@ -244,8 +269,12 @@ func (h *SketchHost) Remembered(n int) {
 
 // Rollback takes back what the script's last step changed, for good:
 // it can't be done again as what Undo takes back can. It is false if
-// the step changed nothing.
+// the step changed nothing. A sketch that was saved before the step is
+// so again, and one whose changes the step let go has them again.
 func (h *SketchHost) Rollback() bool {
+	if h.forgot {
+		h.sk.Unsaved = true
+	}
 	if !h.changed {
 		return false
 	}
@@ -254,6 +283,7 @@ func (h *SketchHost) Rollback() bool {
 		return false
 	}
 	h.sk.UndoClearStack(&h.sk.Redo)
+	h.sk.Unsaved = h.wasUnsaved
 	return true
 }
 
@@ -324,14 +354,22 @@ func (h *SketchHost) Activate(hg core.HGroup) {
 func (h *SketchHost) Undo() bool {
 	// What the script's step did so far is gone with it.
 	h.changed = false
-	return h.sk.UndoUndo()
+	if !h.sk.UndoUndo() {
+		return false
+	}
+	h.sk.Unsaved = true // It is not what was saved last.
+	return true
 }
 
 // Redo does again the last step undone, and reports whether there was
 // one.
 func (h *SketchHost) Redo() bool {
 	h.changed = false
-	return h.sk.UndoRedo()
+	if !h.sk.UndoRedo() {
+		return false
+	}
+	h.sk.Unsaved = true
+	return true
 }
 
 // MmPerUnit is 1: with no interface, lengths are shown in mm.
@@ -345,7 +383,15 @@ func (h *SketchHost) Load(path string) error {
 	}
 	h.saveFile = path
 	h.adopt(doc.Sketch)
+	h.forgot = false
 	return nil
+}
+
+// ForgetChanges lets the sketch's unsaved changes go
+// (FileMenu.ForgetChanges).
+func (h *SketchHost) ForgetChanges() {
+	h.forgot = h.forgot || h.sk.Unsaved
+	h.sk.Unsaved = false
 }
 
 // loadModel opens a .tlspr file. A .slvs file is refused, since it is
@@ -398,6 +444,8 @@ func (h *SketchHost) Save(path string) error {
 	}
 	h.saveFile = path
 	h.sk.Unsaved = false
+	// The file has what the step did so far, and what it let go.
+	h.wasUnsaved, h.forgot = true, false
 	return nil
 }
 

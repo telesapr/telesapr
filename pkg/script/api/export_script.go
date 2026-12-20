@@ -47,6 +47,9 @@ func (m FileMenu) ExportScript(path string) (notes []string, err error) {
 		return nil, err
 	}
 	src, notes := d.Script()
+	if err := d.mayWrite(); err != nil {
+		return nil, err
+	}
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		return nil, fmt.Errorf("writing the script: %w", err)
 	}

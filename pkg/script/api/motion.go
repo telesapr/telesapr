@@ -130,7 +130,11 @@ func (m AssemblyMenu) MotionStudyOf(drives []Drive, steps int, frames string) (o
 		o := d.h.ExportOptions()
 		es := sketch.ExportSettings{ChordTol: o.ChordTol, MaxSegments: o.MaxSegments, Scale: o.Scale, AngleTol: o.AngleTol}
 		var werr error
-		d.read(func(sk *sketch.Sketch) { werr = sk.ExportMotionTo(frames, track, es) })
+		d.read(func(sk *sketch.Sketch) {
+			if werr = d.mayWrite(); werr == nil {
+				werr = sk.ExportMotionTo(frames, track, es)
+			}
+		})
 		if werr != nil {
 			return out, fmt.Errorf("writing the animation: %w", werr)
 		}

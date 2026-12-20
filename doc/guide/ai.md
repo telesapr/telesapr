@@ -69,7 +69,7 @@ The model gets nine tools:
 | `api_help` | The scripting interface's documentation: a primer, or one menu, type, field or method, or what a script calls for a menu entry ("Features > Fillet Edges"). `examples` lists the example scripts; `example bolt` returns one. |
 | `measure` | As Analyze > Check Solid: volume, centre of mass, bounding box, and whether the solid is sound, up to the active group or `group`. `selected` measures your selection, as Analyze > Measure Selection does. `gaps` and `walls` list gaps between parts and walls thinner than those many mm, as Analyze > Clearance and Walls does ([Clearance and walls](clearance.md)); `within_parts` takes a part of several solids by its solids. |
 | `export` | Writes the drawing to `path`, in the format its extension names: `.stl`, `.3mf`, `.glb`, `.obj`, `.wrl`, `.step`, `.svg`, `.dxf`, `.pdf`, `.eps`, `.png`, or `.go` for the script that builds it. A 2d file is the model as the window looks at it, not the drawing sheet (a script writes that with `doc.Drawing.Export`). Says where it wrote, how many bytes, and gives a link to the file. |
-| `open` | Opens the `.tlspr` drawing `path` names in place of the one on screen, and describes it. It never replaces a drawing with unsaved changes. `doc.File.Load` in a script the model runs doesn't either: the script is stopped and what it did taken back, unless it first lets them go with `doc.File.ForgetChanges`. A goroutine that a script, the model's or yours, leaves running after it can't load over unsaved changes either. |
+| `open` | Opens the `.tlspr` drawing `path` names in place of the one on screen, and describes it. It never replaces a drawing with unsaved changes. `doc.File.Load` in a script the model runs in the window doesn't either, unless the script first lets them go with `doc.File.ForgetChanges`: see [Opening over unsaved changes](#opening-over-unsaved-changes). |
 | `list_files` | Lists a directory (`dir`), so the model can find the file you name or where to export. |
 
 `get_drawing`, `measure` and `try_script` also return their answer as data a program can read.
@@ -180,6 +180,26 @@ read where they are when the drawing regenerates, and files a menu command reads
 Only programs running as you can connect. TeleSAPR listens on a socket file in a directory that
 is yours alone: `$XDG_RUNTIME_DIR/telesapr` on Linux, `$TMPDIR/telesapr` on macOS,
 `%LOCALAPPDATA%\telesapr` on Windows. Nothing listens on the network.
+
+## Opening over unsaved changes
+
+When a script of the model's opens a file with `doc.File.Load` and your drawing in the window has
+changes that aren't saved:
+
+- The script is stopped, and what it did to the drawing is taken back. A drawing that was saved
+  before the script is saved still.
+- What the script deferred (`defer doc.File.Save(...)`) can't save or export, or run a menu
+  command. It would write your drawing over the file the script meant to open.
+- The variables that the model's scripts defined are gone, as after Script > Stop, and the model
+  is told so. With the file guard off, yours in the console are gone too.
+
+A goroutine that a script, the model's or yours, leaves running after it can't load over unsaved
+changes either. It isn't stopped, though: have it look at the error that `doc.File.Load` returns
+before it saves, or it saves your drawing over that file. With the file guard off, the same goes
+for what a script saves with `doc.Host()`.
+
+`telesapr-cli mcp --headless` has no window and no drawing of yours open in one, so there
+`doc.File.Load` opens the file and drops the changes. The `open` tool refuses there too.
 
 ## Without a window
 

@@ -180,11 +180,37 @@ func TestTooManyEntities(t *testing.T) {
 			if after := tlspr.Encode(sk, tlspr.Options{}); !bytes.Equal(after, before) || sk.Undo.Cnt != undo || !sk.LockedInWorkplane() {
 				t.Errorf("the refused import changed the sketch: %d requests, %d undo steps of %d", len(sk.Requests), sk.Undo.Cnt, undo)
 			}
+			// One that lacks its end too isn't kept in part.
+			if res, err := ImportActive(sk, bytes.TrimSuffix(data, []byte("0\nEOF\n")), 1); !errors.Is(err, ErrTooMany) || res.Kept {
+				t.Errorf("importing more than there is room for, without its end: %+v, %v", res, err)
+			}
 			roomy := nearlyFull(150)
 			had := len(roomy.Requests)
 			if _, err := ImportActive(roomy, data, 1); err != nil || len(roomy.Requests)-had < 100 {
 				t.Errorf("importing with room: %v, %d requests", err, len(roomy.Requests)-had)
 			}
 		})
+	}
+}
+
+// A damaged file of which nothing is read leaves the sketch as it was, its
+// workplane with it; what is read before the fault, or of a file that
+// only lacks its end, stays.
+func TestImportActiveCorrupt(t *testing.T) {
+	t.Parallel()
+	sk := nearlyFull(500)
+	before, had := tlspr.Encode(sk, tlspr.Options{}), len(sk.Requests)
+	if res, err := ImportActive(sk, []byte("0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n30\n9\nnot a code\n"), 1); !errors.Is(err, ErrCorrupt) || res.Kept {
+		t.Errorf("importing a damaged file: %+v, %v", res, err)
+	}
+	if after := tlspr.Encode(sk, tlspr.Options{}); !bytes.Equal(after, before) || !sk.LockedInWorkplane() {
+		t.Errorf("the refused import changed the sketch: %d requests", len(sk.Requests))
+	}
+	line := "0\nLINE\n8\n0\n10\n0\n20\n0\n11\n1\n21\n5\n"
+	for _, end := range []string{"0\nENDSEC\n", "0\nLINE\nnot a code\n"} {
+		if res, err := ImportActive(sk, []byte("0\nSECTION\n2\nENTITIES\n"+line+end), 1); !errors.Is(err, ErrCorrupt) || !res.Kept || len(sk.Requests) <= had {
+			t.Errorf("importing a file that ends in %q: %+v, %v, %d requests of %d", end, res, err, len(sk.Requests), had)
+		}
+		had = len(sk.Requests)
 	}
 }

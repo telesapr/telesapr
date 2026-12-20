@@ -266,6 +266,7 @@ func (ss *Application) SaveToChosenFile(saveAs bool) error {
 	ss.RemoveAutosave()
 	ss.SaveFile = newSaveFile
 	ss.SK.Unsaved = false
+	ss.ScriptHost().saved()
 	return nil
 }
 

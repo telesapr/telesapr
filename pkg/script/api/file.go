@@ -21,7 +21,13 @@ func (m FileMenu) Load(path string) (err error) {
 	if err := d.checkFile(path, false); err != nil {
 		return err
 	}
-	d.h.Run(func() { err = d.h.Load(path) })
+	d.h.Run(func() {
+		if err = d.mayWrite(); err != nil {
+			return
+		}
+		err = d.h.Load(path)
+		d.refused.loaded(err)
+	})
 	return err
 }
 
@@ -32,7 +38,11 @@ func (m FileMenu) Save(path string) (err error) {
 	if err := d.checkFile(path, true); err != nil {
 		return err
 	}
-	d.h.Run(func() { err = d.h.Save(path) })
+	d.h.Run(func() {
+		if err = d.mayWrite(); err == nil {
+			err = d.h.Save(path)
+		}
+	})
 	return err
 }
 
@@ -64,7 +74,11 @@ func (m FileMenu) ExportAs(kind ExportKind, path string) (err error) {
 	if err := d.checkFile(path, true); err != nil {
 		return err
 	}
-	d.read(func(*sketch.Sketch) { err = d.h.Export(kind, path) })
+	d.read(func(*sketch.Sketch) {
+		if err = d.mayWrite(); err == nil {
+			err = d.h.Export(kind, path)
+		}
+	})
 	return err
 }
 
@@ -96,7 +110,11 @@ func (m FileMenu) Render(path string, width, height int, view string) (err error
 	if err := d.checkFile(path, true); err != nil {
 		return err
 	}
-	d.read(func(*sketch.Sketch) { err = d.h.Render(path, width, height, v[0], v[1]) })
+	d.read(func(*sketch.Sketch) {
+		if err = d.mayWrite(); err == nil {
+			err = d.h.Render(path, width, height, v[0], v[1])
+		}
+	})
 	return err
 }
 
@@ -113,21 +131,30 @@ func (m FileMenu) Unsaved() (unsaved bool) {
 // it has unsaved changes, so that nothing is lost unasked. The
 // drawing itself stays as it is until such a command replaces it.
 func (m FileMenu) ForgetChanges() {
-	d := m.d
-	d.h.Run(func() {
-		if f, ok := d.h.(interface{ ForgetChanges() }); ok {
-			f.ForgetChanges()
-			return
-		}
-		d.h.Sketch().Unsaved = false
-	})
+	m.d.h.Run(m.d.forgetChanges)
+}
+
+// forgetChanges is ForgetChanges, inside Run.
+func (d *Doc) forgetChanges() {
+	// What a script deferred before its load was refused is not to let go
+	// the changes it was refused for.
+	if d.mayWrite() != nil {
+		return
+	}
+	if f, ok := d.h.(interface{ ForgetChanges() }); ok {
+		f.ForgetChanges()
+		return
+	}
+	d.h.Sketch().Unsaved = false
 }
 
 // ImportDXF adds the entities of a DXF file to the active group, as
 // File > Import does: in the group's workplane, or, when the file has
 // entities off the XY plane, as construction entities in 3d, leaving the
 // workplane (undo brings it back). It returns how many entities of
-// kinds the importer doesn't know were left out. It is one step of undo.
+// kinds the importer doesn't know were left out. It is one step of undo;
+// a file of which nothing can be imported leaves the drawing as it was. Of
+// a damaged one, what could be read stays, and the error says so.
 func (m FileMenu) ImportDXF(path string) (ignored int, err error) {
 	d := m.d
 	if err := d.checkFile(path, false); err != nil {
@@ -137,7 +164,7 @@ func (m FileMenu) ImportDXF(path string) (ignored int, err error) {
 	if err != nil {
 		return 0, fmt.Errorf("reading %s: %w", filepath.Base(path), err)
 	}
-	d.change(func(sk *sketch.Sketch) {
+	d.changeFor(func(sk *sketch.Sketch) error {
 		scale := sketch.DefaultView().Scale
 		if sk.View != nil {
 			scale = sk.View.Scale
@@ -145,9 +172,14 @@ func (m FileMenu) ImportDXF(path string) (ignored int, err error) {
 		res, ierr := dxf.ImportActive(sk, data, sk.StyleTextHeight(core.HStyle{V: core.StyleConstraint}, scale))
 		if ierr != nil {
 			err = fmt.Errorf("%s: %w", filepath.Base(path), ierr)
-			return
+			if res.Kept {
+				err = fmt.Errorf("%w; what could be read of it was imported", err)
+				return nil
+			}
+			return err
 		}
 		ignored = res.Unknown
+		return nil
 	})
 	return ignored, err
 }

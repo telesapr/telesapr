@@ -58,6 +58,9 @@ func (m AssemblyMenu) ExportBOM(path string) error {
 	if err := sketch.WriteBOMCSV(&b, d.Assembly.BillOfMaterials()); err != nil {
 		return err
 	}
+	if err := d.mayWrite(); err != nil {
+		return err
+	}
 	return os.WriteFile(path, b.Bytes(), 0o644)
 }
 

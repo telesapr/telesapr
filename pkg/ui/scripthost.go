@@ -21,6 +21,25 @@ import (
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
+// evalStep is what a host keeps of a step of a script (BeginEval).
+type evalStep struct {
+	// changed is whether the script's step has changed the sketch,
+	// and so been remembered for undo.
+	changed bool
+	// before is the sketch before that change.
+	before struct {
+		// unsaved is whether it had changes that weren't saved, or wasn't
+		// saved since as it then was: a save in the step is of another
+		// state.
+		unsaved bool
+		// outside is what outside was.
+		outside uint64
+	}
+	// forgot is whether the step let go changes that weren't saved
+	// (ForgetChanges), which Rollback brings back.
+	forgot bool
+}
+
 // ScriptHost is the application as scripts see it: it lets package
 // api work on the sketch that is on screen, with the windows keeping
 // up. A script runs on a goroutine of its own, so that the windows
@@ -48,9 +67,10 @@ type ScriptHost struct {
 	// loop is the id of the loop's goroutine, once known.
 	loop atomic.Int64
 
-	// changed is whether the script's step has changed the sketch,
-	// and so been remembered for undo.
-	changed bool
+	evalStep
+	// outside is the sketch's revision, less what scripts changed, as of
+	// the outermost Run: it moves when the user changes the drawing.
+	outside uint64
 	// steps is how many steps of scripts run (BeginEval, EndEval), in
 	// the console or out of it; it is the loop's.
 	steps int
@@ -127,6 +147,7 @@ func (h *ScriptHost) counted(fn func()) {
 	// A file loaded in fn replaces the sketch by one that follows it
 	// (sketch.Sketch.Follow), whose revision is the greater.
 	from := h.ss.SK.Revision().Change
+	h.outside = from - h.runs
 	defer func() {
 		h.depth--
 		h.runs += h.ss.SK.Revision().Change - from
@@ -176,7 +197,7 @@ func (h *ScriptHost) collect(fn func()) error {
 // would stop the event loop under the script.
 func (h *ScriptHost) BeginEval() {
 	h.steps++
-	h.changed = false
+	h.evalStep = evalStep{}
 	h.ss.messageSink = h.message
 }
 
@@ -193,15 +214,64 @@ func (h *ScriptHost) EndEval() {
 	ss.GW.Invalidate(false)
 }
 
+// inStep runs fn, which changes the sketch through package api, as a step
+// of its own, and takes it back if fn fails: the error is what a call
+// panicked with. The step may be within a script's, whose command it is or
+// which runs while the user gives it; that goes on as it was.
+func (h *ScriptHost) inStep(fn func(d *api.Doc)) (err error) {
+	outer, sink, nested := h.evalStep, h.ss.messageSink, h.steps > 0
+	defer func() {
+		h.ss.messageSink = sink
+		if nested {
+			// What was done may be the user's, and isn't taken back with
+			// the script's step.
+			outer.before.unsaved = outer.before.unsaved || h.changed
+			h.evalStep = outer
+		}
+	}()
+	h.BeginEval()
+	defer h.EndEval()
+	defer func() {
+		if r := recover(); r != nil {
+			// Whatever it was: the step around it knows nothing of it.
+			h.Rollback()
+			e, ok := r.(error)
+			if !ok {
+				panic(r)
+			}
+			err = e
+		}
+	}()
+	fn(api.NewDoc(h))
+	return nil
+}
+
 func (h *ScriptHost) Changing() {
 	if !h.changed {
 		h.changed = true
+		h.before.unsaved, h.before.outside = h.ss.SK.Unsaved || h.forgot, h.outside
 		h.ss.UndoRemember()
 		return
 	}
 	// The step's undo state was remembered at its first change; a
 	// reader of the revision is to know of this one too.
 	h.ss.SK.NoteChange()
+}
+
+// ChangingFor is Changing for a fn that leaves the sketch as it was when
+// it fails.
+func (h *ScriptHost) ChangingFor(fn func() error) error {
+	ss := h.ss
+	changed, undo, redo, unsaved := h.changed, ss.SK.Undo, ss.SK.Redo, ss.SK.Unsaved
+	h.Changing()
+	err := fn()
+	if err != nil {
+		h.changed, ss.SK.Undo, ss.SK.Redo = changed, undo, redo
+		ss.afterUndoPop()
+		ss.UndoEnableMenus()
+		ss.SK.Unsaved = unsaved
+	}
+	return err
 }
 
 // Remembered folds the n steps of undo a change remembered itself, as
@@ -211,7 +281,8 @@ func (h *ScriptHost) Remembered(n int) {
 		return
 	}
 	if !h.changed {
-		h.changed = true
+		// The change has been made: whether there were others is gone.
+		h.changed, h.before.unsaved = true, true
 		n--
 	}
 	h.ss.SK.UndoDropNewest(n)
@@ -220,16 +291,25 @@ func (h *ScriptHost) Remembered(n int) {
 
 // Rollback takes back what the script's last step changed, for good:
 // it can't be done again as what Undo takes back can. It is false if
-// the step changed nothing.
+// the step changed nothing. A sketch that was saved before the step is
+// so again, unless the user changed or saved it since, and one whose
+// changes the step let go has them again.
 func (h *ScriptHost) Rollback() bool {
 	ss := h.ss
+	if h.forgot {
+		ss.SK.Unsaved = true
+	}
 	if !h.changed || ss.SK.Undo.Cnt <= 0 {
 		return false
 	}
 	h.changed = false
+	asBefore := !h.before.unsaved && h.before.outside == h.outside
 	ss.UndoUndo()
 	ss.SK.UndoClearStack(&ss.SK.Redo)
 	ss.UndoEnableMenus()
+	if asBefore {
+		ss.SK.Unsaved = false
+	}
 	return true
 }
 
@@ -307,7 +387,7 @@ func (h *ScriptHost) Folder() (dir string) {
 func (h *ScriptHost) Load(path string) error {
 	ss := h.ss
 	if h.agentRun.Load() != nil || h.noScriptRuns() {
-		if err := h.refuseUnsaved(path); err != nil {
+		if err := h.refuseUnsaved(path, false); err != nil {
 			return err
 		}
 	}
@@ -341,6 +421,9 @@ func (h *ScriptHost) noScriptRuns() bool {
 
 // agentRun is a run of an AI program's script.
 type agentRun struct {
+	// guarded is whether the program's scripts have an interpreter to
+	// themselves (agentHost), and not the user's.
+	guarded bool
 	// stop ends the run, for a reason.
 	stop context.CancelCauseFunc
 	// stopped is closed once the interpreter has been told to stop: it
@@ -360,12 +443,17 @@ const stopWait = 5 * time.Second
 // user's drawing, and might save or export that over the file meant for
 // another. It is not stopped by a panic, which the script could recover
 // and go on.
-func (h *ScriptHost) refuseUnsaved(path string) error {
+func (h *ScriptHost) refuseUnsaved(path string, guarded bool) error {
 	if !h.ss.SK.Unsaved {
 		return nil
 	}
-	err := fmt.Errorf("loading %s: %w", path, agent.ErrUnsaved)
-	if run := h.agentRun.Load(); run != nil {
+	err := refusedLoad{path: path}
+	// A load from another interpreter than the run's is of a goroutine
+	// that a script of the user's left, and the run's script has no part in
+	// it. The run outlasts its script by what the program is told of it:
+	// there is then none to stop.
+	if run := h.agentRun.Load(); run != nil && run.guarded == guarded && h.steps > 0 {
+		err.stopped = true
 		run.stop(err)
 		select {
 		case <-run.stopped:
@@ -374,6 +462,30 @@ func (h *ScriptHost) refuseUnsaved(path string) error {
 	}
 	return err
 }
+
+// refusedLoad is the error of a load that would lose changes that aren't
+// saved. Package api lets no script it was for write the drawing that is
+// still open over the file.
+type refusedLoad struct {
+	path string
+	// stopped is whether the script that runs was stopped for it.
+	stopped bool
+}
+
+func (e refusedLoad) Error() string { return "loading " + e.path + ": " + agent.ErrUnsaved.Error() }
+
+func (e refusedLoad) Unwrap() error { return agent.ErrUnsaved }
+
+// ScriptStopped reports whether the script was stopped for the load.
+func (e refusedLoad) ScriptStopped() bool { return e.stopped }
+
+// replaced notes that another drawing took the sketch's place: what the
+// step did before, and the changes it let go, are not its own.
+func (h *ScriptHost) replaced() { h.changed, h.forgot = false, false }
+
+// saved notes that the sketch was saved, with what a script's step did
+// to it so far: the file isn't what Rollback goes back to.
+func (h *ScriptHost) saved() { h.before.unsaved, h.forgot = true, false }
 
 // ScriptStopped tells the host that the interpreter of a script that was
 // stopped runs no statement more. The engine calls it off the event
@@ -391,7 +503,7 @@ func (h *ScriptHost) ScriptStopped() {
 type agentHost struct{ *ScriptHost }
 
 func (h agentHost) Load(path string) error {
-	if err := h.refuseUnsaved(path); err != nil {
+	if err := h.refuseUnsaved(path, true); err != nil {
 		return err
 	}
 	return h.ScriptHost.Load(path)
@@ -414,6 +526,7 @@ func (h *ScriptHost) Save(path string) error {
 	}
 	ss.SaveFile = path
 	ss.SK.Unsaved = false
+	h.saved()
 	ss.UpdateWindowTitles()
 	return err
 }
@@ -561,8 +674,16 @@ func (h *ScriptHost) RunCommand(label string) error {
 	// works on the model as it is.
 	h.Regenerate()
 	var err error
+	sk := h.ss.SK
+	undo := sk.Undo.Write
 	if cerr := h.collect(func() { err = h.ss.RunCommand(label) }); err == nil {
 		err = cerr
+	}
+	if sk == h.ss.SK && sk.Undo.Write != undo && sk.UndoPushedSince(undo) == 0 {
+		// The stack went back, as at Edit > Undo: as after Undo, what the
+		// step did so far is gone, and the state to undo next is of a step
+		// before it.
+		h.changed = false
 	}
 	return err
 }
@@ -570,6 +691,7 @@ func (h *ScriptHost) RunCommand(label string) error {
 // ForgetChanges lets the sketch's unsaved changes go, as "Don't Save"
 // does.
 func (h *ScriptHost) ForgetChanges() {
+	h.forgot = h.forgot || h.ss.SK.Unsaved
 	h.ss.SK.Unsaved = false
 	h.ss.RemoveAutosave()
 	h.ss.UpdateWindowTitles()

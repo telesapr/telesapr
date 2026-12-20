@@ -174,6 +174,7 @@ func (ss *Application) AfterNewFile() {
 	ss.TW.Init()
 
 	ss.SK.Unsaved = false
+	ss.ScriptHost().replaced()
 
 	ss.GW.ZoomToFit(false, false)
 
