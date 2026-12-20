@@ -45,7 +45,7 @@ func (e *Engine) Complete(src string, cursor int) (start int, candidates []strin
 		names = e.topNames()
 	}
 	for _, n := range names {
-		if strings.HasPrefix(n, word) && !strings.HasPrefix(n, "telesaprConsole") {
+		if strings.HasPrefix(n, word) && !strings.HasPrefix(n, "telesapr") {
 			candidates = append(candidates, n)
 		}
 	}

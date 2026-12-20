@@ -14,7 +14,7 @@ does not exist: keep them true, in the same commit as the change.
 - `pkg/` holds the packages, a deliberate deviation from the usual root layout: do not move
   them. `github.com/telesapr/telesapr/pkg/script/api` is imported by every user script, the
   examples and the generated symbol tables. Private helpers go under `pkg/internal/` (`par`
-  bounded fan-out, `sweep` sampled grids, `fixtures`, `golden`, `cdt`) or a package's own
+  bounded fan-out, `sweep` sampled grids, `fixtures`, `golden`, `cdt`, `goid`) or a package's own
   `internal/`. There is no `util`, `common` or `helpers` package.
 - The layers, each importing only what is left of it:
   `libm` → `geom` → `core` → `srf`, `solver` → `topo` → `sketch` → `check`, `export`, `render`,

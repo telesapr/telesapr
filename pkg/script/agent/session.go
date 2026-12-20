@@ -190,6 +190,22 @@ type Capture struct {
 	// partial is what came of a line not yet ended.
 	line    func(string)
 	partial string
+	// late is what keepLate kept, for the next Start.
+	late string
+}
+
+// maxLate is how much keepLate keeps, in bytes.
+const maxLate = 4096
+
+// keepLate keeps the failure of a goroutine whose script is over, for
+// what is kept next to begin with. While something is kept, the failure
+// is in it already, as the scripts' error output.
+func (c *Capture) keepLate(err error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.on && len(c.late) < maxLate {
+		c.late += "a goroutine of an earlier script failed: " + err.Error() + "\n"
+	}
 }
 
 func (c *Capture) Write(p []byte) (int, error) {
@@ -207,6 +223,8 @@ func (c *Capture) Start() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.buf.Reset()
+	c.buf.WriteString(c.late)
+	c.late = ""
 	c.on = true
 }
 
@@ -239,6 +257,7 @@ var (
 // the engine was made with out as its Stdout and Stderr, or with
 // writers that pass what they get on to it.
 func NewSession(engine *script.Engine, out *Capture) *Session {
+	engine.OnLateFailure(out.keepLate)
 	return &Session{engine: engine, out: out, tries: make(chan struct{}, 1)}
 }
 

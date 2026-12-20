@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/goid"
 	"github.com/telesapr/telesapr/pkg/platform/headless"
 	"github.com/telesapr/telesapr/pkg/script"
 	"github.com/telesapr/telesapr/pkg/script/api"
@@ -271,11 +272,11 @@ func TestScriptHostRunsOnLoop(t *testing.T) {
 	doc := api.NewDoc(host)
 	var onLoop, nested int64
 	host.Run(func() {
-		onLoop = goid()
-		host.Run(func() { nested = goid() })
+		onLoop = goid.Current()
+		host.Run(func() { nested = goid.Current() })
 	})
-	if onLoop == goid() || nested != onLoop {
-		t.Fatalf("Run ran on goroutine %d, nested on %d; the test is on %d", onLoop, nested, goid())
+	if onLoop == goid.Current() || nested != onLoop {
+		t.Fatalf("Run ran on goroutine %d, nested on %d; the test is on %d", onLoop, nested, goid.Current())
 	}
 
 	lines := doc.Sketch.Rect(api.V(0, 0, 0), api.V(4, 3, 0))

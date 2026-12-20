@@ -17,6 +17,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A DXF file in a Chinese or Korean code page (936, 949, 950) with a byte 0xFF in a text or a name no longer crashes the program.
 - A damaged font file with CFF2 outlines and no `head` table no longer crashes the program when the fonts are listed.
 - A DXF file with more entities than a drawing can hold, about 32,700, no longer crashes the program: it is refused, and the drawing stays as it was.
+- A panic in a goroutine that a script starts with `go func() { ... }()` no longer closes the program, with everything unsaved in it. The script stops and the error says which `go` statement started the goroutine. If the script is over by then, the error is only shown, to an AI program with the result of its next script. The same goes for functions given to `time.AfterFunc` and `context.AfterFunc`; a panic in one given to `sync.WaitGroup.Go` comes out of `Wait`. `go work()`, with a function that has a name, isn't covered: write `go func() { work() }()` ([Scripts](doc/guide/scripts.md), "Goroutines").
 - An AI program's `export` tool no longer writes to the temporary folder of its scripts, where the file was removed on quitting.
 
 ## [0.7.4] - 2026-12-19

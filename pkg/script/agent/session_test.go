@@ -238,6 +238,42 @@ func main() { fmt.Println(len(api.Current().Groups())) }
 	}
 }
 
+// A goroutine that fails when its script is over is told of with the next
+// script's result, once: nothing else shows it to who runs the scripts.
+func TestSessionLateFailure(t *testing.T) {
+	t.Parallel()
+	s := newSession(t)
+	if res, err := s.Run(t.Context(), `go func() { time.Sleep(30 * time.Millisecond); panic("too late") }()`); err != nil || res.Error != "" || res.Output != "" {
+		t.Fatalf("the script came to %+v, %v", res, err)
+	}
+	kept := func() bool {
+		s.out.mu.Lock()
+		defer s.out.mu.Unlock()
+		return s.out.late != ""
+	}
+	for until := time.Now().Add(10 * time.Second); !kept() && time.Now().Before(until); {
+		time.Sleep(time.Millisecond)
+	}
+	res, err := s.Run(t.Context(), `fmt.Print("next")`)
+	if err != nil || res.Error != "" || !strings.HasPrefix(res.Output, "a goroutine of an earlier script failed: ") ||
+		!strings.Contains(res.Output, "too late\n") || !strings.HasSuffix(res.Output, "next") {
+		t.Errorf("the next script came to %+v, %v; want it to tell of the goroutine", res, err)
+	}
+	// A whole program runs in an engine of its own.
+	if res, err := s.Run(t.Context(), "package main\nimport \"time\"\nfunc main() { go func() { time.Sleep(30 * time.Millisecond); panic(\"program\") }() }"); err != nil || res.Error != "" {
+		t.Fatalf("the program came to %+v, %v", res, err)
+	}
+	for until := time.Now().Add(10 * time.Second); !kept() && time.Now().Before(until); {
+		time.Sleep(time.Millisecond)
+	}
+	if res, err = s.Run(t.Context(), `fmt.Print("then")`); err != nil || !strings.Contains(res.Output, "program") || !strings.HasSuffix(res.Output, "then") {
+		t.Errorf("the script after the program came to %+v, %v; want it to tell of the goroutine", res, err)
+	}
+	if res, err = s.Run(t.Context(), `fmt.Print("after")`); err != nil || res.Output != "after" {
+		t.Errorf("the script after came to %+v, %v", res, err)
+	}
+}
+
 // A script that fails leaves the drawing as it was, with nothing to
 // redo, and says where it failed.
 func TestSessionRollback(t *testing.T) {

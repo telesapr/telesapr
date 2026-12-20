@@ -102,6 +102,18 @@ type Engine struct {
 	// goroutine runs on until the statement it is in ends, and there is
 	// no waiting for it, so the next step starts a new interpreter.
 	stale bool
+	// current is the step that runs, from 1, 0 when none does: what a
+	// goroutine of a script is told apart by from those of others. steps
+	// is the last one's, and goroutineErr the error of the goroutine the
+	// step was stopped for (goroutines.go). own is the id of the goroutine
+	// the step runs on, 0 while it isn't known.
+	current, steps int
+	goroutineErr   error
+	own            int64
+	// goroutines are the steps of the scripts' goroutines that run, by
+	// their ids, and late is OnLateFailure's.
+	goroutines map[int64]int
+	late       func(error)
 	// generation counts the interpreters the engine has replaced.
 	generation atomic.Int64
 
@@ -133,6 +145,10 @@ type Engine struct {
 	// ran is whether the last source evaluated got to run, rather than
 	// failing before.
 	ran bool
+	// origin is where the source being evaluated comes from.
+	origin origin
+	// goStatements counts the go statements guarded.
+	goStatements goCount
 }
 
 // prelude is evaluated before a console's first line, and before a
@@ -245,7 +261,11 @@ func (e *Engine) newInterpreter() error {
 	if e.opts.Files != nil {
 		env = nil
 	}
-	e.library = newLibrary(e)
+	library := newLibrary(e)
+	// A goroutine of an earlier script may ask for it (oldValue).
+	e.mu.Lock()
+	e.library = library
+	e.mu.Unlock()
 	e.i = interp.New(interp.Options{
 		Stdin:  e.opts.Stdin,
 		Stdout: e.opts.Stdout,
@@ -332,6 +352,7 @@ func (e *Engine) exports(gen uint64) interp.Exports {
 	}
 	exports["os/os"] = std
 	e.guardExports(exports)
+	e.goroutineExports(exports)
 
 	// What a console wraps an expression in to get all of its values.
 	exports[showPath+"/console"] = map[string]reflect.Value{
@@ -343,6 +364,9 @@ func (e *Engine) exports(gen uint64) interp.Exports {
 		"Enter": reflect.ValueOf(e.enterFrame),
 		"At":    reflect.ValueOf(e.atStatement),
 		"Leave": reflect.ValueOf(e.leaveFrame),
+		// What a script's goroutines are started with (goroutines.go).
+		"Step": reflect.ValueOf(e.currentStep),
+		"Run":  reflect.ValueOf(e.runGoroutine),
 	}
 	return exports
 }
@@ -476,10 +500,12 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 	e.stale = false
 	ctx, cancel := context.WithCancel(ctx)
 	e.running, e.cancel = true, cancel
+	e.steps++
+	e.current, e.own, e.goroutineErr = e.steps, 0, nil
 	e.mu.Unlock()
 	defer func() {
 		e.mu.Lock()
-		e.running, e.cancel = false, nil
+		e.running, e.cancel, e.current = false, nil, 0
 		// The interpreter's goroutine may run on after a cancellation.
 		e.stale = e.stale || ctx.Err() != nil
 		e.mu.Unlock()
@@ -497,6 +523,10 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 		defer host.Run(eh.EndEval)
 	}
 	v, err := fn(ctx)
+	if gerr := e.endStep(); gerr != nil {
+		// What the script came to when it was stopped for it says less.
+		err = gerr
+	}
 	if sh, ok := host.(stoppedHost); ok && ctx.Err() != nil {
 		sh.ScriptStopped()
 	}
@@ -507,6 +537,7 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 // value it returns.
 func (e *Engine) Eval(ctx context.Context, src string) (reflect.Value, error) {
 	v, err := e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
+		e.origin = origin{src: src}
 		if err := e.refreshLibrary(ctx, src); err != nil {
 			return reflect.Value{}, err
 		}
@@ -539,7 +570,11 @@ func (e *Engine) eval(ctx context.Context, src string) (reflect.Value, error) {
 func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error) {
 	e.clearPanic()
 	keys := keyElements(src)
-	text, zeros := zeroNamedResults(keys.src)
+	zeroed, zeros := zeroNamedResults(keys.src)
+	text, gos := e.goStatements.guardGoroutines(zeroed, func(line, col int) *Error {
+		line, col = unplace(keys.src, zeros, line, col)
+		return e.origin.place(unplace(src, keys.inserts, line, col))
+	})
 	// The interpreter logs some of what it can't compile, besides
 	// returning the error.
 	logged := log.Writer()
@@ -552,12 +587,12 @@ func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error
 	line, _ := e.panicPlace()
 	e.ran = err == nil || ctx.Err() != nil || (errors.As(err, &p) && line != 0)
 	// What was put in last is taken out first.
-	return v, unkey(unkey(e.locate(err, src), keys.src, zeros), src, keys.inserts)
+	return v, unkey(unkey(unkey(e.locate(err, src), zeroed, gos), keys.src, zeros), src, keys.inserts)
 }
 
 // unkey counts the place the interpreter gave an error in source that
-// keyElements put keys into, or zeroNamedResults put statements into,
-// from the source as it was.
+// keyElements put keys into, or zeroNamedResults or guardGoroutines put
+// statements into, from the source as it was.
 func unkey(err error, src string, inserts []insert) error {
 	serr, ok := errors.AsType[*Error](err)
 	if !ok || serr.Line < 1 || len(inserts) == 0 || errors.Is(serr.Err, errCompileFault) {
@@ -651,6 +686,9 @@ func typeName(t reflect.Type) (string, bool) {
 	if t == nil {
 		return "", false
 	}
+	if t == reflect.TypeFor[WaitGroup]() {
+		return "sync.WaitGroup", true
+	}
 	if t.Name() != "" {
 		if t.PkgPath() == "" {
 			return t.Name(), true
@@ -706,7 +744,10 @@ func (e *Engine) run(ctx context.Context, src string) error {
 	}
 	if parts, ok := split(src, err); ok {
 		for _, p := range parts {
-			if err := e.run(ctx, p.src); err != nil {
+			back := e.within(p.line-1, p.col-1)
+			err := e.run(ctx, p.src)
+			back()
+			if err != nil {
 				return p.place(err)
 			}
 		}
@@ -724,13 +765,19 @@ func (e *Engine) run(ctx context.Context, src string) error {
 		if _, derr := e.eval(ctx, "var "+d.names[0]+" "+d.typ); derr != nil {
 			return err
 		}
-		_, derr := e.eval(ctx, d.names[0]+" = "+d.value)
+		set := d.names[0] + " = "
+		back := e.within(d.line-1, d.col-1-len(set))
+		_, derr := e.eval(ctx, set+d.value)
+		back()
 		return derr
 	}
 
 	e.clearTold()
 	const wrapper = "telesaprConsole.Show("
-	if _, derr := e.eval(ctx, wrapper+d.value+")"); derr != nil {
+	back := e.within(d.line-1, d.col-1-len(wrapper))
+	_, derr := e.eval(ctx, wrapper+d.value+")")
+	back()
+	if derr != nil {
 		// What is wrong with the expression says more than that the
 		// definition couldn't be made; its place is counted from the
 		// statement's start.
@@ -833,7 +880,11 @@ func inBlocks(src string) bool {
 // "func": the interpreter would take it for a declaration first, and
 // then run the call again with each later source.
 func (e *Engine) inFunc(ctx context.Context, src string) error {
+	// The function's line is put before the source's first.
+	was := e.origin
+	e.origin.line--
 	_, err := e.eval(ctx, "_ = 0; func() {\n"+src+"\n}()")
+	e.origin = was
 	var serr *Error
 	if errors.As(err, &serr) && serr.Line > 0 {
 		// The first line is the function's.
@@ -906,6 +957,9 @@ var panicLine = regexp.MustCompile(`^(?:_\d+\.go:)?(\d+):(\d+): panic: [^\n]*\n?
 
 func (f *panicFilter) Write(p []byte) (int, error) {
 	if m := panicLine.FindSubmatch(p); m != nil {
+		if f.e.besideStep() {
+			return len(p), nil // Its error has a place of its own.
+		}
 		f.e.told.Lock()
 		f.e.panicAt.line, _ = strconv.Atoi(string(m[1]))
 		f.e.panicAt.col, _ = strconv.Atoi(string(m[2]))
@@ -916,7 +970,7 @@ func (f *panicFilter) Write(p []byte) (int, error) {
 		return len(p), nil
 	}
 	if f.library != nil && libraryPanic.Match(p) {
-		if _, err := io.WriteString(f.w, f.library.plain(string(p))); err != nil {
+		if _, err := io.WriteString(f.w, f.library.plain(f.library.counted(string(p)))); err != nil {
 			return 0, err
 		}
 		return len(p), nil
@@ -1049,7 +1103,7 @@ func (e *Engine) locate(err error, src string) error {
 		case symbols.Exit:
 			return Exit(v)
 		default:
-			out.Err = e.library.oldValue(panicError(v))
+			out.Err = e.oldValue(panicError(v))
 		}
 		if compiling(p) {
 			return compileFault(src, out.Err)
@@ -1059,7 +1113,7 @@ func (e *Engine) locate(err error, src string) error {
 		out.Line, out.Col, out.Err = list[0].Pos.Line, list[0].Pos.Column, errors.New(list[0].Msg)
 	default:
 		out.Err = err
-		msg := e.library.fs.plain(consolePrefix.ReplaceAllString(err.Error(), ""))
+		msg := e.library.fs.plain(e.library.fs.counted(consolePrefix.ReplaceAllString(err.Error(), "")))
 		if m := positioned.FindStringSubmatch(msg); m != nil {
 			out.Line, _ = strconv.Atoi(m[1])
 			out.Col, _ = strconv.Atoi(m[2])
@@ -1149,6 +1203,7 @@ func (e *Engine) Feed(ctx context.Context, line string) (shown string, more bool
 		return "", true, nil
 	}
 	_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
+		e.origin = origin{src: src}
 		if err = e.refreshLibrary(ctx, src); err == nil {
 			shown, err = e.show(ctx, src)
 		}
@@ -1165,6 +1220,9 @@ func (e *Engine) Feed(ctx context.Context, line string) (shown string, more bool
 		return "", true, nil
 	}
 	e.pending = nil
+	if e.ofGoroutine(err) {
+		return shown, false, err // Its go statement may be of an earlier line.
+	}
 	var serr *Error
 	if errors.As(err, &serr) && !strings.Contains(src, "\n") {
 		// Where on the one line it is says little, and the line is
@@ -1186,8 +1244,15 @@ func (e *Engine) show(ctx context.Context, src string) (string, error) {
 	e.clearTold()
 	const wrapper = "telesaprConsole.Show("
 	keys := keyElements(wrapper + src + ")")
-	// The statements zeroNamedResults puts in, as eval puts them in.
-	text, zeros := zeroNamedResults(keys.src)
+	// What zeroNamedResults and guardGoroutines put in, as eval puts it in.
+	zeroed, zeros := zeroNamedResults(keys.src)
+	text, gos := e.goStatements.guardGoroutines(zeroed, func(line, col int) *Error {
+		line, col = unplace(wrapper+src, keys.inserts, line, col)
+		if line == 1 {
+			col = max(col-len(wrapper), 1)
+		}
+		return e.origin.place(line, col)
+	})
 	_, err := e.i.EvalWithContext(ctx, text)
 	var p interp.Panic
 	switch {
@@ -1205,7 +1270,7 @@ func (e *Engine) show(ctx context.Context, src string) (string, error) {
 		// It ran.
 		// The interpreter counted from the wrapper's start, and took a
 		// statement's prefix whatever src starts with.
-		err = stripWrapper(unkey(e.locate(err, wrapper+src), keys.src, zeros), len(wrapper))
+		err = stripWrapper(unkey(unkey(e.locate(err, wrapper+src), zeroed, gos), keys.src, zeros), len(wrapper))
 		for i := range keys.inserts {
 			keys.inserts[i].at -= len(wrapper)
 		}
@@ -1287,6 +1352,12 @@ func Format(value any) string {
 // a main function, or statements as a console takes them. name is the
 // file's name, for the errors.
 func RunSource(ctx context.Context, opts Options, name, src string) error {
+	return runSource(ctx, opts, nil, name, src)
+}
+
+// runSource is RunSource with what is to be told of a goroutine that
+// fails when the script is over (OnLateFailure).
+func runSource(ctx context.Context, opts Options, late func(error), name, src string) error {
 	src, err := ApplyForm(src, opts.Form)
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
@@ -1296,13 +1367,18 @@ func RunSource(ctx context.Context, opts Options, name, src string) error {
 		if err != nil {
 			return err
 		}
+		e.OnLateFailure(late)
 		placed, inserts := placeStatements(src)
 		_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
+			e.origin = origin{file: name, src: src, inserts: inserts}
 			if err := e.refreshLibrary(ctx, src); err != nil {
 				return reflect.Value{}, err
 			}
 			return e.eval(ctx, placed)
 		})
+		if e.ofGoroutine(err) {
+			return err
+		}
 		var serr *Error
 		if errors.As(err, &serr) && serr.Line == 0 && errors.Is(serr.Err, errCompileFault) {
 			// Where in the program the interpreter failed isn't known,
@@ -1325,6 +1401,7 @@ func RunSource(ctx context.Context, opts Options, name, src string) error {
 	if err != nil {
 		return err
 	}
+	e.OnLateFailure(late)
 	// The whole script is one step, so each statement isn't one.
 	_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
 		_, err := e.statements(ctx, name, src, false)
@@ -1354,6 +1431,7 @@ func (e *Engine) statements(ctx context.Context, name, src string, show bool) (s
 		if !last && unfinished(text) {
 			continue
 		}
+		e.origin = origin{file: name, src: src, line: start}
 		err := e.refreshLibrary(ctx, text)
 		switch {
 		case err != nil:
@@ -1382,7 +1460,10 @@ func (e *Engine) statements(ctx context.Context, name, src string, show bool) (s
 // and leaving nothing. name is the source's name, for the errors.
 func (e *Engine) Run(ctx context.Context, name, src string) (shown string, err error) {
 	if isProgram(src) {
-		return "", RunSource(ctx, e.opts, name, src)
+		e.mu.Lock()
+		late := e.late
+		e.mu.Unlock()
+		return "", runSource(ctx, e.opts, late, name, src)
 	}
 	_, err = e.step(ctx, func(ctx context.Context) (reflect.Value, error) {
 		shown, err = e.statements(ctx, name, src, true)

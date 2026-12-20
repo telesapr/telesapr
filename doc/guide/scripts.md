@@ -360,6 +360,33 @@ remakes the solids after it. Before you run it on the whole model:
 - To move points held by a lock, call `MoveTo` on them and keep the locks: a lock holds its
   point where it was moved.
 
+## Goroutines
+
+A script may start goroutines with `go`. Start them as `go func() { ... }()`. If one panics, the
+script stops, as if you had pressed Stop, and the error shows the `go` statement that started it.
+A goroutine that panics after its script is over only shows the error. TeleSAPR stays open either
+way.
+
+- A function literal may have arguments, as `go func(n int) { ... }(i)`. In a loop, give it the
+  loop's variable like that. One with results isn't caught if a parameter or a result has the name
+  of a type or a package in the results, as in `go func(part *part) *part { ... }(p)`.
+- A panic in a function that `time.AfterFunc` or `context.AfterFunc` calls is caught too.
+- `go work()`, `go work(x)` and `go part.Update()` aren't caught: a panic in them closes TeleSAPR,
+  with everything unsaved in it. Write `go func() { work(x) }()`, or
+  `go func(x int) { work(x) }(x)` in a loop.
+- What `go work()`, `sync.WaitGroup.Go` or `doc.Batch` runs may start goroutines of its own, with
+  `go func() { ... }()`. A panic in one of those may only be shown, without stopping the script.
+- A panic in a function given to `sync.WaitGroup.Go` comes out of `wg.Wait()`, where the script
+  can recover it. `Wait` then doesn't wait for the other functions: call it again for those. If
+  the script never gets to a `Wait`, you don't see the panic.
+- An AI program is told of a goroutine that panicked after its script with the result of the next
+  script it runs.
+- Nothing can catch a function that calls itself without end, or two goroutines that write to one
+  map at once. Those still close TeleSAPR: keep a `sync.Mutex` around a shared map.
+- An `error` variable set straight from a struct of your own, as `err = MyError{}`, can't be given
+  to a function literal that takes an `error`: that closes TeleSAPR too. Put the struct in a
+  variable first: `e := MyError{}; err = e`.
+
 ## Not yet
 
 - A form's fields are a flat list, with no fields that depend on others. A script that needs the

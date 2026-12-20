@@ -7,8 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -16,6 +14,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/goid"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/script/agent"
 	"github.com/telesapr/telesapr/pkg/script/api"
@@ -79,21 +78,6 @@ func (ss *Application) ScriptHost() *ScriptHost {
 	return ss.scriptHost
 }
 
-// goid is the id of the calling goroutine, which Go only tells in a
-// stack trace: "goroutine 12 [running]:".
-func goid() int64 {
-	var buf [40]byte
-	fields := strings.Fields(string(buf[:runtime.Stack(buf[:], false)]))
-	if len(fields) < 2 {
-		return -1
-	}
-	id, err := strconv.ParseInt(fields[1], 10, 64)
-	if err != nil {
-		return -1
-	}
-	return id
-}
-
 func (h *ScriptHost) Sketch() *sketch.Sketch { return h.ss.SK }
 
 // Run runs fn on the event loop's goroutine and waits for it; a panic
@@ -101,7 +85,7 @@ func (h *ScriptHost) Sketch() *sketch.Sketch { return h.ss.SK }
 // rather than in the loop. Called on the loop's goroutine, as by what
 // fn itself calls, it just runs fn.
 func (h *ScriptHost) Run(fn func()) {
-	if h.poster == nil || goid() == h.loop.Load() {
+	if h.poster == nil || goid.Current() == h.loop.Load() {
 		h.counted(fn)
 		return
 	}
@@ -111,7 +95,7 @@ func (h *ScriptHost) Run(fn func()) {
 	}
 	done := make(chan result, 1)
 	h.poster.PostToLoop(func() {
-		h.loop.Store(goid())
+		h.loop.Store(goid.Current())
 		r := result{panicked: true}
 		defer func() {
 			if r.panicked {
@@ -374,8 +358,8 @@ const stopWait = 5 * time.Second
 // is stopped for it, and doesn't get to its next statement, in a batch
 // or out of one: one that didn't look at the error would go on in the
 // user's drawing, and might save or export that over the file meant for
-// another. It is not stopped by a panic: one in a goroutine a script
-// started would end the program, and the changes with it.
+// another. It is not stopped by a panic, which the script could recover
+// and go on.
 func (h *ScriptHost) refuseUnsaved(path string) error {
 	if !h.ss.SK.Unsaved {
 		return nil
@@ -606,6 +590,6 @@ func (h *ScriptHost) FileName() string { return h.ss.SaveFile }
 // through the scripting interface, as a menu entry does: Run then runs
 // at once rather than posting to the loop it is on.
 func (h *ScriptHost) onLoop() *ScriptHost {
-	h.loop.Store(goid())
+	h.loop.Store(goid.Current())
 	return h
 }

@@ -57,6 +57,10 @@ var funcNames = sync.OnceValue(func() map[uintptr][2]string {
 			}
 		}
 	}
+	// What scripts have in their place (goroutineExports).
+	var e *Engine
+	names[reflect.ValueOf(e.timeAfterFunc).Pointer()] = [2]string{"time", "AfterFunc"}
+	names[reflect.ValueOf(e.contextAfterFunc).Pointer()] = [2]string{"context", "AfterFunc"}
 	return names
 })
 
@@ -402,6 +406,9 @@ func alsoMethod(w io.Writer, paths, parts []string) {
 
 // typeDoc finds what is known about a named type.
 func typeDoc(t reflect.Type) (*symbols.PackageDoc, *symbols.TypeDoc) {
+	if t == reflect.TypeFor[WaitGroup]() {
+		t = reflect.TypeFor[sync.WaitGroup]()
+	}
 	if t.Name() == "" || t.PkgPath() == "" {
 		return nil, nil
 	}

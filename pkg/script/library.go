@@ -8,6 +8,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -51,6 +52,11 @@ type libraryFS struct {
 	// read is the text of the files of each package read, by the path
 	// the interpreter knows it by and the file's name.
 	read map[string]map[string]string
+	// written and inserts are, likewise, the text of the files as the
+	// library has them and what the engine put into it, for the places
+	// the interpreter says (guardFile).
+	written map[string]map[string]string
+	inserts map[string]map[string][]insert
 }
 
 // serve has the interpreter read the package it knows by path from
@@ -62,6 +68,42 @@ func (l *libraryFS) serve(path string, files map[string]string) {
 		l.read = make(map[string]map[string]string)
 	}
 	l.read[path] = files
+}
+
+// put says that the files of the package the interpreter knows by path
+// are those written with inserts put into them.
+func (l *libraryFS) put(path string, written map[string]string, inserts map[string][]insert) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.written == nil {
+		l.written = make(map[string]map[string]string)
+		l.inserts = make(map[string]map[string][]insert)
+	}
+	l.written[path], l.inserts[path] = written, inserts
+}
+
+// filePlace is a place in a file of a package, as the interpreter says
+// it: the package's path, the file's name, the line and the column.
+var filePlace = regexp.MustCompile(`([^\s":]+)/([^/\s":]+\.go):(\d+):(\d+)`)
+
+// counted is text with each place in a file the engine put something
+// into counted from the file as the library has it. It is for what the
+// interpreter says, once: a place it gives isn't one to count again.
+func (l *libraryFS) counted(text string) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return filePlace.ReplaceAllStringFunc(text, func(s string) string {
+		m := filePlace.FindStringSubmatch(s)
+		pkg := strings.TrimPrefix(m[1], "src/")
+		inserts := l.inserts[pkg][m[2]]
+		if len(inserts) == 0 {
+			return s
+		}
+		line, _ := strconv.Atoi(m[3])
+		col, _ := strconv.Atoi(m[4])
+		line, col = unplace(l.written[pkg][m[2]], inserts, line, col)
+		return fmt.Sprintf("%s/%s:%d:%d", m[1], m[2], line, col)
+	})
 }
 
 // plain is an error of the interpreter's with the packages' own paths

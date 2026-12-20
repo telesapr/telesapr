@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/traefik/yaegi/interp"
 
@@ -66,7 +67,7 @@ type library struct {
 	// the empty packages imported after a failure (importPackage).
 	sources, syncs int
 	// again is whether a package was ever read again.
-	again bool
+	again atomic.Bool
 }
 
 // libraryPackage is a package of the library as it was read.
@@ -389,10 +390,14 @@ func (e *Engine) refreshLibrary(ctx context.Context, src string) error {
 	if len(r.fresh) > 0 {
 		for _, p := range r.fresh {
 			files := make(map[string]string, len(p.files))
+			inserts := make(map[string][]insert)
 			for name, text := range p.files {
+				text, inserts[name] = e.goStatements.guardFile(path.Join(p.path, name), text)
 				files[name], _ = rewriteImports(text, func(dep string) (int, bool) { v, ok := p.deps[dep]; return v, ok })
 			}
-			l.fs.serve(versionedPath(p.path, p.version), files)
+			as := versionedPath(p.path, p.version)
+			l.fs.put(as, p.files, inserts)
+			l.fs.serve(as, files)
 		}
 		for _, p := range slices.Concat(imports, named) {
 			if pkg := r.seen[p]; pkg != nil && slices.Contains(r.fresh, pkg) {
@@ -509,7 +514,7 @@ func (e *Engine) reimport(ctx context.Context, changed []string) error {
 	for i := range l.imports {
 		l.imports[i].version, _ = l.currentVersion(l.imports[i].path)
 	}
-	l.again = true
+	l.again.Store(true)
 	if len(changed) > 0 {
 		slices.Sort(changed)
 		_, _ = fmt.Fprintf(e.notices(), "Read again from the script library, as its files changed: %s. "+
@@ -539,8 +544,11 @@ const notAssignable = "reflect.Set: value of type "
 // wanted that it may be of a package as it was before it was read
 // again: the types' names are the same, so the interpreter's words
 // don't tell.
-func (l *library) oldValue(err error) error {
-	if !l.again || !strings.Contains(err.Error(), notAssignable) {
+func (e *Engine) oldValue(err error) error {
+	e.mu.Lock()
+	l := e.library
+	e.mu.Unlock()
+	if !l.again.Load() || !strings.Contains(err.Error(), notAssignable) {
 		return err
 	}
 	return fmt.Errorf("%w; a value made before its library package was read again is of the package as it was: make it again", err)
