@@ -1,6 +1,6 @@
 # Roadmap
 
-What is left to build, as of 2026-12-14. Only open work is listed. What is built is described in
+What is left to build, as of 2026-12-21. Only open work is listed. What is built is described in
 `doc/guide`, `doc/guide/ai.md` and `doc/dev-notes/done-audit.md`; `doc/dev-notes/done-audit.md` also
 holds the definition of done. The history of each item, what was made and what was tried, is in
 the dev-notes it names and in the roadmaps before: `git show 08f4d702:ROADMAP.md` (to 2026-12-05)
@@ -22,11 +22,12 @@ item is sized only after a two-day spike on its hardest fixture.
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter crossing a bore under 1°, a cutter a hair outside a bore |
 | 4 | [K5 STEP repair](#k5-step-repair-and-accounting-rules) | kernel foundation | ? | The corpus reads sound; shapes not read exactly still come in as triangles |
 | 5 | [OpenGL leftovers](#opengl-leftovers) | defects | ? | Windows only, and needs a Windows machine; software drawing works there |
-| 6 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
-| 7 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
-| 8 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
-| 9 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
-| 10 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
+| 6 | [Refused load leftovers](#refused-load-leftovers) | defects | S | Rare; the first can freeze the window for 5 s |
+| 7 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
+| 8 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
+| 9 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
+| 10 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
+| 11 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
 
 ## Open defects
 
@@ -86,6 +87,18 @@ Code: `pkg/render/gl/{wgl,cgl}`, `pkg/platform/tkgui/gl.go`; `doc/dev-notes/open
 | Windows arm64 | The release builds it without cgo, so it draws in software |
 | `wgl` offscreen context | Written; no test uses it yet (`glx` and `cgl` pass the GL tests on Linux and macOS) |
 | Windows high-DPI | `wgl` has no `gl.Scaled`: the viewport is in the window's pixels, right on the machine tried; unchecked at other scales |
+
+### Refused load leftovers
+
+A script whose `doc.File.Load` is refused, as the drawing in the window has unsaved changes. Code:
+`pkg/ui/scripthost.go` (`refuseUnsaved`), `pkg/script/api/refused_load.go`, `pkg/script/engine.go`
+(`step`); `doc/dev-notes/mcp.md`, "A load over unsaved changes".
+
+| Item | State | Approach |
+|---|---|---|
+| A load by a goroutine of an AI program's script that reaches the event loop just as the script ends | The window waits 5 s (`stopWait`) for an interpreter that has ended already, and the variables of a script that succeeded are lost. Found by reading the code, not reproduced | Have the engine tell the host that the statements are over before it posts `EndEval`, off the loop; a load after that is refused and stops nothing |
+| A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, the engine doesn't know what `go work()` and `wg.Go` start, and a refusal kept by mistake blocked the user's own scripts |
+| An edit the script deferred, as `defer doc.Sketch.Line(...)` | still changes the drawing after the script was taken back, as a step of undo of its own; nothing is saved | The document knows of the refusal (`Doc.mayWrite`), but a call that edits has no error to return, and a panic in a goroutine the engine doesn't guard closes the program |
 
 ## Kernel foundations
 
