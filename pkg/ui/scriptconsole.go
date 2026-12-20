@@ -344,6 +344,7 @@ func (c *ScriptConsole) agentSession() (*agent.Session, error) {
 		return nil, err
 	}
 	opts := c.options(nil)
+	opts.Host = agentHost{ss.ScriptHost()}
 	opts.Files = files
 	e, err := script.New(opts)
 	if err != nil {

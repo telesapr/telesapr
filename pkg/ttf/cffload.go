@@ -2089,6 +2089,9 @@ func loadCFFFont(s *cffStream, faceIndex int, pureCFF, cff2 bool) (*cffFont, err
 			return nil, err
 		}
 		stringIndex = &cffIndex{}
+		// A CFF2 table has no names; a face without a head table still
+		// counts its fonts by them.
+		f.nameIndex = &cffIndex{}
 	} else {
 		if f.nameIndex, err = cffIndexInit(s, false, cff2); err != nil {
 			if pureCFF {

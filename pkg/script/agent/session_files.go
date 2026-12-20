@@ -233,8 +233,8 @@ func (s *Session) Open(ctx context.Context, path string) (text string, err error
 	doc := s.engine.Doc()
 	var lerr error
 	if err := try(func() {
-		// A script's File.Load replaces the drawing as it is; a program
-		// that isn't the user must not lose the user's work.
+		// A user's script replaces the drawing as it is with File.Load;
+		// a program that isn't the user must not lose the user's work.
 		if doc.File.Unsaved() {
 			panic(ErrUnsaved)
 		}

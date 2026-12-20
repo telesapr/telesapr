@@ -228,6 +228,8 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 		shown := strings.ReplaceAll(strings.TrimRight(code, "\n"), "\n", "\n"+strings.Repeat(" ", len(agentPrompt)))
 		c.print(platform.ConsoleInput, agentPrompt+shown+"\n")
 		c.start(func(jobCtx context.Context) func() {
+			host := c.ss.ScriptHost()
+			c.onLoop(func() { host.keepUnsaved = true })
 			// The program's request ending stops the script too, and
 			// what the run finds of the drawing's revision is the
 			// request's (agent.WatchRevision).
@@ -237,6 +239,7 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 			stop()
 			cancel()
 			return func() {
+				host.keepUnsaved = false
 				switch {
 				case err != nil:
 					c.print(platform.ConsoleError, "error: "+err.Error()+"\n")
@@ -343,8 +346,11 @@ func (b consoleBackend) Open(ctx context.Context, path string) (string, error) {
 // the console; it gives the session to do it with.
 func (b consoleBackend) allowed(what, asScript string) (*agent.Session, error) {
 	c := b.c
-	err := b.onLoop(func() error {
-		if err := c.ensureEngine(); err != nil {
+	var session *agent.Session
+	err := b.onLoop(func() (err error) {
+		// The program's own, whose files are guarded if the setting
+		// says so, not the console's.
+		if session, err = c.agentSession(); err != nil {
 			return err
 		}
 		if c.busy {
@@ -360,7 +366,7 @@ func (b consoleBackend) allowed(what, asScript string) (*agent.Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	return c.session, nil
+	return session, nil
 }
 
 // agentTryPrompt stands before a script a program tries on a copy of

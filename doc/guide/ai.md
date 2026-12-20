@@ -69,7 +69,7 @@ The model gets nine tools:
 | `api_help` | The scripting interface's documentation: a primer, or one menu, type, field or method, or what a script calls for a menu entry ("Features > Fillet Edges"). `examples` lists the example scripts; `example bolt` returns one. |
 | `measure` | As Analyze > Check Solid: volume, centre of mass, bounding box, and whether the solid is sound, up to the active group or `group`. `selected` measures your selection, as Analyze > Measure Selection does. `gaps` and `walls` list gaps between parts and walls thinner than those many mm, as Analyze > Clearance and Walls does ([Clearance and walls](clearance.md)); `within_parts` takes a part of several solids by its solids. |
 | `export` | Writes the drawing to `path`, in the format its extension names: `.stl`, `.3mf`, `.glb`, `.obj`, `.wrl`, `.step`, `.svg`, `.dxf`, `.pdf`, `.eps`, `.png`, or `.go` for the script that builds it. A 2d file is the model as the window looks at it, not the drawing sheet (a script writes that with `doc.Drawing.Export`). Says where it wrote, how many bytes, and gives a link to the file. |
-| `open` | Opens the `.tlspr` drawing `path` names in place of the one on screen, and describes it. It never replaces a drawing with unsaved changes. |
+| `open` | Opens the `.tlspr` drawing `path` names in place of the one on screen, and describes it. It never replaces a drawing with unsaved changes. `doc.File.Load` in a script the model runs doesn't either, unless the script first lets them go with `doc.File.ForgetChanges`. |
 | `list_files` | Lists a directory (`dir`), so the model can find the file you name or where to export. |
 
 `get_drawing`, `measure` and `try_script` also return their answer as data a program can read.
@@ -153,9 +153,10 @@ A script reads and writes files with your permissions, so the model's scripts ar
 - the [script library](scripts.md#the-script-library), for reading.
 
 Anything else is refused with an error naming the allowed folders, whatever call names the file
-(`doc.File.Save`, `os.ReadFile`, `filepath.Glob`, ...). A symbolic link out of a folder is out,
-and a path with `..` is refused. The scripts don't see your environment variables, and can't
-change the working directory or start programs.
+(`doc.File.Save`, `os.ReadFile`, `filepath.Glob`, ...), and the `export` and `open` tools are kept
+to the same folders. A symbolic link out of a folder is out, and a path with `..` is refused. The
+scripts don't see your environment variables, and can't change the working directory or start
+programs.
 
 The guard is on by default. Unticking it lets the model's scripts use any file you may, and run
 in the console's own interpreter, so the variables they define are there for you to use. Either

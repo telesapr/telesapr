@@ -14,6 +14,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/platform"
+	"github.com/telesapr/telesapr/pkg/script/agent"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -34,6 +35,11 @@ type ScriptHost struct {
 	// a try of a script (telesapr-cli run --as): Save refuses to write
 	// over it.
 	Original string
+
+	// keepUnsaved is whether the script that runs is an AI program's in
+	// the console's own interpreter: Load then refuses what agentHost's
+	// does. It is the loop's.
+	keepUnsaved bool
 
 	// poster is the event loop, nil when there is none.
 	poster platform.LoopPoster
@@ -308,6 +314,11 @@ func (h *ScriptHost) Folder() (dir string) {
 // sketch that is open; that one stays if the file can't be read.
 func (h *ScriptHost) Load(path string) error {
 	ss := h.ss
+	if h.keepUnsaved {
+		if err := h.refuseUnsaved(path); err != nil {
+			return err
+		}
+	}
 	var lerr error
 	// Before the read, for the links it reads; see Application.Load.
 	was := ss.SaveFile
@@ -325,6 +336,34 @@ func (h *ScriptHost) Load(path string) error {
 	ss.SK.Unsaved = false
 	h.changed = false
 	return err
+}
+
+// refuseUnsaved is the error of a load that would lose changes that
+// aren't saved, nil if there are none. It is said in the script's output
+// too, for a script that doesn't look at the error. It is no panic: one
+// in a goroutine a script started would end the program, and the changes
+// with it.
+func (h *ScriptHost) refuseUnsaved(path string) error {
+	if !h.ss.SK.Unsaved {
+		return nil
+	}
+	if h.Messages != nil {
+		_, _ = fmt.Fprintf(h.Messages, "%s was not loaded: %v\n", path, agent.ErrUnsaved)
+	}
+	return agent.ErrUnsaved
+}
+
+// agentHost is the host of the interpreter an AI program's scripts have
+// to themselves. The program isn't the user and must not lose the
+// user's work, so Load doesn't replace a drawing with unsaved changes,
+// not even from a goroutine a script left running.
+type agentHost struct{ *ScriptHost }
+
+func (h agentHost) Load(path string) error {
+	if err := h.refuseUnsaved(path); err != nil {
+		return err
+	}
+	return h.ScriptHost.Load(path)
 }
 
 // Save saves the sketch as File > Save As does.

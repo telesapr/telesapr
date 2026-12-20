@@ -9,6 +9,14 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- An AI program's `export` and `open` tools are kept to the allowed folders, as its scripts are. They could write and open files anywhere, without asking.
+- A script of an AI program no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the load is refused, unless the script lets the changes go first with `doc.File.ForgetChanges`. A script you run yourself still may.
+- A DXF file with a block that inserts itself, straight or through another block, no longer crashes the program: the inner insert is skipped.
+- A DXF file in a Chinese or Korean code page (936, 949, 950) with a byte 0xFF in a text or a name no longer crashes the program.
+- A damaged font file with CFF2 outlines and no `head` table no longer crashes the program when the fonts are listed.
+
 ## [0.7.4] - 2026-12-19
 
 ### Fixed

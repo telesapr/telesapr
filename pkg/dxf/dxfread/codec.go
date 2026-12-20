@@ -377,8 +377,12 @@ func (c *codec) dbcsToUtf8(s string) string {
 		default: // 2 bytes
 			i++
 			code := int32(ch)<<8 | int32(at(s, i))
-			sta := t.lead[ch-0x81]
-			end := t.lead[ch-0x80]
+			var sta, end int32
+			// 0xFF, which the table ends before, begins no character.
+			if int(ch-0x80) < len(t.lead) {
+				sta = t.lead[ch-0x81]
+				end = t.lead[ch-0x80]
+			}
 			for k := sta; k < end; k++ {
 				if t.double[k][0] == code {
 					res.WriteString(encodeNum(int(t.double[k][1])))

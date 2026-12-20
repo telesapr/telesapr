@@ -92,3 +92,45 @@ func TestCorrupt(t *testing.T) {
 		t.Error("imported")
 	}
 }
+
+// dxfOf is a DXF file of the blocks and entities given, each a line per
+// group code and value.
+func dxfOf(blocks, entities string) []byte {
+	return []byte("0\nSECTION\n2\nBLOCKS\n" + blocks + "0\nENDSEC\n0\nSECTION\n2\nENTITIES\n" +
+		entities + "0\nENDSEC\n0\nEOF\n")
+}
+
+// A block that inserts itself, straight or through another, is inserted
+// once: what is in it is imported, and the insert inside it is skipped.
+// A block inserted twice, by others or side by side, comes both times.
+func TestBlockInsertingItself(t *testing.T) {
+	t.Parallel()
+	block := func(name, body string) string {
+		return "0\nBLOCK\n8\n0\n2\n" + name + "\n70\n0\n10\n0\n20\n0\n" + body + "0\nENDBLK\n"
+	}
+	insert := func(name string) string { return "0\nINSERT\n8\n0\n2\n" + name + "\n10\n5\n20\n0\n" }
+	const line = "0\nLINE\n8\n0\n10\n0\n20\n0\n11\n10\n21\n3\n"
+	for _, c := range []struct {
+		name, blocks, entities string
+		lines                  int
+	}{
+		{"itself", block("A", line+insert("A")), insert("A"), 1},
+		{"each other", block("A", line+insert("B")) + block("B", line+insert("A")), insert("A"), 2},
+		{"twice side by side", block("A", line), insert("A") + insert("A"), 2},
+		{"twice in another", block("A", line) + block("B", insert("A")+insert("A")), insert("B"), 2},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			sk := sketch.NewSketch()
+			sk.NewFile()
+			sk.GenerateAll()
+			before := len(sk.Requests)
+			if _, err := Import(sk, dxfOf(c.blocks, c.entities), Options{TextHeight: 1}); err != nil {
+				t.Fatal(err)
+			}
+			if got := len(sk.Requests) - before; got != c.lines {
+				t.Errorf("%d lines imported, want %d", got, c.lines)
+			}
+		})
+	}
+}

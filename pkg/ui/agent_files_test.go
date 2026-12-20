@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/script/agent"
@@ -104,5 +105,117 @@ func TestAgentFiles(t *testing.T) {
 	l, err := a.r.Files(ctx, dir)
 	if err != nil || len(l.Entries) != 2 || l.Entries[0].Name != "plate.stl" || l.Entries[1].Name != "plate.tlspr" {
 		t.Errorf("the directory is listed as %+v, %v", l, err)
+	}
+}
+
+// The export and open tools keep to the folders a program's scripts are
+// kept to, with nothing asked of the user; unguarded, they use any file.
+func TestAgentToolsGuarded(t *testing.T) {
+	t.Parallel()
+	a := newAgentApp(t)
+	ctx := context.Background()
+	inside, outside := t.TempDir(), t.TempDir()
+	a.on(func() { a.ss.SetAgentFiles(true, []string{inside}) })
+	if res, err := a.r.Run(ctx, "doc.Sketch.Rect(V(0, 0, 0), V(10, 20, 0))\ndoc.Features.Extrude(5, \"plate\")\n"+
+		"doc.File.Save("+strconv.Quote(filepath.Join(inside, "plate.tlspr"))+")"); err != nil || res.Error != "" {
+		t.Fatalf("the plate gave %+v, %v", res, err)
+	}
+	other := filepath.Join(outside, "other.tlspr")
+	a.on(func() {
+		if err := a.ss.SaveToFile(other); err != nil {
+			t.Error(err)
+		}
+	})
+
+	for _, name := range []string{"plate.stl", "plate.go"} {
+		path := filepath.Join(outside, name)
+		if text, err := a.r.Export(ctx, path); err == nil || !strings.Contains(err.Error(), "not allowed") {
+			t.Errorf("exporting %s outside: %q, %v", name, text, err)
+		}
+		if _, err := os.Stat(path); err == nil {
+			t.Errorf("the export outside wrote %s", path)
+		}
+	}
+	if text, err := a.r.Open(ctx, other); err == nil || !strings.Contains(err.Error(), "not allowed") {
+		t.Errorf("opening outside: %q, %v", text, err)
+	}
+	if text, err := a.r.Export(ctx, filepath.Join(inside, "plate.stl")); err != nil {
+		t.Errorf("exporting inside: %q, %v", text, err)
+	}
+
+	a.on(func() { a.ss.SetAgentFiles(false, nil) })
+	if text, err := a.r.Export(ctx, filepath.Join(outside, "plate.stl")); err != nil {
+		t.Errorf("exporting outside unguarded: %q, %v", text, err)
+	}
+	if text, err := a.r.Open(ctx, other); err != nil {
+		t.Errorf("opening outside unguarded: %q, %v", text, err)
+	}
+}
+
+// A program's script doesn't replace a drawing with changes that aren't
+// saved, as the open tool doesn't, guarded or not; the user's own in the
+// console does, as File.Load is for.
+func TestAgentScriptLoadKeepsUnsaved(t *testing.T) {
+	t.Parallel()
+	for _, guarded := range []bool{true, false} {
+		t.Run("guarded "+strconv.FormatBool(guarded), func(t *testing.T) {
+			t.Parallel()
+			a := newAgentApp(t)
+			ctx := context.Background()
+			dir := t.TempDir()
+			a.on(func() { a.ss.SetAgentFiles(guarded, []string{dir}) })
+			empty := filepath.Join(dir, "empty.tlspr")
+			a.on(func() {
+				if err := a.ss.SaveToFile(empty); err != nil {
+					t.Error(err)
+				}
+			})
+			load := "doc.File.Load(" + strconv.Quote(empty) + ")"
+			state := func() (requests int, unsaved bool, file string) {
+				a.on(func() { requests, unsaved, file = len(a.ss.SK.Requests), a.ss.SK.Unsaved, a.ss.SaveFile })
+				return requests, unsaved, file
+			}
+			a.on(func() { a.w.Submit("doc.Sketch.Line(V(0, 0, 0), V(10, 0, 0))") })
+			waitConsole(a)
+			drawn, _, _ := state()
+
+			// The script doesn't look at the error, so its output says it.
+			res, err := a.r.Run(ctx, load+"\nfmt.Println()")
+			if err != nil || !strings.Contains(res.Output, agent.ErrUnsaved.Error()) {
+				t.Errorf("loading over the user's line gave %+v, %v", res, err)
+			}
+			if guarded {
+				// Nor does what a script leaves running after it, which
+				// must not panic: that would end the program.
+				done := filepath.Join(dir, "done")
+				if res, err := a.r.Run(ctx, "go func() {\n\ttime.Sleep(200 * time.Millisecond)\n\t"+
+					"os.WriteFile("+strconv.Quote(done)+", []byte(fmt.Sprint("+load+")), 0o644)\n}()"); err != nil || res.Error != "" {
+					t.Fatalf("the script that leaves a load behind gave %+v, %v", res, err)
+				}
+				var said []byte
+				for range 500 {
+					if said, _ = os.ReadFile(done); len(said) > 0 {
+						break
+					}
+					time.Sleep(10 * time.Millisecond)
+				}
+				if !strings.Contains(string(said), agent.ErrUnsaved.Error()) {
+					t.Errorf("the load left behind said %q", said)
+				}
+			}
+			if n, unsaved, file := state(); n != drawn || !unsaved || file != "" {
+				t.Errorf("after the refused load: %d requests of %d, unsaved %v, file %q", n, drawn, unsaved, file)
+			}
+
+			a.on(func() { a.w.Submit(load) })
+			waitConsole(a)
+			if n, unsaved, file := state(); n != drawn-1 || unsaved || file != empty {
+				t.Errorf("after the user's load: %d requests, unsaved %v, file %q", n, unsaved, file)
+			}
+			// Saved, the drawing is the program's to replace.
+			if res, err := a.r.Run(ctx, "fmt.Println("+load+")"); err != nil || res.Output != "<nil>\n" {
+				t.Errorf("loading over a saved drawing gave %+v, %v", res, err)
+			}
+		})
 	}
 }

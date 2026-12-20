@@ -61,6 +61,8 @@ type importPoint struct {
 type importBlock struct {
 	entities []any
 	data     dxfread.Block
+	// inserting is whether an insert of the block is being worked on.
+	inserting bool
 }
 
 // dxfImport makes requests and constraints from a DXF file's entities.
@@ -842,6 +844,12 @@ func (d *dxfImport) AddInsert(data *dxfread.Insert) {
 		// An inserted block that doesn't exist is skipped.
 		return
 	}
+	if block.inserting {
+		// So is a block inside itself, which would never end.
+		return
+	}
+	block.inserting = true
+	defer func() { block.inserting = false }()
 
 	// Push transform.
 	x, y, t := d.blockX, d.blockY, d.blockT
