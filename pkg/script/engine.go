@@ -596,6 +596,9 @@ func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error
 	// returning the error.
 	logged := log.Writer()
 	log.SetOutput(io.Discard)
+	if literalFirst(text) {
+		text = notDeclared + text
+	}
 	v, err := e.i.EvalWithContext(ctx, text)
 	log.SetOutput(logged)
 	// The interpreter says where a panic of the script was; one without
@@ -893,14 +896,12 @@ func inBlocks(src string) bool {
 // name defined in such a block is the variable of that name defined
 // before, and it panics when the types differ: "p := 1.5" and then
 // "for ... { p := "x" }" sets the first p. In a function the block's p
-// is a variable of its own, as in Go. The source must not start with
-// "func": the interpreter would take it for a declaration first, and
-// then run the call again with each later source.
+// is a variable of its own, as in Go.
 func (e *Engine) inFunc(ctx context.Context, src string) error {
 	// The function's line is put before the source's first.
 	was := e.origin
 	e.origin.line--
-	_, err := e.eval(ctx, "_ = 0; func() {\n"+src+"\n}()")
+	_, err := e.eval(ctx, "func() {\n"+src+"\n}()")
 	e.origin = was
 	var serr *Error
 	if errors.As(err, &serr) && serr.Line > 0 {
@@ -995,10 +996,41 @@ func (f *panicFilter) Write(p []byte) (int, error) {
 	return f.w.Write(p)
 }
 
+// declPrefix and stmtsPrefix are what the interpreter puts before source
+// that starts with a declaration and before any other.
+const (
+	declPrefix  = "package main;"
+	stmtsPrefix = "package main; func main() {"
+)
+
+// notDeclared is put before source that starts with a function literal,
+// so that the interpreter takes it for the statements it is.
+const notDeclared = ";"
+
+// literalFirst reports whether src is statements the first of which
+// starts with a function literal, as "func() { ... }()". The interpreter
+// takes a first "func" for a declaration, and when that doesn't parse
+// keeps the source as the function main, which it runs again with each
+// source after it.
+func literalFirst(src string) bool {
+	var s scanner.Scanner
+	fset := token.NewFileSet()
+	s.Init(fset.AddFile("", fset.Base(), len(src)), []byte(src), nil, 0)
+	if _, tok, _ := s.Scan(); tok != token.FUNC {
+		return false
+	}
+	// If neither parses, the error is to be that of the declaration.
+	parses := func(prefix, suffix string) bool {
+		_, err := parser.ParseFile(token.NewFileSet(), "", prefix+src+suffix, parser.DeclarationErrors)
+		return err == nil
+	}
+	return !parses(declPrefix, "") && parses(stmtsPrefix, "\n}")
+}
+
 // wrapped is how many characters the interpreter puts before source
 // that isn't a whole file, which its columns on the first line count.
 func wrapped(src string) int {
-	const decl, stmts = len("package main;"), len("package main; func main() {")
+	const decl, stmts = len(declPrefix), len(stmtsPrefix)
 	var s scanner.Scanner
 	fset := token.NewFileSet()
 	s.Init(fset.AddFile("", fset.Base(), len(src)), []byte(src), nil, 0)
@@ -1006,17 +1038,8 @@ func wrapped(src string) int {
 	case token.PACKAGE:
 		return 0
 	case token.FUNC:
-		// A function literal or a call of one, as "func() int { ... }()",
-		// doesn't parse as a declaration, and the interpreter then takes
-		// the source for statements, as it does what starts with anything
-		// but a declaration. If neither parses, its error is the first
-		// parse's.
-		_, err := parser.ParseFile(token.NewFileSet(), "", "package main;"+src, parser.DeclarationErrors)
-		if err == nil {
-			return decl
-		}
-		if _, err := parser.ParseFile(token.NewFileSet(), "", "package main; func main() {"+src+"\n}", parser.DeclarationErrors); err == nil {
-			return stmts
+		if literalFirst(src) {
+			return stmts + len(notDeclared)
 		}
 		return decl
 	case token.CONST, token.IMPORT, token.TYPE, token.VAR:
