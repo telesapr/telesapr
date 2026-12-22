@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Changed
+
+- STEP export of a solid with many curved faces is quicker, by up to ten times: measuring the volume and the area that the file declares took most of it.
+
 ### Fixed
 
 - A chamfer of a line along part of an edge cuts that part only. It ran on past both ends by twice the distance, and could cut into what stood there. A chamfer as wide as the radius of a rounded corner its edge runs into, or wider, is refused with the reason, and the solid passes uncut; it cut the picked side alone, across the corners. A line drawn before its corner was rounded now chamfers the edge that is left, on round the corner. Drawings with such chamfers change ([Chamfer](doc/guide/chamfer.md)).

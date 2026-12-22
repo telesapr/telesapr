@@ -14,7 +14,8 @@ import (
 // receiver measures the solid it read and compares, which tells it the
 // exchange held. They are measured on the shell's mesh at its own
 // tolerance made finer, so they lie within the chords' sag of the exact
-// ones.
+// ones. Whether faces cross
+// each other there is not looked for (srf.SShell.TriangulateToMeasure).
 
 // validation is what a part's validation properties hold.
 type validation struct {
@@ -39,7 +40,7 @@ func validationOf(shell *srf.SShell, scale float64) validation {
 		fine.Surface[i].Tol = fine.Tol
 	}
 	var m srf.SMesh
-	fine.TriangulateInto(&m)
+	fine.TriangulateToMeasure(&m)
 	var v validation
 	var moment geom.Vector
 	for _, t := range m.Triangles {

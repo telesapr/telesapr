@@ -915,6 +915,25 @@ func (s *SShell) TriangulateInto(mesh *SMesh) {
 	}
 }
 
+// TriangulateToMeasure is TriangulateInto for a mesh whose volume and area
+// are wanted, and not that no two of its faces cross: each surface is
+// meshed by itself, and the search for crossings (mendCrossings), which on
+// a mesh much finer than the shell's trims takes about ten times what the
+// meshing does, is left out. A surface whose mesh strays from it is meshed
+// again by the constrained Delaunay mesher, without asking whether that
+// mesh is unsound: the ear clipper's of a dish's cone about a pocket folds
+// over itself, an eighth too large at any tolerance.
+func (s *SShell) TriangulateToMeasure(mesh *SMesh) {
+	ms, strays := s.triangulateEach()
+	for i := range ms {
+		if strays[i] {
+			ms[i].Triangles = nil
+			s.Surface[i].triangulate(s, &ms[i], meshCDT)
+		}
+		mesh.Triangles = append(mesh.Triangles, ms[i].Triangles...)
+	}
+}
+
 // TriangulateBySurface is the triangles TriangulateInto makes, each
 // surface's apart, in the order of the shell's surfaces: to tell, of a
 // point of the mesh, which surface it stands for.
@@ -927,19 +946,7 @@ func (s *SShell) TriangulateBySurface() []SMesh {
 // where it crossed another left its surface; asked is
 // mendDelaunayCrossings'.
 func (s *SShell) triangulateBySurface(asked bool) (ms []SMesh, off bool) {
-	ms = make([]SMesh, len(s.Surface))
-	strays := make([]bool, len(s.Surface))
-	if len(s.Surface) < 2 || par.Workers() < 2 || s.pace != nil {
-		for i := range s.Surface {
-			s.paced()
-			strays[i] = s.Surface[i].triangulate(s, &ms[i], meshByTol)
-		}
-	} else {
-		par.For(len(s.Surface), func(i int) {
-			s.checkStop()
-			strays[i] = s.Surface[i].triangulate(s, &ms[i], meshByTol)
-		})
-	}
+	ms, strays := s.triangulateEach()
 	// Each part of an assembly is mended alone: a part's mesh crossing
 	// another's, where they touch, as about a hinge's pin, is no fault
 	// of either, and checked together every part's triangles would be
@@ -963,6 +970,25 @@ func (s *SShell) triangulateBySurface(asked bool) (ms []SMesh, off bool) {
 		}
 	}
 	return ms, off
+}
+
+// triangulateEach meshes each surface by itself, and tells which of the
+// meshes stray from their surfaces (SSurface.triangulate).
+func (s *SShell) triangulateEach() (ms []SMesh, strays []bool) {
+	ms = make([]SMesh, len(s.Surface))
+	strays = make([]bool, len(s.Surface))
+	if len(s.Surface) < 2 || par.Workers() < 2 || s.pace != nil {
+		for i := range s.Surface {
+			s.paced()
+			strays[i] = s.Surface[i].triangulate(s, &ms[i], meshByTol)
+		}
+	} else {
+		par.For(len(s.Surface), func(i int) {
+			s.checkStop()
+			strays[i] = s.Surface[i].triangulate(s, &ms[i], meshByTol)
+		})
+	}
+	return ms, strays
 }
 
 // surfaceParts are the shell's surfaces, by index, in the parts of an

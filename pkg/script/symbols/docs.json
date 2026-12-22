@@ -13656,6 +13656,10 @@
 					"TriangulateInto": {
 						"decl": "func (s *SShell) TriangulateInto(mesh *SMesh)",
 						"text": "TriangulateInto triangulates every surface in the shell and appends the resulting triangles to mesh."
+					},
+					"TriangulateToMeasure": {
+						"decl": "func (s *SShell) TriangulateToMeasure(mesh *SMesh)",
+						"text": "TriangulateToMeasure is TriangulateInto for a mesh whose volume and area are wanted, and not that no two of its faces cross: each surface is meshed by itself, and the search for crossings (mendCrossings), which on a mesh much finer than the shell's trims takes about ten times what the meshing does, is left out."
 					}
 				}
 			},

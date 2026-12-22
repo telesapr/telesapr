@@ -10,6 +10,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/persist/step"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
+	"github.com/telesapr/telesapr/pkg/topo"
 )
 
 // stepEdgesOffFaces writes sh as STEP and reads the file's plane faces
@@ -61,4 +62,41 @@ func stepEdgesOffFaces(t *testing.T, sh *srf.SShell) (worst float64, where strin
 		}
 	}
 	return worst, where
+}
+
+// The volume, area and centre a STEP file declares of a dish with a
+// pocket whose whole rim is filleted are what our reader measures of it,
+// by a tessellator of its own. The mesh they are measured on isn't mended
+// (srf.SShell.TriangulateToMeasure), and with the ear clipper's mesh of the
+// cone left in it the area is 2.3% too large.
+func TestStepDeclaresAreaOfPocketedDish(t *testing.T) {
+	if testing.Short() {
+		t.Skip("a pocket's whole rim filleted in a dish, slow")
+	}
+	t.Parallel()
+	for _, flat := range []bool{false, true} {
+		t.Run(fmt.Sprintf("flat %v", flat), func(t *testing.T) {
+			t.Parallel()
+			sh := curvedPocket(true, true, fine(0.01))
+			if err := topo.FilletPicks(sh, curvedRim(true, true, "x+", "y+", "x-", "y-"), 1, 1<<30, flat); err != nil {
+				t.Fatal(err)
+			}
+			sk := sketch.NewSketch()
+			sk.NewFile()
+			sk.GenerateAll()
+			g := &sk.Groups[len(sk.Groups)-1]
+			g.RunningShell = *sh
+			var buf bytes.Buffer
+			if err := export.WriteStep(&buf, sk, g, export.Options{Scale: 1}); err != nil {
+				t.Fatal(err)
+			}
+			res, err := step.Read(buf.Bytes(), step.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r := res.Report; r.Validated != 1 || len(r.Mismatches) > 0 {
+				t.Errorf("read back: validated %d, mismatches %q", r.Validated, r.Mismatches)
+			}
+		})
+	}
 }
