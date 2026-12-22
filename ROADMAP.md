@@ -22,7 +22,7 @@ item is sized only after a two-day spike on its hardest fixture.
 | 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter crossing a bore under 1°, a cutter a hair outside a bore |
 | 4 | [K5 STEP repair](#k5-step-repair-and-accounting-rules) | kernel foundation | ? | The corpus reads sound; shapes not read exactly still come in as triangles |
 | 5 | [OpenGL leftovers](#opengl-leftovers) | defects | ? | Windows only, and needs a Windows machine; software drawing works there |
-| 6 | [Refused load leftovers](#refused-load-leftovers) | defects | S | Rare; the first can freeze the window for 5 s |
+| 6 | [Refused load leftovers](#refused-load-leftovers) | defects | S | Rare |
 | 7 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
 | 8 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
 | 9 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
@@ -96,9 +96,9 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 
 | Item | State | Approach |
 |---|---|---|
-| A load by a goroutine of an AI program's script that reaches the event loop just as the script ends | The window waits 5 s (`stopWait`) for an interpreter that has ended already, and the variables of a script that succeeded are lost. Found by reading the code, not reproduced | Have the engine tell the host that the statements are over before it posts `EndEval`, off the loop; a load after that is refused and stops nothing |
 | A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, the engine doesn't know what `go work()` and `wg.Go` start, and a refusal kept by mistake blocked the user's own scripts |
 | An edit the script deferred, as `defer doc.Sketch.Line(...)` | still changes the drawing after the script was taken back, as a step of undo of its own; nothing is saved | The document knows of the refusal (`Doc.mayWrite`), but a call that edits has no error to return, and a panic in a goroutine the engine doesn't guard closes the program |
+| A script of statements, not a whole program, that defines `func main()` (another defect of scripts, found 2026-12-22) | `main` runs where it is defined, and again with each script after it in the console or of the AI program: the interpreter runs a function main it knows each time. A call of a function literal did so too, until `literalFirst` (`pkg/script/engine.go`) | Say that a script with a function main needs `package main`, or give the function another name on the way in |
 
 ## Kernel foundations
 

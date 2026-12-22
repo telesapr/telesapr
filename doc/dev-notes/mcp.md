@@ -121,6 +121,13 @@ the refusal is kept in the document (`pkg/script/api/refused_load.go`): every ca
 that writes, and `Edit.RunCommand`, asks it first. The engine gives the interpreter that replaces
 a stopped one a document of its own, so the next script writes as ever.
 
+A load can come from a goroutine of the script just as its last statement ends. The engine tells
+the host of the end of every script (`ScriptHost.ScriptEnded`), off the event loop and before
+`EndEval`, and `agentRun` keeps that and a stop apart under one lock: either the script is stopped
+before its end, and has failed, or it has ended and the load is refused alone, at once
+(`TestRefusedLoadAsScriptEnds`). Before 2026-12-22 the window waited 5 s then for an interpreter
+that was done, and what the script had defined was lost.
+
 A load refused to a goroutine that a script left running stops nothing, and nothing is kept of it:
 the goroutine can still save. Telling its calls from those of later scripts, which share the
 document, was tried and dropped: a call in `doc.Batch` runs on the event loop, what `go work()` and

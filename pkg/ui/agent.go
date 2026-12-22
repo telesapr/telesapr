@@ -237,7 +237,7 @@ func (b consoleBackend) RunWithProgress(ctx context.Context, code string, report
 			stop := context.AfterFunc(ctx, func() { cancel(nil) })
 			// Posted before anything the script does.
 			host := c.ss.ScriptHost()
-			run := &agentRun{guarded: guarded, stop: cancel, stopped: make(chan struct{})}
+			run := newAgentRun(guarded, cancel)
 			c.onLoop(func() { host.agentRun.Store(run) })
 			res, err := session.RunWithProgress(runCtx, code, report)
 			stop()

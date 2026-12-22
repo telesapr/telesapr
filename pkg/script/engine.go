@@ -79,11 +79,12 @@ type evalHost interface {
 	EndEval()
 }
 
-// stoppedHost is a host that waits for a script it stopped: it is told
-// once the interpreter runs no statement more, before EndEval, from
-// another goroutine than its own.
-type stoppedHost interface {
-	ScriptStopped()
+// endedHost is a host that stops scripts and waits for them: it is told
+// of each step, once the interpreter runs no statement of it more, before
+// EndEval and from another goroutine than its own. A host that stops a
+// script after that stops nothing.
+type endedHost interface {
+	ScriptEnded()
 }
 
 // Engine is an interpreter with a document. It runs one thing at a
@@ -517,11 +518,12 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 	e.steps++
 	e.current, e.own, e.goroutineErr = e.steps, 0, nil
 	e.mu.Unlock()
+	stopped := false
 	defer func() {
 		e.mu.Lock()
 		e.running, e.cancel, e.current = false, nil, 0
 		// The interpreter's goroutine may run on after a cancellation.
-		if ctx.Err() != nil {
+		if stopped {
 			e.stale = true
 			e.doc = e.newDoc()
 		}
@@ -540,12 +542,19 @@ func (e *Engine) step(ctx context.Context, fn func(ctx context.Context) (reflect
 		defer host.Run(eh.EndEval)
 	}
 	v, err := fn(ctx)
+	if eh, ok := host.(endedHost); ok {
+		eh.ScriptEnded()
+	}
+	// A cancellation from here on is of a script that is over, and takes
+	// nothing from it.
+	if stopped = ctx.Err() != nil; stopped && err == nil {
+		// It was stopped as its last statement ended: whoever stopped it
+		// was told so.
+		err = ctx.Err()
+	}
 	if gerr := e.endStep(); gerr != nil {
 		// What the script came to when it was stopped for it says less.
 		err = gerr
-	}
-	if sh, ok := host.(stoppedHost); ok && ctx.Err() != nil {
-		sh.ScriptStopped()
 	}
 	return v, err
 }

@@ -426,10 +426,44 @@ type agentRun struct {
 	guarded bool
 	// stop ends the run, for a reason.
 	stop context.CancelCauseFunc
-	// stopped is closed once the interpreter has been told to stop: it
-	// then runs no statement more.
-	stopped chan struct{}
-	once    sync.Once
+	// ended is closed once the interpreter runs no statement of the script
+	// more. mu keeps that and a stop apart: the script is stopped before
+	// its end, or not at all.
+	ended chan struct{}
+	mu    sync.Mutex
+	over  bool
+}
+
+// newAgentRun is a run that stop ends.
+func newAgentRun(guarded bool, stop context.CancelCauseFunc) *agentRun {
+	return &agentRun{guarded: guarded, stop: stop, ended: make(chan struct{})}
+}
+
+// stopFor stops the run's script for a reason, and waits until it runs no
+// statement more. It is false, and stops nothing, if the script has ended.
+func (r *agentRun) stopFor(why error) bool {
+	r.mu.Lock()
+	if r.over {
+		r.mu.Unlock()
+		return false
+	}
+	r.stop(why)
+	r.mu.Unlock()
+	select {
+	case <-r.ended:
+	case <-time.After(stopWait):
+	}
+	return true
+}
+
+// end notes that the script runs no statement more.
+func (r *agentRun) end() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.over {
+		r.over = true
+		close(r.ended)
+	}
 }
 
 // stopWait is how long a refused load waits for the interpreter to stop:
@@ -450,14 +484,14 @@ func (h *ScriptHost) refuseUnsaved(path string, guarded bool) error {
 	err := refusedLoad{path: path}
 	// A load from another interpreter than the run's is of a goroutine
 	// that a script of the user's left, and the run's script has no part in
-	// it. The run outlasts its script by what the program is told of it:
-	// there is then none to stop.
+	// it. The run outlasts its script by the end of its step and by what the
+	// program is told of it: there is then none to stop.
 	if run := h.agentRun.Load(); run != nil && run.guarded == guarded && h.steps > 0 {
-		err.stopped = true
-		run.stop(err)
-		select {
-		case <-run.stopped:
-		case <-time.After(stopWait):
+		// The script is stopped with the error that says so.
+		stopped := err
+		stopped.stopped = true
+		if run.stopFor(stopped) {
+			return stopped
 		}
 	}
 	return err
@@ -487,12 +521,12 @@ func (h *ScriptHost) replaced() { h.changed, h.forgot = false, false }
 // to it so far: the file isn't what Rollback goes back to.
 func (h *ScriptHost) saved() { h.before.unsaved, h.forgot = true, false }
 
-// ScriptStopped tells the host that the interpreter of a script that was
-// stopped runs no statement more. The engine calls it off the event
-// loop, which may be waiting for it (refuseUnsaved).
-func (h *ScriptHost) ScriptStopped() {
+// ScriptEnded tells the host that the interpreter runs no statement more
+// of the script, which came to its end or was stopped. The engine calls it
+// off the event loop, which may be waiting for it (refuseUnsaved).
+func (h *ScriptHost) ScriptEnded() {
 	if run := h.agentRun.Load(); run != nil {
-		run.once.Do(func() { close(run.stopped) })
+		run.end()
 	}
 }
 

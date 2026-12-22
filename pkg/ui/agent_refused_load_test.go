@@ -416,7 +416,7 @@ func TestRefusedLoadAfterScript(t *testing.T) {
 	var err error
 	a.on(func() {
 		host := a.ss.ScriptHost()
-		host.agentRun.Store(&agentRun{stop: func(error) { stopped = true }, stopped: make(chan struct{})})
+		host.agentRun.Store(newAgentRun(false, func(error) { stopped = true }))
 		defer host.agentRun.Store(nil)
 		err = host.Load(other)
 	})
@@ -425,6 +425,39 @@ func TestRefusedLoadAfterScript(t *testing.T) {
 	}
 	if _, err := a.r.Export(context.Background(), filepath.Join(dir, "tool.dxf")); err != nil {
 		t.Errorf("an export after it: %v", err)
+	}
+}
+
+// A load of a goroutine's that reaches the event loop between a script's
+// last statement and the end of its step is refused at once: it waits for
+// no interpreter, stops no script, and what the script defined is there
+// for the next.
+func TestRefusedLoadAsScriptEnds(t *testing.T) {
+	t.Parallel()
+	for _, guarded := range []bool{true, false} {
+		t.Run("guarded "+strconv.FormatBool(guarded), func(t *testing.T) {
+			t.Parallel()
+			a, dir, other := refusedLoadApp(t, guarded)
+			ctx := context.Background()
+			q := func(name string) string { return strconv.Quote(filepath.Join(dir, name)) }
+			// The script's last statement holds the loop from a goroutine,
+			// so that the load, posted next, comes before the step's end.
+			res, err := a.r.Run(ctx, "kept := 7\n"+
+				"held := make(chan bool)\n"+
+				"func() {\n\tgo func() {\n\t\tdoc.Batch(func() { close(held); time.Sleep(300 * time.Millisecond) })\n\t}()\n\t<-held\n"+
+				"\tgo func() {\n\t\tstart := time.Now()\n\t\terr := doc.File.Load("+strconv.Quote(other)+")\n"+
+				"\t\tos.WriteFile("+q("loaded")+", []byte(fmt.Sprint(time.Since(start) < 4*time.Second, err)), 0o644)\n\t}()\n"+
+				"\ttime.Sleep(100 * time.Millisecond)\n}()")
+			if err != nil || res.Error != "" {
+				t.Errorf("the script gave %+v, %v", res, err)
+			}
+			if said := waitFile(t, filepath.Join(dir, "loaded")); !strings.HasPrefix(said, "true") || !strings.Contains(said, agent.ErrUnsaved.Error()) {
+				t.Errorf("the load, whether it was quick and its error: %q", said)
+			}
+			if res, err := a.r.Run(ctx, "fmt.Println(kept, doc.File.Save("+q("next.tlspr")+"))"); err != nil || res.Error != "" || res.Output != "7 <nil>\n" {
+				t.Errorf("the next script gave %+v, %v", res, err)
+			}
+		})
 	}
 }
 
