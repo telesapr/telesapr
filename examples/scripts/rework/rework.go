@@ -85,9 +85,10 @@ func main() {
 	check(round, "moved to the bottom back")
 
 	// The bottom left edge chamfered, then the bottom right edge
-	// instead, by its name on the solid before the chamfer.
+	// instead, by its name on the solid before the chamfer. It goes on
+	// round the rounded edge, so it is narrower than that is round.
 	left := lineAlong(block, api.V(0, 0, 0), api.V(0, 10, 0))
-	cut := doc.Features.Chamfer([]api.Entity{left}, 0.5, "chamfered")
+	cut := doc.Features.Chamfer([]api.Entity{left}, 0.3, "chamfered")
 	check(cut, "chamfer of the bottom left")
 	right := round.Solid().EdgeAt(api.V(20, 5, 0))
 	cut.AsChamfer().SetEdges([]api.Entity{}, []api.SolidEdge{right})

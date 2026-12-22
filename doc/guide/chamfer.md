@@ -56,7 +56,9 @@ smoothly, as round the corners of a rounded rectangle. You can select:
 - edges of the solid itself, picked on the model, including edges no entity draws (where a
   pocket's wall meets the block's face) and edges between curved faces.
 
-An edge is cut from end to end, also one that two blocks united side by side share.
+An edge is cut from end to end, also one that two blocks united side by side share. A line drawn
+along part of an edge cuts that part only, and the cut ends square. A line that runs on past a
+corner rounded since cuts the edge that is left, and goes on round the corner.
 
 To take every edge round a face at once, right-click the face and choose Select Face Edges
 ([`examples/scripts/face_edges`](../../examples/scripts/face_edges/face_edges.go);
@@ -153,7 +155,9 @@ a block with every edge chamfered at two distances.
   face, at one distance or two.
 
 Where the chamfer can't make a corner, as where a concave edge meets the cut, it falls back to
-cutting each straight edge by a wedge. That takes convex edges between flat faces only.
+cutting each straight edge by a wedge. That takes convex edges between flat faces only. The wedge
+stops where the solid goes on past the end of the edge. It makes no rounded corner: a chamfer as
+wide as the corner's radius, or wider, is refused.
 
 ## Edge names
 

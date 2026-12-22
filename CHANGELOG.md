@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- A chamfer of a line along part of an edge cuts that part only. It ran on past both ends by twice the distance, and could cut into what stood there. A chamfer as wide as the radius of a rounded corner its edge runs into, or wider, is refused with the reason, and the solid passes uncut; it cut the picked side alone, across the corners. A line drawn before its corner was rounded now chamfers the edge that is left, on round the corner. Drawings with such chamfers change ([Chamfer](doc/guide/chamfer.md)).
 - An AI program's `export` and `open` tools are kept to the allowed folders, as its scripts are. They could write and open files anywhere, without asking.
 - A script that an AI program runs in the window no longer replaces a drawing that has unsaved changes with `doc.File.Load`: the script is stopped and what it did to the drawing taken back, unless it lets the changes go first with `doc.File.ForgetChanges`. What it deferred, as `defer doc.File.Save(...)`, can't save or export your drawing over the file it meant to open. A script you run yourself still may load, but not from a goroutine it leaves running when it is over. `telesapr-cli mcp --headless`, which has no drawing of yours open, loads as before.
 - A drawing that was saved stays so when a script of an AI program fails and what it changed is taken back. One whose unsaved changes the script let go with `doc.File.ForgetChanges` has them again.

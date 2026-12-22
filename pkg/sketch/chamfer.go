@@ -15,11 +15,12 @@ import (
 // A chamfer cuts each of its edges with a wedge: the region between
 // the two faces that meet at the edge and the plane through the lines
 // on those faces at the chamfer's distance from it. The wedge reaches
-// past the faces, so that none of its sides lies on one, and past the
-// ends of the edge by twice the distance, so that it cuts a corner
-// whose end face leans; for a part that goes on past the end of an
-// edge, it cuts that far into it. The wedges are joined, and the
-// union is taken from the solid so far.
+// past the faces, so that none of its sides lies on one, and past an
+// end of the edge by twice the distance, so that it cuts a corner
+// whose end face leans. Where the solid goes on past the end, as past a
+// line along part of an edge or at a wall the edge runs into, the wedge
+// stops square at it and cuts nothing of what is beyond. The wedges are
+// joined, and the union is taken from the solid so far.
 
 // NewChamfer starts a chamfer at the active group, of edges of the
 // solid so far: line segments along edges between two planar faces,
@@ -122,6 +123,7 @@ func (sk *Sketch) chamferTrial(solid *Group, hg core.HGroup, edges []core.HEntit
 	if err != nil {
 		return err
 	}
+	leftOfRounded(solid, segs)
 	picks := chamferPicks(segs, d2, radii, seconds)
 	var editErr error
 	if !solid.IsForcedToMesh(sk) && len(solid.RunningShell.Surface) > 0 {
@@ -146,7 +148,11 @@ func (sk *Sketch) chamferTrial(solid *Group, hg core.HGroup, edges []core.HEntit
 			arcs = append(arcs, picks[i])
 			continue
 		}
-		if _, _, err := chamferWedge(&mesh, wholeRun(solid, seg), pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
+		seg = wholeRun(solid, seg)
+		if err := curvesOn(solid, seg); err != nil {
+			return editReason(err, editErr)
+		}
+		if _, _, err := chamferWedge(&mesh, seg, segs, pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
 			return editReason(err, editErr)
 		}
 	}
@@ -167,11 +173,16 @@ func (sk *Sketch) chamferTrial(solid *Group, hg core.HGroup, edges []core.HEntit
 // failed first its reason is the one given (editReason).
 var errEdgeNotFlat = errors.New("not an edge between two flat faces of the solid")
 
+// errWedgeCorner is why a wedge can't cut an edge that others go on
+// from: a wedge ends flat, and makes no rounded corner and no inside one.
+var errWedgeCorner = errors.New("the chamfer goes on round a corner there, which a flat cut can't make")
+
 // editReason is the error a wedge's err stands for: the local edit's,
 // when the edit failed and the wedge fails only because the edge isn't
-// between flat faces, which says nothing of why the edit did.
+// between flat faces, or because it is no edge a wedge ends at, which
+// says nothing of why the edit did.
 func editReason(err, edit error) error {
-	if edit != nil && errors.Is(err, errEdgeNotFlat) {
+	if edit != nil && (errors.Is(err, errEdgeNotFlat) || errors.Is(err, errWedgeCorner)) {
 		return edit
 	}
 	return err
@@ -205,6 +216,46 @@ func wholeRun(solid *Group, seg chamferSegment) chamferSegment {
 		seg.a, seg.b = tp.StraightRun(seg.a, seg.b)
 	}
 	return seg
+}
+
+// leftOfRounded makes each of segs that runs past a rounded corner of
+// solid, as a line drawn before the corner was rounded does, the edge
+// that is left of it, which the edit of the faces cuts on round the
+// corner.
+func leftOfRounded(solid *Group, segs []chamferSegment) {
+	if len(solid.RunningShell.Surface) == 0 {
+		return
+	}
+	tp, err := solid.Topology()
+	if err != nil {
+		return
+	}
+	for i := range segs {
+		s := &segs[i]
+		if s.arc || !tp.CurvesOn(s.a, s.b) {
+			continue
+		}
+		if a, b, ok := tp.EdgeWithin(s.a, s.b); ok {
+			s.a, s.b = a, b
+		}
+	}
+}
+
+// curvesOn is an error when the edge seg of solid, straight, runs on
+// round a rounded corner, where a wedge would cut only the
+// straight side.
+func curvesOn(solid *Group, seg chamferSegment) error {
+	if len(solid.RunningShell.Surface) == 0 {
+		return nil
+	}
+	tp, err := solid.Topology()
+	if err != nil {
+		return nil //nolint:nilerr // a broken topology names no edges; the wedge needs none
+	}
+	if tp.CurvesOn(seg.a, seg.b) {
+		return fmt.Errorf("%s: %w", seg.label, errWedgeCorner)
+	}
+	return nil
 }
 
 // firstFaces is, for each straight segment of a chamfer cut with two
@@ -394,7 +445,10 @@ func cornerForWedge(mesh *srf.SMesh, seg chamferSegment, d float64) (wedgeCorner
 // triangles are in mesh, at distance d: a triangle at the start of
 // the edge and the vector it is swept along. With a second distance d2,
 // d lies on the face whose outward normal is first and d2 on the other.
-func chamferWedge(mesh *srf.SMesh, seg chamferSegment, d, d2 float64, first geom.Vector) (tri [3]geom.Vector, along geom.Vector, err error) {
+// The chamfer's edges are segs, seg or a piece of it among them: one that
+// meets seg where the solid goes on is at an inside corner, which wedges
+// don't make.
+func chamferWedge(mesh *srf.SMesh, seg chamferSegment, segs []chamferSegment, d, d2 float64, first geom.Vector) (tri [3]geom.Vector, along geom.Vector, err error) {
 	c, err := cornerForWedge(mesh, seg, d)
 	if err != nil {
 		return tri, along, err
@@ -424,14 +478,41 @@ func chamferWedge(mesh *srf.SMesh, seg chamferSegment, d, d2 float64, first geom
 			return tri, along, fmt.Errorf("a distance of %g is wider than a face at %s", f.d, seg.label)
 		}
 	}
-	ext := 2 * math.Max(d1, dd2)
-	p := a.Minus(ed.ScaledBy(ext))
+	// past is how far the wedge goes on past the end p of the edge, out
+	// along dir.
+	past := func(p, dir geom.Vector) (float64, error) {
+		// A point as good as on the edge's line: a face that leans over
+		// the end from it has it outside.
+		q := p.Plus(dir.ScaledBy(probe)).Plus(u1.Plus(u2).ScaledBy(0.01 * probe))
+		if !inside(q) {
+			return 2 * math.Max(d1, dd2), nil
+		}
+		if len(edgeFaceNormals(mesh, p, p.Plus(dir.ScaledBy(probe)))) == 2 {
+			// The edge itself goes on.
+			return 0, nil
+		}
+		for _, o := range segs {
+			if !o.arc && (o.a.Equals(p) || o.b.Equals(p)) && math.Abs(o.b.Minus(o.a).WithMagnitude(1).Dot(ed)) < 1-1e-6 {
+				return 0, fmt.Errorf("%s and %s: %w", seg.label, o.label, errWedgeCorner)
+			}
+		}
+		return 0, nil
+	}
+	before, err := past(a, ed.ScaledBy(-1))
+	if err != nil {
+		return tri, along, err
+	}
+	after, err := past(seg.b, ed)
+	if err != nil {
+		return tri, along, err
+	}
+	p := a.Minus(ed.ScaledBy(before))
 	tri = [3]geom.Vector{
 		p.Plus(u1.ScaledBy(d1)),
 		p.Plus(u2.ScaledBy(dd2)),
 		p.Minus(u1.ScaledBy(d1).Plus(u2.ScaledBy(dd2))),
 	}
-	return tri, ed.ScaledBy(length + 2*ext), nil
+	return tri, ed.ScaledBy(before + length + after), nil
 }
 
 // edgeFaceNormals are the distinct outward normals of the triangles
@@ -513,6 +594,7 @@ func (g *Group) generateChamferShell(sk *Sketch) (done bool) {
 		g.setProblem(nil, "%v", err)
 		return false
 	}
+	leftOfRounded(prev, segs)
 	picks := chamferPicks(segs, d2, g.EdgeRadii, g.EdgeSeconds)
 	// On a shell every edge is cut by the fillet's local edit, flat:
 	// straight ones as circular ones, so concave edges and chains through
@@ -524,8 +606,8 @@ func (g *Group) generateChamferShell(sk *Sketch) (done bool) {
 	// edit's own when the wedge only says the edge isn't between flat faces.
 	var editErr error
 	failed := func(err error, at *geom.Vector) {
-		if editErr != nil && errors.Is(err, errEdgeNotFlat) {
-			err, at = editErr, nil
+		if reason := editReason(err, editErr); !errors.Is(err, reason) {
+			err, at = reason, nil
 			if fe, ok := errors.AsType[*topo.FilletError](err); ok {
 				at = &fe.At
 			}
@@ -577,7 +659,11 @@ func (g *Group) generateChamferShell(sk *Sketch) (done bool) {
 	var wedges []srf.SShell
 	for i, seg := range straight {
 		seg = wholeRun(prev, seg)
-		tri, along, err := chamferWedge(&mesh, seg, pickDistance(pickOf[i], d), pickOf[i].D2, firstOf[i])
+		if err := curvesOn(prev, seg); err != nil {
+			failed(err, nil)
+			return false
+		}
+		tri, along, err := chamferWedge(&mesh, seg, segs, pickDistance(pickOf[i], d), pickOf[i].D2, firstOf[i])
 		if err != nil {
 			m := seg.a.Plus(seg.b).ScaledBy(0.5)
 			failed(err, &m)

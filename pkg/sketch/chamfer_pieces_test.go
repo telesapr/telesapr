@@ -128,21 +128,23 @@ func TestChamferLineOnEdgeInPieces(t *testing.T) {
 	}
 }
 
-// Where the edit of the faces can't make the chamfer, here wider than
-// the rounded corner at its end, the wedge cuts all the pieces too.
+// Where the edit of the faces can't make the chamfer, here of a line
+// along part of another edge too, the wedge cuts all the pieces too.
 func TestChamferWedgeOnEdgeInPieces(t *testing.T) {
 	t.Parallel()
 	took := func(join float64) float64 {
 		d := api.New()
-		s := d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(join, 0, 0), api.V(join, 10, 0), api.V(0, 10, 0))
-		d.Sketch.TangentArc(s[0].Start(), 1, true)
+		d.Sketch.Polyline(true, api.V(0, 0, 0), api.V(join, 0, 0), api.V(join, 10, 0), api.V(0, 10, 0))
 		g := d.Features.Extrude(10, "")
 		if join < 40 {
 			d.Features.SketchIn(d.Workplane("XY"), "")
 			d.Sketch.Rect(api.V(join, 0, 0), api.V(40, 10, 0))
 			g = d.Features.Extrude(10, "")
 		}
-		c := d.Features.ChamferSolid(topEdges(g, true), 2, "")
+		d.Features.Sketch3D("")
+		part := d.Sketch.Line(api.V(15, 10, 0), api.V(25, 10, 0))
+		c := d.Features.Chamfer([]api.Entity{part}, 2, "")
+		c.AsChamfer().SetEdges([]api.Entity{part}, topEdges(g, true)[:1])
 		r := c.Analyze().Check()
 		if c.Problem() != "" || !r.Sound() {
 			t.Fatalf("joined at %g: %q, %s", join, c.Problem(), r.String())
@@ -150,8 +152,8 @@ func TestChamferWedgeOnEdgeInPieces(t *testing.T) {
 		return g.Analyze().Check().Volume - r.Volume
 	}
 	one := took(40)
-	if one < 0.5*4*39 {
-		t.Fatalf("one block's wedge took %g", one)
+	if want := 0.5 * 4 * (40 + 10); math.Abs(one-want) > 1e-6 {
+		t.Fatalf("one block's wedges took %g, want %g", one, want)
 	}
 	for _, join := range []float64{10, 30} {
 		if got := took(join); math.Abs(got-one) > 1e-4*one {
