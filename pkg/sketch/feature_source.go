@@ -192,9 +192,9 @@ func (g *Group) tryTurn(sk *Sketch, src *Group) error {
 func (sk *Sketch) tryCopiedSource(trial, src *Group) error {
 	// The copies are joined to the solid before what they copy, so the
 	// solid of a group between would be lost from the model.
-	if b := sk.solidBetween(src, trial); b != nil {
+	if b, of := sk.lostByCopies(trial); b != nil {
 		return fmt.Errorf("%s changes the solid between %s and %s: copies are joined to the solid before what they copy, which would leave it out",
-			b.DescriptionString(), src.DescriptionString(), trial.DescriptionString())
+			b.DescriptionString(), of.DescriptionString(), trial.DescriptionString())
 	}
 	if trial.Type != GroupPathPattern {
 		return nil
@@ -205,6 +205,35 @@ func (sk *Sketch) tryCopiedSource(trial, src *Group) error {
 	trial.MeshCombine = src.MeshCombine
 	_, err := trial.patternMotions(sk)
 	return err
+}
+
+// lostByCopies is a group whose solid the copies g makes would leave out
+// of the model, and the group they are copies of; nil when there is
+// none. Copies are joined to the solid before their source, so what a
+// group between the two makes is lost; and for copies of copies to the
+// solid before the first source, so a group between any two of them is.
+// A copied solid is in the copies themselves, and is not lost.
+func (sk *Sketch) lostByCopies(g *Group) (lost, src *Group) {
+	// Each step moves to a group earlier in the order; the bound only
+	// keeps a malformed file's cycle of copies from looping.
+	for range sk.Groups {
+		if !g.IsCopyGroup() && g.Type != GroupPathPattern {
+			return nil, nil
+		}
+		src = sk.Group(g.OpA)
+		if src == nil {
+			return nil, nil
+		}
+		if b := sk.solidBetween(src, g); b != nil {
+			return b, src
+		}
+		if g.Type == GroupMirror && g.mirrorsSolid(sk) {
+			// It has all that came before its source.
+			return nil, nil
+		}
+		g = src
+	}
+	return nil, nil
 }
 
 // solidBetween is the first group after src and before g that adds to

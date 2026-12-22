@@ -174,6 +174,11 @@ A group between the new source and its copies may not change the solid. Copies a
 solid as it was before their source, so the group between would be lost. It is refused, and the
 message names that group.
 
+A group can still come between them later, moved there or added there. The copies are then not made,
+and their group says which group is in the way. The rest of the solid stays. Move that group before
+the source or after the copies, and the copies come back. A group whose solid is left out, or that
+has none, is not in the way.
+
 ## Broken references
 
 Deleting a group deletes the groups that use it. A constraint goes with the entities it held.

@@ -44,6 +44,7 @@ type solidResult struct {
 	thisMesh, runningMesh   srf.SMesh
 	booleanFailed           bool
 	stepsInTurn             bool
+	passesSolid             bool
 	problem                 GroupProblem
 	note                    string
 	tol                     srf.Tolerance
@@ -65,6 +66,7 @@ func (g *Group) result() *solidResult {
 		runningMesh:   g.RunningMesh.ExactCopy(),
 		booleanFailed: g.BooleanFailed,
 		stepsInTurn:   g.StepsInTurn,
+		passesSolid:   g.passesSolid,
 		problem:       g.Problem,
 		note:          g.Note,
 		tol:           g.solidTol,
@@ -87,6 +89,7 @@ func (g *Group) setResult(r *solidResult) {
 	g.RunningMesh = r.runningMesh.ExactCopy()
 	g.BooleanFailed = r.booleanFailed
 	g.StepsInTurn = r.stepsInTurn
+	g.passesSolid = r.passesSolid
 	g.Problem = r.problem
 	g.Note = r.note
 	g.solidTol = r.tol

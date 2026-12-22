@@ -107,7 +107,7 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 	// taken back once the group's solid is made: kept, a cached solid
 	// would hold it.
 	defer g.dropPace()
-	g.BooleanFailed = false
+	g.BooleanFailed, g.passesSolid = false, false
 	g.Problem = GroupProblem{}
 	g.Note = ""
 	g.forgetTopology()
@@ -138,10 +138,7 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 
 	// A group left out passes the solid so far through.
 	if g.SuppressedBy.V != 0 {
-		if prevg := g.PreviousGroup(sk); prevg != nil {
-			g.RunningShell.MakeFromCopyOf(&prevg.RunningShell)
-			g.RunningMesh.MakeFromCopyOf(&prevg.RunningMesh)
-		}
+		g.passSolid(sk)
 		return
 	}
 
@@ -152,6 +149,16 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 	// A sketch that is no good as a profile says so, as does a solid
 	// made from it.
 	g.reportPolyProblem(sk)
+
+	// Copies that would leave a group's solid out of the model make none
+	// and say so.
+	if b, src := sk.lostByCopies(g); b != nil {
+		g.setProblem(nil, "no copies are made: they are joined to the solid before %s, which would leave out %s; move %s before %s or after the copies",
+			src.DescriptionString(), b.DescriptionString(), b.DescriptionString(), src.DescriptionString())
+		g.passesSolid = true
+		g.passSolid(sk)
+		return
+	}
 
 	// Whether a union of two of a step and repeat's copies failed.
 	copiesFailed := false
@@ -320,6 +327,14 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 		g.noteFused(g.RunningShell.Fused)
 	} else {
 		g.combineMeshes(prevg, srcg.MeshCombine)
+	}
+}
+
+// passSolid makes the solid so far at g that of the group before it.
+func (g *Group) passSolid(sk *Sketch) {
+	if prevg := g.PreviousGroup(sk); prevg != nil {
+		g.RunningShell.MakeFromCopyOf(&prevg.RunningShell)
+		g.RunningMesh.MakeFromCopyOf(&prevg.RunningMesh)
 	}
 }
 
@@ -1003,7 +1018,7 @@ func (g *Group) IsForcedToMeshBySource(sk *Sketch) bool {
 	// keeps a malformed file's cycle of copies from looping.
 	for range len(sk.Groups) + 1 {
 		srcg := g
-		if g.IsCopyGroup() {
+		if g.IsCopyGroup() && !g.passesSolid {
 			// A step and repeat gets merged against the group's previous
 			// group, not our own previous group.
 			srcg = ix.group[g.OpA]
@@ -1063,6 +1078,9 @@ func (ix groupLinks) runningMeshGroup(g *Group) *Group {
 	for range len(ix.group) + 1 {
 		if g == nil {
 			return nil
+		}
+		if g.passesSolid {
+			return ix.prev[g.H]
 		}
 		switch g.Type {
 		case GroupRotate, GroupTranslate, GroupMirror, GroupPathPattern:

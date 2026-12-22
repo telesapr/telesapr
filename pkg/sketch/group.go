@@ -186,6 +186,10 @@ type Group struct {
 	// failed, and whose copies were then combined with that solid one at
 	// a time (combineStepsInTurn).
 	StepsInTurn bool
+	// passesSolid is set by each regeneration of copies that would leave
+	// the solid of a group before them out of the model (lostByCopies):
+	// they make none, and the solid so far goes through them as it is.
+	passesSolid bool
 
 	// SuppressedBy is set by each regeneration: the group whose
 	// SuppressAll leaves this one out, this group itself or one it
@@ -580,6 +584,9 @@ func (g *Group) RunningMeshGroup(sk *Sketch) *Group {
 		return nil
 	}
 
+	if g.passesSolid {
+		return g.PreviousGroup(sk)
+	}
 	switch g.Type {
 	case GroupRotate, GroupTranslate, GroupMirror, GroupPathPattern:
 		opA := sk.Group(g.OpA)

@@ -179,6 +179,7 @@ func (sk *Sketch) ApplyLate(j *ShellJob) bool {
 		g.ThisShell, g.RunningShell = c.ThisShell, c.RunningShell
 		g.ThisMesh, g.RunningMesh = c.ThisMesh, c.RunningMesh
 		g.BooleanFailed, g.Problem, g.Note = c.BooleanFailed, c.Problem, c.Note
+		g.passesSolid = c.passesSolid
 		g.solidTol, g.fittedPath, g.sweepClosed = c.solidTol, c.fittedPath, c.sweepClosed
 		g.sweepRuns = c.sweepRuns
 		g.solidKey = c.solidKey
