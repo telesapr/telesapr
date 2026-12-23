@@ -3,9 +3,14 @@ package main
 import (
 	"bytes"
 	"errors"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -24,8 +29,8 @@ func TestMain(m *testing.M) {
 // Every example under examples/scripts runs with telesapr-cli run,
 // with no arguments, in a directory of its own (doc/dev-notes/done-audit.md,
 // "Definition of done": an example for every feature, executed by a
-// test). An example with a lib folder beside it has that as its script
-// library.
+// test), and leaves there each file it saves or exports by name. An
+// example with a lib folder beside it has that as its script library.
 func TestExamplesRun(t *testing.T) {
 	if testing.Short() {
 		t.Skip("every example script")
@@ -53,11 +58,13 @@ func TestExamplesRun(t *testing.T) {
 			// after another, so that what they reach counts; else each
 			// runs as telesapr-cli in a process of its own, side by side.
 			if testing.CoverMode() != "" {
-				t.Chdir(t.TempDir())
+				dir := t.TempDir()
+				t.Chdir(dir)
 				status, _, stderr := runScripting(t, "", args...)
 				if status != 0 {
 					t.Fatalf("exit status %d:\n%s", status, stderr)
 				}
+				wantFiles(t, src, dir)
 				return
 			}
 			t.Parallel()
@@ -72,8 +79,42 @@ func TestExamplesRun(t *testing.T) {
 				}
 				t.Fatal(err)
 			}
+			wantFiles(t, src, cmd.Dir)
 		})
 	}
+}
+
+// wantFiles checks that dir has the files that the script src saves or
+// exports, "doc.File.Save("box.tlspr")", where it writes their names as
+// they are.
+func wantFiles(t *testing.T, src, dir string) {
+	t.Helper()
+	f, err := parser.ParseFile(token.NewFileSet(), src, nil, parser.SkipObjectResolution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok || len(call.Args) == 0 {
+			return true
+		}
+		fn, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || (fn.Sel.Name != "Save" && !strings.HasPrefix(fn.Sel.Name, "Export")) {
+			return true
+		}
+		lit, ok := call.Args[0].(*ast.BasicLit)
+		if !ok || lit.Kind != token.STRING {
+			return true
+		}
+		name, err := strconv.Unquote(lit.Value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Errorf("it ran, but %s(%s) left no file: %v", fn.Sel.Name, lit.Value, err)
+		}
+		return true
+	})
 }
 
 // isDir reports whether path is a directory.

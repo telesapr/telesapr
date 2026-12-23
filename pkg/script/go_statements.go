@@ -69,10 +69,10 @@ func (c *goCount) guardGoroutines(src string, at func(line, col int) *Error) (st
 type goCount struct{ n int }
 
 // guardFile is guardGoroutines for a file of a package of the library,
-// which imports what the engine runs its goroutines with.
-func (c *goCount) guardFile(file, src string) (string, []insert) {
-	o := origin{file: file, src: src}
-	text, inserts := c.guardGoroutines(src, o.place)
+// which imports what the engine runs its goroutines with: src is the
+// text of o as the rewrites done left it.
+func (c *goCount) guardFile(o origin, src string, done passes) (string, []insert) {
+	text, inserts := c.guardGoroutines(src, func(line, col int) *Error { return o.place(done.unplace(line, col)) })
 	if len(inserts) == 0 {
 		return text, inserts
 	}

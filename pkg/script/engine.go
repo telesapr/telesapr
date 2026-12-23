@@ -595,12 +595,11 @@ func (e *Engine) eval(ctx context.Context, src string) (reflect.Value, error) {
 // evalText is eval of source that is run as it is.
 func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error) {
 	e.clearPanic()
-	keys := keyElements(src)
-	zeroed, zeros := zeroNamedResults(keys.src)
-	text, gos := e.goStatements.guardGoroutines(zeroed, func(line, col int) *Error {
-		line, col = unplace(keys.src, zeros, line, col)
-		return e.origin.place(unplace(src, keys.inserts, line, col))
+	fixed, done := workRound(src)
+	text, gos := e.goStatements.guardGoroutines(fixed, func(line, col int) *Error {
+		return e.origin.place(done.unplace(line, col))
 	})
+	done.add(fixed, gos)
 	// The interpreter logs some of what it can't compile, besides
 	// returning the error.
 	logged := log.Writer()
@@ -615,13 +614,11 @@ func (e *Engine) evalText(ctx context.Context, src string) (reflect.Value, error
 	var p interp.Panic
 	line, _ := e.panicPlace()
 	e.ran = err == nil || ctx.Err() != nil || (errors.As(err, &p) && line != 0)
-	// What was put in last is taken out first.
-	return v, unkey(unkey(unkey(e.locate(err, src), zeroed, gos), keys.src, zeros), src, keys.inserts)
+	return v, done.unkey(e.locate(err, src))
 }
 
-// unkey counts the place the interpreter gave an error in source that
-// keyElements put keys into, or zeroNamedResults or guardGoroutines put
-// statements into, from the source as it was.
+// unkey counts the place the interpreter gave an error in source with
+// inserts put into it from src, the source as it was.
 func unkey(err error, src string, inserts []insert) error {
 	serr, ok := errors.AsType[*Error](err)
 	if !ok || serr.Line < 1 || len(inserts) == 0 || errors.Is(serr.Err, errCompileFault) {
@@ -1292,16 +1289,15 @@ func (e *Engine) show(ctx context.Context, src string) (string, error) {
 	// compile for a call without a value, which is then just run.
 	e.clearTold()
 	const wrapper = "telesaprConsole.Show("
-	keys := keyElements(wrapper + src + ")")
-	// What zeroNamedResults and guardGoroutines put in, as eval puts it in.
-	zeroed, zeros := zeroNamedResults(keys.src)
-	text, gos := e.goStatements.guardGoroutines(zeroed, func(line, col int) *Error {
-		line, col = unplace(wrapper+src, keys.inserts, line, col)
+	fixed, done := workRound(wrapper + src + ")")
+	text, gos := e.goStatements.guardGoroutines(fixed, func(line, col int) *Error {
+		line, col = done.unplace(line, col)
 		if line == 1 {
 			col = max(col-len(wrapper), 1)
 		}
 		return e.origin.place(line, col)
 	})
+	done.add(fixed, gos)
 	_, err := e.i.EvalWithContext(ctx, text)
 	var p interp.Panic
 	switch {
@@ -1319,11 +1315,7 @@ func (e *Engine) show(ctx context.Context, src string) (string, error) {
 		// It ran.
 		// The interpreter counted from the wrapper's start, and took a
 		// statement's prefix whatever src starts with.
-		err = stripWrapper(unkey(unkey(e.locate(err, wrapper+src), zeroed, gos), keys.src, zeros), len(wrapper))
-		for i := range keys.inserts {
-			keys.inserts[i].at -= len(wrapper)
-		}
-		return "", unkey(err, src, keys.inserts)
+		return "", stripWrapper(done.unkey(e.locate(err, wrapper+src)), len(wrapper))
 	}
 	_, err = e.eval(ctx, src)
 	return "", err

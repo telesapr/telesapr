@@ -390,13 +390,16 @@ func (e *Engine) refreshLibrary(ctx context.Context, src string) error {
 	if len(r.fresh) > 0 {
 		for _, p := range r.fresh {
 			files := make(map[string]string, len(p.files))
-			inserts := make(map[string][]insert)
+			put := make(map[string]passes)
 			for name, text := range p.files {
-				text, inserts[name] = e.goStatements.guardFile(path.Join(p.path, name), text)
+				text, done := workRound(text)
+				guarded, inserts := e.goStatements.guardFile(origin{file: path.Join(p.path, name), src: p.files[name]}, text, done)
+				done.add(text, inserts)
+				text, put[name] = guarded, done
 				files[name], _ = rewriteImports(text, func(dep string) (int, bool) { v, ok := p.deps[dep]; return v, ok })
 			}
 			as := versionedPath(p.path, p.version)
-			l.fs.put(as, p.files, inserts)
+			l.fs.put(as, put)
 			l.fs.serve(as, files)
 		}
 		for _, p := range slices.Concat(imports, named) {

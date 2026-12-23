@@ -52,11 +52,10 @@ type libraryFS struct {
 	// read is the text of the files of each package read, by the path
 	// the interpreter knows it by and the file's name.
 	read map[string]map[string]string
-	// written and inserts are, likewise, the text of the files as the
-	// library has them and what the engine put into it, for the places
-	// the interpreter says (guardFile).
-	written map[string]map[string]string
-	inserts map[string]map[string][]insert
+	// done is, likewise, what the engine put into the files as the
+	// library has them (workRound, guardFile), for the places the
+	// interpreter says.
+	done map[string]map[string]passes
 }
 
 // serve has the interpreter read the package it knows by path from
@@ -70,16 +69,15 @@ func (l *libraryFS) serve(path string, files map[string]string) {
 	l.read[path] = files
 }
 
-// put says that the files of the package the interpreter knows by path
-// are those written with inserts put into them.
-func (l *libraryFS) put(path string, written map[string]string, inserts map[string][]insert) {
+// put says what the engine put into the files of the package the
+// interpreter knows by path.
+func (l *libraryFS) put(path string, done map[string]passes) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.written == nil {
-		l.written = make(map[string]map[string]string)
-		l.inserts = make(map[string]map[string][]insert)
+	if l.done == nil {
+		l.done = make(map[string]map[string]passes)
 	}
-	l.written[path], l.inserts[path] = written, inserts
+	l.done[path] = done
 }
 
 // filePlace is a place in a file of a package, as the interpreter says
@@ -95,13 +93,13 @@ func (l *libraryFS) counted(text string) string {
 	return filePlace.ReplaceAllStringFunc(text, func(s string) string {
 		m := filePlace.FindStringSubmatch(s)
 		pkg := strings.TrimPrefix(m[1], "src/")
-		inserts := l.inserts[pkg][m[2]]
-		if len(inserts) == 0 {
+		done := l.done[pkg][m[2]]
+		if len(done) == 0 {
 			return s
 		}
 		line, _ := strconv.Atoi(m[3])
 		col, _ := strconv.Atoi(m[4])
-		line, col = unplace(l.written[pkg][m[2]], inserts, line, col)
+		line, col = done.unplace(line, col)
 		return fmt.Sprintf("%s/%s:%d:%d", m[1], m[2], line, col)
 	})
 }

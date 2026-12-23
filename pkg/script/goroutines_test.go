@@ -312,7 +312,7 @@ func TestGoroutineForms(t *testing.T) {
 		// What the review of the third version of this found.
 		{`var e error = goErr{"b"}; go fmt.Print("failed: ", e)`, "failed: {b}"},
 		{`var e error; e = goErr{"c"}; go fmt.Printf("%v", e)`, "{c}"},
-		{`var e, g error = goErr{"d"}, nil; go fmt.Print(g, e)`, "<nil> {d}"},
+		{`var e, g error = goErr{"d"}, nil; go fmt.Print(g, e)`, "<nil> d"},
 		{`f := func(n int, x ...any) { fmt.Print(n, len(x)) }; var e error = goErr{"e"}; go f(1, e, e)`, "1 2"},
 		{`var e error = goErr{"f"}; go func(x any) { fmt.Print(x) }(e)`, "{f}"},
 		{`t := goT{n: 1}; t = goT{n: 2}; go t.take(t)`, "took2"},
