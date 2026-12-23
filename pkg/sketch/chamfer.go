@@ -16,8 +16,9 @@ import (
 // the two faces that meet at the edge and the plane through the lines
 // on those faces at the chamfer's distance from it. The wedge reaches
 // past the faces, so that none of its sides lies on one, and past an
-// end of the edge by twice the distance, so that it cuts a corner
-// whose end face leans. Where the solid goes on past the end, as past a
+// end of the edge, so that it cuts a corner whose end face leans, but
+// not into another part of the solid that stands near
+// (chamfer_wedge.go). Where the solid goes on past the end, as past a
 // line along part of an edge or at a wall the edge runs into, the wedge
 // stops square at it and cuts nothing of what is beyond. The wedges are
 // joined, and the union is taken from the solid so far.
@@ -149,10 +150,10 @@ func (sk *Sketch) chamferTrial(solid *Group, hg core.HGroup, edges []core.HEntit
 			continue
 		}
 		seg = wholeRun(solid, seg)
-		if err := curvesOn(solid, seg); err != nil {
+		if err := curvesOn(solid, &mesh, seg); err != nil {
 			return editReason(err, editErr)
 		}
-		if _, _, err := chamferWedge(&mesh, seg, segs, pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
+		if _, err := chamferWedge(&mesh, seg, segs, pickDistance(picks[i], distance), picks[i].D2, first[i]); err != nil {
 			return editReason(err, editErr)
 		}
 	}
@@ -243,9 +244,13 @@ func leftOfRounded(solid *Group, segs []chamferSegment) {
 
 // curvesOn is an error when the edge seg of solid, straight, runs on
 // round a rounded corner, where a wedge would cut only the
-// straight side.
-func curvesOn(solid *Group, seg chamferSegment) error {
+// straight side. mesh is the solid's triangles, which tell it where the
+// solid has no faces.
+func curvesOn(solid *Group, mesh *srf.SMesh, seg chamferSegment) error {
 	if len(solid.RunningShell.Surface) == 0 {
+		if meshCurvesOn(mesh, seg.a, seg.b) {
+			return fmt.Errorf("%s: %w", seg.label, errWedgeCorner)
+		}
 		return nil
 	}
 	tp, err := solid.Topology()
@@ -441,80 +446,6 @@ func cornerForWedge(mesh *srf.SMesh, seg chamferSegment, d float64) (wedgeCorner
 	return c, nil
 }
 
-// chamferWedge is the wedge that cuts edge he of the solid whose
-// triangles are in mesh, at distance d: a triangle at the start of
-// the edge and the vector it is swept along. With a second distance d2,
-// d lies on the face whose outward normal is first and d2 on the other.
-// The chamfer's edges are segs, seg or a piece of it among them: one that
-// meets seg where the solid goes on is at an inside corner, which wedges
-// don't make.
-func chamferWedge(mesh *srf.SMesh, seg chamferSegment, segs []chamferSegment, d, d2 float64, first geom.Vector) (tri [3]geom.Vector, along geom.Vector, err error) {
-	c, err := cornerForWedge(mesh, seg, d)
-	if err != nil {
-		return tri, along, err
-	}
-	a, length, ed, probe, m := seg.a, c.length, c.ed, c.probe, c.mid
-	n1, n2, w1, w2 := c.n1, c.n2, c.w1, c.w2
-	inside := func(p geom.Vector) bool { return mesh.WindingNumber(p) > 0.5 }
-	// Face 1 goes on from the edge against w2, face 2 against w1.
-	u1, u2 := w2.WithMagnitude(1).ScaledBy(-1), w1.WithMagnitude(1).ScaledBy(-1)
-	d1, dd2 := d, d
-	if d2 != 0 {
-		// The first distance on the first face.
-		if n1.Dot(first) > n2.Dot(first) {
-			dd2 = d2
-		} else {
-			d1 = d2
-		}
-	}
-	// The chamfer's lines on the faces must be on them: just under
-	// each is solid, just over it is not.
-	for _, f := range []struct {
-		u, n geom.Vector
-		d    float64
-	}{{u1, n1, d1}, {u2, n2, dd2}} {
-		q := m.Plus(f.u.ScaledBy(f.d))
-		if !inside(q.Minus(f.n.ScaledBy(probe))) || inside(q.Plus(f.n.ScaledBy(probe))) {
-			return tri, along, fmt.Errorf("a distance of %g is wider than a face at %s", f.d, seg.label)
-		}
-	}
-	// past is how far the wedge goes on past the end p of the edge, out
-	// along dir.
-	past := func(p, dir geom.Vector) (float64, error) {
-		// A point as good as on the edge's line: a face that leans over
-		// the end from it has it outside.
-		q := p.Plus(dir.ScaledBy(probe)).Plus(u1.Plus(u2).ScaledBy(0.01 * probe))
-		if !inside(q) {
-			return 2 * math.Max(d1, dd2), nil
-		}
-		if len(edgeFaceNormals(mesh, p, p.Plus(dir.ScaledBy(probe)))) == 2 {
-			// The edge itself goes on.
-			return 0, nil
-		}
-		for _, o := range segs {
-			if !o.arc && (o.a.Equals(p) || o.b.Equals(p)) && math.Abs(o.b.Minus(o.a).WithMagnitude(1).Dot(ed)) < 1-1e-6 {
-				return 0, fmt.Errorf("%s and %s: %w", seg.label, o.label, errWedgeCorner)
-			}
-		}
-		return 0, nil
-	}
-	before, err := past(a, ed.ScaledBy(-1))
-	if err != nil {
-		return tri, along, err
-	}
-	after, err := past(seg.b, ed)
-	if err != nil {
-		return tri, along, err
-	}
-	p := a.Minus(ed.ScaledBy(before))
-	tri = [3]geom.Vector{
-		p.Plus(u1.ScaledBy(d1)),
-		p.Plus(u2.ScaledBy(dd2)),
-		p.Minus(u1.ScaledBy(d1).Plus(u2.ScaledBy(dd2))),
-	}
-	return tri, ed.ScaledBy(before + length + after), nil
-}
-
 // edgeFaceNormals are the distinct outward normals of the triangles
 // of mesh that have a side along the segment from a to b.
 func edgeFaceNormals(mesh *srf.SMesh, a, b geom.Vector) []geom.Vector {
@@ -659,19 +590,17 @@ func (g *Group) generateChamferShell(sk *Sketch) (done bool) {
 	var wedges []srf.SShell
 	for i, seg := range straight {
 		seg = wholeRun(prev, seg)
-		if err := curvesOn(prev, seg); err != nil {
+		if err := curvesOn(prev, &mesh, seg); err != nil {
 			failed(err, nil)
 			return false
 		}
-		tri, along, err := chamferWedge(&mesh, seg, segs, pickDistance(pickOf[i], d), pickOf[i].D2, firstOf[i])
+		cut, err := chamferWedge(&mesh, seg, segs, pickDistance(pickOf[i], d), pickOf[i].D2, firstOf[i])
 		if err != nil {
 			m := seg.a.Plus(seg.b).ScaledBy(0.5)
 			failed(err, &m)
 			return false
 		}
-		w := srf.SShell{Tol: sk.tol}
-		w.MakePrism(tri[:], geom.Vector{}, along, g.Color)
-		wedges = append(wedges, w)
+		wedges = append(wedges, cut.shell(sk.tol, g.Color))
 	}
 	if len(arcs) == 0 {
 		g.ThisShell = unionAll(wedges)

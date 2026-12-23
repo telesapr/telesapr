@@ -156,8 +156,10 @@ a block with every edge chamfered at two distances.
 
 Where the chamfer can't make a corner, as where a concave edge meets the cut, it falls back to
 cutting each straight edge by a wedge. That takes convex edges between flat faces only. The wedge
-stops where the solid goes on past the end of the edge. It makes no rounded corner: a chamfer as
-wide as the corner's radius, or wider, is refused.
+stops where the solid goes on past the end of the edge, and at the face the edge ends at. It
+leaves other parts of the solid whole, however near they stand. It makes no rounded corner: a
+chamfer as wide as the corner's radius, or wider, is refused, and so is any on a triangle mesh
+whose edge runs on round a rounded corner.
 
 ## Edge names
 
@@ -176,5 +178,7 @@ In a script, `Solid` gives a group's faces, edges and vertices. `Edge(name)`, `E
 - Pieces of one smooth edge between curved faces picked together with different distances.
 - Where the wedge fallback can't cut an edge either (a concave edge, or one on a curved face),
   the group gives the reason the normal cut failed.
+- On a triangle mesh, two edges that meet at an inside corner can't be chamfered together. A
+  rounded corner of an imported mesh isn't known for one: only the picked side is cut.
 - Chamfers meeting above a sharp edge that they would cut at two points, or at a corner where
   their distances are too unlike for a face to close it, are refused.
