@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Run takes several statements at once, keeps what they define for
@@ -168,5 +171,63 @@ func TestRunStopsInCall(t *testing.T) {
 		if _, err := e.Run(context.Background(), name, src); err != nil || out.String() != "boom\n" {
 			t.Errorf("%s: %v, printed %q", name, err, out.String())
 		}
+	}
+}
+
+// Statements with a function main that they don't call are a program without
+// its package line: main runs, once.
+func TestRunMainWithoutPackage(t *testing.T) {
+	t.Parallel()
+	var out bytes.Buffer
+	opts := Options{Host: newHost(), Stdout: &out, Stderr: &out}
+	const src = "import \"fmt\"\n\nfunc main() {\n\tfmt.Print(\"ran \")\n}\n"
+	e, err := New(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{src, src + "main()\n", "1 + 1"} {
+		if _, err := e.Run(t.Context(), "", s); err != nil {
+			t.Errorf("%q: %v", s, err)
+		}
+	}
+	if err := RunSource(t.Context(), opts, "a.go", src); err != nil {
+		t.Error(err)
+	}
+	if got := out.String(); got != "ran ran ran " {
+		t.Errorf("main printed %q, want it to run once in each", got)
+	}
+}
+
+// What would end a program in Go ends only the script.
+func TestRunFatal(t *testing.T) {
+	t.Parallel()
+	for src, want := range map[string]string{
+		"func f(n int) int { return f(n+1) + 1 }\nf(0)":                                        "a.go:1:29: stack overflow: a function that calls itself without end",
+		"n := 1 << 29\nxs := make([]float64, n)\nxs":                                           "a.go:2:11: out of memory: the script holds more than 2 GB",
+		"xs := make([]float64, 1<<45)\nxs":                                                     "too large",
+		"var mu sync.Mutex\nmu.Unlock()":                                                       "a.go:2:10: fatal error: sync: unlock of unlocked mutex",
+		"u := map[string]any{}\nu[\"u\"] = u\nfmt.Println(u)":                                  "a.go:3:12: fatal error: stack overflow: fmt printed a value that holds itself",
+		"m := map[int]int{}\nfor range 8 { go func() { for { m[1]++ } }() }\n<-make(chan int)": "a goroutine failed: fatal error: concurrent map",
+		"import \"unsafe\"\nunsafe.Sizeof(1)":                                                  "import \"unsafe\" is not allowed in a script",
+	} {
+		if runtime.GOARCH == "wasm" && strings.Contains(want, "concurrent map") {
+			continue // one thread: the goroutines take turns
+		}
+		err := RunSource(t.Context(), Options{Host: newHost(), Stdout: io.Discard, Stderr: io.Discard}, "a.go", src)
+		if err == nil || !strings.Contains(err.Error(), want) || strings.Contains(err.Error(), "vm:") {
+			t.Errorf("%q gave %v, want %q", src, err, want)
+		}
+	}
+}
+
+// A script that loops without a wait stops at its time limit, in the
+// browser's one thread too.
+func TestRunTimeLimit(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithTimeout(t.Context(), 500*time.Millisecond)
+	defer cancel()
+	err := RunSource(ctx, Options{Host: newHost(), Stdout: io.Discard, Stderr: io.Discard}, "a.go", "n := 0\nfor { n++ }")
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("the loop ended with %v", err)
 	}
 }

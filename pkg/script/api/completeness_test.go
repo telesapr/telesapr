@@ -286,7 +286,7 @@ func TestEveryGroupTypeHasAMethod(t *testing.T) {
 }
 
 // TestEveryExportedNameHasADoc parses the API package as help() and
-// docs.json read it, and requires a doc comment on every exported
+// docs.json.gz read it, and requires a doc comment on every exported
 // type, function, method, constant and variable.
 func TestEveryExportedNameHasADoc(t *testing.T) {
 	t.Parallel()

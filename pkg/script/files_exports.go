@@ -4,10 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"maps"
 	"os"
 	"path/filepath"
-	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,7 +15,7 @@ import (
 )
 
 // This file is what a script whose files are guarded (Files) imports
-// in place of the generated tables: os, path/filepath and package
+// in place of what is in the generated tables: os, path/filepath and package
 // check with what takes a path checked, package api with the documents
 // it makes guarded, and without the packages that would reach files
 // past the guard.
@@ -25,9 +24,9 @@ import (
 // calls read and write files the guard can't see. Package api is how
 // a script works on a document.
 var unguardedPackages = []string{
-	"github.com/telesapr/telesapr/pkg/sketch/sketch",
-	"github.com/telesapr/telesapr/pkg/persist/tlspr/tlspr",
-	"github.com/telesapr/telesapr/pkg/persist/convert/convert",
+	"github.com/telesapr/telesapr/pkg/sketch",
+	"github.com/telesapr/telesapr/pkg/persist/tlspr",
+	"github.com/telesapr/telesapr/pkg/persist/convert",
 }
 
 // unguardedAPI are what package api has that makes a document whose
@@ -69,70 +68,66 @@ func (e *Engine) guard(h api.Host) api.Host {
 	return guardedHost{h, e.opts.Files}
 }
 
-// guardExports replaces, in what a guarded script imports, what
-// reaches files past the guard.
-func (e *Engine) guardExports(exports map[string]map[string]reflect.Value) {
+// refuse is why a script may not import the package at path or, for a
+// name, use that of it: nil for what it may.
+func (e *Engine) refuse(path, name string) error {
+	if e.opts.Files == nil {
+		return nil
+	}
+	if name == "" && slices.Contains(unguardedPackages, path) {
+		return errRefused("package " + path)
+	}
+	if path == apiPath && slices.Contains(unguardedAPI, name) {
+		return errRefused("api." + name)
+	}
+	return nil
+}
+
+// guards is what a guarded script has in place of what reaches files past
+// the guard, by the import path and the name.
+func (e *Engine) guards() map[string]any {
 	files := e.opts.Files
 	if files == nil {
-		return
+		return nil
 	}
-	for _, path := range unguardedPackages {
-		delete(exports, path)
-	}
-
-	key := apiPath + "/api"
-	pkg := exports[key]
-	for _, name := range unguardedAPI {
-		delete(pkg, name)
-	}
-	pkg["Open"] = reflect.ValueOf(func(path string) (*api.Doc, error) {
-		if err := files.Check(path, false); err != nil {
-			return nil, err
-		}
-		if e.opts.Open != nil {
-			h, err := e.opts.Open(path)
+	over := map[string]any{
+		apiPath + ".Open": func(path string) (*api.Doc, error) {
+			if err := files.Check(path, false); err != nil {
+				return nil, err
+			}
+			if e.opts.Open != nil {
+				h, err := e.opts.Open(path)
+				if err != nil {
+					return nil, err
+				}
+				return api.NewDoc(e.guard(h)), nil
+			}
+			d, err := api.Open(path)
 			if err != nil {
 				return nil, err
 			}
-			return api.NewDoc(e.guard(h)), nil
-		}
-		d, err := api.Open(path)
-		if err != nil {
-			return nil, err
-		}
-		return api.NewDoc(e.guard(d.Host())), nil
-	})
-	pkg["New"] = reflect.ValueOf(func() *api.Doc {
-		if e.opts.New != nil {
-			return api.NewDoc(e.guard(e.opts.New()))
-		}
-		return api.NewDoc(e.guard(api.New().Host()))
-	})
-
-	own(exports, "github.com/telesapr/telesapr/pkg/check/check")["ReadBaseline"] = reflect.ValueOf(
-		func(path string) (map[string]string, []string, error) {
+			return api.NewDoc(e.guard(d.Host())), nil
+		},
+		apiPath + ".New": func() *api.Doc {
+			if e.opts.New != nil {
+				return api.NewDoc(e.guard(e.opts.New()))
+			}
+			return api.NewDoc(e.guard(api.New().Host()))
+		},
+		"github.com/telesapr/telesapr/pkg/check.ReadBaseline": func(path string) (map[string]string, []string, error) {
 			if err := files.Check(path, false); err != nil {
 				return nil, nil, err
 			}
 			return check.ReadBaseline(path)
-		})
-
-	std := own(exports, "path/filepath/filepath")
+		},
+	}
 	for name, fn := range guardedFilepath(files) {
-		std[name] = reflect.ValueOf(fn)
+		over["path/filepath."+name] = fn
 	}
-	std = own(exports, "os/os")
 	for name, fn := range guardedOS(files) {
-		std[name] = reflect.ValueOf(fn)
+		over["os."+name] = fn
 	}
-}
-
-// own makes the table of a package in exports a copy of its own, to
-// change: the generated tables are every engine's.
-func own(exports map[string]map[string]reflect.Value, path string) map[string]reflect.Value {
-	pkg := maps.Clone(exports[path])
-	exports[path] = pkg
-	return pkg
+	return over
 }
 
 // guardedFilepath is what package path/filepath has that reads the

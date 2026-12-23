@@ -78,7 +78,7 @@ func TestRemoteSession(t *testing.T) {
 	if !reflect.DeepEqual(res, want) {
 		t.Errorf("the run gave %+v, want %+v", res, want)
 	}
-	if res, err = r.Run(ctx, "doc.Features.Extrude(2, \"disc\")\nc.Length()\nundefined()"); err != nil || !res.RolledBack || res.Error == "" {
+	if res, err = r.Run(ctx, "doc.Features.Extrude(2, \"disc\")\nc.Start()"); err != nil || !res.RolledBack || res.Error == "" {
 		t.Errorf("a failing script gave %+v, %v", res, err)
 	}
 

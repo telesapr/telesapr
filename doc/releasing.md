@@ -47,7 +47,7 @@ packages are the run's artifacts: that is how to try a change to the packaging.
 
 | Package | Made by | On |
 |---|---|---|
-| `telesapr-X.Y.Z-linux-amd64.tar.gz`, `telesapr_X.Y.Z_amd64.deb`, `telesapr-X.Y.Z-1.x86_64.rpm` | `scripts/dist-linux.sh`: what `make install` puts in place, built with `-trimpath -ldflags "-s -w"`; the `.deb` and `.rpm` by nfpm from `dist/linux/nfpm.yaml` | a `debian:bookworm` container, for its glibc |
+| `telesapr-X.Y.Z-linux-amd64.tar.gz`, `telesapr_X.Y.Z_amd64.deb`, `telesapr-X.Y.Z-1.x86_64.rpm` | `scripts/dist-linux.sh`: what `make install` puts in place, built with `-trimpath -ldflags "-s -w -funcalign=16"`; the `.deb` and `.rpm` by nfpm from `dist/linux/nfpm.yaml` | a `debian:bookworm` container, for its glibc |
 | `telesapr-X.Y.Z-windows-{amd64,arm64}.zip` and `-setup.exe` | `scripts/dist-windows.sh`: pure Go, cross-compiled, with the icon and manifest of `dist/windows/winres.json`; the installer by Inno Setup from `dist/windows/telesapr.iss` | `windows-latest` |
 | `telesapr-X.Y.Z-macos-universal.dmg` | `scripts/dist-macos.sh`: both architectures joined by `lipo` into `TeleSAPR.app` (`dist/macos/Info.plist`), signed ad hoc | `macos-latest` |
 

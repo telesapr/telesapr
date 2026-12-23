@@ -119,31 +119,6 @@ func TestPrimerChecks(t *testing.T) {
 	}
 }
 
-// The builtins the primer says the interpreter lacks are lacking, and
-// what it says to write instead works: when the interpreter gains one,
-// this fails and the primer's line is to change.
-func TestPrimerMissingBuiltins(t *testing.T) {
-	t.Parallel()
-	for builtin, code := range map[string]string{
-		"min":   "x := min(1, 2)",
-		"max":   "x := max(1.5, 2.5)",
-		"clear": "m := map[string]int{\"a\": 1}\nclear(m)",
-	} {
-		if !strings.Contains(Primer(), "The builtins min, max and clear are missing") {
-			t.Fatal("the primer no longer lists the missing builtins")
-		}
-		// A session each: after a failed call of a missing builtin the
-		// interpreter has the name half defined, and says another thing.
-		s := newSession(t)
-		if res := run(t, s, code); !strings.Contains(res.Error, "undefined: "+builtin) && !strings.Contains(res.Error, "conversion to main."+builtin) {
-			t.Errorf("%s: the primer says it is missing, but %q gives the error %q", builtin, code, res.Error)
-		}
-	}
-	if res := run(t, newSession(t), "a, b := 1.5, 2.5\nfmt.Println(math.Min(a, b), math.Max(a, b))"); res.Error != "" {
-		t.Errorf("what the primer says to write for min and max fails: %s", res.Error)
-	}
-}
-
 func TestPrimerAndInstructions(t *testing.T) {
 	t.Parallel()
 	if n := len(Instructions); n > MaxInstructions {
@@ -313,8 +288,7 @@ func TestSessionRollback(t *testing.T) {
 }
 
 // A literal of methods called on the elements of a slice the scripting
-// interface returned runs over MCP, where the interpreter alone panics
-// while compiling it; one it can't be made to compile names the line.
+// interface returned runs over MCP.
 func TestSessionLiteralOfIndexedMethod(t *testing.T) {
 	t.Parallel()
 	s := newSession(t)
@@ -324,8 +298,8 @@ func TestSessionLiteralOfIndexedMethod(t *testing.T) {
 		t.Fatalf("the literal gave %+v", res)
 	}
 	res = run(t, s, "type P struct{ N string }\ngs := doc.Groups()\np := P{gs[0].Name()}")
-	if !strings.HasPrefix(res.Error, "script:3:8: ") || !strings.Contains(res.Error, "put it in a variable first") {
-		t.Errorf("a struct literal the interpreter can't compile gave %q", res.Error)
+	if res.Error != "" {
+		t.Errorf("a struct literal gave %q", res.Error)
 	}
 }
 

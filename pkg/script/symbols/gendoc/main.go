@@ -1,4 +1,4 @@
-// Command gendoc writes docs.json, what help() in a script console
+// Command gendoc writes docs.json.gz, what help() in a script console
 // says about the packages a script can import: their types, functions
 // and methods as declared, with their comments. It is run by go
 // generate in pkg/script/symbols:
@@ -15,6 +15,7 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"flag"
 	"go/ast"
@@ -36,7 +37,7 @@ func main() {
 	log.SetFlags(0)
 	full := flag.String("full", "", "packages whose comments are kept whole")
 	fields := flag.String("fields", "", "packages whose struct fields are written")
-	out := flag.String("o", "docs.json", "the file to write")
+	out := flag.String("o", "docs.json.gz", "the file to write, gzipped")
 	flag.Parse()
 	whole, withFields := map[string]bool{}, map[string]bool{}
 	for p := range strings.SplitSeq(*full, ",") {
@@ -54,11 +55,23 @@ func main() {
 		}
 		docs[path] = describe(pkg, whole[path], withFields[path])
 	}
-	data, err := json.MarshalIndent(docs, "", "\t")
+	data, err := json.Marshal(docs)
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := os.WriteFile(*out, append(data, '\n'), 0o644); err != nil {
+	// The programs carry the file, a megabyte as it is.
+	var b bytes.Buffer
+	zw, err := gzip.NewWriterLevel(&b, gzip.BestCompression)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if _, err := zw.Write(data); err != nil {
+		log.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile(*out, b.Bytes(), 0o644); err != nil {
 		log.Fatal(err)
 	}
 }

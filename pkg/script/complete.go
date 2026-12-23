@@ -1,14 +1,14 @@
 package script
 
 import (
+	"context"
 	"go/token"
+	"go/types"
 	"reflect"
 	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/telesapr/telesapr/pkg/script/symbols"
 )
 
 // This file is what a console's Tab offers: the names that the word
@@ -35,7 +35,10 @@ func (e *Engine) Complete(src string, cursor int) (start int, candidates []strin
 	before := src[:cursor]
 	start = identStart(before)
 	word := before[start:]
-	if e.Running() || e.i == nil {
+	e.mu.Lock()
+	idle := !e.running && !e.stale // A stopped script may keep its interpreter.
+	e.mu.Unlock()
+	if !idle {
 		return start, nil
 	}
 	var names []string
@@ -74,40 +77,30 @@ func identStart(s string) int {
 // variables, the names of package api, the packages and Go's own.
 func (e *Engine) topNames() []string {
 	names := slices.Clone(builtins)
-	for name := range e.i.Globals() {
-		names = append(names, name)
+	for name, obj := range e.s.Names() {
+		names = append(names, offered(name, obj))
 	}
-	for name, v := range symbols.Symbols[apiPath+"/api"] {
-		names = append(names, symbolName(name, v))
+	for name, path := range packagePaths() {
+		if path != apiPath { // Its names need none.
+			names = append(names, name)
+		}
 	}
-	names = append(names, packageNames()...)
 	for tok := token.BREAK; tok <= token.VAR; tok++ {
 		names = append(names, tok.String())
 	}
 	return names
 }
 
-// symbolName is how a symbol of a table is offered: with "(" if it is
-// a function.
-func symbolName(name string, v reflect.Value) string {
-	if v.Kind() == reflect.Func {
+// offered is how the name of obj is offered: with "(" if it can be
+// called.
+func offered(name string, obj types.Object) string {
+	if _, isType := obj.(*types.TypeName); isType || obj.Type() == nil {
+		return name
+	}
+	if _, ok := obj.Type().Underlying().(*types.Signature); ok {
 		return name + "("
 	}
 	return name
-}
-
-// packageNames are the names the console's packages are known by, but
-// api's, whose names need none.
-func packageNames() []string {
-	var names []string
-	for key := range symbols.Symbols {
-		path, name := splitKey(key)
-		if path == apiPath || path == showPath {
-			continue
-		}
-		names = append(names, name)
-	}
-	return names
 }
 
 // splitKey splits a key of the symbol tables, "math/rand/rand", into
@@ -117,58 +110,30 @@ func splitKey(key string) (path, name string) {
 	return key[:i], key[i+1:]
 }
 
-// pkgSymbols are the symbols of the package a console knows by name,
-// the one of the shortest path if several are called that.
-func pkgSymbols(name string) map[string]reflect.Value {
-	best := ""
-	for key := range symbols.Symbols {
-		path, n := splitKey(key)
-		if n == name && path != apiPath && path != showPath && (best == "" || len(key) < len(best)) {
-			best = key
-		}
-	}
-	if best == "" {
-		return nil
-	}
-	return symbols.Symbols[best]
-}
-
-// segment is a part of a selector chain: a name, a call or an index.
-type segment struct {
-	name  string
-	call  bool
-	index bool
-}
-
-// chain splits the expression that s ends in, as "doc.Groups()[0]",
-// into its parts, the first a name; ok is false if s doesn't end in
-// one.
-func chain(s string) (parts []segment, ok bool) {
+// chain is the expression that s ends in, as "doc.Groups()[0]", from its
+// first name; ok is false if s doesn't end in one.
+func chain(s string) (x string, ok bool) {
 	i := len(s)
 	for i > 0 {
-		switch s[i-1] {
-		case ')', ']':
+		if c := s[i-1]; c == ')' || c == ']' {
 			open := matching(s[:i])
 			if open < 0 {
-				return nil, false
+				return "", false
 			}
-			parts = append(parts, segment{call: s[i-1] == ')', index: s[i-1] == ']'})
 			i = open
 			continue
 		}
 		start := identStart(s[:i])
 		if start == i {
-			return nil, false
+			return "", false
 		}
-		parts = append(parts, segment{name: s[start:i]})
 		i = start
 		if i == 0 || s[i-1] != '.' {
 			break
 		}
 		i--
 	}
-	slices.Reverse(parts)
-	return parts, len(parts) > 0 && parts[0].name != ""
+	return s[i:], i < len(s) && !strings.HasPrefix(s[i:], "(") && !strings.HasPrefix(s[i:], "[")
 }
 
 // matching is where the bracket that closes s is opened, -1 if it
@@ -197,148 +162,124 @@ func matching(s string) int {
 // members are the names that can follow the expression that s ends in
 // and a dot.
 func (e *Engine) members(s string) []string {
-	parts, ok := chain(s)
+	x, ok := chain(s)
 	if !ok {
 		return nil
 	}
-	first, rest := parts[0], parts[1:]
-	var t reflect.Type
-	if v, ok := e.i.Globals()[first.name]; ok {
-		t = valueType(v)
-	} else if pkg := pkgSymbols(first.name); pkg != nil && !e.isGlobal(first.name) {
-		if len(rest) == 0 {
-			names := make([]string, 0, len(pkg))
-			for name, v := range pkg {
-				names = append(names, symbolName(name, v))
-			}
-			return names
-		}
-		v, ok := pkg[rest[0].name]
-		if !ok {
-			return nil
-		}
-		t, rest = exprType(v), rest[1:]
-	} else if v, ok := symbols.Symbols[apiPath+"/api"][first.name]; ok {
-		t = exprType(v)
+	known := e.s.Names()
+	if pkg, ok := known[x].(*types.PkgName); ok {
+		return packageMembers(pkg.Imported())
 	}
-	for _, p := range rest {
-		if t = follow(t, p); t == nil {
+	first := x[:len(x)-len(strings.TrimLeftFunc(x, isIdentRune))]
+	if path := packagePaths()[first]; path != "" && known[first] == nil {
+		if e.refuse(path, "") != nil {
 			return nil
 		}
+		pkg, err := e.s.Import(path)
+		if err != nil {
+			return nil
+		}
+		if x == first {
+			return packageMembers(pkg)
+		}
+	}
+	if err := e.importUsed(context.Background(), x); err != nil {
+		return nil
+	}
+	t, err := e.s.TypeOf(x)
+	if err != nil {
+		return nil
+	}
+	if types.IsInterface(t) && known[x] != nil {
+		t = e.held(x, t)
+	}
+	if several, ok := t.(*types.Tuple); ok {
+		if several.Len() != 1 {
+			return nil
+		}
+		t = several.At(0).Type()
 	}
 	return typeMembers(t)
 }
 
-// isGlobal reports whether name is a variable of the console, which
-// hides a package of that name.
-func (e *Engine) isGlobal(name string) bool {
-	_, ok := e.i.Globals()[name]
-	return ok
-}
-
-// valueType is the type of a variable's value: the dynamic one if the
-// variable is an interface that holds something.
-func valueType(v reflect.Value) reflect.Type {
-	if !v.IsValid() {
-		return nil
-	}
-	if v.Kind() == reflect.Interface && !v.IsNil() {
-		return v.Elem().Type()
-	}
-	return v.Type()
-}
-
-// exprType is the type of what a symbol of a table is, as used in an
-// expression: a function's own type, a variable's, and nil for a type
-// or a constant, after which there is nothing to offer.
-func exprType(v reflect.Value) reflect.Type {
-	if !v.IsValid() || v.Kind() == reflect.Pointer && v.IsNil() {
-		return nil
-	}
-	if _, ok := reflect.TypeAssert[interface{ ExactString() string }](v); ok {
-		return nil
-	}
-	return v.Type()
-}
-
-// follow is the type of a part of a chain applied to a value of type
-// t, nil if that can't be told.
-func follow(t reflect.Type, p segment) reflect.Type {
-	if t == nil {
-		return nil
-	}
-	switch {
-	case p.call:
-		if t.Kind() != reflect.Func || t.NumOut() == 0 {
-			return nil
-		}
-		return t.Out(0)
-	case p.index:
-		for t.Kind() == reflect.Pointer {
-			t = t.Elem()
-		}
-		switch t.Kind() {
-		case reflect.Slice, reflect.Array, reflect.Map:
-			return t.Elem()
-		}
-		return nil
-	}
-	if m, ok := methodSet(t).MethodByName(p.name); ok {
-		if t.Kind() == reflect.Interface {
-			return m.Type
-		}
-		// A method of a concrete type takes its receiver first, which
-		// a method value doesn't.
-		in := slices.Collect(m.Type.Ins())[1:]
-		return reflect.FuncOf(in, slices.Collect(m.Type.Outs()), m.Type.IsVariadic())
-	}
-	s := t
-	for s.Kind() == reflect.Pointer {
-		s = s.Elem()
-	}
-	if s.Kind() != reflect.Struct {
-		return nil
-	}
-	f, ok := s.FieldByName(p.name)
-	if !ok || !f.IsExported() {
-		return nil
-	}
-	return f.Type
-}
-
-// methodSet is the type whose methods a value of type t can call: its
-// pointer's, for a value that isn't one, since a variable can be
-// addressed.
-func methodSet(t reflect.Type) reflect.Type {
-	if t.Kind() == reflect.Pointer || t.Kind() == reflect.Interface {
+// held is the type of what the variable x of the interface type t holds, or
+// t if that is nothing or of no package's type.
+func (e *Engine) held(x string, t types.Type) types.Type {
+	values, err := e.s.Eval(context.Background(), x)
+	if err != nil || len(values) != 1 {
 		return t
 	}
-	return reflect.PointerTo(t)
+	v, err := values[0].Interface()
+	if err != nil || v == nil {
+		return t
+	}
+	has, pointer := reflect.TypeOf(v), false
+	if has.Kind() == reflect.Pointer {
+		has, pointer = has.Elem(), true
+	}
+	pkg, err := e.s.Import(has.PkgPath())
+	if err != nil {
+		return t
+	}
+	obj, ok := pkg.Scope().Lookup(has.Name()).(*types.TypeName)
+	if !ok {
+		return t
+	}
+	if pointer {
+		return types.NewPointer(obj.Type())
+	}
+	return obj.Type()
 }
 
-// typeMembers are the methods, with "(", and the fields of a value of
-// type t.
-func typeMembers(t reflect.Type) []string {
-	if t == nil {
-		return nil
-	}
+// packageMembers are the names a package exports.
+func packageMembers(pkg *types.Package) []string {
 	var names []string
-	ms := methodSet(t)
-	for m := range ms.Methods() {
-		if m.IsExported() {
-			names = append(names, m.Name+"(")
-		}
-	}
-	s := t
-	for s.Kind() == reflect.Pointer {
-		s = s.Elem()
-	}
-	if s.Kind() == reflect.Struct {
-		for _, f := range reflect.VisibleFields(s) {
-			if f.IsExported() {
-				names = append(names, f.Name)
-			}
+	for _, name := range pkg.Scope().Names() {
+		if token.IsExported(name) {
+			names = append(names, offered(name, pkg.Scope().Lookup(name)))
 		}
 	}
 	return names
+}
+
+// typeMembers are the methods, with "(", and the fields of a value of
+// type t, with those of the structs embedded in it.
+func typeMembers(t types.Type) []string {
+	var names []string
+	methods := t
+	if _, ok := t.Underlying().(*types.Interface); !ok {
+		if _, ok := t.Underlying().(*types.Pointer); !ok {
+			// A variable can be addressed.
+			methods = types.NewPointer(t)
+		}
+	}
+	for m := range types.NewMethodSet(methods).Methods() {
+		if m.Obj().Exported() {
+			names = append(names, m.Obj().Name()+"(")
+		}
+	}
+	fields(t, make(map[types.Type]bool), func(name string) { names = append(names, name) })
+	return names
+}
+
+// fields gives each the names of the exported fields of t, or of the
+// struct it points to, and of those embedded in it. seen are the structs
+// it was in.
+func fields(t types.Type, seen map[types.Type]bool, each func(string)) {
+	if p, ok := t.Underlying().(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	s, ok := t.Underlying().(*types.Struct)
+	if !ok || seen[t] {
+		return
+	}
+	seen[t] = true
+	for f := range s.Fields() {
+		if f.Exported() {
+			each(f.Name())
+		}
+		if f.Embedded() {
+			fields(f.Type(), seen, each)
+		}
+	}
 }

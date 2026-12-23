@@ -86,14 +86,11 @@ An edit of many groups or points can take minutes on a large drawing, as each ch
 - doc.Batch(func() { ... }) runs a loop without waiting for the window at each call. It does not hold the remaking back from a read.
 - To move points held by doc.Constrain.Lock, call p.MoveTo(V(...)) and keep the lock: it holds the point where it was moved. There is no need to delete the locks and lock the points again.
 
-## What the interpreter can't do
+## What a script can't do
 
-- No "for i := range 10" over a number; write "for i := 0; i < 10; i++".
-- No generic functions without their type arguments; slices.Sort, slices.Max and maps.Clone are missing (sort.Ints and slices.Contains work).
-- The builtins min, max and clear are missing (the error says "undefined: min", or "conversion to main.min"): write math.Min(a, b) and math.Max(a, b) for float64s, an if for integers, and a loop with delete, or a new map or slice, for clear.
-- A name that isn't defined is reported as "constant definition loop, or a name that isn't defined".
-- math.Pi and math's other float constants are float64: 2.0 * math.Pi works, a float32 needs float32(math.Pi).
-- A struct literal without field names, or a literal of a type the script declared, can't hold a method called on an element of a slice a call returned, as P{gs[0].Name()} with gs := doc.Groups(): put the value in a variable first, n := gs[0].Name(), then P{n}. The error says so. In a slice, array or map literal, as []api.Entity{lines[0].Start()}, it works.
+- It is Go 1.27, checked whole before any of it runs: a script with a name that isn't defined, or a value of the wrong type, changes nothing, and the error says where. Generics, "for i := range 10", min, max, slices and maps all work.
+- A call that gives several values can't stand beside other arguments: name them first, lo, hi := g.Analyze().Bounds().
+- net, os/exec, syscall and unsafe are not there, nor are os.Chdir and starting other programs.
 
 ## Example
 
@@ -161,7 +158,7 @@ const primerChecks = `    g := doc.Active()                    // or doc.Group("
 var primerTypes = []string{"Entity", "Request", "Constraint", "Param", "Style", "Solid", "SolidEdge", "SolidFace", "SolidVertex", "Section", "ExportOptions", "Form", "DrivenMate"}
 
 // Primer is what a program that writes scripts should read first: how
-// scripts and drawings work, what the interpreter lacks, an example,
+// scripts and drawings work, what a script can't do, an example,
 // and every call of the scripting interface by name, as the menus of
 // the window group them, taken from its documentation.
 var Primer = sync.OnceValue(func() string {

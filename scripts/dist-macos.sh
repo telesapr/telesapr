@@ -32,7 +32,7 @@ for cmd in telesapr telesapr-cli; do
     for arch in arm64 amd64; do
         echo "==> build $cmd $arch"
         GOFLAGS="-trimpath -buildvcs=false" CGO_ENABLED=1 GOARCH=$arch \
-            go build -ldflags "-s -w" -o "$stage/arch/$cmd-$arch" "./cmd/$cmd"
+            go build -ldflags "-s -w -funcalign=16" -o "$stage/arch/$cmd-$arch" "./cmd/$cmd"
     done
     lipo -create -output "$app/Contents/MacOS/$cmd" "$stage/arch/$cmd-arm64" "$stage/arch/$cmd-amd64"
 done

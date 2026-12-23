@@ -103,7 +103,7 @@ model as a script, convert `.slvs` files (`telesapr-cli convert`), and run scrip
 ### Scripting
 
 A sketch can be read and changed from Go scripts, run by an embedded interpreter
-([yaegi](https://github.com/traefik/yaegi)):
+([a fork](https://github.com/telesapr/yaegi) of [yaegi](https://github.com/traefik/yaegi)):
 
 - In the application, Script > Show Console opens a console where Go is typed a line at a time
   and run on the drawing: `doc` is the sketch, what a line draws shows at once, and each line

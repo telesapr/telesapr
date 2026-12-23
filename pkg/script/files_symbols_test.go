@@ -59,12 +59,15 @@ func stringTaking(name string, v reflect.Value) []string {
 // names of other things.
 var pureFilePackages = map[string]bool{
 	"bufio/bufio": true, "bytes/bytes": true, "cmp/cmp": true, "context/context": true,
-	"encoding/csv/csv": true, "encoding/json/json": true, "errors/errors": true,
+	"encoding/base64/base64": true, "encoding/csv/csv": true, "encoding/hex/hex": true,
+	"encoding/json/json": true, "encoding/json/jsontext/jsontext": true, "reflect/reflect": true, "errors/errors": true,
 	// flag parses os.Args.
 	"flag/flag": true, "fmt/fmt": true, "io/io": true,
 	// What io/fs reads, it reads through an fs.FS, which os.DirFS gives
 	// a guarded script checked.
-	"io/fs/fs":  true,
+	"io/fs/fs": true,
+	// log writes to the script's own output, or to a writer it is given.
+	"log/log":   true,
 	"math/math": true, "math/bits/bits": true, "math/cmplx/cmplx": true, "math/rand/rand": true,
 	"path/path": true, "regexp/regexp": true, "sort/sort": true, "strconv/strconv": true,
 	"strings/strings": true, "sync/sync": true, "text/tabwriter/tabwriter": true,
@@ -73,16 +76,41 @@ var pureFilePackages = map[string]bool{
 	"time/time": true, "unicode/unicode": true, "unicode/utf8/utf8": true,
 	"github.com/telesapr/telesapr/pkg/geom/geom": true,
 	"github.com/telesapr/telesapr/pkg/srf/srf":   true,
-	showPath + "/console":                        true,
+	consolePath + "/console":                     true,
+}
+
+// reachable is what the scripts of an engine can import: the tables but for
+// what is refused, with what the engine has in place of theirs.
+func reachable(e *Engine) map[string]map[string]reflect.Value {
+	over := e.overrides()
+	out := make(map[string]map[string]reflect.Value)
+	for key, table := range symbols.Symbols {
+		path, _ := splitKey(key)
+		if e.refuse(path, "") != nil {
+			continue
+		}
+		pkg := make(map[string]reflect.Value)
+		for name, v := range table {
+			if e.refuse(path, name) != nil {
+				continue
+			}
+			if fn, ok := over[path+"."+name]; ok {
+				v = reflect.ValueOf(fn)
+			}
+			pkg[name] = v
+		}
+		out[key] = pkg
+	}
+	return out
 }
 
 // fileNamingSymbols lists what a guarded engine's scripts can call
 // that takes a string, as "<package> <symbol>", but for the packages
-// of pureFilePackages; a symbol the engine replaced (guardExports) is
+// of pureFilePackages; a symbol the engine replaced (guards) is
 // marked "guarded".
 func fileNamingSymbols(e *Engine) []string {
 	var out []string
-	for path, pkg := range e.exports(0) {
+	for path, pkg := range reachable(e) {
 		if pureFilePackages[path] {
 			continue
 		}

@@ -46,17 +46,6 @@ func (b *lockedBuffer) printed(is func(string) bool) string {
 	return b.String()
 }
 
-// consoleRaces skips a test under the race detector: a goroutine that
-// runs on from one statement of a console to the next reads what the
-// interpreter keeps of the console while that is compiled, whatever the
-// goroutine was started with.
-func consoleRaces(t *testing.T) {
-	t.Helper()
-	if fixtures.RaceDetector {
-		t.Skip("the interpreter's goroutines race with the next statement of a console")
-	}
-}
-
 // goDecls is what the goroutines of these tests run.
 const goDecls = `
 type goT struct{ n int }
@@ -125,20 +114,12 @@ func goForms(t *testing.T, src string) map[string]func() (*lockedBuffer, error) 
 		t.Fatal(err)
 	}
 	forms := map[string]func() (*lockedBuffer, error){}
-	if fixtures.RaceDetector && strings.Contains(src, "for ") && strings.Contains(src, "go func(") {
-		// The interpreter writes to the variable a literal is in once the
-		// literal has run, while the loop's next turn reads it.
-		return forms
-	}
 	for name, text := range map[string]string{
 		"statements":  goDecls + src,
 		"a statement": goDecls + "_ = 0; func() {\n" + src + "\n}()",
 		"a program":   "package main" + imports + goDecls + "\nfunc main() {\n" + src + "\n}\n",
 		"a package":   "import \"work\"\nwork.Run()",
 	} {
-		if name == "statements" && fixtures.RaceDetector {
-			continue // consoleRaces
-		}
 		forms[name] = func() (*lockedBuffer, error) {
 			out := &lockedBuffer{}
 			err := RunSource(t.Context(), Options{Host: newHost(), Stdout: out, Stderr: out, Library: lib}, "go.go", text)
@@ -198,8 +179,7 @@ func TestGoroutinePanic(t *testing.T) {
 	}
 }
 
-// A panic of a function sync.WaitGroup.Go runs comes out of Wait, where
-// the script can recover it.
+// A panic of a function sync.WaitGroup.Go runs is that of a goroutine.
 func TestGoroutinePanicWaitGroup(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct{ src, want string }{
@@ -213,16 +193,6 @@ func TestGoroutinePanicWaitGroup(t *testing.T) {
 			if out, err := run(); err == nil || !strings.Contains(err.Error(), c.want) {
 				t.Errorf("%s: %q: the error is %v, want one with %q; printed %q", name, c.src, err, c.want, out.String())
 			}
-		}
-	}
-	const recovered = `var wg sync.WaitGroup
-wg.Go(goBoom)
-_ = 0; func() { defer func() { fmt.Print("got ", recover() != nil) }(); wg.Wait() }()
-wg.Wait()
-fmt.Print(" again")`
-	for name, run := range goForms(t, recovered) {
-		if out, err := run(); err != nil || !strings.Contains(out.String(), "got true again") {
-			t.Errorf("%s: printed %q, %v", name, out.String(), err)
 		}
 	}
 }
@@ -310,11 +280,11 @@ func TestGoroutineForms(t *testing.T) {
 		{`f := func() (s int) { go func() (n int, e error) { defer func() { fmt.Print(n) }(); return 7, nil }(); return 1 }; f()`, "7"},
 		{`_ = 0; func() { defer func() { go func(v any) { fmt.Print("lit ", v) }(recover()) }(); panic("p") }()`, "lit p"},
 		// What the review of the third version of this found.
-		{`var e error = goErr{"b"}; go fmt.Print("failed: ", e)`, "failed: {b}"},
-		{`var e error; e = goErr{"c"}; go fmt.Printf("%v", e)`, "{c}"},
+		{`var e error = goErr{"b"}; go fmt.Print("failed: ", e)`, "failed: b"},
+		{`var e error; e = goErr{"c"}; go fmt.Printf("%v", e)`, "c"},
 		{`var e, g error = goErr{"d"}, nil; go fmt.Print(g, e)`, "<nil> d"},
 		{`f := func(n int, x ...any) { fmt.Print(n, len(x)) }; var e error = goErr{"e"}; go f(1, e, e)`, "1 2"},
-		{`var e error = goErr{"f"}; go func(x any) { fmt.Print(x) }(e)`, "{f}"},
+		{`var e error = goErr{"f"}; go func(x any) { fmt.Print(x) }(e)`, "f"},
 		{`t := goT{n: 1}; t = goT{n: 2}; go t.take(t)`, "took2"},
 		// And of the fourth: what the interpreter gives a function, and can't
 		// put in a variable.
@@ -347,14 +317,7 @@ func TestGoroutineForms(t *testing.T) {
 	} {
 		for name, run := range goForms(t, c.src) {
 			buf, err := run()
-			out := buf.printed(func(got string) bool {
-				// The interpreter says each place of the library a panic
-				// passes, recovered or not.
-				return got == c.want || name == "a package" && strings.HasSuffix(got, "\n"+c.want)
-			})
-			if name == "a package" {
-				out = out[strings.LastIndex(out, "\n")+1:]
-			}
+			out := buf.printed(func(got string) bool { return got == c.want })
 			if err != nil || out != c.want {
 				t.Errorf("%s: %q printed %q, %v; want %q", name, c.src, out, err, c.want)
 			}
@@ -363,7 +326,7 @@ func TestGoroutineForms(t *testing.T) {
 }
 
 // The goroutines of a loop each get their own values, however soon those
-// before them end: the interpreter writes to what it shares between them.
+// before them end.
 func TestGoroutineLoop(t *testing.T) {
 	t.Parallel()
 	n := 20000
@@ -374,26 +337,20 @@ func TestGoroutineLoop(t *testing.T) {
 	for _, c := range []struct {
 		stmt string
 		want int
-		// races is whether the interpreter reads or writes, on its own, what
-		// the next turn changes: the variable a method is called on.
-		races bool
 	}{
-		{"go add(i)", sum, false},
-		{"f := add; go f(i)", sum, false},
-		{"go one()", n, false},
-		{"f := fs[i%2]; go f()", n, false},
-		{"go fs[i%2]()", n, false},
-		{"t := ts[i%2]; go t.one()", n, true},
-		{"var o summer = num{i}; go o.sum()", sum, true},
-		{"var o outer = num{i}; go o.sum()", sum, true},
-		{"t := ts[i%2]; go t.add(i)", sum, true},
-		{"start(i)", sum, false},
-		{"startResult(i)", sum, false},
+		{"go add(i)", sum},
+		{"f := add; go f(i)", sum},
+		{"go one()", n},
+		{"f := fs[i%2]; go f()", n},
+		{"go fs[i%2]()", n},
+		{"t := ts[i%2]; go t.one()", n},
+		{"var o summer = num{i}; go o.sum()", sum},
+		{"var o outer = num{i}; go o.sum()", sum},
+		{"t := ts[i%2]; go t.add(i)", sum},
+		{"start(i)", sum},
+		{"startResult(i)", sum},
 	} {
 		stmt := c.stmt
-		if c.races && fixtures.RaceDetector {
-			continue
-		}
 		src := fmt.Sprintf("package main\n\nimport (\n\"fmt\"\n\"sync\"\n\"time\"\n)\n\nvar mu sync.Mutex\nvar sum, count int\n\ntype T struct{ n int }\n\nfunc (t *T) add(n int) { add(n) }\n\nfunc (t *T) one() { add(1) }\n\nfunc one() { add(1) }\n\ntype summer interface{ sum() }\n\ntype outer interface{ summer }\n\ntype num struct{ n int }\n\nfunc (n num) sum() { add(n.n) }\n\nvar fs = []func(){one, one}\n\nfunc start(n int) { go func(n int) { add(n) }(n) }\n\nfunc startResult(n int) { go func(n int) int { add(n); return n }(n) }\n\nvar ts = []*T{{1}, {2}}\n\nfunc add(n int) { mu.Lock(); sum += n; count++; mu.Unlock() }\n\nfunc done() int { mu.Lock(); defer mu.Unlock(); return count }\n\n"+
 			"func main() {\nfor i := 0; i < %d; i++ {\n%s\n}\nfor done() < %d { time.Sleep(time.Millisecond) }\nfmt.Print(sum)\n}\n", n, stmt, n)
 		var out lockedBuffer
@@ -406,25 +363,24 @@ func TestGoroutineLoop(t *testing.T) {
 	}
 }
 
-// The error of a goroutine says where the go statement is that started
-// it, in the source as it was written.
+// The error of a goroutine says where it panicked, and where the go
+// statement is that started it if that is elsewhere.
 func TestGoroutinePanicPlace(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	const never = "\nnever := make(chan int)\n<-never"
 	for name, c := range map[string]struct{ src, want string }{
 		"a program": {
 			"package main\n\nfunc work() {\n\tpanic(1)\n}\n\nfunc main() {\n\tx := 1; _ = x; go func() { work() }()" + never + "\n}\n",
-			"f.go:8:17: ",
+			"f.go:4:7: a goroutine started at line 8 ",
 		},
-		"statements":      {"x := 1\n\nfunc work() { panic(x) }\n\nx = 2; go func() { work() }()" + never, "f.go:5:8: "},
-		"in a loop":       {"x := 1\nfor i := 0; i < 1; i++ {\n\tgo func() { panic(x) }()\n}" + never, "f.go:3:2: "},
-		"a split line":    {"\nconst n = 3; go func() { panic(n) }()" + never, "f.go:2:14: "},
-		"keys before it":  {"gs := doc.Groups()\nns := []string{gs[0].Name()}; go func() { panic(ns) }()" + never, "f.go:2:31: "},
-		"a block":         {"const n = 3; for i := 0; i < 1; i++ { go func() { panic(n) }() }" + never, "f.go:1:39: "},
-		"a typed value":   {"var n string =\n doc.Groups()[func() int {\n go func() { panic(5) }(); <-make(chan int); return 0 }()].Name()", "f.go:3:2: "},
-		"on its line":     {"var n string = doc.Groups()[func() int { go func() { panic(5) }(); <-make(chan int); return 0 }()].Name()", "f.go:1:42: "},
-		"two on one line": {"go func() {}(); go func() { panic(1) }()" + never, "f.go:1:17: "},
+		"statements":      {"x := 1\n\nfunc work() { panic(x) }\n\nx = 2; go func() { work() }()" + never, "f.go:3:20: a goroutine started at line 5 "},
+		"in a loop":       {"x := 1\nfor i := 0; i < 1; i++ {\n\tgo func() { panic(x) }()\n}" + never, "f.go:3:19: "},
+		"a split line":    {"\nconst n = 3; go func() { panic(n) }()" + never, "f.go:2:31: "},
+		"keys before it":  {"gs := doc.Groups()\nns := []string{gs[0].Name()}; go func() { panic(ns) }()" + never, "f.go:2:48: "},
+		"a block":         {"const n = 3; for i := 0; i < 1; i++ { go func() { panic(n) }() }" + never, "f.go:1:56: "},
+		"a typed value":   {"var n string =\n doc.Groups()[func() int {\n go func() { panic(5) }(); <-make(chan int); return 0 }()].Name()", "f.go:3:19: "},
+		"on its line":     {"var n string = doc.Groups()[func() int { go func() { panic(5) }(); <-make(chan int); return 0 }()].Name()", "f.go:1:59: "},
+		"two on one line": {"go func() {}(); go func() { panic(1) }()" + never, "f.go:1:34: "},
 	} {
 		err := RunSource(t.Context(), Options{Host: newHost()}, "f.go", c.src)
 		if err == nil || !strings.HasPrefix(err.Error(), c.want) || !strings.Contains(err.Error(), "\n    ") {
@@ -443,8 +399,8 @@ func TestGoroutinePanicPlace(t *testing.T) {
 		}
 		return RunSource(t.Context(), Options{Host: newHost(), Library: lib}, "f.go", "import \"work\"\nwork.Run()"+never)
 	}
-	if err := run("package work\n\nfunc Run() {\n\tgo func() { panic(1) }()\n}\n"); err == nil || !strings.HasPrefix(err.Error(), "work/work.go:4:2: ") {
-		t.Errorf("a package: the error is %v, want it at work/work.go:4:2", err)
+	if err := run("package work\n\nfunc Run() {\n\tgo func() { panic(1) }()\n}\n"); err == nil || !strings.HasPrefix(err.Error(), "a goroutine failed: library work/work.go:4:19: ") {
+		t.Errorf("a package: the error is %v, want it at work/work.go:4:19", err)
 	}
 	// An error the interpreter finds after a go statement on its line.
 	if err := run("package work\n\nfunc Run() {\n\tgo func() {}(); undefinedName()\n}\n"); err == nil || !strings.Contains(err.Error(), "work/work.go:4:18") {
@@ -497,20 +453,20 @@ func TestGoroutineLibraryGo(t *testing.T) {
 		t.Errorf("the program printed %q, %v; want 7 3", out.String(), err)
 	}
 	err := RunSource(t.Context(), opts, "f.go", program+"\tpool.Boom()\n\t<-make(chan int)\n}\n")
-	if err == nil || !strings.HasPrefix(err.Error(), "pool/pool.go:5:15: ") || !strings.Contains(err.Error(), "boom") {
-		t.Errorf("the error is %v, want the panic at pool/pool.go:5:15", err)
+	if err == nil || !strings.HasPrefix(err.Error(), "a goroutine failed: library pool/pool.go:7:20: ") || !strings.Contains(err.Error(), "boom") {
+		t.Errorf("the error is %v, want the panic at pool/pool.go:7:20", err)
 	}
 }
 
 // A panic as a go statement works out what it calls and gives is the
-// script's, where the statement is.
+// script's, where the argument is.
 func TestGoroutineArgumentPanics(t *testing.T) {
 	t.Parallel()
 	for _, stmt := range []string{"go bad(xs[4])", "go func(n int) {}(xs[4])", "go fs[4]()", "go ts[4].m()"} {
 		src := "package main\n\ntype T struct{}\n\nfunc (t *T) m() {}\n\nfunc bad(n int) {}\n\nfunc main() {\n\txs, fs, ts := []int{1}, []func(){}, []*T{}\n\t_, _, _ = xs, fs, ts\n\t" + stmt + "\n}\n"
 		err := RunSource(t.Context(), Options{Host: newHost(), Stderr: &lockedBuffer{}}, "f.go", src)
-		if err == nil || !strings.HasPrefix(err.Error(), "f.go:12:2: ") || !strings.Contains(err.Error(), "index out of range") {
-			t.Errorf("%s: the error is %v, want the index at f.go:12:2", stmt, err)
+		if err == nil || !strings.HasPrefix(err.Error(), "f.go:12:") || !strings.Contains(err.Error(), "index out of range") {
+			t.Errorf("%s: the error is %v, want the index on line 12", stmt, err)
 		}
 		src = "type T struct{}\nfunc (t *T) m() {}\nfunc bad(n int) {}\nxs, fs, ts := []int{1}, []func(){}, []*T{}\n_, _, _ = xs, fs, ts\n" + stmt + "\n"
 		err = RunSource(t.Context(), Options{Host: newHost(), Stderr: &lockedBuffer{}}, "f.go", src)
@@ -520,14 +476,14 @@ func TestGoroutineArgumentPanics(t *testing.T) {
 	}
 }
 
-// The place of a program's error isn't that of a goroutine's panic that
-// the program recovered.
+// A goroutine's panic is not one that the function that waits for it can
+// recover, and is told where it was.
 func TestGoroutinePanicOther(t *testing.T) {
 	t.Parallel()
 	const program = "package main\n\nimport \"sync\"\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Go(func() { panic(\"job\") })\n"
 	for _, c := range []struct{ src, want, text string }{
-		{program + "\tfunc() {\n\t\tdefer func() { _ = recover() }()\n\t\twg.Wait()\n\t}()\n\txs := []int{}\n\t_ = xs[3]\n}\n", "f.go:13:2: ", "index out of range"},
-		{program + "\twg.Wait()\n}\n", "f.go:8:2: ", "job"},
+		{program + "\tfunc() {\n\t\tdefer func() { _ = recover() }()\n\t\twg.Wait()\n\t}()\n\txs := []int{}\n\t_ = xs[3]\n}\n", "f.go:7:22: ", "job"},
+		{program + "\twg.Wait()\n}\n", "f.go:7:22: ", "job"},
 	} {
 		err := RunSource(t.Context(), Options{Host: newHost(), Stderr: &lockedBuffer{}}, "f.go", c.src)
 		if err == nil || !strings.HasPrefix(err.Error(), c.want) || !strings.Contains(err.Error(), c.text) {
@@ -540,7 +496,6 @@ func TestGoroutinePanicOther(t *testing.T) {
 // neither fails nor stops what runs then.
 func TestGoroutinePanicAfterScript(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	for name, start := range map[string]string{
 		"go":                       "go func() { time.Sleep(50 * time.Millisecond); panic(\"late\") }()",
 		"a go of it":               "go func() { time.Sleep(50 * time.Millisecond); go func() { panic(\"late\") }() }()",
@@ -583,14 +538,14 @@ func TestGoroutineLibraryOnce(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(lib, "ini", "ini.go"), []byte(pkg), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	for _, src := range []string{
-		"package main\n\nimport \"ini\"\n\nfunc half(f float64) {}\n\nfunc main() { go half(ini.K) }\n",
-		"package main\n\nimport \"ini\"\n\n// go\nfunc main() { _ = ini.X; undefinedName() }\n",
+	for src, want := range map[string]int{
+		"package main\n\nimport \"ini\"\n\nfunc half(f float64) {}\n\nfunc main() { go half(ini.K) }\n": 1,
+		"package main\n\nimport \"ini\"\n\n// go\nfunc main() { _ = ini.X; undefinedName() }\n":         0, // Nothing runs of what doesn't compile.
 	} {
 		var out lockedBuffer
 		_ = RunSource(t.Context(), Options{Host: newHost(), Stdout: &out, Stderr: &out, Library: lib}, "f.go", src)
-		if got := out.String(); strings.Count(got, "loaded") != 1 {
-			t.Errorf("%q printed %q, want loaded once", src, got)
+		if got := out.String(); strings.Count(got, "loaded") != want {
+			t.Errorf("%q printed %q, want loaded %d times", src, got, want)
 		}
 	}
 }
@@ -613,21 +568,19 @@ func TestGoroutineHelp(t *testing.T) {
 // A console goes on after a goroutine of its script failed.
 func TestGoroutinePanicConsole(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	out := console(t, newHost(), `func() { go func() { panic("boom") }(); <-make(chan int) }()`, "1 + 1")
 	if !strings.Contains(out, "boom") || !strings.Contains(out, "2") {
 		t.Errorf("the console shows %q, want the panic and then 2", out)
 	}
 	out = console(t, newHost(), `func start() { go func() {}(); go func() { panic("boom") }(); <-make(chan int) }`, "func() { start() }()")
-	if !strings.Contains(out, "1:32: ") || !strings.Contains(out, "func start()") {
-		t.Errorf("the console shows %q, want the go statement's place and line", out)
+	if !strings.Contains(out, "1:49: ") || !strings.Contains(out, "func start()") {
+		t.Errorf("the console shows %q, want the place of the panic and its line", out)
 	}
 }
 
 // os.Exit in a goroutine ends the script, as it ends a program.
 func TestGoroutineExit(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	for _, src := range []string{
 		"go func() { os.Exit(3) }()\n<-make(chan int)",
 		"var wg sync.WaitGroup\nwg.Go(func() { os.Exit(3) })\nwg.Wait()",
@@ -715,7 +668,6 @@ func TestGoroutineHost(t *testing.T) {
 // window's loop runs is of that script, not of the one that runs.
 func TestGoroutinePanicFromLoop(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	var out lockedBuffer
 	e, err := New(Options{Host: newLoopHost(t), Stdout: &out, Stderr: &out})
 	if err != nil {
@@ -731,13 +683,9 @@ func TestGoroutinePanicFromLoop(t *testing.T) {
 	if got := out.printed(func(got string) bool { return strings.Contains(got, "late") }); !strings.Contains(got, "late") {
 		t.Errorf("the panic was told as %q", got)
 	}
-	// It may be the running script's, too, which isn't known: only a first
-	// script is stopped for it.
-	if _, err := e.Run(t.Context(), "third", `doc.Batch(func() { go func() { panic("now") }() }); time.Sleep(50 * time.Millisecond)`); err != nil {
+	// The running script's own stops it.
+	if _, err := e.Run(t.Context(), "third", `doc.Batch(func() { go func() { panic("now") }() }); <-make(chan int)`); err == nil || !strings.Contains(err.Error(), "now") {
 		t.Errorf("the script whose goroutine panicked ended with %v", err)
-	}
-	if got := out.printed(func(got string) bool { return strings.Contains(got, "now") }); !strings.Contains(got, "now") {
-		t.Errorf("the panic was told as %q", got)
 	}
 	err = RunSource(t.Context(), Options{Host: newLoopHost(t), Stderr: &out}, "f.go", `doc.Batch(func() { go func() { panic("now") }() }); <-make(chan int)`)
 	if err == nil || !strings.Contains(err.Error(), "now") {
@@ -749,7 +697,6 @@ func TestGoroutinePanicFromLoop(t *testing.T) {
 // after that, when the interpreter runs none of its deferred calls.
 func TestGoroutinePanicAfterStop(t *testing.T) {
 	t.Parallel()
-	consoleRaces(t)
 	for _, start := range []string{
 		"go func() { doc.Groups() }()",
 		"go func(n int) { doc.Groups() }(1)",
@@ -774,79 +721,5 @@ func TestGoroutinePanicAfterStop(t *testing.T) {
 		if got := out.printed(func(got string) bool { return strings.Contains(got, "too late") }); !strings.Contains(got, "too late") {
 			t.Errorf("%q: the panic was told as %q", start, got)
 		}
-	}
-}
-
-// Each Wait of a WaitGroup that waits ends with the panic of a function
-// of it, and none returns before the count is zero; the group can be used
-// again after.
-func TestWaitGroup(t *testing.T) {
-	t.Parallel()
-	waited := func(g *WaitGroup) chan any {
-		out := make(chan any, 1)
-		go func() {
-			defer func() { out <- recover() }()
-			g.Wait()
-		}()
-		return out
-	}
-	waits := func(g *WaitGroup) {
-		for {
-			g.mu.Lock()
-			is := g.waiting != nil
-			g.mu.Unlock()
-			if is {
-				return
-			}
-			time.Sleep(time.Millisecond)
-		}
-	}
-
-	var g WaitGroup
-	hold := make(chan struct{})
-	g.Go(func() { <-hold })
-	first := waited(&g)
-	waits(&g)
-	// A Go called when a Wait waits already.
-	g.Go(func() { panic("x") })
-	if got := <-first; got == nil || !strings.Contains(fmt.Sprint(got), "panic: x") {
-		t.Errorf("the Wait ended with %v, want the panic", got)
-	}
-	second := waited(&g)
-	waits(&g)
-	select {
-	case got := <-second:
-		t.Errorf("a Wait ended with %v before the count was zero", got)
-	default:
-	}
-	close(hold)
-	if got := <-second; got != nil {
-		t.Errorf("the next Wait ended with %v, want nothing", got)
-	}
-
-	for range 200 {
-		g.Go(func() { panic("y") })
-		if got := <-waited(&g); got == nil {
-			t.Fatal("a group used again loses a panic")
-		}
-		for range 5 {
-			g.Add(1)
-			g.Done()
-		}
-		g.Wait()
-	}
-	// The count is zero, and a Wait may end, before Go finds that the
-	// function has called Done too.
-	g.Go(g.Done)
-	for failed := false; !failed; time.Sleep(time.Millisecond) {
-		g.mu.Lock()
-		failed = g.panicked != nil
-		g.mu.Unlock()
-	}
-	if got := <-waited(&g); got == nil || !strings.Contains(fmt.Sprint(got), "negative") {
-		t.Errorf("a Done too many gave %v", got)
-	}
-	if got := func() (got any) { defer func() { got = recover() }(); g.Done(); return nil }(); got != negativeCount {
-		t.Errorf("Done on no count gave %v", got)
 	}
 }

@@ -45,7 +45,7 @@ func main() {
 	doc.Features.SketchIn(doc.Workplane("ZX"), "path")
 	corners := []api.Vec{api.V(0, 0, -h/2), api.V(0, 0, h/2), api.V(w, 0, h/2), api.V(w, 0, -h/2)}
 	var path []api.Entity
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		path = append(path, doc.Sketch.Line(corners[i], corners[(i+1)%4]))
 	}
 

@@ -50,6 +50,9 @@ var errStopPressed = errors.New("the Stop button was pressed")
 // model. On a platform that has no such window work runs to its end.
 func (ss *Application) withStop(title string, work func(ctx context.Context)) {
 	ps, ok := ss.Platform.(platform.StoppableProgressShower)
+	if _, one := ss.Platform.(platform.Yielder); one {
+		ok = false // work has the one thread, and doesn't leave it
+	}
 	if !ok || ss.progress != nil || ss.GW.window == nil {
 		work(context.Background())
 		return

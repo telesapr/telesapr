@@ -3,21 +3,25 @@ package script
 import (
 	"errors"
 	"fmt"
+	"go/build"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
-	"sync"
 )
 
 // A script library is a folder of Go packages that scripts import by
 // their path in it: "gears" is <library>/gears, "shop/brackets" is
-// <library>/shop/brackets. The interpreter reads them from source, as
-// it would from a GOPATH, but without the src level a GOPATH has, so
-// that the folder holds nothing but the packages.
+// <library>/shop/brackets. The interpreter reads them from source.
+//
+// It looks at a package again when a statement imports it or names it,
+// with the packages that imports, by the text of their files, so that a
+// console sees them as they are now. What was made with the old package
+// stays what it was: a function defined in the console that calls it calls
+// the old one, and a value of one of its types is of the old type. The
+// package's own variables start afresh. The console says so when it reads
+// a package again (libraryReread).
 
 // DefaultLibrary is the script library used when none is set:
 // telesapr/library under the user's configuration directory, beside
@@ -36,116 +40,48 @@ func DefaultLibrary() string {
 // and go vet, and still runs here.
 const scriptTag = "telesapr"
 
-// libraryRoot is what the interpreter is told GOPATH is: it looks for
-// a package under libraryRoot/src/<import path>, a path libraryFS
-// takes into the library.
-const libraryRoot = "."
-
-// libraryFS is the source an interpreter imports packages from: the
-// packages the engine has read for it (library_reload.go), and what it
-// hasn't from the engine's library, as it is at each read.
-type libraryFS struct {
-	e *Engine
-	// mu guards read, which an interpreter whose script was cancelled
-	// may still be importing from while the engine goes on.
-	mu sync.Mutex
-	// read is the text of the files of each package read, by the path
-	// the interpreter knows it by and the file's name.
-	read map[string]map[string]string
-	// done is, likewise, what the engine put into the files as the
-	// library has them (workRound, guardFile), for the places the
-	// interpreter says.
-	done map[string]map[string]passes
-}
-
-// serve has the interpreter read the package it knows by path from
-// files.
-func (l *libraryFS) serve(path string, files map[string]string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.read == nil {
-		l.read = make(map[string]map[string]string)
+// libraryFiles are the files of the package at an import path in the
+// library, by name; none if the library has no such package. Its tests are
+// left out, and what is built for another system.
+func (e *Engine) libraryFiles(importPath string) (map[string][]byte, error) {
+	dir := e.Library()
+	if dir == "" || !fs.ValidPath(importPath) {
+		return nil, nil
 	}
-	l.read[path] = files
-}
-
-// put says what the engine put into the files of the package the
-// interpreter knows by path.
-func (l *libraryFS) put(path string, done map[string]passes) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.done == nil {
-		l.done = make(map[string]map[string]passes)
-	}
-	l.done[path] = done
-}
-
-// filePlace is a place in a file of a package, as the interpreter says
-// it: the package's path, the file's name, the line and the column.
-var filePlace = regexp.MustCompile(`([^\s":]+)/([^/\s":]+\.go):(\d+):(\d+)`)
-
-// counted is text with each place in a file the engine put something
-// into counted from the file as the library has it. It is for what the
-// interpreter says, once: a place it gives isn't one to count again.
-func (l *libraryFS) counted(text string) string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return filePlace.ReplaceAllStringFunc(text, func(s string) string {
-		m := filePlace.FindStringSubmatch(s)
-		pkg := strings.TrimPrefix(m[1], "src/")
-		done := l.done[pkg][m[2]]
-		if len(done) == 0 {
-			return s
+	folder := filepath.Join(dir, filepath.FromSlash(importPath))
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, nil
 		}
-		line, _ := strconv.Atoi(m[3])
-		col, _ := strconv.Atoi(m[4])
-		line, col = done.unplace(line, col)
-		return fmt.Sprintf("%s/%s:%d:%d", m[1], m[2], line, col)
-	})
-}
-
-// plain is an error of the interpreter's with the packages' own paths
-// in place of those with a version it knows them by.
-func (l *libraryFS) plain(text string) string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return versioned.ReplaceAllStringFunc(text, func(s string) string {
-		if _, ok := l.read[s]; ok {
-			return plainPath(s)
+		return nil, err
+	}
+	tags := build.Default
+	tags.BuildTags = []string{scriptTag}
+	files := make(map[string][]byte)
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
 		}
-		return s
-	})
+		if ok, err := tags.MatchFile(folder, name); err != nil || !ok {
+			continue
+		}
+		text, err := os.ReadFile(filepath.Join(folder, name))
+		if err != nil {
+			return nil, err
+		}
+		files[name] = text
+	}
+	return files, nil
 }
 
-// Open opens a file or a folder of a package, or the empty program a
-// console's statements are renamed with (consoleName).
-func (l *libraryFS) Open(name string) (fs.File, error) {
-	// The interpreter joins libraryRoot/src/<import path> with the
-	// host's separator, so on Windows the name arrives with backslashes,
-	// which an fs.FS takes for part of a file name.
-	name = strings.ReplaceAll(name, `\`, "/")
-	if consoleName.MatchString(name) {
-		return newTextFile(name, "package main\n"), nil
-	}
-	rest, ok := strings.CutPrefix(name, "src/")
-	if !ok {
-		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
-	}
-	l.mu.Lock()
-	files, isPackage := l.read[rest]
-	text, isFile := l.read[path.Dir(rest)][path.Base(rest)]
-	l.mu.Unlock()
-	switch {
-	case isPackage:
-		return newTextDir(path.Base(rest), files), nil
-	case isFile:
-		return newTextFile(path.Base(rest), text), nil
-	}
-	dir := l.e.Library()
-	if dir == "" {
-		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
-	}
-	return os.DirFS(dir).Open(plainPath(rest))
+// libraryReread says which packages were read again.
+func (e *Engine) libraryReread(paths []string) {
+	e.reread.Store(true)
+	_, _ = fmt.Fprintf(e.notices(), "Read again from the script library, as its files changed: %s. "+
+		"Your variables are kept, but what was made with it before is as it was: "+
+		"define a function that calls it again, and make a value of its types again.\n", strings.Join(paths, ", "))
 }
 
 // SetLibrary sets the folder packages are imported from, "" for none.
@@ -164,27 +100,9 @@ func (e *Engine) Library() string {
 	return e.opts.Library
 }
 
-// notFound is the interpreter's error for an import it has no package
-// for. Once a console's statements go by another name (consoleName) it
-// looks for the package beside them, and says they aren't in a GOPATH.
-var notFound = regexp.MustCompile(`unable to find source related to: "([^"]*)"|import "([^"]*)" error: package location .* not in GOPATH`)
-
 // errNoPackage is what an import of a package that is neither one of
 // the program's nor in the library says.
 var errNoPackage = errors.New("no such package")
-
-// importError says what an import the interpreter couldn't find is
-// missing from, or returns err as it was.
-func (e *Engine) importError(err error) error {
-	m := notFound.FindStringSubmatch(err.Error())
-	if m == nil {
-		return err
-	}
-	if m[1] == "" {
-		m[1] = m[2]
-	}
-	return e.noPackage(m[1])
-}
 
 // noPackage is the error of an import of a package there is none of.
 func (e *Engine) noPackage(importPath string) error {
@@ -192,4 +110,17 @@ func (e *Engine) noPackage(importPath string) error {
 		return fmt.Errorf("%w %q: it is not one scripts have, nor in the script library %s", errNoPackage, importPath, dir)
 	}
 	return fmt.Errorf("%w %q: it is not one scripts have, and no script library is set", errNoPackage, importPath)
+}
+
+// otherType is what is said of a value where another type is wanted.
+var otherType = regexp.MustCompile(`^cannot use .* type (\S+)\) as (\S+) value `)
+
+// oldValue adds to a message about a value of a type given where another is
+// wanted that it is of a package as it was before it was read again, if
+// that is so: the types' names are the same.
+func (e *Engine) oldValue(msg string) string {
+	if m := otherType.FindStringSubmatch(msg); m == nil || m[1] != m[2] || !e.reread.Load() {
+		return msg
+	}
+	return msg + "; one of them was made before its library package was read again: make it again"
 }

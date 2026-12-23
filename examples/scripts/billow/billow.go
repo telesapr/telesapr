@@ -43,7 +43,7 @@ func main() {
 
 	doc := api.Current()
 	var profiles []api.Group
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a := 2 * math.Pi * float64(i) / float64(n)
 		out := api.V(math.Cos(a), math.Sin(a), 0)
 		doc.Features.Sketch3D("")
@@ -61,7 +61,7 @@ func main() {
 	k := 4.0 / 3 * math.Tan(th/4) * big
 	lift := api.V(0, 0, 1.5)
 	var guide []api.Entity
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a, b := th*float64(i), th*float64(i+1)
 		guide = append(guide, doc.Sketch.Cubic(top(a), top(a).Plus(way(a).ScaledBy(k)).Plus(lift),
 			top(b).Minus(way(b).ScaledBy(k)).Plus(lift), top(b)))

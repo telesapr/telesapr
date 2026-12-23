@@ -57,12 +57,28 @@ var funcNames = sync.OnceValue(func() map[uintptr][2]string {
 			}
 		}
 	}
-	// What scripts have in their place (goroutineExports).
-	var e *Engine
-	names[reflect.ValueOf(e.timeAfterFunc).Pointer()] = [2]string{"time", "AfterFunc"}
-	names[reflect.ValueOf(e.contextAfterFunc).Pointer()] = [2]string{"context", "AfterFunc"}
 	return names
 })
+
+// funcName is the package and the name of the function v, if it is one of a
+// package or what the engine has in place of one.
+func (e *Engine) funcName(v reflect.Value) ([2]string, bool) {
+	if name, ok := funcNames()[v.Pointer()]; ok {
+		return name, true
+	}
+	var found [2]string
+	n := 0
+	for name, fn := range e.s.Replacements() {
+		if f := reflect.ValueOf(fn); f.Type() == v.Type() && f.Pointer() == v.Pointer() {
+			i := strings.LastIndex(name, ".")
+			found = [2]string{name[:i], name[i+1:]}
+			n++
+		}
+	}
+	// Functions made by the same literal are at one place: which one it is
+	// can't be told.
+	return found, n == 1
+}
 
 // Help writes what help("name") prints in a console: what the package,
 // type, function or method called name is, as "api", "Group",
@@ -103,7 +119,7 @@ func (e *Engine) help(values ...any) {
 		}
 		name, ok := v.(string)
 		if !ok {
-			helpValue(w, v)
+			e.helpValue(w, v)
 			continue
 		}
 		switch err := Help(w, name); {
@@ -406,9 +422,6 @@ func alsoMethod(w io.Writer, paths, parts []string) {
 
 // typeDoc finds what is known about a named type.
 func typeDoc(t reflect.Type) (*symbols.PackageDoc, *symbols.TypeDoc) {
-	if t == reflect.TypeFor[WaitGroup]() {
-		t = reflect.TypeFor[sync.WaitGroup]()
-	}
 	if t.Name() == "" || t.PkgPath() == "" {
 		return nil, nil
 	}
@@ -420,7 +433,7 @@ func typeDoc(t reflect.Type) (*symbols.PackageDoc, *symbols.TypeDoc) {
 }
 
 // helpValue writes what a value is, from its type.
-func helpValue(w io.Writer, value any) {
+func (e *Engine) helpValue(w io.Writer, value any) {
 	if value == nil {
 		fmt.Fprintln(w, "nil: a value that isn't there has no type to tell about.")
 		fmt.Fprintln(w, `Name what you mean: help("File.Save"), help("Group"), help("api").`)
@@ -437,7 +450,7 @@ func helpValue(w io.Writer, value any) {
 	switch t.Kind() {
 	case reflect.Func:
 		if !v.IsNil() {
-			if name, ok := funcNames()[v.Pointer()]; ok {
+			if name, ok := e.funcName(v); ok {
 				if p := symbols.Docs()[name[0]]; p != nil {
 					if d, ok := p.Funcs[name[1]]; ok {
 						helpDoc(w, d)

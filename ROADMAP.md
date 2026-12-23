@@ -96,9 +96,8 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 
 | Item | State | Approach |
 |---|---|---|
-| A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, the engine doesn't know what `go work()` and `wg.Go` start, and a refusal kept by mistake blocked the user's own scripts |
-| An edit the script deferred, as `defer doc.Sketch.Line(...)` | still changes the drawing after the script was taken back, as a step of undo of its own; nothing is saved | The document knows of the refusal (`Doc.mayWrite`), but a call that edits has no error to return, and a panic in a goroutine the engine doesn't guard closes the program |
-| A script of statements, not a whole program, that defines `func main()` (another defect of scripts, found 2026-12-22) | `main` runs where it is defined, and again with each script after it in the console or of the AI program: the interpreter runs a function main it knows each time. A call of a function literal did so too, until `literalFirst` (`pkg/script/engine.go`) | Say that a script with a function main needs `package main`, or give the function another name on the way in |
+| A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, and a refusal kept by mistake blocked the user's own scripts |
+| An edit the script deferred, as `defer doc.Sketch.Line(...)` | still changes the drawing after the script was taken back, as a step of undo of its own; nothing is saved | The document knows of the refusal (`Doc.mayWrite`), but a call that edits has no error to return but could panic: no panic of a script's closes the program since yaegi v2 |
 
 ## Kernel foundations
 

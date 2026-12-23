@@ -11,7 +11,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Changed
 
+- Scripts run on a new version of the interpreter, yaegi v2, and are the Go that a compiler takes: `for i := range 10`, ranging over a function, `min`, `max` and `clear` work, and so do calls in every kind of literal. A script is checked as a whole before any of it runs, so a mistyped name draws nothing, and errors point at the call that failed. Loops, arithmetic and sorting run about one and a half to four times as fast. Work on points and vectors is mostly faster too: setting coordinates and calling their methods takes a half to a third of the time. Only adding one by one to a slice of hundreds of thousands of points is slower than it was. A script starts about 25 ms later than it did, once in a session. What only the old interpreter took is refused: a method that changes a value, called on a value that another call returned.
+- No fault of a script in Go closes the program any more: a panic in any goroutine, a function that calls itself without end, two goroutines writing to one map, a mutex unlocked twice, or holding more than 2 GB, in one list or in many small pieces, stops the script, with its place in it.
+- A script that never ends inside `doc.Batch` or `doc.With` can be stopped: it kept every window from answering. After a second a window with a Stop button comes up. In the browser, Stop and Escape stop a script that loops; the page hung until it was closed.
+- A script of statements that defines `func main()` and doesn't call it runs it, once, as a whole program would.
 - STEP export of a solid with many curved faces is quicker, by up to ten times: measuring the volume and the area that the file declares took most of it.
+- The window's program is 4 MB larger (45.8 MB) and `telesapr-cli` 1.4 MB (37.0 MB), for the new interpreter. Both leave out the web server and client that came with the AI connections, which never used them.
 
 ### Fixed
 
@@ -25,7 +30,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A DXF file in a Chinese or Korean code page (936, 949, 950) with a byte 0xFF in a text or a name no longer crashes the program.
 - A damaged font file with CFF2 outlines and no `head` table no longer crashes the program when the fonts are listed.
 - A DXF file with more entities than a drawing can hold, about 32,700, no longer crashes the program: it is refused, and the drawing stays as it was. So it does, with what there was to undo, to redo and to save, after a damaged DXF file of which nothing can be read, from the menu or with `doc.File.ImportDXF`.
-- A panic in a goroutine that a script starts with `go func() { ... }()` no longer closes the program, with everything unsaved in it. The script stops and the error says which `go` statement started the goroutine. If the script is over by then, the error is only shown, to an AI program with the result of its next script. The same goes for functions given to `time.AfterFunc` and `context.AfterFunc`; a panic in one given to `sync.WaitGroup.Go` comes out of `Wait`. `go work()`, with a function that has a name, isn't covered: write `go func() { work() }()` ([Scripts](doc/guide/scripts.md), "Goroutines").
+- A panic in a goroutine that a script starts, however it starts it, no longer closes the program, with everything unsaved in it. The script stops and the error says where it panicked and which `go` statement started the goroutine. If the script is over by then, the error is only shown, to an AI program with the result of its next script ([Scripts](doc/guide/scripts.md), "Goroutines").
 - Copies (step and repeat, pattern along a path, mirror) no longer take a solid out of the model without a word when its group stands between them and what they copy, moved or added there. The copies are not made, the rest of the solid stays, and their group names the one to move ([History](doc/guide/history.md), "Making a feature from another group"). A drawing that lost a solid so has it back, and shows this message.
 - An AI program's `export` tool no longer writes to the temporary folder of its scripts, where the file was removed on quitting.
 

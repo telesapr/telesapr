@@ -80,12 +80,6 @@ linters:
       - path: _test\.go
         linters:
           - unparam
-      # The example scripts run in yaegi, which has no range over a
-      # function or an integer, so they keep the older forms.
-      - path: ^examples/
-        linters:
-          - intrange
-          - modernize
 
 formatters:
   enable:

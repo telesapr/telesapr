@@ -120,9 +120,9 @@ func TestGuardCoversFiles(t *testing.T) {
 		}
 	}
 
-	exports := e.exports(0)
+	exports := reachable(e)
 	for _, path := range unguardedPackages {
-		if exports[path] != nil {
+		if exports[path+"/"+filepath.Base(path)] != nil {
 			t.Errorf("a guarded script has %s", path)
 		}
 	}

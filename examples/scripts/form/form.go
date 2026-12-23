@@ -54,7 +54,7 @@ func main() {
 	doc.Constrain.Coincident(hole.Center(), doc.Origin())
 	// Slots are small holes on a circle half way out.
 	slots := Form.Int("slots")
-	for i := 0; i < slots; i++ { // the interpreter has no range over an int
+	for i := range slots {
 		a := 2*math.Pi*float64(i)/float64(slots) + Form.Float("turn")*math.Pi/180
 		r := (outer + bore) / 4
 		doc.Sketch.Circle(api.V(r*math.Cos(a), r*math.Sin(a), 0), (outer-bore)/12)

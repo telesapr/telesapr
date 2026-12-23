@@ -42,7 +42,7 @@ func main() {
 
 	doc := api.Current()
 	var profiles []api.Group
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a := 2 * math.Pi * float64(i) / float64(n)
 		out := api.V(math.Cos(a), math.Sin(a), 0)
 		doc.Features.Sketch3D("")

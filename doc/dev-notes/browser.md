@@ -137,6 +137,9 @@ descriptors) but for 3.3 MB of embedded files: `pkg/res/data` 2.2 MB (the fonts,
 the icons are 0.24 MB of PNG, not the large part the roadmap thought), `docs.json` 0.8 MB, the DXF
 code pages 0.2 MB.
 
+With yaegi v2 (2026-12-23) the module is 55.7 MB raw and 15.6 MB with `gzip -9`, after
+`wasm-opt -Oz`; the figures here are from before it.
+
 | Build | Raw | gzip -9 | brotli -q 5 |
 |---|---|---|---|
 | Before, `go build -ldflags=-s` | 43.62 MB | 11.76 MB | |
@@ -168,9 +171,8 @@ guide is not among them: its pages and pictures (`doc/guide/embed.go`) are not i
   IndexedDB. The cache is now written in a format of its own (`pkg/persist/link/stepdisk_format.go`,
   since version 2 of `stepDiskVersion`, files `.mesh`): a cache, not a user's file, so one of another
   version is simply made again. 0.46 MB after `wasm-opt`, 93 kB gzipped, 110 kB brotli.
-- Tried, left: `docs.json` embedded gzipped (measured 2026-11-04) takes 0.63 MB off the raw module
-  but 2 kB off it gzipped and 6 kB brotli, since the wire's compression already takes the JSON to
-  the same 172 kB; not worth the generator's second file.
+- `docs.json.gz` is embedded gzipped since 2026-12-23 for the native programs, 0.7 MB smaller; it
+  changes nothing on the wire, whose compression took the JSON to the same size.
 - What else is large is the browser's own features, by function bodies summed per package in an
   unstripped build (2026-11-04): yaegi's interpreter 2.0 MB with `go/parser`, `go/build`, `go/doc`
   and `math/big` (0.4) behind it, and the symbol tables (0.8), are the scripting console;
@@ -191,8 +193,15 @@ headless platform, timed under node) was removed on 2026-11-03; it is in `git sh
   Drive it with `--remote-debugging-port` and plain CDP; `DOM.setFileInputFiles` fills the open
   dialog, `Browser.setDownloadBehavior` catches downloads.
 - Package tests under js/wasm through `go_js_wasm_exec`: `pkg/geom`, `pkg/render/soft` and
-  `pkg/srf` pass in `-short` (srf takes 213 s); `pkg/script`'s `-short` suite did not finish in
-  55 minutes, and which test it was in is not known (`go test -v -run` per test is the next step).
+  `pkg/srf` pass in `-short` (srf takes 213 s), and so does `pkg/script` (185 s, with yaegi v2,
+  2026-12-23).
+- A script has the page's one thread, and the page's events come only once every goroutine waits.
+  So the interpreter sleeps a millisecond every 100 ms, as does `ScriptHost.Run` between a
+  script's calls, and Escape and Script > Stop reach a loop (within 0.1 s, headless Chrome,
+  2026-12-23). A function of the script on the loop's goroutine (`doc.Batch`) shows the busy box
+  with a Stop button (`pkg/ui/scriptwait.go`, `ShowStoppableProgress`). The checks that natively
+  have a Stop button (`withStop`) have none here: their work doesn't leave the thread. A script
+  that fills the memory is stopped at 2 GB, before the 4 GB that wasm has.
 
 ## Open
 

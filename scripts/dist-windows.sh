@@ -53,9 +53,9 @@ for arch in amd64 arm64; do
 
     echo "==> build $arch (cgo=$cgo)"
     GOFLAGS="-trimpath -buildvcs=false" CGO_ENABLED=$cgo GOOS=windows GOARCH=$arch \
-        go build -ldflags "-s -w -H windowsgui" -o "$stage/telesapr.exe" ./cmd/telesapr
+        go build -ldflags "-s -w -funcalign=16 -H windowsgui" -o "$stage/telesapr.exe" ./cmd/telesapr
     GOFLAGS="-trimpath -buildvcs=false" CGO_ENABLED=$cgo GOOS=windows GOARCH=$arch \
-        go build -ldflags "-s -w" -o "$stage/telesapr-cli.exe" ./cmd/telesapr-cli
+        go build -ldflags "-s -w -funcalign=16" -o "$stage/telesapr-cli.exe" ./cmd/telesapr-cli
     cp LICENSE NOTICE README.md "$stage"
 
     echo "==> $name.zip"

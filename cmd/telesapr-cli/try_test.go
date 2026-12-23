@@ -210,18 +210,19 @@ func TestRunReportTimeout(t *testing.T) {
 n := 0
 for { n++ }`)
 	// A process of its own, as the child is: one that doesn't stop
-	// ends itself.
+	// ends itself. The limit leaves the interpreter time to start under the
+	// race detector.
 	start := time.Now()
-	cmd := exec.Command(os.Args[0], "run", "--report", report, "--timeout", "300ms", loops)
+	cmd := exec.Command(os.Args[0], "run", "--report", report, "--timeout", "2s", loops)
 	cmd.Env = append(os.Environ(), asCLI+"=1")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("run --report --timeout: %v: %s", err, out)
 	}
-	if took := time.Since(start); took > 5*time.Second {
+	if took := time.Since(start); took > 10*time.Second {
 		t.Errorf("the try took %s", took)
 	}
 	tr := readReport(t, report)
-	if !tr.TimedOut || !strings.Contains(tr.Error, "time limit of 300ms") || tr.Output != "looping\n" {
+	if !tr.TimedOut || !strings.Contains(tr.Error, "time limit of 2s") || tr.Output != "looping\n" {
 		t.Errorf("the report of a try past its time is %+v", tr)
 	}
 	for _, bad := range []string{"soon", "-1s"} {

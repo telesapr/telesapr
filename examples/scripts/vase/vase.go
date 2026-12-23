@@ -48,8 +48,6 @@ func main() {
 		o := doc.Sketch.Point(api.V(0, 0, z))
 		return doc.Features.SketchAt(o, api.V(1, 0, 0), api.V(0, 1, 0), name)
 	}
-	// Variables, not constants: the interpreter mixes untyped float
-	// constants with float64s badly.
 	foot, belly, neck, lip := 18.0, 30.0, 10.0, 14.0
 	profiles := []api.Group{at(0, "foot")}
 	doc.Sketch.Rect(api.V(-foot, -foot, 0), api.V(foot, foot, 0))

@@ -39,7 +39,7 @@ feature adds goes into `UndoState` in `pkg/sketch/undo.go`, or it is lost on und
 ### Scripting
 
 - A method on `pkg/script/api` to create the feature, to read and change every parameter the text window shows, and to query the result.
-- Doc comments on every method (`help()` and `docs.json` come from them); `make generate` run and `make generate-check` passing.
+- Doc comments on every method (`help()` and `docs.json.gz` come from them); `make generate` run and `make generate-check` passing.
 - A runnable example under `examples/scripts`, executed by a test.
 - A test in `pkg/script/api` that covers misuse as well as use, as `TestMisuse` does.
 - Reachable from `telesapr-cli run`, so the feature works without a window.

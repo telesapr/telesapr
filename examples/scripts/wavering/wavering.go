@@ -42,7 +42,7 @@ func main() {
 
 	doc := api.Current()
 	var profiles []api.Group
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a := 2 * math.Pi * float64(i) / float64(n)
 		out := api.V(math.Cos(a), math.Sin(a), 0)
 		doc.Features.Sketch3D("")
@@ -59,7 +59,7 @@ func main() {
 	th := 2 * math.Pi / float64(n)
 	k := 4.0 / 3 * math.Tan(th/4) * big
 	var guide []api.Entity
-	for i := 0; i < n; i++ {
+	for i := range n {
 		a, b := th*float64(i), th*float64(i+1)
 		lift := api.V(0, 0, 2)
 		if i%2 == 1 {

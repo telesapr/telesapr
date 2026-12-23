@@ -5,13 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 	"testing"
-	"testing/fstest"
 	"time"
 )
 
@@ -131,7 +128,7 @@ func TestLibraryReload(t *testing.T) {
 	c.want("gears.Size()", "3")
 	c.want(`import g "gears"`, "")
 	c.want("g.Size() + gears.Size()", "6")
-	c.wantError("gears.New()", "undefined selector: gears.New")
+	c.wantError("gears.New()", "undefined: gears.New")
 	c.wantError(`import "nothere"`, "no such package", "nothere")
 	c.wantError("nope(1)", "undefined: nope")
 	c.wantError("xs[5]", "index out of range")
@@ -169,7 +166,7 @@ func TestLibraryReloadDependencies(t *testing.T) {
 
 	// One that imports itself says so, and by what way.
 	c.write("shop/size/size.go", "package size\n\nimport \"gears\"\n\nconst Module = gears.N\n")
-	c.wantError("gears.Pitch(1)", "import cycle not allowed", "gears imports gears/teeth imports shop/size imports gears")
+	c.wantError("gears.Pitch(1)", "import cycle not allowed", "shop/size imports gears imports gears/teeth imports shop/size")
 	c.write("shop/size/size.go", "package size\n\nconst Module = 2\n")
 	c.want("gears.Pitch(1)", "14")
 }
@@ -200,7 +197,7 @@ func TestLibraryReloadBroken(t *testing.T) {
 		{"shop/size/size.go", "package size\n\nconst Module = missing\n", "shop/size/size.go:3:"},
 	} {
 		c.write(bad.file, bad.text)
-		c.wantError("gears.Make(1)", `library package "gears"`, bad.want)
+		c.wantError("gears.Make(1)", `library `, bad.want)
 		c.want("k + g.N", fmt.Sprint(6+i))
 		c.want(fmt.Sprintf("v%d := []string{name, \"b%d\"}", i, i), "")
 		c.want("k++", "")
@@ -212,10 +209,8 @@ func TestLibraryReloadBroken(t *testing.T) {
 		c.want("g.N", "5")
 		c.want(fmt.Sprintf("v%d[1] + name", i), fmt.Sprintf(`"b%da"`, i))
 	}
-	// Its type's fields are the same, so the value of the first is one.
-	c.want("g = gears.Make(1)", "")
-	c.want("g.N", "6")
-	// With other fields it isn't, and the console says why.
+	// A type of the package read again is another one, and the console says
+	// why the value of the first isn't one of it.
 	c.write("gears/gears.go", strings.Replace(good, "N int }", "N int; Name string }", 1)+"\n")
 	c.write("gears/gears.go", strings.ReplaceAll(strings.Replace(good, "N int }", "N int; Name string }", 1), "Gear{n * size.Module}", "Gear{N: n}"))
 	c.wantError("g = gears.Make(1)", "before its library package was read again")
@@ -323,33 +318,4 @@ func TestLibraryReloadCancelled(t *testing.T) {
 	c.write("gears/gears.go", "package gears\n\nfunc Teeth() int { return 3 }\n")
 	c.want(`import "gears"`, "")
 	c.want("gears.Teeth()", "3")
-}
-
-// The files given to the interpreter are a file system as Go has it.
-func TestLibraryFS(t *testing.T) {
-	t.Parallel()
-	l := newLibrary(&Engine{}).fs
-	l.serve("shop~size@2", map[string]string{"a.go": "package size\n", "b.go": "package size\n\nvar N = 1\n"})
-	l.serve("gears", map[string]string{"gears.go": "package gears\n"})
-	for dir, want := range map[string][]string{"src/shop~size@2": {"a.go", "b.go"}, "src/gears": {"gears.go"}} {
-		if err := fstest.TestFS(subFS{l, dir}, want...); err != nil {
-			t.Errorf("%s: %v", dir, err)
-		}
-	}
-	if _, err := l.Open("src/nothere"); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("with no library, Open gave %v", err)
-	}
-}
-
-// subFS is the folder dir of l as a file system of its own.
-type subFS struct {
-	l   *libraryFS
-	dir string
-}
-
-func (s subFS) Open(name string) (fs.File, error) {
-	if !fs.ValidPath(name) {
-		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrInvalid}
-	}
-	return s.l.Open(path.Join(s.dir, name))
 }

@@ -55,7 +55,7 @@ func main() {
 
 	// Squares round the cone, each its own loop.
 	doc.Features.SketchAt(doc.Origin(), api.V(1, 0, 0), api.V(0, 0, 1), "squares")
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		x := -11.0 + 4.6*float64(i)
 		doc.Sketch.Rect(api.V(x, 0, 3), api.V(x+2.6, 0, 6))
 	}

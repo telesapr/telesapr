@@ -54,7 +54,7 @@ func main() {
 
 	// A hole in each corner, margin from both sides.
 	corners := []api.Vec{api.V(8, 8, 0), api.V(52, 8, 0), api.V(52, 32, 0), api.V(8, 32, 0)}
-	for i := 0; i < 4; i++ { // the interpreter has no range over an int
+	for i := range 4 {
 		h := doc.Sketch.Circle(corners[i], 3)
 		must(doc.Constrain.Diameter(h, 6).SetExpr("hole"))
 		must(doc.Constrain.Distance(h.Center(), sides[i], 8).SetExpr("margin"))

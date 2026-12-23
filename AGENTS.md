@@ -60,9 +60,11 @@ does not exist: keep them true, in the same commit as the change.
   SolveSpace's C++: TeleSAPR tracks neither SolveSpace's behaviour nor its file format, and
   the provenance is in `NOTICE`.
 - Lint is `golangci-lint` with `.golangci.yml`, pinned in `tools/lint/go.mod`; the tree is
-  clean. A `//nolint` carries a reason. `examples/` keeps the older loop forms (yaegi has no
-  range over an integer or a function) and is not run through `--fix`.
-- takigo is a public module, required in `go.mod` at a tagged version.
+  clean. A `//nolint` carries a reason.
+- takigo is a public module, required in `go.mod` at a tagged version. yaegi is a public
+  fork, `github.com/telesapr/yaegi` branch `telesapr`, which `go.mod` puts in place of the original at
+  one commit. The MCP SDK and the Brotli decoder are trimmed copies in `third_party/` (its `README.md`
+  says what is left out).
 
 ## Definition of done
 

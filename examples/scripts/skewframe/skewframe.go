@@ -43,7 +43,7 @@ func main() {
 	corners := []api.Vec{api.V(0, 0, -5), api.V(0, 0, 5), api.V(12, 3, 5), api.V(9, 10, -4)}
 	var path []api.Entity
 	length := 0.0
-	for i := 0; i < len(corners); i++ {
+	for i := range corners {
 		a, b := corners[i], corners[(i+1)%len(corners)]
 		path = append(path, doc.Sketch.Line(a, b))
 		length += b.Minus(a).Magnitude()
@@ -52,7 +52,7 @@ func main() {
 	doc.Features.SketchIn(doc.Workplane("XY"), "bar")
 	h := side / 2
 	sq := []api.Vec{api.V(-h, -h, 0), api.V(h, -h, 0), api.V(h, h, 0), api.V(-h, h, 0)}
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		doc.Sketch.Line(sq[i], sq[(i+1)%4])
 	}
 

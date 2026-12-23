@@ -121,3 +121,24 @@ pkg/res/data/threejs/hammer-2.0.8.js.gz: Hammer.js 2.0.8.
 
 The icons and cursors under pkg/res/data come from SolveSpace and are
 covered by its licence, GPL version 3 or later.
+
+================================================================================
+third_party/brotli: the Brotli decoder
+================================================================================
+
+A part of github.com/andybalholm/brotli, a Go translation of the reference
+implementation of Brotli (https://github.com/google/brotli).
+
+  Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
+  Licensed under the MIT License; its text is in third_party/brotli/LICENSE.
+
+================================================================================
+third_party/go-sdk: the Go SDK of the Model Context Protocol
+================================================================================
+
+A part of github.com/modelcontextprotocol/go-sdk, changed as
+third_party/README.md says.
+
+  Copyright 2025 The Go MCP SDK Authors.
+  Licensed under the Apache License, version 2.0, and in part under the MIT
+  License; the texts are in third_party/go-sdk/LICENSE.

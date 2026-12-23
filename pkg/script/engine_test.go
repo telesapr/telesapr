@@ -77,7 +77,7 @@ i 1
 "ABC"
 error: line r004-line-segment isn't a circle or an arc
 error: undefined: undefined
-error: index out of range
+error: index out of range [3] with length 0
 4
 (0, 0, 0)
 (0, 0, 0), (0, 0, 0)
@@ -178,7 +178,7 @@ doc.Sketch.Circle(V(1, 1, 0), 2).Pos()
 	if !errors.As(err, &serr) || serr.Line != 14 {
 		t.Fatalf("the error is %v, want one at line 14", err)
 	}
-	if got, want := err.Error(), "plate.go:14:1: circle r008-circle, radius 2.000 isn't a point; see Start, End, Center and Points\n    doc.Sketch.Circle(V(1, 1, 0), 2).Pos()"; got != want {
+	if got, want := err.Error(), "plate.go:14:37: circle r008-circle, radius 2.000 isn't a point; see Start, End, Center and Points\n    doc.Sketch.Circle(V(1, 1, 0), 2).Pos()"; got != want {
 		t.Errorf("the error is %q, want %q", got, want)
 	}
 
@@ -331,8 +331,8 @@ func TestInterpreterForms(t *testing.T) {
 func TestInterpreterFormErrors(t *testing.T) {
 	t.Parallel()
 	for src, want := range map[string]string{
-		"g := doc.Active()\nx := g.Analyze().Bounds()":             `script:2:6: assignment mismatch: 1 variable(s) but g.Analyze().Bounds() has more values; name each, as in "lo, hi := g.Analyze().Bounds()"` + "\n    x := g.Analyze().Bounds()",
-		"var n = strconv.Atoi(\"3\")":                              `script:1:9: assignment mismatch: 1 variable(s) but strconv.Atoi("3") has more values; name each, as in "lo, hi := g.Analyze().Bounds()"` + "\n    var n = strconv.Atoi(\"3\")",
+		"g := doc.Active()\nx := g.Analyze().Bounds()":             `script:2:6: assignment mismatch: 1 variable but g.Analyze().Bounds returns 2 values; name each value first, as in lo, hi := g.Analyze().Bounds()` + "\n    x := g.Analyze().Bounds()",
+		"var n = strconv.Atoi(\"3\")":                              `script:1:9: multiple-value strconv.Atoi("3") (value of type (int, error)) in single-value context; name each value first, as in lo, hi := g.Analyze().Bounds()` + "\n    var n = strconv.Atoi(\"3\")",
 		"var k = 3; k += nope":                                     "script:1:17: undefined: nope\n    var k = 3; k += nope",
 		"x := 1\nfor i := 0; i < 2; i++ {\n\tfmt.Println(nope)\n}": "script:3:14: undefined: nope\n    fmt.Println(nope)",
 	} {
@@ -384,8 +384,8 @@ g002-sketch-in-plane
 (0, 0, 0)
 115
 6
-error: constant definition loop, or a name that isn't defined
-error: assignment mismatch: 2 variables but 1 values
+error: undefined: nope
+error: assignment mismatch: 2 variables but 1 value
 `
 	if got != want {
 		t.Errorf("the console showed:\n%s\nwant:\n%s", got, want)

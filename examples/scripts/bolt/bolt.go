@@ -51,7 +51,7 @@ func main() {
 	doc.Features.SketchIn(doc.Workplane("XY"), "head-sketch")
 	across, height := 1.6*d, 0.7*d
 	var corners []api.Vec
-	for i := 0; i < 6; i++ { // the interpreter has no range over an int
+	for i := range 6 {
 		a := math.Pi / 6 * float64(2*i+1)
 		r := across / 2 / math.Cos(math.Pi/6)
 		corners = append(corners, api.V(r*math.Cos(a), r*math.Sin(a), 0))

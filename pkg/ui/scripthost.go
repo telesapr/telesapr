@@ -78,6 +78,13 @@ type ScriptHost struct {
 	// how deep Run calls are nested; both are the loop's.
 	runs  uint64
 	depth int
+	// batchBegan is when the outermost Run began, and batchBox the window
+	// that shows it once it is long, with its text (batchRuns); they are
+	// the loop's. rested is when a script last left a page's thread to it.
+	batchBegan time.Time
+	batchBox   platform.Progress
+	batchText  string
+	rested     atomic.Int64
 	// failures collects the errors of a call that returns them.
 	failures   []string
 	collecting bool
@@ -131,6 +138,7 @@ func (h *ScriptHost) Run(fn func()) {
 		if r.panicked {
 			panic(r.value)
 		}
+		h.rest()
 	case <-h.poster.LoopDone():
 		panic(ErrLoopEnded)
 	}
@@ -140,15 +148,18 @@ func (h *ScriptHost) Run(fn func()) {
 // unless it is called inside another Run.
 func (h *ScriptHost) counted(fn func()) {
 	if h.depth > 0 {
+		h.batchRuns()
 		fn()
 		return
 	}
 	h.depth++
+	h.batchBegan = time.Now()
 	// A file loaded in fn replaces the sketch by one that follows it
 	// (sketch.Sketch.Follow), whose revision is the greater.
 	from := h.ss.SK.Revision().Change
 	h.outside = from - h.runs
 	defer func() {
+		h.batchEnded()
 		h.depth--
 		h.runs += h.ss.SK.Revision().Change - from
 	}()

@@ -237,6 +237,35 @@ func TestScriptConsoleOnLoop(t *testing.T) {
 	}
 	on(func() { w.Interrupt() })
 	idle()
+	// So is one that never waits.
+	on(func() { w.Submit("for {\n}") })
+	on(func() { w.Interrupt() })
+	idle()
+
+	// One that has the loop, where no press of the console's comes, gets a
+	// window with a Stop button, once it has had it for a while.
+	batches := []string{
+		"doc.Batch(func() {\n\tfor {\n\t}\n})",
+		"doc.Batch(func() {\n\tfor {\n\t\tdoc.Active()\n\t\ttime.Sleep(10 * time.Millisecond)\n\t}\n})",
+	}
+	for _, src := range batches {
+		shown := 0
+		on(func() {
+			shown = len(p.ProgressShown)
+			p.OnStoppableProgress = func(*headless.Progress) bool { return true }
+			w.Submit(src)
+		})
+		idle()
+		on(func() {
+			if n := len(p.ProgressShown) - shown; n != 1 {
+				t.Fatalf("%s showed %d windows, want 1", src, n)
+			}
+			pr := p.ProgressShown[shown]
+			if !pr.Stoppable || !pr.Closed || ss.progress != nil {
+				t.Errorf("%s showed %+v, still held: %v", src, pr, ss.progress != nil)
+			}
+		})
+	}
 
 	var got string
 	on(func() { got = after(w, n) })
@@ -244,7 +273,11 @@ func TestScriptConsoleOnLoop(t *testing.T) {
 		">>> doc.Batch(func() {\n\tfor i := 0; i < 3; i++ {\n\t\tdoc.Sketch.Point(V(float64(i), 1, 0))\n\t}\n\tfmt.Println(\"batched\")\n})\n" +
 		"batched\n" +
 		">>> len(doc.Active().Requests())\n7\n" +
-		">>> for {\n\ttime.Sleep(time.Millisecond)\n}\nStopped.\n"
+		">>> for {\n\ttime.Sleep(time.Millisecond)\n}\nStopped.\n" +
+		">>> for {\n}\nStopped.\n"
+	for _, src := range batches {
+		want += ">>> " + src + "\nStopped.\n"
+	}
 	if got != want {
 		t.Errorf("the console showed:\n%s\nwant:\n%s", got, want)
 	}

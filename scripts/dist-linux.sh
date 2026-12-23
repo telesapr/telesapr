@@ -30,7 +30,7 @@ mkdir -p "$OUT" "$stage"
 # the desktop entry's Exec then names /usr/bin/telesapr.
 echo "==> build and stage"
 GOFLAGS="-trimpath -buildvcs=false" CGO_ENABLED=1 GOARCH=$arch \
-    make --no-print-directory install DESTDIR="$stage" PREFIX=/usr LDFLAGS="-s -w"
+    make --no-print-directory install DESTDIR="$stage" PREFIX=/usr LDFLAGS="-s -w -funcalign=16"
 install -Dm644 LICENSE "$stage/usr/share/doc/telesapr/LICENSE"
 install -Dm644 NOTICE "$stage/usr/share/doc/telesapr/NOTICE"
 install -Dm644 README.md "$stage/usr/share/doc/telesapr/README.md"

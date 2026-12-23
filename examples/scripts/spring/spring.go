@@ -37,8 +37,6 @@ func main() {
 			turns = v
 		}
 	}
-	// Variables, not constants: the interpreter mixes untyped float
-	// constants with float64s badly.
 	radius, pitch, wire := 15.0, 8.0, 1.5
 	doc := api.Current()
 	doc.Edit.SetChordTolerance(0.05)
@@ -52,7 +50,7 @@ func main() {
 	n := int(math.Round(8 * turns))
 	da := 2 * math.Pi * turns / float64(n)
 	var path []api.Entity
-	for k := 0; k < n; k++ {
+	for k := range n {
 		p0, d0 := at(float64(k) * da)
 		p1, d1 := at(float64(k+1) * da)
 		path = append(path, doc.Sketch.Cubic(p0, p0.Plus(d0.ScaledBy(da/3)), p1.Minus(d1.ScaledBy(da/3)), p1))

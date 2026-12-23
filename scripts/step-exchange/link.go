@@ -29,8 +29,5 @@ func main() {
 	a := g.Analyze()
 	vol := a.Volume()
 	c := a.CenterOfMass()
-	// yaegi: the link's problem is put in a variable before the Printf.
-	lk := g.AsLink()
-	problem := lk.Problem()
-	fmt.Printf("back\t%.6f\t%.6f\t%.6f\t%.6f\t%s\n", vol, c.X, c.Y, c.Z, problem)
+	fmt.Printf("back\t%.6f\t%.6f\t%.6f\t%.6f\t%s\n", vol, c.X, c.Y, c.Z, g.AsLink().Problem())
 }

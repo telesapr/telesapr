@@ -1,6 +1,8 @@
 package symbols
 
 import (
+	"bytes"
+	"compress/gzip"
 	_ "embed"
 	"encoding/json"
 	"sync"
@@ -46,13 +48,17 @@ type PackageDoc struct {
 	Values map[string]Doc      `json:"values,omitempty"`
 }
 
-//go:embed docs.json
-var docsJSON []byte
+//go:embed docs.json.gz
+var docsData []byte
 
 var docs = sync.OnceValue(func() map[string]*PackageDoc {
+	zr, err := gzip.NewReader(bytes.NewReader(docsData))
+	if err != nil {
+		panic("symbols: docs.json.gz: " + err.Error())
+	}
 	var d map[string]*PackageDoc
-	if err := json.Unmarshal(docsJSON, &d); err != nil {
-		panic("symbols: docs.json: " + err.Error())
+	if err := json.NewDecoder(zr).Decode(&d); err != nil {
+		panic("symbols: docs.json.gz: " + err.Error())
 	}
 	return d
 })

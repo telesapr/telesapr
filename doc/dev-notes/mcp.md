@@ -115,8 +115,8 @@ the status of each run name the active group.
 ## A load over unsaved changes
 
 In the window `ScriptHost.Load` refuses to replace a drawing with unsaved changes for a script of
-the model's, and stops the script (`refusedLoad`). yaegi runs what was deferred even so, when it
-is a call of compiled code, as `defer doc.File.Save(path)`, after `Session.run` has returned. So
+the model's, and stops the script (`refusedLoad`). yaegi runs what was deferred even so, as
+`defer doc.File.Save(path)`. So
 the refusal is kept in the document (`pkg/script/api/refused_load.go`): every call of package api
 that writes, and `Edit.RunCommand`, asks it first. The engine gives the interpreter that replaces
 a stopped one a document of its own, so the next script writes as ever.
@@ -130,8 +130,7 @@ that was done, and what the script had defined was lost.
 
 A load refused to a goroutine that a script left running stops nothing, and nothing is kept of it:
 the goroutine can still save. Telling its calls from those of later scripts, which share the
-document, was tried and dropped: a call in `doc.Batch` runs on the event loop, what `go work()` and
-`wg.Go` start isn't known to the engine, and a refusal kept by mistake blocks the user's own
+document, was tried and dropped: a call in `doc.Batch` runs on the event loop, and a refusal kept by mistake blocks the user's own
 scripts. A script whose files aren't guarded can also save with `doc.Host()`, which is the host
 itself (`TestGoroutineHost`) and knows of no refusal.
 
@@ -264,7 +263,7 @@ with `exec.CommandContext` on a context with the time limit and a grace (`TryGra
 - A run that loops or exhausts memory takes down only the child: on Linux the child sets its
   `oom_score_adj` to 1000 (`agent.GoFirst`), so the out-of-memory killer takes it before the
   window; elsewhere it is only likely to, being the largest process. The time limit kills the
-  process; a yaegi step can't be stopped mid-statement (`Engine.stale`).
+  process: a call into the kernel can't be stopped in its middle (`Engine.stale`).
 - The cost is the reload. For the cap, loading takes about 1.5 s of a 10 s run (on
   2026-12-04: 10.0 s wall in all, 8.5 s in the script). The result reports the split.
 
@@ -398,7 +397,7 @@ all from faults in the texts the server gives. By class, for the next evaluation
   prints each line of the checks as a value, so a call of several results shown so fails it.
 - Help without a struct's fields (3 help calls, in the thread task): `ThreadOptions` listed bare
   field names, `ThreadOptions.Length` found nothing. gendoc writes the fields of package api's
-  and check's structs with their comments into `docs.json` (`-fields`; 827 to 863 KB, where every
+  and check's structs with their comments into `docs.json.gz` (`-fields`; 827 to 863 KB, where every
   package's would have added a sixth); help lists them with their types and first sentences, and
   `Type.Field` gives the whole comment, then a method of another package's type of that name.
 - Stale or internal words in doc comments (2 models puzzled, no call failed by itself):
@@ -407,8 +406,7 @@ all from faults in the texts the server gives. By class, for the next evaluation
   (`pkg/script`) checks that every CamelCase and `Type.Name` in package api's comments exists;
   it found `LinkInfo`, `LinkProblem`, `SetParameter`, `ShowAsRadius` and `PointOfRayCasting` too.
   A listing ends "Help for "X.Method" says more", right for the console and for api_help.
-- What the interpreter lacks (1 script): `min`. The primer lists `min`, `max` and `clear`;
-  `TestPrimerMissingBuiltins` runs them.
+- What the interpreter lacked (1 script): `min`. It has it since yaegi v2.
 - An edge name without its ordinal (1 script): `Solid.Edge` now names the edges between the
   name's faces, or of either face, and points at `get_drawing` with solid and `EdgeAt(point)`.
 - Of the rest, the recorded sessions hold two `run_script` calls sent with no code at all

@@ -232,9 +232,7 @@ func TestAgentScriptLoadKeepsUnsaved(t *testing.T) {
 				t.Fatal(err)
 			}
 			rest := "\nfmt.Println(\"went on\")\ndoc.Sketch.Line(V(0, 0, 0), V(0, 7, 0))\ndoc.File.Save(" + strconv.Quote(empty) + ")"
-			// A goroutine is of a program, in an interpreter of its own:
-			// statements are evaluated one by one, and the interpreter
-			// races with a goroutine left by an earlier one.
+			// A program runs in an interpreter of its own.
 			program := func(body string) string {
 				return "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"time\"\n\n\t\"github.com/telesapr/telesapr/pkg/script/api\"\n)\n\n" +
 					"func main() {\n\tdoc, V := api.Current(), api.V\n\t_, _, _, _, _ = doc, V, fmt.Sprint, os.WriteFile, time.Sleep\n" + body + "\n}\n"

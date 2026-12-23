@@ -46,7 +46,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "the script leaves out:", notes)
 		os.Exit(2)
 	}
-	for _, l := range strings.Split(src, "\n") {
+	for l := range strings.SplitSeq(src, "\n") {
 		if strings.Contains(l, "doc.Features.Extrude") {
 			fmt.Println(strings.TrimSpace(l))
 		}

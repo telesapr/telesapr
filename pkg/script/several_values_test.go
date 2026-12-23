@@ -3,10 +3,8 @@ package script
 import (
 	"bytes"
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -143,46 +141,5 @@ func TestFeedAssignSeveral(t *testing.T) {
 	)
 	if want := "true\n3\ntrue\n2\n\"it\"\n"; got != want {
 		t.Errorf("the console showed:\n%s\nwant:\n%s", got, want)
-	}
-}
-
-// What is put in moves no line, and a place after it on the line is
-// counted from the source as it was.
-func TestAssignSeveralSource(t *testing.T) {
-	t.Parallel()
-	for src, want := range map[string]string{
-		`a, b := []int{1}, f()`:                    `a, b := ([]int{1}), f()`,
-		`a, b = []int{1}, f()`:                     `a, b = ([]int{1}), (f())`,
-		`var a, b = <-c, 1`:                        `var a, b = (<-c), 1`,
-		`a, err = 1, nil`:                          `a, err = 1, err /*nil*/; err = nil`,
-		`p.next, err = nil, nil`:                   `p.next, err = p.next /*nil*/, err /*nil*/; p.next = nil; err = nil`,
-		`s[i], i = nil, 1`:                         ``,
-		`s[f()], i = nil, 1`:                       ``,
-		`if a, err = 1, nil; a > 0 { }`:            ``,
-		`a, b := f()`:                              ``,
-		`a, b := 1, 2`:                             ``,
-		`a := []int{1, 2}`:                         ``,
-		`a, b = []int{1}, `:                        ``,
-		"a, b = P{\n\t1,\n}, 2":                    "a, b = (P{\n\t1,\n}), 2",
-		`switch { case x: a, b = nil, 1 }`:         `switch { case x: a, b = a /*nil*/, 1; a = nil }`,
-		`func f() (r P) { r, b = P{}, 1; return }`: `func f() (r P) { r, b = (P{}), 1; return }`,
-	} {
-		if want == "" {
-			want = src
-		}
-		if got, _ := assignSeveral(src); got != want {
-			t.Errorf("%q became\n%q, want\n%q", src, got, want)
-		}
-	}
-	for src, want := range map[string]string{
-		"func() { a, b := []int{1}, nope }()":                          "1:28",
-		"x := 1\nvar e error\nx, e = 2, nil; nope()":                   "3:16",
-		"package main\n\nfunc main() {\n\ta, b := []int{1}, nope\n}\n": "4:20",
-	} {
-		err := RunSource(context.Background(), Options{Host: newHost(), Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}}, "s.go", src)
-		serr, ok := errors.AsType[*Error](err)
-		if !ok || !strings.HasPrefix(err.Error(), "s.go:"+want+":") {
-			t.Errorf("%q gave %v (%v), want an error at %s", src, err, serr, want)
-		}
 	}
 }

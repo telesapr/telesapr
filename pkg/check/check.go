@@ -80,12 +80,12 @@ type Report struct {
 }
 
 // Empty reports whether there is no solid at all.
-func (r *Report) Empty() bool { return r.Triangles == 0 }
+func (r Report) Empty() bool { return r.Triangles == 0 }
 
 // Sound reports whether the solid is closed, does not cross itself, and
 // came from a Boolean that succeeded, and the group made its part of
 // it (no Problem). An empty solid is sound when nothing was asked of it.
-func (r *Report) Sound() bool {
+func (r Report) Sound() bool {
 	return r.NakedEdges == 0 && r.SelfIntersecting == 0 && !r.BooleanFailed && r.TopologyProblems == 0 &&
 		r.Problem == ""
 }
@@ -182,7 +182,7 @@ func Group(sk *sketch.Sketch, g *sketch.Group) (r Report) {
 
 // String is the report on one line, every number written so it reads
 // back to the same value: the form of testdata/invariants.txt.
-func (r *Report) String() string {
+func (r Report) String() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "tri=%d faces=%d naked=%d inter=%d failed=%t",
 		r.Triangles, r.Faces, r.NakedEdges, r.SelfIntersecting, r.BooleanFailed)
@@ -203,7 +203,7 @@ func (r *Report) String() string {
 // phrase each: the naked and self-intersecting edges, a Boolean that
 // failed, the topology's problems, and where parts only touch. A
 // group's Problem is not among them.
-func (r *Report) Faults() []string {
+func (r Report) Faults() []string {
 	var out []string
 	if r.NakedEdges > 0 {
 		out = append(out, fmt.Sprintf("%d naked edges, so it is not closed", r.NakedEdges))
@@ -224,7 +224,7 @@ func (r *Report) Faults() []string {
 }
 
 // Summary is the report for a person, in millimetres.
-func (r *Report) Summary() string {
+func (r Report) Summary() string {
 	if r.Empty() {
 		if r.Problem != "" {
 			return "The group has no solid: " + r.Problem + "."
@@ -267,7 +267,7 @@ func g17(v float64) string { return cfmt.Sprintf("%.17g", v) }
 func v17(v geom.Vector) string { return g17(v.X) + "," + g17(v.Y) + "," + g17(v.Z) }
 
 // TouchText says where and why a solid that Touches is not closed.
-func (r *Report) TouchText() string {
+func (r Report) TouchText() string {
 	c := r.TouchAt
 	return fmt.Sprintf("its parts touch only at a point or along a line, as at (%s, %s, %s) mm, "+
 		"so it is not closed there: move them apart or into one another",

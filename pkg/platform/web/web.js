@@ -1025,9 +1025,17 @@ function busy(text, fraction) {
 	}
 	const box = busyEl.firstChild;
 	box.firstChild.textContent = text;
-	const bar = box.lastChild;
+	const bar = box.children[1];
 	bar.style.display = fraction === undefined || fraction < 0 ? "none" : "";
 	bar.firstChild.style.width = `${Math.round(100 * Math.min(Math.max(fraction ?? 0, 0), 1))}%`;
+}
+// busyStop puts a Stop button in the box, which calls cb once.
+function busyStop(cb) {
+	if (!busyEl) return;
+	const b = h("button", "t-busy-stop");
+	b.textContent = "Stop";
+	b.addEventListener("click", () => { b.disabled = true; cb(); });
+	busyEl.firstChild.append(b);
 }
 function idle() {
 	if (busyEl) { busyEl.remove(); busyEl = null; }
@@ -1042,7 +1050,7 @@ function nextFrame(cb) {
 }
 
 const W = {
-	init, mnemonic, onKey, download, toast, busy, idle, nextFrame,
+	init, mnemonic, onKey, download, toast, busy, busyStop, idle, nextFrame,
 	createWindow: makeWindow,
 	menu: () => menuObject(false),
 	menuBar: barObject,

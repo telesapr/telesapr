@@ -362,44 +362,37 @@ remakes the solids after it. Before you run it on the whole model:
 
 ## Goroutines
 
-A script may start goroutines with `go`. Start them as `go func() { ... }()`. If one panics, the
-script stops, as if you had pressed Stop, and the error shows the `go` statement that started it.
-A goroutine that panics after its script is over only shows the error. TeleSAPR stays open either
-way.
+A script may start goroutines with `go`. If one panics, the script stops, as if you had pressed
+Stop, and the error shows where it panicked and which `go` statement started it. A goroutine that
+panics after its script is over only shows the error. TeleSAPR stays open either way.
 
-- In a loop, put the `go` in a function of its own, `func start(x int) { go func() { work(x) }() }`,
-  and call `start(x)`. The interpreter sometimes fails at a function literal that a loop starts
-  itself, and that closes TeleSAPR.
-- A function literal may have arguments, as `go func(n int) { ... }(i)`. One with results isn't
-  caught if a parameter or a result has the name of a type or a package in the results, as in
-  `go func(part *part) *part { ... }(p)`.
-- A panic in a function that `time.AfterFunc` or `context.AfterFunc` calls is caught too.
-- `go work()`, `go work(x)` and `go part.Update()` aren't caught: a panic in them closes TeleSAPR,
-  with everything unsaved in it. Write `go func() { work(x) }()`.
-- What `go work()`, `sync.WaitGroup.Go` or `doc.Batch` runs may start goroutines of its own, with
-  `go func() { ... }()`. A panic in one of those may only be shown, without stopping the script.
-- A panic in a function given to `sync.WaitGroup.Go` comes out of `wg.Wait()`, where the script
-  can recover it. `Wait` then doesn't wait for the other functions: call it again for those. If
-  the script never gets to a `Wait`, you don't see the panic.
+- The same goes for functions given to `time.AfterFunc`, `context.AfterFunc` and
+  `sync.WaitGroup.Go`, and for a goroutine that another one starts.
+- Two goroutines that write to one map at once stop the script too. Keep a `sync.Mutex` around a
+  map that they share.
 - An AI program is told of a goroutine that panicked after its script with the result of the next
   script it runs.
-- Nothing can catch a function that calls itself without end, or two goroutines that write to one
-  map at once. Those still close TeleSAPR: keep a `sync.Mutex` around a shared map.
-- An `error` variable set straight from a struct of your own, as `err = MyError{}`, can't be given
-  to a function literal that takes an `error`: that closes TeleSAPR too. Put the struct in a
-  variable first: `e := MyError{}; err = e`.
+
+## When a script goes wrong
+
+A script is checked as a whole before any of it runs. A name that isn't defined, or a value of the
+wrong type, is an error that shows its line and column, and nothing is drawn.
+
+An error while it runs stops the script there. So does what would end a program in Go: a function
+that calls itself without end, a mutex unlocked twice, printing a map that holds itself, or holding
+more than about 2 GB, in one list or in many small pieces, as a map that never stops growing. What
+the drawing itself needs isn't counted.
+
+A script that doesn't end is stopped with Script > Stop or Escape in the console, in the browser
+too. While a function you gave to `doc.Batch` or `doc.With` runs, the windows wait for it; after a
+second a small window comes up with a Stop button of its own.
 
 ## Not yet
 
 - A form's fields are a flat list, with no fields that depend on others. A script that needs the
   bore to be smaller than the washer checks that itself.
 - There are no versions or downloads of packages: the library is a folder you keep.
-- The interpreter, yaegi, has no `range` over an integer or a function: write
-  `for i := 0; i < n; i++`.
-- It has no `min`, `max` or `clear`. Use `math.Min` and `math.Max` for numbers with a fraction,
-  an `if` for whole numbers, and a loop with `delete`, or a new map, for `clear`.
-- It can't compile a method call on an element of a returned slice inside a struct literal
-  without field names, as `P{gs[0].Name()}`. The error says to use a variable first:
-  `n := gs[0].Name()`, then `P{n}`. In a slice, array or map literal it works.
+- A script can't use the network (`net`), start other programs (`os/exec`), use `unsafe` or
+  `syscall`, or change the folder it runs in (`os.Chdir`).
 - An AI program's scripts are kept to some folders ([Drawing with an AI model](ai.md#files));
   yours are not.
