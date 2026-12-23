@@ -70,14 +70,14 @@ func TestInterferencesOfACapAndBarrel(t *testing.T) {
 		slow        bool
 	}{
 		{name: "coarse", o: ThreadOptions{Clearance: -0.05}, tol: 0.1, turns: []string{"225", "270"},
-			least: []float64{15, 21}, most: []float64{17.5, 24}},
+			least: []float64{18.5, 24.5}, most: []float64{21, 27.5}},
 		{name: "coarse, other turns", o: ThreadOptions{Clearance: -0.05}, tol: 0.1, turns: []string{"180", "315", "360"},
-			least: []float64{12, 26, 31}, most: []float64{14, 30, 36}, slow: true},
+			least: []float64{13, 30, 36}, most: []float64{15, 34, 41}, slow: true},
 		{name: "fine", o: ThreadOptions{Clearance: -0.05}, tol: 0.02, turns: []string{"180", "225", "270", "315", "360"},
-			least: []float64{12, 15, 21, 26, 31}, most: []float64{14, 17, 23, 29, 35}, slow: true},
+			least: []float64{13, 18.5, 24.5, 30, 36}, most: []float64{15, 20.5, 26.5, 33, 39}, slow: true},
 		{name: "classes", capClass: "6H", barrelClass: "6g", tol: 0.1, turns: []string{"0", "-720"}, slow: true},
 		{name: "no clearance", tol: 0.1, turns: []string{"90", "225", "360"},
-			least: []float64{0, 2.5, 22}, most: []float64{0, 3.5, 24.5}, slow: true},
+			least: []float64{0, 6.7, 26}, most: []float64{0, 7.7, 28.5}, slow: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()

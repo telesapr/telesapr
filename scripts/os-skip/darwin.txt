@@ -48,16 +48,3 @@ TestPinInBoreSweep
 # multiply-add moves its volumes in the third decimal (the plate's
 # 4567.273 mm³ is 4567.287).
 TestMCPRecorded
-#
-# Found by the Release runs of 0.7.0 and 0.7.1 (2026-12-15), and
-# reproduced with qemu on linux/arm64. startsClearOfJoins picks the
-# ridges' sketch planes by the largest margin over a grid, where three
-# planes 30 degrees apart tie to the last bit, so the fused multiply-add
-# picks another first plane than amd64 does. At that plane the engaged
-# cap and barrel's Boolean comes out a sound mesh of the wrong volume
-# (7.2 against 2.94 mm³ at no clearance, 19.4 against 15.9 overlapping):
-# a fault of the kernel at that plane, which amd64 does not meet only
-# by the plane it picks. ROADMAP "Threads engaged: the plane".
-TestThreadsEngagedFaceToFace
-TestThreadsEngagedOverlapping
-TestInterferencesOfACapAndBarrel

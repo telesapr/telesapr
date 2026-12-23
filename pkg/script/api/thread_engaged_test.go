@@ -103,14 +103,17 @@ func requireEngaged(t *testing.T, what string, x *srf.SShell, want, tol float64)
 // root cylinder 0.038 mm outside it, closer than the chord tolerance,
 // where the two's chords cross though the trims are right. The Boolean
 // is made at a finer tolerance there, which the result and what is made
-// of it keep. The volumes are those at 0.02 %, where the chords never
-// crossed.
+// of it keep. The volumes are by rays cast through the two parts' own
+// meshes at 0.01 %, with no Boolean. They hold for where the mate puts
+// the cap, which is up to half a pitch along with the planes the ridges
+// start in (startsClearOfJoins in pkg/sketch): other planes, other
+// volumes.
 func TestThreadsEngagedOverlapping(t *testing.T) {
 	t.Parallel()
 	engaged := capAndBarrel(t, -0.05)
-	turns := map[float64]float64{225: 15.93, 270: 21.99, 360: 33.13}
+	turns := map[float64]float64{225: 19.19, 270: 25.31, 360: 37.03}
 	if sweep.Thin() {
-		turns = map[float64]float64{225: 15.93}
+		turns = map[float64]float64{225: 19.19}
 	}
 	for turn, want := range turns {
 		barrel, lid := engaged(turn, 0.1)
@@ -139,13 +142,13 @@ func TestThreadsEngagedOverlapping(t *testing.T) {
 
 // The same of clearance 0, whose flanks lie on each other and whose
 // crests lie on the roots: the parts share only what the barrel's ridges
-// meet of the cap past the thread's engagement. The volumes are where
-// those of overlaps of 0.02 and 0.01 mm tend to.
+// meet of the cap past the thread's engagement. The volumes are
+// within 0.1 mm³ of those by rays, as TestThreadsEngagedOverlapping's.
 func TestThreadsEngagedFaceToFace(t *testing.T) {
 	t.Parallel()
 	engaged := capAndBarrel(t, 0)
 	for _, c := range []struct{ turn, pct, want float64 }{
-		{225, 0.1, 2.94}, {225, 0.02, 2.94}, {270, 0.1, 9.47}, {315, 0.02, 16.3},
+		{225, 0.1, 7.20}, {225, 0.02, 7.20}, {270, 0.1, 13.94}, {315, 0.02, 20.67},
 	} {
 		if sweep.Thin() && (c.turn != 225 || c.pct != 0.1) {
 			continue

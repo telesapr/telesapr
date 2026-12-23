@@ -125,22 +125,13 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   bore's at 0.02 to 0.1, left its trims open with no refusal; since 2026-12-14 the Boolean says it
   failed (`trimsOpen`), 34 of 90 such cuts (`TestCutterBesideEdgeSweep` keeps its tops a tenth of
   the tolerance off).
-- **Threads engaged: the plane (2026-12-15):** the engaged cap and barrel's intersection is a
-  sound mesh of the wrong volume at some of the planes `startsClearOfJoins` picks for the
-  ridges (7.2 for 2.94 mm³ at no clearance, 19.4 for 15.9 overlapping at a turn of 225°, with the
-  levelled M12xPh4.5P1.5 pair), and no retry sees it. The first plane is a tie of three 30° apart,
-  settled by the last bit: amd64 gets one that is right, arm64 (macOS) another, and a tie-break
-  that gives both the same plane (`margin[k] > best+1e-9`) gives amd64 the wrong result too.
-  `TestThreadsEngagedFaceToFace`, `TestThreadsEngagedOverlapping` and
-  `TestInterferencesOfACapAndBarrel` are skipped on macOS until the Boolean is right at every
-  plane; reproduce with `GOARCH=arm64 go test -exec qemu-aarch64`.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,
   closed turn by turn along edges both share: refused, in about a second. Their intersection is
-  refused too where a seam of one's crest falls a few thousandths of a millimetre from the
-  other's (the M12xPh4.5P1.5 pair at a turn of 360°), and where the crests lie on the roots but
-  the flanks cross (a nut at a phase no screw mate gives).
+  refused too at some places of the seams of one's crest beside the other's (the M12xPh4.5P1.5
+  pair with its ridges started 60° apart, at a turn of 225°), and where the crests lie on the
+  roots but the flanks cross (a nut at a phase no screw mate gives).
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

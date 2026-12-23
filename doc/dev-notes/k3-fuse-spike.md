@@ -1,5 +1,8 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-23 (arm64-engaged-threads): the engaged threads' "wrong volume" on arm64 was the
+right volume of a cap placed elsewhere ("Threads screwed into each other", "The plane").
+
 Refreshed 2026-12-14: threads beside a chamfer's cone, a fine ridge beside the cone it comes out of,
 threads nearer than the chord tolerance (`trimsOpen`, `retryFiner`), and the meshes of faces nearer
 than their chords sag (`nearMesh`). See the last four sections.
@@ -1684,6 +1687,23 @@ the same loaded machine.
   `helix_touches_1.5`), which is why only an intersection has them.
 - A nut on a screw at a phase that no mate gives, crests on roots but flanks crossing, is still
   refused: no helicoid is shared, so none of this applies.
+
+**The plane (2026-12-23).** On arm64 the intersection at 225° came out 7.2 for 2.94 mm³ (19.4 for
+15.9 overlapping), and was taken for a Boolean wrong at some planes of the ridges. It is right at
+all of them. `Assembly.Screw` moves the cap by up to half a pitch to where its ridges fit, and the
+planes the ridges start in decide how far, so the barrel's end runs into the cap by another depth.
+Over eleven pairs of planes the volume follows the cap's height alone, to 0.001 mm³, and rays cast
+through the two parts' meshes, with no Boolean, give the same: 0.43, 2.94, 4.98, 7.20 and 11.69 mm³
+with the cap at -6.250, -6.625, -6.812, -7.000 and -7.375 (one of the eleven was refused). The rays
+read about 0.1 mm³ more where the flanks lie on each other, their chords crossing.
+
+What was wrong is that the plane was a tie of three, settled by the last bit
+(`startsClearOfJoins`): it is now the first of planes as good as each other, the same on every
+processor. The volumes above this paragraph and in "Left" are of the planes from before. At the
+planes now, the intersection is made at every turn tried at 0.1 % (90° and 180° to 360° by 45°).
+
+**Lesson.** A volume that a test expects from a screw mate holds for one place of the part. Before a
+Boolean is blamed for another volume, compare where the operands are, and cast rays through them.
 
 ## A thread beside a chamfer's cone (thread-solids, 2026-12-14)
 

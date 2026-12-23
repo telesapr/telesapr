@@ -215,9 +215,19 @@ const startTries = 4
 // startsClearOfJoins are startTries angles in the first quarter turn
 // that, added to each of the angles, keep the nearest of them far from
 // a multiple of a quarter turn: the farthest first, then the farthest
-// of those an eighth of a quarter from the ones before.
+// of those an eighth of a quarter from the ones before. Of planes as far
+// as each other, which three level starts always have and a run-out or a
+// chamfer sometimes, it is the first:
+// a Screw mate puts a part where its ridges start, so a tie left to the
+// last bit put it elsewhere on arm64, which fuses multiply-adds.
 func startsClearOfJoins(angles []float64) []float64 {
-	const steps = 900
+	const (
+		steps = 900
+		// alike is how much farther, in radians, a plane must be to be
+		// taken before an earlier one: far above rounding, far below a
+		// step.
+		alike = 1e-9
+	)
 	quarter := math.Pi / 2
 	margin := make([]float64, steps)
 	for k := range steps {
@@ -237,7 +247,7 @@ func startsClearOfJoins(angles []float64) []float64 {
 			}) {
 				continue
 			}
-			if margin[k] > best {
+			if margin[k] > best+alike {
 				best, bestAt = margin[k], s
 			}
 		}
