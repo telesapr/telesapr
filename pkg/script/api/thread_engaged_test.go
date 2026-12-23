@@ -109,7 +109,7 @@ func TestThreadsEngagedOverlapping(t *testing.T) {
 	t.Parallel()
 	engaged := capAndBarrel(t, -0.05)
 	turns := map[float64]float64{225: 15.93, 270: 21.99, 360: 33.13}
-	if testing.Short() {
+	if sweep.Thin() {
 		turns = map[float64]float64{225: 15.93}
 	}
 	for turn, want := range turns {
@@ -147,7 +147,7 @@ func TestThreadsEngagedFaceToFace(t *testing.T) {
 	for _, c := range []struct{ turn, pct, want float64 }{
 		{225, 0.1, 2.94}, {225, 0.02, 2.94}, {270, 0.1, 9.47}, {315, 0.02, 16.3},
 	} {
-		if testing.Short() && (c.turn != 225 || c.pct != 0.1) {
+		if sweep.Thin() && (c.turn != 225 || c.pct != 0.1) {
 			continue
 		}
 		barrel, lid := engaged(c.turn, c.pct)
@@ -155,7 +155,7 @@ func TestThreadsEngagedFaceToFace(t *testing.T) {
 		x.MakeFromIntersectionOf(barrel, lid)
 		requireEngaged(t, fmt.Sprintf("%g at %g %%", c.turn, c.pct), &x, c.want, 0.02)
 	}
-	if testing.Short() {
+	if sweep.Thin() {
 		return
 	}
 	// The union would keep the gap between bore and root, closed turn by

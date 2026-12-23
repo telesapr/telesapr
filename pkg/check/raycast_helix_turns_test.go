@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/check"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -99,7 +100,7 @@ func TestOracleHelixTurnsUnited(t *testing.T) {
 		"two deep":  {helixTurnsCase{pitch: 3, ys: [][2]float64{{0, 6}}}, false},
 		"lean":      {helixTurnsCase{pitch: 4, ys: [][2]float64{{0, 4.2}}, lean: true}, false},
 	} {
-		if testing.Short() && !c.onlyShort {
+		if sweep.Thin() && !c.onlyShort {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {

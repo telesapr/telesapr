@@ -47,7 +47,7 @@ func TestScriptThreadTidy(t *testing.T) {
 	paths := slices.Concat(roundTripKeptThreads, []string{
 		"thread/cosmetic_screw_m10.tlspr", "thread/cosmetic_nut_m8.tlspr", "thread/triple_m12.tlspr",
 	})
-	for _, p := range paths {
+	for _, p := range fixtures.Sample(paths) {
 		t.Run(p, func(t *testing.T) {
 			t.Parallel()
 			d, err := api.Open(fixtures.Path(p))
@@ -60,6 +60,9 @@ func TestScriptThreadTidy(t *testing.T) {
 			}
 			if m := threadGroupName.FindString(src); m != "" {
 				t.Errorf("a name the call gives is set: %s\n%s", m, src)
+			}
+			if !testing.Short() && slices.Contains(roundTripKeptThreads, p) {
+				return // TestScriptRoundTrip builds it again
 			}
 			if diff, _ := roundTrip(t, fixtures.Path(p)); diff != "" {
 				t.Errorf("does not come back: %s", diff)

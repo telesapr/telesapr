@@ -11,6 +11,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/internal/golden"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/thread"
@@ -132,7 +133,7 @@ func TestEditCosmeticThread(t *testing.T) {
 	} {
 		// Each makes three modelled threads; under -short the screw
 		// alone, of the 18 s of processor the five took.
-		if testing.Short() && tc.name != "screw" {
+		if sweep.Thin() && tc.name != "screw" {
 			continue
 		}
 		t.Run(tc.name, func(t *testing.T) {

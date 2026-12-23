@@ -29,7 +29,7 @@ func stepEdgesOffFaces(t *testing.T, sh *srf.SShell) (worst float64, where strin
 	g := &sk.Groups[len(sk.Groups)-1]
 	g.RunningShell = *sh
 	var buf bytes.Buffer
-	if err := export.WriteStep(&buf, sk, g, export.Options{Scale: 1}); err != nil {
+	if err := export.WriteStep(&buf, sk, g, export.Options{Scale: 1, StepUnmeasured: true}); err != nil {
 		t.Fatal(err)
 	}
 	f, err := step.Parse(buf.Bytes())

@@ -5,6 +5,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/topo"
 )
 
@@ -28,7 +29,7 @@ func TestFilletDishRimStep(t *testing.T) {
 	t.Parallel()
 	for _, one := range []bool{false, true} {
 		for _, r := range []float64{1, 2} {
-			if testing.Short() && r != 1 {
+			if sweep.Thin() && r != 1 {
 				continue
 			}
 			suffix := ""

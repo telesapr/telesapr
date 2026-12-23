@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -128,7 +129,7 @@ func TestOracleTouchingProfile(t *testing.T) {
 		"helix":   {kind: "helix", degrees: 270, length: 20, z0: 0, z1: 6},
 		"circle":  {kind: "lathe", zc: 3, r: 3, onlyShort: true},
 	} {
-		if testing.Short() && !c.onlyShort {
+		if sweep.Thin() && !c.onlyShort {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {

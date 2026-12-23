@@ -643,7 +643,7 @@ func TestThreadGoldensSound(t *testing.T) {
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no thread goldens: %v", err)
 	}
-	if testing.Short() {
+	if sweep.Thin() {
 		files = sweep.Without(files, func(f string) bool {
 			name := filepath.Base(f)
 			return fixtures.ThreadVariant("thread/"+name) && name != "screw_m8.tlspr" && name != "nut_m8.tlspr"

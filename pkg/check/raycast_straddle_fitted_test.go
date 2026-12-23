@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/check"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 )
 
@@ -84,7 +85,7 @@ func TestOracleFittedSweepShortOfCentre(t *testing.T) {
 		"cubic":   {x0: 5, x1: 15},
 		"twisted": {x0: 5, x1: 15, twist: 30},
 	} {
-		if testing.Short() && name != "cubic" {
+		if sweep.Thin() && name != "cubic" {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {

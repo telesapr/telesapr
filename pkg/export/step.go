@@ -1210,7 +1210,7 @@ func WriteStep(out io.Writer, sk *sketch.Sketch, g *sketch.Group, o Options) err
 		// An assembly: a product a part, placed.
 		w.WriteAssembly(parts, 1.0/o.Scale)
 	} else {
-		v := validationOf(shell, 1.0/o.Scale)
+		v := w.measured(shell, 1.0/o.Scale)
 		breps := w.writeBodies(shell, 1.0/o.Scale, stepString(w.stepName()))
 		w.printf("#%d=ADVANCED_BREP_SHAPE_REPRESENTATION('',(%s,#170),#168);\n", w.id, stepRefs(breps...))
 		w.printf("#%d=SHAPE_REPRESENTATION_RELATIONSHIP($,$,#169,#%d);\n", w.id+1, w.id)

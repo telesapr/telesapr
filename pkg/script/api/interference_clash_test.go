@@ -5,6 +5,8 @@ import (
 	"math"
 	"path/filepath"
 	"testing"
+
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 )
 
 // savedCapAndBarrel saves a cap and a barrel threaded for each other with the
@@ -79,7 +81,7 @@ func TestInterferencesOfACapAndBarrel(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
-			if c.slow && testing.Short() {
+			if c.slow && sweep.Thin() {
 				t.Skip("the Booleans of two threads at each turn")
 			}
 			c.o.Designation, c.o.LevelStarts = designation, true
@@ -193,7 +195,7 @@ func TestInterferencesAtACoarseTolerance(t *testing.T) {
 	// Turned back 200° the two are free; on by 100° the nut's end is 0.1
 	// into the shoulder, 12.4 mm³ of it.
 	for _, tol := range []float64{0.1, 0.2, 0.3, 0.5} {
-		if testing.Short() && tol != 0.3 {
+		if sweep.Thin() && tol != 0.3 {
 			continue
 		}
 		turned := pair(tol)

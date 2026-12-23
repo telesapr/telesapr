@@ -40,6 +40,10 @@ type Options struct {
 	// StepOneSurfacePerFace writes a STEP face of several patches as
 	// one surface.
 	StepOneSurfacePerFace bool
+	// StepUnmeasured leaves a STEP file's declared volumes, areas and
+	// centres out, for a caller that reads only its geometry: measuring
+	// them is most of the time a solid of curved faces takes to write.
+	StepUnmeasured bool
 	// StepName is the name a STEP file gives itself and its product, the
 	// file's name without its extension; empty is "telesapr".
 	StepName string

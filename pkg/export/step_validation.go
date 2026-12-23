@@ -61,6 +61,15 @@ func validationOf(shell *srf.SShell, scale float64) validation {
 	return v
 }
 
+// measured is validationOf shell, or nothing, which writeValidation
+// leaves out, when the file is to declare none.
+func (w *stepFileWriter) measured(shell *srf.SShell, scale float64) validation {
+	if w.o.StepUnmeasured {
+		return validation{}
+	}
+	return validationOf(shell, scale)
+}
+
 // writeValidation writes v as the validation properties of the product
 // definition shape def, named for name.
 func (w *stepFileWriter) writeValidation(def int, name string, v validation) {

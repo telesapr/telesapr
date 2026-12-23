@@ -181,7 +181,8 @@ var roundTripLarge = []string{
 // Every fixture's script builds its model again, but those listed in
 // scriptRoundTripKnown. The ordinary run leaves out the thread variants
 // but roundTripKeptThreads and the drawings of roundTripLarge, which
-// were two thirds of its time; TELESAPR_SWEEP=1 runs every fixture.
+// were two thirds of its time, the race detector's takes a fifth of the
+// rest (fixtures.Sample); TELESAPR_SWEEP=1 runs every fixture.
 func TestScriptRoundTrip(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -200,6 +201,7 @@ func TestScriptRoundTrip(t *testing.T) {
 		return fixtures.ThreadVariant(p) && !slices.Contains(roundTripKeptThreads, p) ||
 			slices.Contains(roundTripLarge, p)
 	})
+	paths = fixtures.Sample(paths)
 	type outcome struct{ path, diff string }
 	results := make([]outcome, len(paths))
 	t.Run("fixtures", func(t *testing.T) {

@@ -132,10 +132,10 @@ func TestFilletPastCurvedSide(t *testing.T) {
 	for i, p := range curvedPlates {
 		for _, flat := range []bool{false, true} {
 			for k, r := range []float64{2.2, 2.5, 3, 3.5} {
-				if testing.Short() && !sweep.Full() && !(i == 0 && !flat && r == 2.5) && !(i == 2 && flat && r == 2.5) {
+				if sweep.Thin() && !(i == 0 && !flat && r == 2.5) && !(i == 2 && flat && r == 2.5) {
 					continue
 				}
-				if !testing.Short() && !sweep.Full() && k != (i+2*b2i(flat))%4 {
+				if !sweep.Thin() && !sweep.Full() && k != (i+2*b2i(flat))%4 {
 					continue
 				}
 				what := map[bool]string{false: "fillet", true: "chamfer"}[flat]

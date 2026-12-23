@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/export"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/persist/step"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
@@ -28,7 +29,7 @@ func stepRoundTrip(t *testing.T, sh *srf.SShell, one bool, name string) (faces i
 	g := &sk.Groups[len(sk.Groups)-1]
 	g.RunningShell = *sh
 	var buf bytes.Buffer
-	if err := export.WriteStep(&buf, sk, g, export.Options{Scale: 1, StepOneSurfacePerFace: one}); err != nil {
+	if err := export.WriteStep(&buf, sk, g, export.Options{Scale: 1, StepOneSurfacePerFace: one, StepUnmeasured: true}); err != nil {
 		t.Fatal(err)
 	}
 	if dir := os.Getenv("TELESAPR_STEP_OUT"); dir != "" {
@@ -79,7 +80,7 @@ func TestFilletPivotSeamStep(t *testing.T) {
 	}
 	for _, c := range cases {
 		for _, one := range []bool{false, true} {
-			if testing.Short() && (one || c.flat) {
+			if sweep.Thin() && (one || c.flat) {
 				continue
 			}
 			// The names scripts/fillet-pivot-seam-fixtures.py reads.

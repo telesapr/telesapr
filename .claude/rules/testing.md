@@ -47,6 +47,8 @@ paths:
 - A grid of cases (sizes × angles × shapes, …) is a `sweep.Grid` with a `Sample`, and a table of
   cases or oracle lines goes through `sweep.Pick`: the ordinary run takes an even sample,
   `-short` and the race detector a fifth of it (`sweep.Thin`), `make test-sweeps` all of it.
+  A test that picks its own cases for `-short` asks `sweep.Thin()`, not `testing.Short()`, so
+  that the race detector, about eight times slower, takes the few too.
   Cases other tests already cover are left out with `sweep.Without` (a test over every fixture
   keeps a few of the thread variants, `fixtures.ThreadVariant`). A table that is the mirror
   image of itself is checked on one case per mirror pair. Cases are parallel subtests, not a

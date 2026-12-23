@@ -2,11 +2,14 @@ package sketch_test
 
 import (
 	"bytes"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/internal/golden"
 	"github.com/telesapr/telesapr/pkg/internal/par"
 	"github.com/telesapr/telesapr/pkg/script/api"
@@ -728,7 +731,8 @@ func TestSolidGoldens(t *testing.T) {
 			d.Features.Sweep(path, "")
 		},
 	}
-	for name, build := range variants {
+	for _, name := range fixtures.Sample(slices.Sorted(maps.Keys(variants))) {
+		build := variants[name]
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			d := api.New()

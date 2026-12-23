@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 )
 
@@ -67,7 +68,7 @@ func TestInterferencesStopped(t *testing.T) {
 	}
 	calls := whole.calls.Load()
 	moments := int64(12)
-	if testing.Short() {
+	if sweep.Thin() {
 		moments = 4
 	}
 	for k := range moments {

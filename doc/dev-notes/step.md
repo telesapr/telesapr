@@ -509,6 +509,8 @@ part's own.
   (`srf.SShell.TriangulateToMeasure`); a face whose mesh strays is meshed again by the constrained
   Delaunay mesher. Leaving that out too gave a dish's area 2.3% too large, the ear clipper's mesh
   of its cone folded alike at 5, 20 and 60 times finer, so agreeing with itself says nothing.
+  Even so it was 24 of the 30 s of processor of a filleted ball's test, so a test that reads only
+  a file's geometry writes it with `export.Options.StepUnmeasured`.
 - `TestFilletPivotSeamStep` (`pkg/topo`, not in `make test-fast`) reads our STEP back as a
   solid, a dish's lathed cone with a pocket at its seam reaching the apex among them (see "Faces
   through a pole" above). The sheet's first control point may be that apex, so the reference

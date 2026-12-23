@@ -298,7 +298,7 @@ func TestShellChamferedKinds(t *testing.T) {
 	} {
 		for _, size := range []float64{0.4, 2.5} {
 			for _, second := range []float64{0, 1.5} {
-				if testing.Short() && (size < 1 || name != "a quarter revolve") {
+				if sweep.Thin() && (size < 1 || name != "a quarter revolve") {
 					continue
 				}
 				t.Run(fmt.Sprintf("%s, %g and %g", name, size, second), func(t *testing.T) {

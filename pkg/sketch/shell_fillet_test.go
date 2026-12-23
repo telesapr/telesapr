@@ -290,7 +290,7 @@ func TestShellFilletedKinds(t *testing.T) {
 		}, []api.Vec{api.V(12, 0, 26)}, down, api.V(2, 1, 0)},
 	} {
 		for _, r := range []float64{0.8, 2.5} {
-			if testing.Short() && (r < 1 || name != "a quarter revolve") {
+			if sweep.Thin() && (r < 1 || name != "a quarter revolve") {
 				continue
 			}
 			t.Run(fmt.Sprintf("%s, r %g", name, r), func(t *testing.T) {

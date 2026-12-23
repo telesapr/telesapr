@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/export"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
@@ -46,7 +47,7 @@ func TestThreadsReadBackFromStep(t *testing.T) {
 	for _, c := range cases {
 		t.Run(fmt.Sprintf("%s_%g_nut=%v_chamfer=%v", c.designation, c.length, c.nut, c.chamfer), func(t *testing.T) {
 			t.Parallel()
-			if testing.Short() && !c.short {
+			if sweep.Thin() && !c.short {
 				t.Skip("a second or two of processor a thread; -short keeps a screw and a nut")
 			}
 			sk := sketch.NewSketch()

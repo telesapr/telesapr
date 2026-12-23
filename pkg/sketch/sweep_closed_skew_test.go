@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
@@ -56,7 +57,7 @@ func TestSweepClosedSkewCorners(t *testing.T) {
 	if testing.Short() {
 		t.Skip("fitted sweeps round skew polygons")
 	}
-	for _, c := range []struct {
+	for _, c := range fixtures.Sample([]struct {
 		name   string
 		pts    []api.Vec
 		circle bool
@@ -71,7 +72,7 @@ func TestSweepClosedSkewCorners(t *testing.T) {
 		{name: "four, square, rounded", pts: skewFour, radius: 2, chord: 0.01, within: 2e-3},
 		{name: "five, circle, rounded", pts: skewFive, circle: true, radius: 2, chord: 0.01, within: 5e-3},
 		{name: "four, square, twisted", pts: skewFour, twist: 360, chord: 0.01, within: 2e-3},
-	} {
+	}) {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 			d := api.New()

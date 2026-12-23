@@ -49,7 +49,7 @@ func (w *stepFileWriter) WriteAssembly(parts []sketch.AssemblyPart, scale float6
 		products[p.Key] = product{definition: id + 2, shape: id + 5, axis: id + 4}
 		w.id = id + 7
 
-		v := validationOf(p.Shell, scale)
+		v := w.measured(p.Shell, scale)
 		breps := w.writeBodies(p.Shell, scale, name)
 		w.printf("#%d=ADVANCED_BREP_SHAPE_REPRESENTATION(%s,(%s,#%d),#168);\n", w.id, name, stepRefs(breps...), id+4)
 		w.printf("#%d=SHAPE_REPRESENTATION_RELATIONSHIP($,$,#%d,#%d);\n", w.id+1, id+5, w.id)

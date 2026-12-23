@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/internal/sweep"
 )
 
@@ -295,7 +296,7 @@ func TestFilletPastConeSide(t *testing.T) {
 				for k, r := range p.sizes {
 					switch {
 					case sweep.Full():
-					case testing.Short():
+					case sweep.Thin():
 						if !(p.name == "disc rod" && draft == 5 && !flat && r == 3) &&
 							!(p.name == "ledge rod" && draft == 5 && flat && r == 2.5) &&
 							!(p.name == "bore rod close" && !flat && r == 3) {
@@ -393,7 +394,7 @@ func TestFilletPastConeSideNearFoot(t *testing.T) {
 	if testing.Short() {
 		t.Skip("holes near a ledged disc's foot, 20 s of processor each")
 	}
-	for _, gap := range []float64{0.5005, 0.501, 0.502, 0.503, 0.504} {
+	for _, gap := range fixtures.Sample([]float64{0.5005, 0.501, 0.502, 0.503, 0.504}) {
 		t.Run(fmt.Sprint(gap), func(t *testing.T) {
 			t.Parallel()
 			g := checkFilletConeAt(t, ledgeHoleAt("", 0, gap), 0, true, 3.5, 0.003)
@@ -415,7 +416,7 @@ func TestFilletPastConeSideFineChord(t *testing.T) {
 	t.Parallel()
 	for _, gap := range []float64{2, 0.5} {
 		for _, flat := range []bool{false, true} {
-			if testing.Short() && (gap != 2 || !flat) {
+			if sweep.Thin() && (gap != 2 || !flat) {
 				continue
 			}
 			t.Run(fmt.Sprintf("%g %v", gap, flat), func(t *testing.T) {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/topo"
 )
@@ -83,12 +84,12 @@ func TestFilletEndLeaningWalls(t *testing.T) {
 		t.Skip("rolling-ball fillets of the dish pocket's y+ rim edge, slow")
 	}
 	t.Parallel()
-	for _, c := range []struct{ r, want float64 }{
+	for _, c := range fixtures.Sample([]struct{ r, want float64 }{
 		{0.5, 0.256720},
 		{1, 0.986804},
 		{1.5, 2.130773},
 		{2, 3.630505},
-	} {
+	}) {
 		t.Run(fmt.Sprintf("r%g", c.r), func(t *testing.T) {
 			t.Parallel()
 			sh := curvedPocket(true, true, fine(0.01))
@@ -126,7 +127,7 @@ func TestFilletEndLeaningWallsChamfer(t *testing.T) {
 		{1.75, 28.870196},
 		{2, 36.661389},
 	}
-	if testing.Short() {
+	if sweep.Thin() {
 		cases = cases[2:]
 	}
 	for _, c := range cases {

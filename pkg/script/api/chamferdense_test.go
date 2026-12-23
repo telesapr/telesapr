@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
 )
@@ -266,7 +267,7 @@ func TestChamferWrappedBossDense(t *testing.T) {
 		chord float64
 	}{{"disc", true, 0}, {"half disc", false, 0}, {"disc at 0.01%", true, 0.01}, {"half disc at 0.01%", false, 0.01}} {
 		t.Run(c.what, func(t *testing.T) {
-			if c.chord > 0 && testing.Short() {
+			if c.chord > 0 && sweep.Thin() {
 				t.Skip("the boss's chamfer at a fine chord tolerance, a few seconds more")
 			}
 			t.Parallel()

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/check"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -108,7 +109,7 @@ func TestOracleMirroredLoopsUnited(t *testing.T) {
 		"revolve 300 torus":    {mirroredCase{kind: "revolve", degrees: 300, a0: 3, b0: -3, r: 1.5}, 2 * math.Pi * math.Pi * 3 * 1.5 * 1.5, false},
 		"lean revolve 200":     {mirroredCase{kind: "revolve", degrees: 200, a0: 1, a1: 3, lean: true}, leanRevolved(200), false},
 	} {
-		if testing.Short() && !c.onlyShort {
+		if sweep.Thin() && !c.onlyShort {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {

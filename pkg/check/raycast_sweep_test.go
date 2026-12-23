@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/check"
+	"github.com/telesapr/telesapr/pkg/internal/sweep"
 	"github.com/telesapr/telesapr/pkg/script/api"
 )
 
@@ -40,7 +41,7 @@ func TestOracleHelix(t *testing.T) {
 		"two sides":      {540, 36, true},
 		"steep":          {720, 60, false},
 	} {
-		if testing.Short() && name != "backwards" && name != "two sides" {
+		if sweep.Thin() && name != "backwards" && name != "two sides" {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {
