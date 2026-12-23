@@ -137,7 +137,13 @@ itself (`TestGoroutineHost`) and knows of no refusal.
 `ForgetChanges` in a script that fails is taken back too: the drawing has its unsaved changes
 again.
 
-What a script deferred can still edit the drawing after the rollback, as one more step of undo.
+What a script deferred may run after the rollback, so since 2026-12-23 it changes nothing either:
+every call of package api that changes the drawing, and Undo and Redo, panics (`Doc.mustChange`),
+as such a call has no error to return. The panic ends with the stopped script, whose error stays
+the load's (`TestRefusedLoadChangesNothing`). Settings, the view, the selection and the active
+group are left out on purpose: they are no part of the drawing, and
+`defer doc.Edit.SetChordTolerance(old)` is how a script puts the user's own back. Reading a changed
+link again (`ReloadChanged`, `Reload`) isn't asked about either: it takes what the files hold.
 
 ## Prompts
 

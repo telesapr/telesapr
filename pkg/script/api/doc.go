@@ -227,7 +227,8 @@ func (d *Doc) readDrawing(fn func(sk *sketch.Sketch)) {
 	})
 }
 
-// change runs fn, which changes the sketch.
+// change runs fn, which changes the sketch. It fails for what is left of
+// a script that was stopped for its load (mustChange).
 func (d *Doc) change(fn func(sk *sketch.Sketch)) {
 	d.changeOf(core.HGroup{}, fn)
 }
@@ -253,6 +254,7 @@ func (d *Doc) moving(fn func(sk *sketch.Sketch)) {
 // the group itself, as its combine mode, is made with it.
 func (d *Doc) changeOf(hg core.HGroup, fn func(sk *sketch.Sketch)) {
 	d.h.Run(func() {
+		d.mustChange()
 		if p := d.h.Sketch().AddedPending(); p.V != 0 && p != hg {
 			d.h.Regenerate()
 		}
@@ -265,6 +267,7 @@ func (d *Doc) changeOf(hg core.HGroup, fn func(sk *sketch.Sketch)) {
 // fails: the step then hasn't changed it.
 func (d *Doc) changeFor(fn func(sk *sketch.Sketch) error) {
 	d.h.Run(func() {
+		d.mustChange()
 		if d.h.Sketch().AddedPending().V != 0 {
 			d.h.Regenerate()
 		}

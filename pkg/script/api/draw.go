@@ -59,6 +59,7 @@ func box(sk *sketch.Sketch, hr core.HRequest, at Vec, height, aspect float64) {
 // says.
 func (d *Doc) edit(fn func(sk *sketch.Sketch) error) {
 	d.h.Run(func() {
+		d.mustChange()
 		if d.h.Sketch().RegenerationPending() {
 			d.h.Regenerate()
 		}

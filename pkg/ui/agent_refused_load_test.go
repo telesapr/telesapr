@@ -119,6 +119,89 @@ func TestRefusedLoadWritesNothing(t *testing.T) {
 	}
 }
 
+// What a script deferred before its load was refused changes nothing in
+// the drawing, whether it runs before what the script did is taken back or
+// after, and undoes nothing of the user's: no step of undo is added or
+// gone. What else was deferred runs, as a setting put back, and the script
+// after draws as ever.
+func TestRefusedLoadChangesNothing(t *testing.T) {
+	t.Parallel()
+	for _, guarded := range []bool{true, false} {
+		t.Run("guarded "+strconv.FormatBool(guarded), func(t *testing.T) {
+			t.Parallel()
+			a, dir, other := refusedLoadApp(t, guarded)
+			ctx := context.Background()
+			// What the user undid can be done again.
+			a.on(func() { a.w.Submit("doc.Sketch.Line(V(0, 0, 0), V(0, 10, 0))") })
+			waitConsole(a)
+			a.on(func() { a.w.Submit("doc.Edit.Undo()") })
+			waitConsole(a)
+			type state struct{ undo, redo, requests, groups, constraints int }
+			now := func() (s state) {
+				a.on(func() {
+					sk := a.ss.SK
+					s = state{sk.Undo.Cnt, sk.Redo.Cnt, len(sk.Requests), len(sk.Groups), len(sk.Constraints)}
+				})
+				return s
+			}
+			was := now()
+			if was.undo == 0 || was.redo == 0 {
+				t.Fatalf("nothing to undo or to redo: %+v", was)
+			}
+			for i, deferred := range []string{
+				"doc.Sketch.Line(V(0, 0, 0), V(5, 5, 0))",
+				`doc.Features.Sketch3D("late")`,
+				"doc.With(func(sk *sketch.Sketch) { sk.Unsaved = true })",
+				"doc.Batch(func() { doc.Sketch.Line(V(0, 0, 0), V(5, 5, 0)) })",
+				"doc.Active().Requests()[0].Delete()",
+				"doc.Edit.Undo()",
+				"doc.Edit.Redo()",
+				"func() { defer func() { recover() }(); doc.Sketch.Point(V(1, 1, 0)) }()",
+			} {
+				done := filepath.Join(dir, fmt.Sprintf("done%d", i))
+				pct := 0.2 + 0.01*float64(i)
+				for _, before := range []string{"", "\tdoc.Sketch.Line(V(0, 0, 0), V(7, 0, 0))\n"} {
+					was := was
+					code := "func() {\n\tdefer os.WriteFile(" + strconv.Quote(done) + ", []byte(\"x\"), 0o644)\n" +
+						fmt.Sprintf("\tdefer doc.Edit.SetChordTolerance(%g)\n", pct) +
+						"\tdefer " + deferred + "\n" + before + "\tdoc.File.Load(" + strconv.Quote(other) + ")\n}()"
+					if strings.Contains(deferred, "sketch.") {
+						if guarded {
+							continue // which can't import it
+						}
+						code = "import \"github.com/telesapr/telesapr/pkg/sketch\"\n" + code
+					}
+					if before != "" {
+						was.redo = 0 // A change taken back is as one made.
+					}
+					res, err := a.r.Run(ctx, code)
+					if err != nil || !strings.Contains(res.Error, agent.ErrUnsaved.Error()) {
+						t.Errorf("%s: the load gave %+v, %v", deferred, res, err)
+						continue
+					}
+					waitFile(t, done)
+					_ = os.Remove(done)
+					if got := now(); got != was {
+						t.Errorf("%s, after %q: %+v, was %+v", deferred, before, got, was)
+					}
+					a.on(func() {
+						if a.ss.ChordTol != pct || !a.ss.SK.Unsaved {
+							t.Errorf("%s: a chord tolerance of %g, want %g; unsaved %v", deferred, a.ss.ChordTol, pct, a.ss.SK.Unsaved)
+						}
+					})
+					if before != "" {
+						// Something to redo again.
+						if res, err := a.r.Run(ctx, "doc.Sketch.Line(V(0, 0, 0), V(0, 10, 0))"); err != nil || res.Error != "" || res.Output != "" {
+							t.Errorf("%s: the next script gave %+v, %v", deferred, res, err)
+						}
+						a.on(func() { a.ss.UndoUndo() })
+					}
+				}
+			}
+		})
+	}
+}
+
 // A goroutine that a script of the user's left running is refused its load
 // while a script of an AI program runs. That script has no part in it and
 // goes on, and the user's scripts save afterwards, in a batch too.

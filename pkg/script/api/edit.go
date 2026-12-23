@@ -157,14 +157,20 @@ func (m EditMenu) ChordTolerance() (pct float64) {
 // that changed the sketch did.
 func (m EditMenu) Undo() (ok bool) {
 	d := m.d
-	d.h.Run(func() { ok = d.h.Undo() })
+	d.h.Run(func() {
+		d.mustChange()
+		ok = d.h.Undo()
+	})
 	return ok
 }
 
 // Redo does again what Undo took back.
 func (m EditMenu) Redo() (ok bool) {
 	d := m.d
-	d.h.Run(func() { ok = d.h.Redo() })
+	d.h.Run(func() {
+		d.mustChange()
+		ok = d.h.Redo()
+	})
 	return ok
 }
 

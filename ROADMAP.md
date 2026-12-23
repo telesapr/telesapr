@@ -97,7 +97,6 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 | Item | State | Approach |
 |---|---|---|
 | A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, and a refusal kept by mistake blocked the user's own scripts |
-| An edit the script deferred, as `defer doc.Sketch.Line(...)` | still changes the drawing after the script was taken back, as a step of undo of its own; nothing is saved | The document knows of the refusal (`Doc.mayWrite`), but a call that edits has no error to return but could panic: no panic of a script's closes the program since yaegi v2 |
 
 ## Kernel foundations
 

@@ -189,7 +189,8 @@ changes that aren't saved:
 - The script is stopped, and what it did to the drawing is taken back. A drawing that was saved
   before the script is saved still.
 - What the script deferred (`defer doc.File.Save(...)`) can't save or export, or run a menu
-  command. It would write your drawing over the file the script meant to open.
+  command. It would write your drawing over the file the script meant to open. Nor can it change
+  the drawing, or undo or redo a step. It can still put back a setting or the view.
 - The variables that the model's scripts defined are gone, as after Script > Stop, and the model
   is told so. With the file guard off, yours in the console are gone too.
 
