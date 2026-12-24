@@ -893,15 +893,17 @@ func (s *System) Solve(g *Group, andFindBad, andFindFree, forceDofCheck bool) (h
 	// System solved correctly, so write the new values back in to the
 	// main parameter table.
 	for _, p := range s.Param {
-		val := p.Val
+		// What was substituted away is what replaced it: at its value,
+		// and as free to move.
+		val, free := p.Val, p.Free
 		if by, ok := subMap[p.H]; ok {
-			val = by.Val
+			val, free = by.Val, by.Free
 		}
 
 		pp := s.SK(p.H)
 		pp.Val = val
 		pp.Known = true
-		pp.Free = p.Free
+		pp.Free = free
 	}
 	if rankOk {
 		return core.SolveOkay, dof, bad

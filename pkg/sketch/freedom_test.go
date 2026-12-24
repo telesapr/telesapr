@@ -8,17 +8,15 @@ import (
 )
 
 // TestFreedomVsShowDof compares Sketch.GroupFreedom, which finds the
-// free params of a group in one pass, with the SolveSpace algorithm behind
-// Analyze > Show Degrees of Freedom (MarkParamsFree, a rank test per
-// param), on every fixture's every solved group. What Show DOF finds
-// free must be free here. The converse does not hold: Show DOF reports
-// a param the solver substituted away, such as a coordinate of a point
-// coincident with another, as fixed whatever its partner is, and here
-// it is as free as its partner. pkg/solver's TestRrefFixedColumnsVsRank
-// checks the analysis against the rank test's definition.
+// free params of a group in one pass, with the algorithm behind
+// Analyze > Show Underconstrained Points (MarkParamsFree, a rank test
+// per param), on every fixture's every solved group: they agree on every
+// param, one the solver substituted away being as free as its partner.
+// pkg/solver's TestRrefFixedColumnsVsRank checks the analysis against
+// the rank test's definition.
 func TestFreedomVsShowDof(t *testing.T) {
 	t.Parallel()
-	var groups, params, showDofFreeOnly, oursFreeOnly int
+	var groups, params, free int
 	for _, fixture := range corpus(t) {
 		doc, err := openCorpus(fixture)
 		if err != nil {
@@ -33,25 +31,27 @@ func TestFreedomVsShowDof(t *testing.T) {
 			}
 		}
 		sk.GenerateAllFindFree(sketch.GenerateAll)
-		for hg, free := range ours {
+		for hg, of := range ours {
 			groups++
-			for h, f := range free {
+			for h, f := range of {
 				params++
 				p := sk.Param(h)
 				if p == nil {
 					continue
 				}
-				switch {
-				case p.Free && !f:
-					showDofFreeOnly++
-					t.Errorf("%s g%x: param %x is free for Show DOF, fixed here", fixture, hg.V, h.V)
-				case f && !p.Free:
-					oursFreeOnly++
+				if p.Free != f {
+					t.Errorf("%s g%x: param %x free %v for Show Underconstrained Points, %v here", fixture, hg.V, h.V, p.Free, f)
+				}
+				if f {
+					free++
 				}
 			}
 		}
 	}
-	t.Logf("%d groups, %d params; free only for Show DOF %d, free only here %d", groups, params, showDofFreeOnly, oursFreeOnly)
+	if free == 0 {
+		t.Error("no fixture has a free param")
+	}
+	t.Logf("%d groups, %d params, %d free", groups, params, free)
 }
 
 // largestGroup finds the fixture group that solves for the most params.

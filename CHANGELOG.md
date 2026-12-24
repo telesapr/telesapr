@@ -15,6 +15,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - STEP export of a solid united from parts of different colours that meet flush, such as two boxes side by side, no longer ends in an error, and writes them as the one solid they are. Interfering Parts and Clearance take such a part as one piece too.
 - `1/0`, or a number as large as `1e20`, typed as the angle of Paste Transformed or of a style's text no longer hangs the program. Paste Transformed says that it can't take it, as the angle, the scale or the number of copies, and so does a script's `Edit.Paste`.
 - SVG, PDF and EPS export of a filled contour with holes leaves the holes empty, as the window does. They were filled too.
+- Analyze > Show Underconstrained Points marks a point that is joined to another, or level with it, when it can move. Such points looked held.
 
 ## [0.7.6] - 2026-12-24
 
