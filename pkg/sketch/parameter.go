@@ -386,6 +386,7 @@ func (sk *Sketch) SetParameterExpr(name, expr string) error {
 	if _, _, err := sk.parseNamed(expr); err != nil {
 		return err
 	}
+	was := sk.drivenValues()
 	old := *p
 	p.Expr = expr
 	sk.applyParameters()
@@ -395,6 +396,7 @@ func (sk *Sketch) SetParameterExpr(name, expr string) error {
 		sk.applyParameters()
 		return err
 	}
+	sk.noteDriven(was)
 	sk.configParameterSet(name, expr)
 	return nil
 }

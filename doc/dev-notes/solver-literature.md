@@ -1,6 +1,7 @@
 # The constraint-solver literature against TeleSAPR's solver (read 2026-11-08)
 
-Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
+Refreshed 2026-12-25: an edit that fails or turns over is followed again in steps cut to what solves
+("Edits that failed with following", after item 2). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
 stands"). Refreshed 2026-11-09: the work this note suggested is finished. Items 1 and 2 are built, as the
 two paragraphs below describe, and item 3 will not be done ("The work, and what came of it", at
 the end). The sections between keep the reading as it was on 2026-11-08, each closed by what came
@@ -44,6 +45,30 @@ since undamped Newton from the current sketch does not mirror these triangles as
 Levenberg–Marquardt did; the two-link arm dragged in one move, 109 of 288 elbows flipped, then
 0; the arc end dragged past its start, 30 of 30 wrapped, then 15 (each with the start locked,
 and noted), the other 15 taking their free start along.
+
+**Edits that failed with following** (2026-12-25, `pkg/sketch/continuation_finer.go`). The steps above
+are cut by the dimension's change, a quarter of it at most, which is no measure of the sketch's. A
+right triangle on a base of 100 is h = 100·tan α high, and near upright its angle's equation is
+about 100/h = cos α: from more than twice the height it is to find, Newton's step h·(2 − h·cos α/100)
+goes past zero. From 80° to 70° the height halves, more than halves in fact (567 to 275), in a change
+that `followFraction` takes in one step. Of 56 edits of that angle, from 45, 60, 70, 75, 80, 85 and
+88° to 70, 60, 50, 40, 30, 20, 10 and 5°, 19 did not solve and 7 came out turned half round: the triangle had turned over, and the
+reflection that puts a corner back (`reflectTurned`) moved the corner across its opposite side. After
+a failure the next edit was followed from the value that had failed, where the sketch was not.
+
+So an edit that did not solve, or that turned anything over, reflected back or not, is followed once
+more, from where the sketch stood before it: a step that solves and turns nothing over lets the next
+be twice as long, and one that doesn't is halved, to 1/4096 of the edit, in at most 64 solves. Every
+dimension the sketch does not hold is stepped, from what it measures, so that an edit after a failed one
+starts right. All 56 edits solve the right way up, in 3 to 15 solves more, and the 56 the other way,
+which did already. With the angle taken to a line apart from the triangle, which makes no corner for
+the order type, 44 of 112 failed or came out below the base, unnoted; the side of each angle and
+perpendicular is compared too now, and all are right. An edit that nothing satisfies (the fan's 168)
+costs 13 to 33 solves more and is left as it was. Ordinary edits take the path they took, to the bit;
+no golden moved, and the counts below are the same. A drag is not followed again: it is solved anew at
+the next frame, and an impossible one would pay at every frame. A dimension that a parameter gives is
+still solved in one step, and followed in these where that fails or turns over. No line search was
+needed; it would have changed the solves that work.
 
 A check of what the research on geometric constraint solving offers this program: what the
 field has settled, what it calls open, and which of it maps onto a weakness of `pkg/solver` or
@@ -281,7 +306,8 @@ which already reports solve status, and asks nothing of `pkg/solver`.
    fallback, with its timeout, for a dependency the rank test finds and the reduction does not.
    `TryConstrain` was read for the witness point and left as it is.
 2. **Continuity on dimension edits and drags.** Built 2026-11-09: `pkg/sketch/continuation.go`
-   (a quarter of the value or of the block's size, at most 32 steps), `flip.go` (the order-type
+   (a quarter of the value or of the block's size, at most 32 steps), `continuation_finer.go` (an edit that
+   failed, in steps cut to what solves), `flip.go` (the order-type
    check and the reflection), `flip_shape_cache.go` (the order shape kept through a drag);
    `TestFollowKeepsOrientation`, `TestFollowCounts`, `TestRegenerateNeverFollows`; no golden
    moved. A flip that no reflection undoes is kept and noted (`Group.SolveNote`), never refused.

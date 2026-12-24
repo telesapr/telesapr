@@ -122,6 +122,9 @@ TeleSAPR keeps the shape you drew:
   the same way.
 - After each step, a corner between dimensioned lengths that turned over is put back. An arc's
   end dragged past its start takes the start along rather than wrap the arc round.
+- An edit that still fails, or turns the sketch over, is made again in shorter steps, as short as
+  the sketch needs. So a steep angle, where a few degrees double the height of what it holds,
+  can be set to any other.
 
 The edit is never refused. Where no nearby shape keeps the sketch the way it was, as an arc
 whose start is locked, the sketch takes the new shape. The group is then marked "(note)" in the
@@ -129,8 +132,8 @@ list of groups, and its screen says which corner or arc turned over. In a script
 says the same. The note stays until the next edit or drag of the group.
 
 Only an edit or a drag does this. Opening a file or regenerating solves the sketch from where it
-is. A dimension changed through a parameter, or by Analyze > Step Dimension, is solved in one
-step.
+is. A dimension changed through a parameter is solved in one step, and in shorter ones where that
+fails or turns the sketch over. One changed by Analyze > Step Dimension is solved in one step.
 
 ## Not yet
 
@@ -140,6 +143,7 @@ step.
   circles.
 - Ratios and differences can't be minimum or maximum bounds ([Limits](limits.md)).
 - A large edit or drag keeps only the corners between two held lengths in a workplane (held by
-  dimensions, or by an equal-length, ratio, difference, angle or perpendicular constraint). A
-  sketch in 3d, and the turn of a curve, are not checked.
-- A parameter's new value is not followed in steps.
+  dimensions, or by an equal-length, ratio, difference, angle or perpendicular constraint), and
+  an edit the side of an angle between lines that share no point too. A sketch in 3d, and the
+  turn of a curve, are not checked.
+- A drag that fails is not made again in shorter steps.

@@ -873,6 +873,7 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 		dofCheckOk = dofCheckOk && sk.Group(hg).DofCheckOk
 	}
 	solve := func() {
+		diagnostic = nil
 		var sys *solver.System
 		sys, sg = sk.writeEqSystem(hgs, params)
 		err := catchPanic(func() {
@@ -891,22 +892,30 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	// for corners turned over (continuation.go); nothing else is.
 	sk.carryJoins(hgs, params)
 	m := sk.takeMotion(hgs)
+	step := func() core.SolveResult { return sk.solveStep(hgs, params, dofCheckOk) }
 	var f *following
 	if m != nil {
-		f = sk.followMotion(m, hgs, params, func() core.SolveResult {
-			return sk.solveStep(hgs, params, dofCheckOk)
-		})
+		f = sk.followMotion(m, hgs, params, step)
 	}
 	// A mechanism's drive changed is followed in steps too, so that it
 	// keeps its assembly (mechanism_follow.go).
 	sk.followDrive(hgs, params, dofCheckOk)
-	sk.solveHoldingBounds(hgs, solve, func() core.SolveResult { return how })
+	solveWhole := func() core.SolveResult {
+		sk.solveHoldingBounds(hgs, solve, func() core.SolveResult { return how })
+		return how
+	}
+	solveWhole()
 	note := ""
 	if f != nil {
-		note = f.settle(sk, func() core.SolveResult {
-			sk.solveHoldingBounds(hgs, solve, func() core.SolveResult { return how })
-			return how
-		})
+		f.unflip(sk, solveWhole)
+		if f.needsFiner(sk, m, hgs, how) {
+			if sk.followFiner(f, m, hgs, step) {
+				f.turned = nil
+			}
+			// What is reported is the solve's where the sketch is now.
+			solveWhole()
+		}
+		note = f.note()
 	}
 	implied := how == core.SolveRedundantOkay && !sg.AllowRedundant && sk.impliedByMates(hgs, sg.Dependent, remove)
 	for _, hg := range hgs {

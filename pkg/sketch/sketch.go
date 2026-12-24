@@ -220,6 +220,9 @@ type Sketch struct {
 	// FollowSteps the steps they took before the last (continuation.go):
 	// a regeneration with nothing edited or dragged adds to neither.
 	Followed, FollowSteps int
+	// FollowedFiner counts the edits followed again in finer steps
+	// (continuation_finer.go).
+	FollowedFiner int
 	// NoMechanismPlan has every mechanism solved from where its parts
 	// are, as before its plan (mechanism_plan.go); for a measure of what
 	// the plan does. PlanCompiles counts the plans compiled, PlanPlaced

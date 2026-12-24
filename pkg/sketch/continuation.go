@@ -19,8 +19,10 @@ import (
 // MovePointTo) is remembered until the next solve of its group, and
 // where it is large the solve follows it there in steps (continuation),
 // each solved from the one before, then checks that no corner turned
-// over (flip.go). A regeneration with nothing edited or dragged, as of
-// a file read or a group made again, solves as before.
+// over (flip.go). An edit that this leaves unsolved or turned over is
+// followed again in finer steps (continuation_finer.go). A regeneration
+// with nothing edited or dragged, as of a file read or a group made
+// again, solves as before.
 
 // followFraction is the most of a dimension's value, or of the sketch's
 // size for a drag, that one step changes it by: a change larger than
@@ -31,10 +33,12 @@ const followFraction = 0.25
 // bounds a pull's.
 const maxFollowSteps = pullSteps
 
-// dimEdit is a dimension the user changed, and its value before.
+// dimEdit is a dimension the user changed, and its value before. One
+// driven changed because a parameter in its expression did.
 type dimEdit struct {
-	c    core.HConstraint
-	from float64
+	c      core.HConstraint
+	from   float64
+	driven bool
 }
 
 // pointMove is a point the user moved, and where it was before.
@@ -52,6 +56,38 @@ func (sk *Sketch) noteEdit(c *core.Constraint, from float64) {
 		return
 	}
 	sk.edits = append(sk.edits, dimEdit{c: c.H, from: from})
+}
+
+// drivenValues are the values of the dimensions given by expressions, for
+// noteDriven once a parameter has changed.
+func (sk *Sketch) drivenValues() map[core.HConstraint]float64 {
+	was := make(map[core.HConstraint]float64)
+	for i := range sk.Constraints {
+		if c := &sk.Constraints[i]; c.Expr != "" && !c.Reference {
+			was[c.H] = c.ValA
+		}
+	}
+	return was
+}
+
+// noteDriven remembers the dimensions a parameter just gave other values
+// than was (drivenValues) for the next solve of their groups. They are
+// solved for in one step, as a regeneration solves, and followed only
+// where that fails or turns the sketch over (needsFiner). A mechanism
+// follows its drive by itself (mechanism_follow.go).
+func (sk *Sketch) noteDriven(was map[core.HConstraint]float64) {
+	for i := range sk.Constraints {
+		c := &sk.Constraints[i]
+		from, ok := was[c.H]
+		if !ok || movesInMechanism(sk.Group(sk.solverGroupOf(c))) {
+			continue
+		}
+		n := len(sk.edits)
+		sk.noteEdit(c, from)
+		if len(sk.edits) > n {
+			sk.edits[n].driven = true
+		}
+	}
 }
 
 // noteMove remembers that the user is moving point he, which is at from
@@ -111,8 +147,14 @@ type following struct {
 	shape  *orderShape
 	last   orientation
 	params []core.HParam
-	// turned names what turned over and stayed so in a step.
-	turned []string
+	// start are the params before the edit or the drag was followed.
+	start []float64
+	// sides are the sides its angles were turned to then (angleSides).
+	sides []angleSide
+	// turned names what turned over and stayed so in a step; reflected is
+	// set where something turned over and was reflected back.
+	turned    []string
+	reflected bool
 }
 
 // followMotion steps the block of groups hgs, solved for params, from
@@ -126,7 +168,7 @@ func (sk *Sketch) followMotion(m *motion, hgs []core.HGroup, params []core.HPara
 	for _, mv := range m.moves {
 		moved = append(moved, mv.p)
 	}
-	f := &following{shape: sk.orderShapeOf(hgs, params, moved), params: params}
+	f := &following{shape: sk.orderShapeOf(hgs, params, moved), params: params, start: sk.paramValues(params)}
 	sk.Followed++
 
 	// Where the edit or the drag goes: the dimensions' new values, the
@@ -161,6 +203,7 @@ func (sk *Sketch) followMotion(m *motion, hgs []core.HGroup, params []core.HPara
 
 	at(0)
 	f.last = f.shape.orientation(sk)
+	f.sides = sk.angleSides(hgs, m)
 	// Steps are taken only for an orientation to keep: a sketch with no
 	// corner between held lengths that is not straight, and no arc that
 	// is not a whole turn, as a line just drawn, is solved in one step as
@@ -183,11 +226,8 @@ func (sk *Sketch) followMotion(m *motion, hgs []core.HGroup, params []core.HPara
 	return f
 }
 
-// settle checks the block's own solve, which took the last step, by
-// unflip, solving again by solve; it is the note for the group, "" when
-// nothing turned over.
-func (f *following) settle(sk *Sketch, solve func() core.SolveResult) string {
-	f.unflip(sk, solve)
+// note is the note for the group, "" when nothing turned over.
+func (f *following) note() string {
 	if len(f.turned) == 0 {
 		return ""
 	}
@@ -213,6 +253,7 @@ func (f *following) unflip(sk *Sketch, solve func() core.SolveResult) {
 		if solvedOkay(solve()) {
 			again := f.shape.orientation(sk)
 			if c, a := turnedOver(f.last, again); len(c) == 0 && len(a) == 0 {
+				f.reflected = true
 				f.last.update(again)
 				return
 			}
@@ -231,11 +272,14 @@ func (f *following) unflip(sk *Sketch, solve func() core.SolveResult) {
 // followSteps is how many steps an edit or a drag is made in: enough
 // that no step changes a dimension by more than followFraction of its
 // value, nor moves a point by more than followFraction of the block's
-// size; 1, a single solve, for a small one.
+// size; 1, a single solve, for a small one, and for a dimension a
+// parameter drives (noteDriven).
 func (sk *Sketch) followSteps(m *motion, hgs []core.HGroup, toVal []float64, toPos []geom.Vector) int {
 	k := 1
 	for i, e := range m.edits {
-		k = max(k, dimSteps(e.from, toVal[i]))
+		if !e.driven {
+			k = max(k, dimSteps(e.from, toVal[i]))
+		}
 	}
 	if len(m.moves) > 0 {
 		if size := sk.blockSize(hgs); size > 0 {
