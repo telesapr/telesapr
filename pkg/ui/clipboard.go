@@ -21,6 +21,7 @@ func (gw *graphicsWindow) DeleteSelection() {
 // CopySelection copies the selection to the clipboard.
 func (gw *graphicsWindow) CopySelection() {
 	gw.sk().CopySelection(gw.selectionForEngine())
+	gw.ss.shareClipboard()
 }
 
 // PasteClipboard pastes the clipboard moved by trans, rotated by theta
@@ -43,12 +44,14 @@ func (gw *graphicsWindow) MenuClipboard(id Command) {
 
 	switch id {
 	case cmdPaste:
+		ss.takeClipboard()
 		ss.UndoRemember()
 		trans := gw.view.ProjRight.ScaledBy(80 / gw.view.Scale).Plus(gw.view.ProjUp.ScaledBy(40 / gw.view.Scale))
 		gw.ClearSelection()
 		gw.PasteClipboard(trans, 0, 1)
 
 	case cmdPasteTransform:
+		ss.takeClipboard()
 		if len(sk.Clipboard.Requests) == 0 {
 			ss.Error("Clipboard is empty; nothing to paste.")
 			break

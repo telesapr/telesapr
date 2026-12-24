@@ -172,7 +172,7 @@ func (gw *graphicsWindow) showContextMenu(x, y float64) {
 	}
 	gw.addModelItems(menu, &gs, itemsSelected)
 
-	if (len(sk.Clipboard.Requests) > 0 || len(sk.Clipboard.Constraints) > 0) && gw.LockedInWorkplane() {
+	if gw.commandUnavailable(cmdPaste) == "" && gw.LockedInWorkplane() {
 		menu.AddItem("Paste", func() { gw.MenuClipboard(cmdPaste) }, true)
 		menu.AddItem("Paste Transformed...", func() { gw.MenuClipboard(cmdPasteTransform) }, true)
 	}

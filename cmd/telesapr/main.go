@@ -66,6 +66,7 @@ func run(cfg options, logger *slog.Logger) error {
 		ss.StartWindow = windows.Start
 	}
 	ss.AutosaveDir = platform.DefaultAutosaveDir()
+	ss.ClipboardFile = platform.DefaultClipboardFile()
 	ss.Init()
 
 	if len(cfg.files) == 0 && cfg.scriptFile == "" {

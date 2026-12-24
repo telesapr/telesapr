@@ -103,6 +103,16 @@ The pieces take the place of what was split. To keep the original too, make it c
 construction curve. The dimensions and points at its ends go to the pieces, so the original is free
 to move.
 
+## Copy and paste
+
+Select curves and points in the active workplane and choose **Edit > Copy** (Ctrl+C). **Edit >
+Paste** (Ctrl+V) adds them to the active sketch with the constraints and dimensions among them, and
+their line styles. **Edit > Paste Transformed** moves, turns, scales or mirrors them, several times
+over if you like.
+
+What you copy in one TeleSAPR window you can paste in another, on the same computer. A window pastes
+what was copied last, in whichever window that was.
+
 ## Dragging arcs
 
 - Drag the **curve** to change the radius, as for a circle. The center stays where it is. An end

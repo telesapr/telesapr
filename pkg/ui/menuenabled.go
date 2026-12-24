@@ -21,7 +21,8 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 			return "nothing is selected"
 		}
 	case cmdPaste, cmdPasteTransform:
-		if len(ss.SK.Clipboard.Requests) == 0 && len(ss.SK.Clipboard.Constraints) == 0 {
+		ss.takeClipboard()
+		if ss.SK.Clipboard.IsEmpty() {
 			return "the clipboard is empty"
 		}
 	case cmdStopTracing:

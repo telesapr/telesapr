@@ -34,11 +34,21 @@ type ClipboardRequest struct {
 type Clipboard struct {
 	Requests    []ClipboardRequest
 	Constraints []core.Constraint
+	// Styles are the user's own styles that they have.
+	Styles []core.Style
+	// Foreign is set on what another window copied, whose styles' numbers
+	// mean nothing here.
+	Foreign bool `json:"-"`
 }
+
+// IsEmpty reports whether nothing was copied.
+func (c *Clipboard) IsEmpty() bool { return len(c.Requests) == 0 && len(c.Constraints) == 0 }
 
 func (c *Clipboard) Clear() {
 	c.Requests = nil
 	c.Constraints = nil
+	c.Styles = nil
+	c.Foreign = false
 }
 
 // ContainsEntity reports whether he, or no entity, was copied.
@@ -179,6 +189,7 @@ func (sk *Sketch) CopySelection(selection []Selection) {
 		}
 		cb.Constraints = append(cb.Constraints, c)
 	}
+	sk.copyStyles()
 }
 
 // PasteClipboard pastes the clipboard into the active group and
@@ -189,6 +200,13 @@ func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Sele
 	cb := &sk.Clipboard
 	u, v, n, p := sk.activeWorkplaneCsys()
 	var selected []Selection
+	styles := sk.pastedStyles()
+	style := func(h core.HStyle) core.HStyle {
+		if to, ok := styles[h]; ok {
+			return to
+		}
+		return h
+	}
 
 	// For arcs, reflection involves swapping the endpoints, or otherwise
 	// the arc gets inverted.
@@ -216,7 +234,7 @@ func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Sele
 		hr := sk.AddRequestOfType(cr.Type, false)
 		r := sk.Request(hr)
 		r.ExtraPoints = cr.ExtraPoints
-		r.Style = cr.Style
+		r.Style = style(cr.Style)
 		r.Str = cr.Str
 		r.Font = cr.Font
 		r.File = cr.File
@@ -281,6 +299,7 @@ func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Sele
 			Limit:     cc.Limit,
 			Disp:      cc.Disp,
 			Comment:   cc.Comment}
+		c.Disp.Style = style(c.Disp.Style)
 		dontAddConstraint := false
 		switch c.Type {
 		case core.ConstraintComment:

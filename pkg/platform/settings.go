@@ -42,6 +42,17 @@ func DefaultAutosaveDir() string {
 	return filepath.Join(filepath.Dir(s), "autosave")
 }
 
+// DefaultClipboardFile is where what was copied is put for the program's
+// other windows, clipboard.json beside the settings, or "" where there is
+// no place for those.
+func DefaultClipboardFile() string {
+	s := DefaultSettingsPath()
+	if s == "" {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(s), "clipboard.json")
+}
+
 // OpenJSONSettings loads the settings in path, if it exists; with an
 // empty path nothing is saved.
 func OpenJSONSettings(path string) *JSONSettings {

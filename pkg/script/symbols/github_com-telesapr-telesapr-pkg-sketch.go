@@ -36,6 +36,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "CopyAsNRotTrans", V: sketch.CopyAsNRotTrans},
 	{Name: "CopyAsNTrans", V: sketch.CopyAsNTrans},
 	{Name: "CopyAsNumeric", V: sketch.CopyAsNumeric},
+	{Name: "DecodeClipboard", V: sketch.DecodeClipboard},
 	{Name: "DefaultDensity", V: symtab.Lit{Text: "1", Kind: token.FLOAT}},
 	{Name: "DefaultDrawing", V: sketch.DefaultDrawing},
 	{Name: "DefaultHoleSink", V: symtab.Lit{Text: "90", Kind: token.INT}},

@@ -138,6 +138,12 @@ type Application struct {
 	// untitled the present drawing's place there, once it has one.
 	AutosaveDir string
 	untitled    *leftover.Slot
+
+	// ClipboardFile is where the program's windows hand each other what is
+	// copied (platform.DefaultClipboardFile), "" for nowhere, and
+	// clipboardSeen the file as this window last wrote or read it.
+	ClipboardFile string
+	clipboardSeen fileStamp
 	// linkCheckTimer looks every few seconds for linked files changed on
 	// disk; linksChangedShown is what it last found (link_fresh.go).
 	linkCheckTimer    platform.Timer
