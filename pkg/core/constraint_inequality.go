@@ -2,7 +2,8 @@ package core
 
 import "math"
 
-// An inequality is a dimension with a Limit, or a point on a segment,
+// An inequality is a dimension with a Limit, or a point on a segment
+// or on a cubic,
 // and is solved by an active set. While it holds it writes
 // no equation, and leaves the sketch every degree of freedom it had;
 // where the sketch would cross it, the solve holds it at its bound as
@@ -68,7 +69,7 @@ const atBound = LengthEps / 1e2
 // IsInequality reports whether the constraint is an inequality, held
 // at its bound only where the sketch would cross it.
 func (c *ConstraintBase) IsInequality() bool {
-	return c.Type == ConstraintPtOnSegment || c.Limit != LimitNone
+	return c.Type == ConstraintPtOnSegment || c.Type == ConstraintPtOnCubic || c.Limit != LimitNone
 }
 
 // ptOnSegmentEquations appends the equations of a ConstraintPtOnSegment
@@ -118,6 +119,9 @@ func (c *Constraint) Crossed(sk EntitySketch) (by float64, bound int) {
 		}
 		return by, BoundHeld
 	}
+	if c.Type == ConstraintPtOnCubic {
+		return c.crossedCubicEnd(sk)
+	}
 	p := sk.Param(c.ValP)
 	if c.Type != ConstraintPtOnSegment || p == nil {
 		return math.Inf(-1), BoundFree
@@ -138,12 +142,14 @@ func IsCrossed(by float64) bool { return by > atBound }
 // leaves the inequality at its bound, within the solver's tolerance.
 func IsAtBound(by float64) bool { return math.Abs(by) <= atBound }
 
-// SeedParam gives a point on a line or a segment its place along it,
+// SeedParam gives a point on a cubic its place on it (SettleCubicParam),
+// and one on a line or a segment its place along it,
 // nearest the point, and on a segment between the ends, so that the
 // first solve moves it no more than it must: from 0, the line's start, a
 // point already on the line is moved with the line and all it holds. It
 // does nothing for other constraints, or before the param is made.
 func (c *Constraint) SeedParam(sk EntitySketch) {
+	c.SettleCubicParam(sk)
 	onLine := c.Type == ConstraintPtOnLine
 	if !onLine && c.Type != ConstraintPtOnSegment || sk.Param(c.ValP) == nil {
 		return

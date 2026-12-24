@@ -799,6 +799,18 @@ var pathEquivalences = map[string]pathCheck{
 			}
 		}
 	},
+	// A spline and a point on it, made with the mouse and the Constrain
+	// menu, and the same made by a script: the point lies on the curve
+	// and slides along it.
+	"on_cubic": func(t *testing.T, ui, _ *sketch.Sketch) {
+		if len(ui.Constraints) != 1 || ui.Constraints[0].Type != core.ConstraintPtOnCubic {
+			t.Fatalf("constraints %v, want a point on a cubic", ui.Constraints)
+		}
+		c := &ui.Constraints[0]
+		if at := ui.MustParam(c.ValP).Val; at <= 0 || at >= 3 || !ui.Group(ui.Active).IsSolvedOkay() {
+			t.Errorf("on the curve at %g, want between its ends", at)
+		}
+	},
 	// A diagonal dimension added to a rectangle that has its width and
 	// height is a reference dimension, made with the mouse and by a script
 	// alike, and the group solves.

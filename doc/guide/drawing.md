@@ -105,6 +105,16 @@ corners grow. Give the radius a dimension, and make the other corners equal to i
 An arc whose center you put on a point with **On Point / Curve / Plane** goes there whole, and what
 is joined to it goes too.
 
+## A point on a curve
+
+Select a point and a line, a circle, an arc or a cubic spline, and choose Constrain > On Point /
+Curve / Plane (O). The point then slides along the curve, or the curve bends to a point that is
+held. While you draw, clicking on a curve does the same.
+
+On a cubic spline the point stays between the ends: drag it past one and it stops there. A closed
+spline has no ends, so the point goes round and round. On a line it may leave the ends; use
+Constrain > On Segment to keep it between them ([limits](limits.md)).
+
 ## From a script
 
 ```go
@@ -118,6 +128,8 @@ doc.Constrain.Radius(bend, 12)
 
 `Sketch.TangentArc(point, radius, trim)` rounds a corner; add `Constrain.Radius` to hold the
 radius.
+
+`Constrain.On(point, curve)` puts a point on a line, a circle, an arc or a spline.
 
 `Constrain.Auto` adds to a line, an arc or a circle of the active group what the
 window would add when it is placed. It says whether it added one:

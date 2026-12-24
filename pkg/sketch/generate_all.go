@@ -711,6 +711,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 // no conflict.
 func (sk *Sketch) solveHoldingBounds(hgs []core.HGroup, solve func(), how func() core.SolveResult) {
 	var bounds []*core.Constraint
+	solve = sk.solveOnSegments(&bounds, solve, how)
 	for ci := range sk.Constraints {
 		if c := &sk.Constraints[ci]; sk.solvedIn(hgs, c) && c.IsInequality() {
 			c.Bound = core.BoundFree
@@ -763,6 +764,31 @@ func (sk *Sketch) solveHoldingBounds(hgs []core.HGroup, solve func(), how func()
 			c.Bound = core.BoundFree
 		}
 		solve()
+	}
+}
+
+// solveOnSegments is solve run again while it leaves a point of bounds
+// on a cubic on another segment of the curve than the one it was solved
+// on, each time on the segment nearest the point. A point that goes from
+// one to the other and back is left where the last solve put it.
+func (sk *Sketch) solveOnSegments(bounds *[]*core.Constraint, solve func(), how func() core.SolveResult) func() {
+	return func() {
+		solve()
+		for range 10 {
+			if r := how(); r != core.SolveOkay && r != core.SolveRedundantOkay {
+				return
+			}
+			strayed := false
+			for _, c := range *bounds {
+				if c.SettleCubicParam(sk) {
+					strayed = true
+				}
+			}
+			if !strayed {
+				return
+			}
+			solve()
+		}
 	}
 }
 

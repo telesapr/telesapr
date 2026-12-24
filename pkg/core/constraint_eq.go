@@ -154,7 +154,7 @@ func (c *Constraint) ModifyToSatisfy(sk EntitySketch) {
 		cs := a.Dot(b) / (a.Magnitude() * b.Magnitude())
 		c.ValA = libm.Acos(cs) * 180 / math.Pi
 
-	case ConstraintPtOnSegment:
+	case ConstraintPtOnSegment, ConstraintPtOnCubic:
 		c.SeedParam(sk)
 
 	case ConstraintPtOnLine:
@@ -338,6 +338,10 @@ func (c *Constraint) GenerateEquations(sk EntitySketch, l *[]Equation, forRefere
 
 	case ConstraintPtOnSegment:
 		c.ptOnSegmentEquations(sk, l)
+		return
+
+	case ConstraintPtOnCubic:
+		c.ptOnCubicEquations(sk, l)
 		return
 
 	case ConstraintPtOnCircle:
@@ -1056,7 +1060,7 @@ func (c *Constraint) commentEquations(sk EntitySketch, l *[]Equation) {
 func (c *Constraint) IsProjectible() bool {
 	switch c.Type {
 	case ConstraintPointsCoincident, ConstraintPtPtDistance, ConstraintPtLineDistance,
-		ConstraintPtOnLine, ConstraintEqualLengthLines, ConstraintEqLenPtLineD,
+		ConstraintPtOnLine, ConstraintPtOnSegment, ConstraintPtOnCubic, ConstraintEqualLengthLines, ConstraintEqLenPtLineD,
 		ConstraintEqPtLnDistances, ConstraintEqualAngle, ConstraintLengthRatio,
 		ConstraintArcArcLenRatio, ConstraintArcLineLenRatio, ConstraintLengthDifference,
 		ConstraintArcArcDifference, ConstraintArcLineDifference, ConstraintSymmetric,

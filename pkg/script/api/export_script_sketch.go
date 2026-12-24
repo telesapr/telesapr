@@ -296,6 +296,7 @@ var constraintTypeNames = map[core.ConstraintType]string{
 	core.ConstraintPtOnLine:          "ConstraintPtOnLine",
 	core.ConstraintPtOnFace:          "ConstraintPtOnFace",
 	core.ConstraintPtOnSegment:       "ConstraintPtOnSegment",
+	core.ConstraintPtOnCubic:         "ConstraintPtOnCubic",
 	core.ConstraintEqualLengthLines:  "ConstraintEqualLengthLines",
 	core.ConstraintLengthRatio:       "ConstraintLengthRatio",
 	core.ConstraintEqLenPtLineD:      "ConstraintEqLenPtLineD",

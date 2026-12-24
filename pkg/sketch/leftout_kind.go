@@ -103,6 +103,8 @@ func constraintRoles(t core.ConstraintType) [4]mendRole {
 		r[0] = mendLine
 	case core.ConstraintPtFaceDistance, core.ConstraintPtOnFace:
 		r[0] = mendFace
+	case core.ConstraintPtOnCubic:
+		r[0] = mendCubic
 	case core.ConstraintProjPtDistance:
 		r[0] = mendVector
 	case core.ConstraintEqualLengthLines, core.ConstraintLengthRatio, core.ConstraintLengthDifference,

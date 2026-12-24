@@ -140,6 +140,7 @@ var constraintTypes = newEnum("constraint type", map[core.ConstraintType]string{
 	core.ConstraintPtOnLine:          "pt-on-line",
 	core.ConstraintPtOnFace:          "pt-on-face",
 	core.ConstraintPtOnSegment:       "pt-on-segment",
+	core.ConstraintPtOnCubic:         "pt-on-cubic",
 	core.ConstraintEqualLengthLines:  "eq-length",
 	core.ConstraintLengthRatio:       "length-ratio",
 	core.ConstraintEqLenPtLineD:      "eq-length-and-pt-ln-dist",

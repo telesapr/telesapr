@@ -365,7 +365,7 @@ func (sk *Sketch) settleMateParams(hgs []core.HGroup) {
 			continue
 		}
 		switch c.Type {
-		case core.ConstraintPtOnLine:
+		case core.ConstraintPtOnLine, core.ConstraintPtOnCubic:
 			c.ModifyToSatisfy(sk)
 		case core.ConstraintParallel:
 			a := sk.MustEntity(c.EntityA).VectorGetNum(sk)

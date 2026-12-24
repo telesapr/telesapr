@@ -96,7 +96,7 @@ A few examples show things no page is about:
   geometry, and an axis given as a point and a direction.
 - [`styles`](../../examples/scripts/styles/styles.go): line styles of your own.
 - [`spline`](../../examples/scripts/spline/spline.go): a cubic spline's points added and taken
-  away.
+  away, and a point that slides along a spline.
 - [`solve`](../../examples/scripts/solve/solve.go): how a group is solved, and the options its
   screen carries.
 - [`imported`](../../examples/scripts/imported/imported.go): what a DXF import draws and the

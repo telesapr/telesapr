@@ -490,7 +490,8 @@ The constraint type names are those the text window shows:
 `cubic-line-tangent`, `curve-curve-tangent`, `eq-radius`, `lock-where-dragged`,
 `arc-arc-length-ratio`, `arc-line-length-ratio`, `arc-arc-len-difference`,
 `arc-line-len-difference`, `comment`, `pt-on-segment` (added within version 2 on 2026-10-10),
-`axis-angle` (added within version 2 on 2026-10-22).
+`axis-angle` (added within version 2 on 2026-10-22), `pt-on-cubic` (added within version 2 on
+2026-12-25).
 
 `axis-angle` holds a turn about an axis, as a screw mate does: the axis through `pt-a` along the
 normal `entity-a`, and `pt-b` on the half-plane through it at `value` degrees from the normal's u
@@ -499,7 +500,8 @@ towards its v. Angles a whole turn apart are different values.
 A dimension with `limit min` or `limit max` (added within version 2 on 2026-10-10) is a bound: its
 `value` is the least or the most what it measures may be. `pt-on-segment` keeps `pt-a` on the
 line segment `entity-a` between its ends; its `param` is the point's place along the segment, 0
-at its start and 1 at its end. Whether a bound holds at its value is worked out at each solve
+at its start and 1 at its end. `pt-on-cubic` keeps `pt-a` on the cubic or closed cubic `entity-a`;
+its `param` counts the curve's segments, so 1.5 is half way along the second. Whether a bound holds at its value is worked out at each solve
 and isn't saved. Files of 2026-10-10 that wrote `min-distance` and `max-distance` as types of
 their own read as `pt-pt-distance` with `limit min` and `limit max`.
 

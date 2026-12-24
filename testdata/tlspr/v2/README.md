@@ -27,5 +27,8 @@ added within version 2 on 2026-10-10).
 (`arc-line-tangent` with a circle) and a point half way along an arc (`at-midpoint` with an arc),
 both added within version 2 on 2026-12-24.
 
+`on_cubic.tlspr` is the end of `examples/scripts/spline`: a point on a spline, held at its end
+(`pt-on-cubic`, added within version 2 on 2026-12-25).
+
 `wrap.tlspr` is a cylinder with a rectangle wrapped onto it and raised 1 mm (group type `wrap`,
 field `height`, added within version 2 on 2026-10-22).

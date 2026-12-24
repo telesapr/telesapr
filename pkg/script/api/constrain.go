@@ -400,8 +400,10 @@ func (m ConstrainMenu) Tangent(a, b Entity, ends ...Entity) Constraint {
 	})
 }
 
-// On puts a point on a line segment, a circle or an arc, a workplane
-// or a face.
+// On puts a point on a line segment, a circle or an arc, a cubic, a
+// workplane or a face. On a cubic it stays between the ends of the
+// curve; on a line it may go past them, unless it is put there by
+// OnSegment.
 func (m ConstrainMenu) On(point, on Entity) Constraint {
 	d := m.d
 	return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
@@ -412,6 +414,8 @@ func (m ConstrainMenu) On(point, on Entity) Constraint {
 			c.Type = core.ConstraintPtOnLine
 		case e.IsCircle():
 			c.Type = core.ConstraintPtOnCircle
+		case e.Type == core.EntityCubic || e.Type == core.EntityCubicPeriodic:
+			c.Type = core.ConstraintPtOnCubic
 		case e.IsWorkplane():
 			c.Type = core.ConstraintPtInPlane
 		case e.IsFace():

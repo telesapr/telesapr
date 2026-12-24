@@ -712,8 +712,8 @@ func (gw *graphicsWindow) SnapToEntityByScreenPoint(pp geom.Point2d, he core.HEn
 	return edge.A.Plus(edge.B.Minus(edge.A).ScaledBy(k))
 }
 
-// ConstrainPointByHovered constrains pt onto the hovered point, circle
-// or line, if any.
+// ConstrainPointByHovered constrains pt onto the hovered point, circle,
+// cubic or line, if any.
 func (gw *graphicsWindow) ConstrainPointByHovered(pt core.HEntity, projected *geom.Point2d) bool {
 	if gw.hover.Entity.V == 0 {
 		return false
@@ -731,6 +731,12 @@ func (gw *graphicsWindow) ConstrainPointByHovered(pt core.HEntity, projected *ge
 			point.PointForceTo(sk, gw.SnapToEntityByScreenPoint(*projected, e.H))
 		}
 		gw.ss.constrain(core.ConstraintPtOnCircle, pt, core.HEntity{}, e.H)
+		return true
+	case e.Type == core.EntityCubic || e.Type == core.EntityCubicPeriodic:
+		if projected != nil {
+			point.PointForceTo(sk, gw.SnapToEntityByScreenPoint(*projected, e.H))
+		}
+		gw.ss.constrain(core.ConstraintPtOnCubic, pt, core.HEntity{}, e.H)
 		return true
 	case e.Type == core.EntityLineSegment:
 		if projected != nil {

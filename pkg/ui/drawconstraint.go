@@ -698,7 +698,7 @@ func (d *constraintDrawer) layout() {
 		d.layoutPointsCoincident()
 		return
 
-	case core.ConstraintPtOnCircle, core.ConstraintPtOnLine, core.ConstraintPtOnFace, core.ConstraintPtInPlane:
+	case core.ConstraintPtOnCircle, core.ConstraintPtOnLine, core.ConstraintPtOnCubic, core.ConstraintPtOnFace, core.ConstraintPtInPlane:
 		d.layoutPtOnEntity()
 		return
 

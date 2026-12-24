@@ -20,6 +20,7 @@ const (
 	ConstraintPtOnLine         ConstraintType = 42
 	ConstraintPtOnFace         ConstraintType = 43
 	ConstraintPtOnSegment      ConstraintType = 44
+	ConstraintPtOnCubic        ConstraintType = 45
 
 	ConstraintEqualLengthLines ConstraintType = 50
 	ConstraintLengthRatio      ConstraintType = 51
@@ -84,6 +85,8 @@ func (t ConstraintType) String() string {
 		return "PtOnFace"
 	case ConstraintPtOnSegment:
 		return "PtOnSegment"
+	case ConstraintPtOnCubic:
+		return "PtOnCubic"
 	case ConstraintEqualLengthLines:
 		return "EqualLengthLines"
 	case ConstraintLengthRatio:
@@ -238,6 +241,7 @@ var constraintNames = map[ConstraintType]string{
 	ConstraintPtOnLine:          "pt-on-line",
 	ConstraintPtOnFace:          "pt-on-face",
 	ConstraintPtOnSegment:       "pt-on-segment",
+	ConstraintPtOnCubic:         "pt-on-cubic",
 	ConstraintEqualLengthLines:  "eq-length",
 	ConstraintEqLenPtLineD:      "eq-length-and-pt-ln-dist",
 	ConstraintEqPtLnDistances:   "eq-pt-line-distances",

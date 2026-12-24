@@ -14,7 +14,7 @@
 // joined there, bends the cubic through two more points, takes one of
 // them back, and frees the line from the cubic. Then it draws a spline
 // and a closed one straight from their points, as File > Export >
-// Script writes them. It writes nothing.
+// Script writes them, and moves a point along the spline. It writes nothing.
 package main
 
 import (
@@ -81,4 +81,20 @@ func main() {
 		fail("the wave has %d points, the loop is a %s", len(wave.Points()), loop.Kind())
 	}
 	fmt.Printf("a wave of %d points and a loop through %d\n", len(wave.Points()), len(loop.Points()))
+
+	// A point on the wave slides along it, over the points it passes
+	// through, and stops at its end.
+	for _, p := range wave.Points() {
+		doc.Constrain.Lock(p)
+	}
+	rider := doc.Sketch.Point(api.V(5, 48, 0))
+	doc.Constrain.On(rider, wave)
+	for _, to := range []api.Vec{api.V(15, 45, 0), api.V(35, 36, 0), api.V(60, 60, 0)} {
+		rider.MoveTo(to)
+		doc.Edit.Regen()
+		fmt.Printf("dragged to %v, the point is at %v\n", to, rider.Pos())
+	}
+	if d := rider.Pos().DistanceTo(wave.End().Pos()); d > 1e-6 {
+		fail("the point is %.3f mm from the wave's end", d)
+	}
 }

@@ -290,6 +290,11 @@ func (k *constraining) constrainOnEntity() {
 		c.PtA = gs.point[0]
 		c.EntityA = gs.entity[0]
 		pending = append(pending, c)
+	case gs.points == 1 && gs.cubics+gs.periodicCubics == 1 && gs.n == 2:
+		c.Type = core.ConstraintPtOnCubic
+		c.PtA = gs.point[0]
+		c.EntityA = gs.entity[0]
+		pending = append(pending, c)
 	case gs.points == 1 && gs.faces >= 1 && gs.n == gs.points+gs.faces:
 		c.Type = core.ConstraintPtOnFace
 		c.PtA = gs.point[0]
@@ -303,7 +308,7 @@ func (k *constraining) constrainOnEntity() {
 			"    * two or more points (points coincident)\n" +
 			"    * a point and a workplane (point in plane)\n" +
 			"    * a point and a line segment (point on line)\n" +
-			"    * a point and a circle or arc (point on curve)\n" +
+			"    * a point and a circle, arc or cubic (point on curve)\n" +
 			"    * a point and one to three plane faces (point on face(s))\n")
 		return
 	}
