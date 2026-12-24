@@ -56,35 +56,59 @@ group 0x4 revolve "revolve" {
     map 11 0x50001 1007
     map 12 0x50002 1007
     map 13 0x50000 1004
-    map 14 0x60000 1006
-    map 15 0x60001 1006
-    map 16 0x60002 1006
-    map 17 0x60000 1007
-    map 18 0x60001 1007
-    map 19 0x60002 1007
-    map 20 0x70000 1006
-    map 21 0x70001 1006
-    map 22 0x70002 1006
-    map 23 0x70000 1007
-    map 24 0x70001 1007
-    map 25 0x70002 1007
-    map 26 0x70000 1004
-    map 27 0x80000 1006
-    map 28 0x80001 1006
-    map 29 0x80002 1006
-    map 30 0x80000 1007
-    map 31 0x80001 1007
-    map 32 0x80002 1007
-    map 33 0x80030000 1006
-    map 34 0x80030000 1007
-    map 35 0x80030001 1006
-    map 36 0x80030002 1006
-    map 37 0x80030001 1007
-    map 38 0x80030002 1007
-    map 39 0x0 1006
-    map 40 0x0 1007
-    map 41 0x80000 1004
-    map 42 0x60000 1004
+    map 14 0x50001 1010
+    map 15 0x50001 1009
+    map 16 0x50001 1008
+    map 17 0x50002 1010
+    map 18 0x50002 1009
+    map 19 0x50002 1008
+    map 20 0x60000 1006
+    map 21 0x60001 1006
+    map 22 0x60002 1006
+    map 23 0x60000 1007
+    map 24 0x60001 1007
+    map 25 0x60002 1007
+    map 26 0x60001 1010
+    map 27 0x60001 1009
+    map 28 0x60001 1008
+    map 29 0x60002 1010
+    map 30 0x60002 1009
+    map 31 0x60002 1008
+    map 32 0x70000 1006
+    map 33 0x70001 1006
+    map 34 0x70002 1006
+    map 35 0x70000 1007
+    map 36 0x70001 1007
+    map 37 0x70002 1007
+    map 38 0x70000 1004
+    map 39 0x70001 1010
+    map 40 0x70001 1009
+    map 41 0x70001 1008
+    map 42 0x70002 1010
+    map 43 0x70002 1009
+    map 44 0x70002 1008
+    map 45 0x80000 1006
+    map 46 0x80001 1006
+    map 47 0x80002 1006
+    map 48 0x80000 1007
+    map 49 0x80001 1007
+    map 50 0x80002 1007
+    map 51 0x80001 1010
+    map 52 0x80001 1009
+    map 53 0x80001 1008
+    map 54 0x80002 1010
+    map 55 0x80002 1009
+    map 56 0x80002 1008
+    map 57 0x80030000 1006
+    map 58 0x80030000 1007
+    map 59 0x80030001 1006
+    map 60 0x80030002 1006
+    map 61 0x80030001 1007
+    map 62 0x80030002 1007
+    map 63 0x0 1006
+    map 64 0x0 1007
+    map 65 0x80000 1004
+    map 66 0x60000 1004
   }
 }
 
@@ -512,39 +536,41 @@ entity 0x8004000d face-normal-pt {
   act-visible
 }
 
-entity 0x8004000e line-segment {
+entity 0x8004000e point-n-copy {
   group 0x4
-  points 0x8004000f 0x80040010
   act-visible
 }
 
-entity 0x8004000f point-n-rot-aa {
+entity 0x8004000f normal-n-copy {
   group 0x4
-  act-point 10 0 0
+  points 0x8004000e
+  act-normal 0 1 0 0
   act-visible
 }
 
-entity 0x80040010 point-n-rot-aa {
+entity 0x80040010 arc-of-circle {
   group 0x4
-  act-point 10 0 6
+  points 0x8004000e 0x80040008 0x8004000b
+  normal 0x8004000f
   act-visible
 }
 
-entity 0x80040011 line-segment {
+entity 0x80040011 point-n-copy {
   group 0x4
-  points 0x80040012 0x80040013
   act-visible
 }
 
-entity 0x80040012 point-n-rot-aa {
+entity 0x80040012 normal-n-copy {
   group 0x4
-  act-point 2.220446049250313e-15 -10 0
+  points 0x80040011
+  act-normal 0 1 0 0
   act-visible
 }
 
-entity 0x80040013 point-n-rot-aa {
+entity 0x80040013 arc-of-circle {
   group 0x4
-  act-point 2.220446049250313e-15 -10 6
+  points 0x80040011 0x80040009 0x8004000c
+  normal 0x80040012
   act-visible
 }
 
@@ -556,13 +582,13 @@ entity 0x80040014 line-segment {
 
 entity 0x80040015 point-n-rot-aa {
   group 0x4
-  act-point 10 0 6
+  act-point 10 0 0
   act-visible
 }
 
 entity 0x80040016 point-n-rot-aa {
   group 0x4
-  act-point 4 0 6
+  act-point 10 0 6
   act-visible
 }
 
@@ -574,96 +600,250 @@ entity 0x80040017 line-segment {
 
 entity 0x80040018 point-n-rot-aa {
   group 0x4
-  act-point 2.220446049250313e-15 -10 6
+  act-point 2.220446049250313e-15 -10 0
   act-visible
 }
 
 entity 0x80040019 point-n-rot-aa {
   group 0x4
-  act-point 8.881784197001252e-16 -4 6
+  act-point 2.220446049250313e-15 -10 6
   act-visible
 }
 
-entity 0x8004001a face-normal-pt {
+entity 0x8004001a point-n-copy {
   group 0x4
-  points 0x80040015
+  act-visible
+}
+
+entity 0x8004001b normal-n-copy {
+  group 0x4
+  points 0x8004001a
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x8004001c arc-of-circle {
+  group 0x4
+  points 0x8004001a 0x80040015 0x80040018
+  normal 0x8004001b
+  act-visible
+}
+
+entity 0x8004001d point-n-copy {
+  group 0x4
+  act-point 0 0 6
+  act-visible
+}
+
+entity 0x8004001e normal-n-copy {
+  group 0x4
+  points 0x8004001d
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x8004001f arc-of-circle {
+  group 0x4
+  points 0x8004001d 0x80040016 0x80040019
+  normal 0x8004001e
+  act-visible
+}
+
+entity 0x80040020 line-segment {
+  group 0x4
+  points 0x80040021 0x80040022
+  act-visible
+}
+
+entity 0x80040021 point-n-rot-aa {
+  group 0x4
   act-point 10 0 6
-  act-normal 0 0 0 -1
   act-visible
 }
 
-entity 0x8004001b line-segment {
-  group 0x4
-  points 0x8004001c 0x8004001d
-  act-visible
-}
-
-entity 0x8004001c point-n-rot-aa {
+entity 0x80040022 point-n-rot-aa {
   group 0x4
   act-point 4 0 6
   act-visible
 }
 
-entity 0x8004001d point-n-rot-aa {
+entity 0x80040023 line-segment {
   group 0x4
-  act-point 4 0 0
-  act-visible
-}
-
-entity 0x8004001e line-segment {
-  group 0x4
-  points 0x8004001f 0x80040020
-  act-visible
-}
-
-entity 0x8004001f point-n-rot-aa {
-  group 0x4
-  act-point 8.881784197001252e-16 -4 6
-  act-visible
-}
-
-entity 0x80040020 point-n-rot-aa {
-  group 0x4
-  act-point 8.881784197001252e-16 -4 0
-  act-visible
-}
-
-entity 0x80040023 normal-n-rot-aa {
-  group 0x4
-  points 0x80040024
-  act-normal 0.5 -0.5 -0.5 -0.5
+  points 0x80040024 0x80040025
   act-visible
 }
 
 entity 0x80040024 point-n-rot-aa {
   group 0x4
+  act-point 2.220446049250313e-15 -10 6
+  act-visible
+}
+
+entity 0x80040025 point-n-rot-aa {
+  group 0x4
+  act-point 8.881784197001252e-16 -4 6
+  act-visible
+}
+
+entity 0x80040026 face-normal-pt {
+  group 0x4
+  points 0x80040021
+  act-point 10 0 6
+  act-normal 0 0 0 -1
+  act-visible
+}
+
+entity 0x80040027 point-n-copy {
+  group 0x4
+  act-point 0 0 6
+  act-visible
+}
+
+entity 0x80040028 normal-n-copy {
+  group 0x4
+  points 0x80040027
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x80040029 arc-of-circle {
+  group 0x4
+  points 0x80040027 0x80040021 0x80040024
+  normal 0x80040028
+  act-visible
+}
+
+entity 0x8004002a point-n-copy {
+  group 0x4
+  act-point 0 0 6
+  act-visible
+}
+
+entity 0x8004002b normal-n-copy {
+  group 0x4
+  points 0x8004002a
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x8004002c arc-of-circle {
+  group 0x4
+  points 0x8004002a 0x80040022 0x80040025
+  normal 0x8004002b
+  act-visible
+}
+
+entity 0x8004002d line-segment {
+  group 0x4
+  points 0x8004002e 0x8004002f
+  act-visible
+}
+
+entity 0x8004002e point-n-rot-aa {
+  group 0x4
+  act-point 4 0 6
+  act-visible
+}
+
+entity 0x8004002f point-n-rot-aa {
+  group 0x4
+  act-point 4 0 0
+  act-visible
+}
+
+entity 0x80040030 line-segment {
+  group 0x4
+  points 0x80040031 0x80040032
+  act-visible
+}
+
+entity 0x80040031 point-n-rot-aa {
+  group 0x4
+  act-point 8.881784197001252e-16 -4 6
+  act-visible
+}
+
+entity 0x80040032 point-n-rot-aa {
+  group 0x4
+  act-point 8.881784197001252e-16 -4 0
+  act-visible
+}
+
+entity 0x80040033 point-n-copy {
+  group 0x4
+  act-point 0 0 6
+  act-visible
+}
+
+entity 0x80040034 normal-n-copy {
+  group 0x4
+  points 0x80040033
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x80040035 arc-of-circle {
+  group 0x4
+  points 0x80040033 0x8004002e 0x80040031
+  normal 0x80040034
+  act-visible
+}
+
+entity 0x80040036 point-n-copy {
+  group 0x4
+  act-visible
+}
+
+entity 0x80040037 normal-n-copy {
+  group 0x4
+  points 0x80040036
+  act-normal 0 1 0 0
+  act-visible
+}
+
+entity 0x80040038 arc-of-circle {
+  group 0x4
+  points 0x80040036 0x8004002f 0x80040032
+  normal 0x80040037
+  act-visible
+}
+
+entity 0x8004003b normal-n-rot-aa {
+  group 0x4
+  points 0x8004003c
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x8004003c point-n-rot-aa {
+  group 0x4
   construction
   act-visible
 }
 
-entity 0x80040025 normal-n-rot-aa {
+entity 0x8004003d normal-n-rot-aa {
   group 0x4
-  points 0x80040026
+  points 0x8004003e
   act-normal 5.551115123125783e-17 -0.7071067811865475 -5.551115123125783e-17 -0.7071067811865475
   act-visible
 }
 
-entity 0x80040026 point-n-rot-aa {
+entity 0x8004003e point-n-rot-aa {
   group 0x4
   construction
   act-visible
 }
 
-entity 0x80040027 face-rot-normal-pt {
+entity 0x8004003f face-rot-normal-pt {
   group 0x4
-  points 0x80040024
+  points 0x8004003c
   act-normal 0 0 -1 0
   act-visible
 }
 
-entity 0x80040028 face-rot-normal-pt {
+entity 0x80040040 face-rot-normal-pt {
   group 0x4
-  points 0x80040026
+  points 0x8004003e
   act-normal 0 -1 -2.220446049250313e-16 0
   act-visible
 }
@@ -671,7 +851,7 @@ entity 0x80040028 face-rot-normal-pt {
 shell {
   surface 0x1 {
     color 100 100 100 255
-    face 0x80040028
+    face 0x80040040
     degree 1 1
     ctrl 0 0 2.4492935982947064e-16 -4 6 1
     ctrl 0 1 6.123233995736765e-16 -10 6 1
@@ -684,7 +864,7 @@ shell {
   }
   surface 0x2 {
     color 100 100 100 255
-    face 0x80040027
+    face 0x8004003f
     degree 1 1
     ctrl 0 0 10 0 6 1
     ctrl 0 1 4 0 6 1
@@ -727,7 +907,7 @@ shell {
   }
   surface 0x5 {
     color 100 100 100 255
-    face 0x8004001a
+    face 0x80040026
     sheet 0x70000
     degree 1 1
     ctrl 0 0 10.229296875 0.229296875 6 1
