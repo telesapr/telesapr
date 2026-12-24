@@ -642,6 +642,9 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	// The seeds lying on a trim of the other surface, where a curve
 	// ending there splits that trim (SShell.meets).
 	var atTrims []geom.Vector
+	// The vertices of either's trims that lie on the other surface: a
+	// chord's hits are taken between its ends.
+	var ends []SPoint
 	// The chord of the edge each seed came from, by the seed's point.
 	chords := map[geom.Vector][2]geom.Vector{}
 	for a := range 2 {
@@ -674,6 +677,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		var el SEdgeList
 		srfA.MakeEdgesInto(shA, &el, false, nil)
 
+		ends = append(ends, vertexSeeds(shA, srfA, srfB, el.Edges)...)
 		for k := range el.Edges {
 			into.shell.checkStop()
 			se := &el.Edges[k]
@@ -769,6 +773,20 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	for _, sp := range meets {
 		if !spl.ContainsPoint(sp.P) {
 			spl.Points = append(spl.Points, sp)
+		}
+	}
+
+	// A curve that begins or ends at a vertex has no crossing there to be
+	// marched from: one between two vertices has none at all, and one whose
+	// other end is where the faces are tangent can't be marched from that.
+	// Any other crossing gives its curve a seed, and a vertex is one of them
+	// again, a little off, or lies along a curve, which another seed would
+	// cut in two.
+	if len(spl.Points) == 0 || len(spl.Points) == 1 && s.tangentAt(b, spl.Points[0].P) {
+		for _, sp := range ends {
+			if !spl.ContainsPoint(sp.P) {
+				spl.Points = append(spl.Points, sp)
+			}
 		}
 	}
 
@@ -888,6 +906,77 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	}
 
 	s.intersectClosedLoops(b, agnstA, agnstB, into, marched)
+}
+
+// vertexSeeds are the ends of the edges el, the trims of srfA, a face of
+// shA, that lie on srfB within its trim, where the edge crosses srfB.
+// Where an edge that ends there runs along srfB, that edge is the curve
+// the two faces meet in, and the vertex begins no other.
+func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) []SPoint {
+	if srfB.Bsp == nil {
+		return nil
+	}
+	onB := func(p geom.Vector) (geom.Point2d, bool) {
+		var uv geom.Point2d
+		srfB.ClosestPointTo(p, &uv, false)
+		return uv, srfB.PointAtUv(uv).Equals(p)
+	}
+	var out []SPoint
+	var along []geom.Vector
+	for i := range el {
+		se := &el[i]
+		uvA, onStart := onB(se.A)
+		uvB, onEnd := onB(se.B)
+		if !onStart && !onEnd {
+			continue
+		}
+		sc := shA.FindCurve(core.HSCurve{V: uint32(se.AuxA)})
+		if onStart && onEnd {
+			// The points of a curve with no exact form are on its
+			// surfaces, and the middle of a chord between them isn't.
+			runs := !sc.IsExact
+			if !runs {
+				t, _ := sc.Exact.ClosestPointTo(se.A.Plus(se.B).ScaledBy(0.5), false)
+				_, runs = onB(sc.Exact.PointAt(t))
+			}
+			if runs {
+				along = append(along, se.A, se.B)
+				continue
+			}
+		}
+		for _, end := range []struct {
+			p  geom.Vector
+			uv geom.Point2d
+			on bool
+		}{{se.A, uvA, onStart}, {se.B, uvB, onEnd}} {
+			if !end.on || srfB.Bsp.ClassifyPoint(end.uv, geom.Point2d{}, srfB) == BspUvOutside {
+				continue
+			}
+			dir := se.B.Minus(se.A)
+			if sc.IsExact {
+				t, _ := sc.Exact.ClosestPointTo(end.p, false)
+				dir = sc.Exact.TangentAt(t)
+			}
+			if math.Abs(srfB.NormalAtUv(end.uv).DirectionCosineWith(dir)) < 1e-3 {
+				continue
+			}
+			var u, v float64
+			srfA.ClosestPointToUV(end.p, &u, &v, true)
+			out = append(out, SPoint{P: end.p, AuxV: srfA.NormalAt(u, v).Cross(se.B.Minus(se.A)).WithMagnitude(1)})
+		}
+	}
+	return slices.DeleteFunc(out, func(sp SPoint) bool {
+		return slices.ContainsFunc(along, sp.P.Equals)
+	})
+}
+
+// tangentAt reports whether s and b are tangent at p, a point of both.
+func (s *SSurface) tangentAt(b *SSurface, p geom.Vector) bool {
+	var ua, va, ub, vb float64
+	s.ClosestPointToUV(p, &ua, &va, true)
+	b.ClosestPointToUV(p, &ub, &vb, true)
+	na, nb := s.NormalAt(ua, va).WithMagnitude(1), b.NormalAt(ub, vb).WithMagnitude(1)
+	return na.Cross(nb).Magnitude() < 1e-3
 }
 
 // marchFrom marches along the curve where s meets b from start, a seed

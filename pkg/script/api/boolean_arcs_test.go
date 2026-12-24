@@ -15,38 +15,36 @@ import (
 // after it.
 
 // soundAtChords checks g's solid at each of the chord tolerances, in
-// percent: sound, and by the ray cast the solid the operands give, its
-// volume within the fraction rel of the ray cast's for each percent of
-// the tolerance, which a mesh of chords loses, over the 0.1% the ray
-// cast is good for.
+// percent: sound, and its volume within the fraction rel of the ray
+// cast's for each percent of the tolerance, which a mesh of chords loses,
+// over the 0.1% the ray cast is good for. The rays are cast at the first
+// and the last tolerance, at every one in a sweep: their volume is the
+// operands', the same at each, and takes the most time.
 func soundAtChords(t *testing.T, d *Doc, g Group, rel float64, chords ...float64) {
 	t.Helper()
-	for _, chord := range chords {
+	var want float64
+	for i, chord := range chords {
 		d.Edit.SetChordTolerance(chord)
-		if err := soundByRays(g, 0.001+rel*chord); err != nil {
-			t.Errorf("at %g%%: %v", chord, err)
+		if p := g.Problem(); p != "" {
+			t.Errorf("at %g%%: problem %s", chord, p)
+			continue
+		}
+		r := g.Analyze().Check()
+		if !r.Sound() || r.Triangles == 0 {
+			t.Errorf("at %g%%: %s", chord, r.Summary())
+			continue
+		}
+		if want == 0 || i == len(chords)-1 || sweep.Full() {
+			rays := g.Analyze().RayCheck()
+			if len(rays.Disagree) > 0 {
+				t.Errorf("at %g%%: %d of %d rays disagree", chord, len(rays.Disagree), rays.Rays)
+			}
+			want = rays.Measure.Volume
+		}
+		if math.Abs(r.Volume-want) > (0.001+rel*chord)*want {
+			t.Errorf("at %g%%: volume %g, by the ray cast %g", chord, r.Volume, want)
 		}
 	}
-}
-
-// soundByRays tells what is wrong with g's solid: a problem the group
-// reports, a fault of its shell or mesh, rays along which it isn't the
-// solid its operands give, or a volume further than rel from theirs.
-func soundByRays(g Group, rel float64) error {
-	if p := g.Problem(); p != "" {
-		return fmt.Errorf("problem %s", p)
-	}
-	if r := g.Analyze().Check(); !r.Sound() || r.Triangles == 0 {
-		return fmt.Errorf("%s", r.Summary())
-	}
-	r := g.Analyze().RayCheck()
-	if len(r.Disagree) > 0 {
-		return fmt.Errorf("%d of %d rays disagree", len(r.Disagree), r.Rays)
-	}
-	if want := r.Measure.Volume; math.Abs(r.MeshVolume-want) > rel*want {
-		return fmt.Errorf("volume %g, by the ray cast %g", r.MeshVolume, want)
-	}
-	return nil
 }
 
 // TestBoxPastTurnedBend keeps of a triangle turned about an axis the part
@@ -75,4 +73,28 @@ func TestBoxPastTurnedBend(t *testing.T) {
 			soundAtChords(t, d, g, 0.018, 1, 0.5, 0.2, 0.1, 0.05)
 		})
 	}
+}
+
+// TestFilletedCornersShareVertex cuts one corner of a block off along a
+// cubic, and then the corner beside it (SolveSpace's
+// test/group/boolean_coincident_fillet): the two rounded sides meet along
+// a curve whose ends both are vertices, which no chord of an edge crosses
+// between its own ends, so the curve had no seed and wasn't made.
+func TestFilletedCornersShareVertex(t *testing.T) {
+	t.Parallel()
+	d := New()
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	d.Sketch.Line(V(0, 10, 0), V(0, 0, 0))
+	d.Sketch.Line(V(0, 0, 0), V(20, 0, 0))
+	d.Sketch.Line(V(20, 0, 0), V(20, 20, 0))
+	d.Sketch.Line(V(20, 20, 0), V(10, 20, 0))
+	d.Sketch.Cubic(V(0, 10, 0), V(0, 15, 0), V(5, 20, 0), V(10, 20, 0))
+	d.Features.Extrude(20, "").SetTwoSided(true)
+	d.Features.SketchIn(d.Workplane("YZ"), "")
+	d.Sketch.Line(V(0, 10, 10), V(0, 20, 10))
+	d.Sketch.Line(V(0, 20, 10), V(0, 20, 0))
+	d.Sketch.Cubic(V(0, 10, 10), V(0, 15, 10), V(0, 20, 5), V(0, 20, 0))
+	g := d.Features.Extrude(20, "")
+	g.SetCombine(Difference)
+	soundAtChords(t, d, g, 0.018, 1, 0.5, 0.2, 0.1, 0.05)
 }

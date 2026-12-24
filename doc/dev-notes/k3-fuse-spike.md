@@ -1894,3 +1894,14 @@ straight but for a bend beside the axis. The march's step had grown along the st
 tenth shorter each, bring it down only eightfold: it was taken as it was, cutting off the bend by more
 than the tolerance, so whether the Boolean closed changed with the tolerance (open at 0.2 and 0.1 %, not at
 0.15). `marchStep` tries up to 40 while the step is still out of tolerance.
+
+**A curve from vertex to vertex.** A march's seeds are where one operand's edges cross the other's faces, and a
+chord's hits are taken between its ends. Two rounded corners of a block that share a vertex meet along a
+curve whose one end is that vertex and whose other end is where the two are tangent, from which nothing can be
+marched: the curve was not made. The vertices that lie on the other face are seeds (`vertexSeeds`) where a
+pair of faces has no crossing, or one that is a tangent point. The first trials took them always, and then
+wherever there was at most one crossing; `TestFilletPastConeSide` and `TestShellFilletedSweep` failed, by
+vertices of an edge that itself runs along the other face, which is then the curve they meet in; those begin
+none. What stays out is a curve from an ordinary crossing to a vertex: with those seeds too, a
+ridged roller notched along its valleys (issue 738 of SolveSpace's tracker) closes at 1, 0.2 and 0.05 %, but
+at 0.5 and 0.1 % half its ridges are lost and nothing says so, where the Boolean is refused now.
