@@ -110,6 +110,7 @@ Where things are:
 | Page Up and Page Down through the groups | `menu_states` | `TestPageKeysGoThroughGroups`; a script calls `Doc.Activate` | n/a | n/a | n/a: no solid of its own | n/a | n/a: no step | n/a: saves no new field |
 | A group lit up from its name | the group lists' goldens | n/a: the hover only | n/a | n/a | n/a: no solid of its own | n/a | `TestHoverGroupLightsItUp` | n/a: saves no new field |
 | What a delete takes with it, before | the group screens' goldens, `ext_suppress_all` | `TestDeleteTakes` | n/a | n/a | n/a: no solid of its own | n/a | n/a: changes nothing | `TestDeleteTakesWhatGoes`; saves nothing |
+| Arcs drawn by a revolve | the revolve scenarios | `TestRevolveArcs` | `extent` | `testdata/solid/shell-revolve.tlspr` | n/a: an entity, as a drawn arc | n/a | n/a: made with the group | `TestRevolveArcs` (either sign, past a half turn) |
 | Suppress whole | `ext_suppress_all` | `path_suppress_all` | `history`, `step` | `ext_suppress_all.goui` | n/a: no solid of its own | n/a: skips work | `TestSuppressAllUndo`, `ext_suppress_all` | `TestEveryFieldRoundTrips` |
 | Broken references | `ext_broken_references` | `path_delete_group` | `history` | `ext_broken_references.goui` | n/a: no solid of its own | n/a: a report from pruning | `ext_broken_references` | n/a: a report, not saved |
 

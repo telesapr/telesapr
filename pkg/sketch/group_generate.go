@@ -310,9 +310,9 @@ func (g *Group) generateRevolve(sk *Sketch, entity *[]core.Entity, param *[]core
 			h.Param(1), h.Param(2), h.Param(3), h.Param(4), h.Param(5),
 			h.Param(6), core.NoParam, CopyAsNRotAA)
 
-		// Arcs are not generated for revolve groups, for now, because our current arc
-		// entity is not chiral, and dragging a revolve may break the arc by inverting it.
-		// MakeLatheCircles(entity, param, he, axis_pos, axis_dir);
+		if sk.MustEntity(he).IsPoint() {
+			g.makeRevolveArc(sk, entity, he, axisPos, axisDir)
+		}
 		g.MakeLatheSurfacesSelectable(sk, entity, he, axisDir)
 	}
 	g.MakeRevolveEndFaces(sk, entity, pt, ai, af)

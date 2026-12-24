@@ -104,6 +104,10 @@ about the axis, taken from the line's first point to its second: with the axis a
 sketch on +y turns towards -z. A negative angle, or the axis line drawn the other way, turns it
 towards +z.
 
+A revolve draws the arc each corner of the sketch goes along, from one end of the turn to the other,
+as a lathe draws its circles. Dimension an arc, or hold a later sketch to it, as any other. A
+corner on the axis has none.
+
 An extrusion of a sketch drawn in 3d has no normal to hold its depth along, so its depth can't
 be held.
 

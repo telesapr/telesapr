@@ -76,6 +76,7 @@ func (r *regenRun) seed(hgs ...core.HGroup) {
 		}
 	}
 	for _, hg := range hgs {
+		sk.Group(hg).orientRevolveArcs(sk)
 		sk.recalculateGroupEntities(hg)
 	}
 }
@@ -99,6 +100,7 @@ func (r *regenRun) solve(hgs []core.HGroup, params []core.HParam, inRange bool) 
 	if r.pass != passBuild || r.resolve {
 		sk.solveBlock(hgs, params, r.andFindFree)
 		for _, hg := range hgs {
+			sk.Group(hg).orientRevolveArcs(sk)
 			sk.Group(hg).GenerateLoops(sk, r.rt)
 		}
 	}
