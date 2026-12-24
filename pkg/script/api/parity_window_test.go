@@ -205,6 +205,7 @@ var windowActions = map[string]string{
 	"ScreenHoverSolidEdge":      "- hover highlight, changes nothing",
 	"ScreenHoverSolidFace":      "- hover highlight, changes nothing",
 	"ScreenHoverPart":           "- hover highlight, changes nothing",
+	"ScreenHoverGroup":          "- hover highlight, changes nothing",
 	"ScreenSelectSolidEdge":     "Edit.Select",
 	"ScreenSelectSolidFace":     "Edit.Select",
 	"ScreenHoverRequest":        "- hover highlight, changes nothing",
@@ -803,6 +804,7 @@ SetOpacity            ScreenOpacity; editGroupOpacity
 Density               -q
 SetDensity            ScreenDensity; editGroupDensity; ScreenFileDensity
 Delete                ScreenDeleteGroup; ctx:Delete Group; menu:Edit/Delete
+DeleteTakes           -q
 Face                  -q
 Conflicts             ScreenHowGroupSolved
 Redundancies          ScreenHowGroupSolved
@@ -897,6 +899,7 @@ IsCoincident     -q
 Construction     -q
 SetConstruction  ctx:Toggle Construction; menu:Sketch/Toggle Construction
 Delete           menu:Edit/Delete; ctx:Delete
+DeleteTakes      -q
 AddSplinePoint   ctx:Add Spline Point
 MakePeriodic     -the mouse closes a spline by ending it on its first point (mouse.go), which no menu or link does
 RemoveSplinePoint ctx:Remove Spline Point
