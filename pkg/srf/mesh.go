@@ -19,10 +19,15 @@ type SMesh struct {
 	KeepCoplanar         bool
 	AtLeastOneDiscarded  bool
 	IsTransparent        bool
+
+	// Stray is how far the mesh lies off the surfaces it was made of,
+	// where a shell could not be meshed closer to them.
+	Stray MeshStray
 }
 
 // Clear drops the triangles; it keeps the flags.
 func (m *SMesh) Clear() {
+	m.Stray = MeshStray{}
 	m.Triangles = m.Triangles[:0]
 }
 
@@ -346,6 +351,7 @@ func (m *SMesh) MakeFromCopyOf(a *SMesh) {
 		panic("Can't make from copy of self")
 	}
 	m.Triangles = append(m.Triangles, a.Triangles...)
+	m.StraysAs(a)
 }
 
 // MakeFromAssemblyOf adds the triangles of a and of b.
@@ -357,6 +363,10 @@ func (m *SMesh) MakeFromAssemblyOf(a, b *SMesh) {
 // MakeFromTransformationOf adds a's triangles, scaled, then rotated,
 // then translated; a mirroring scale keeps the mesh outside out.
 func (m *SMesh) MakeFromTransformationOf(a *SMesh, trans geom.Vector, q geom.Quaternion, scale float64) {
+	if off := a.Stray; off.Far > 0 {
+		by := math.Abs(scale)
+		m.Stray = m.Stray.worse(MeshStray{Far: off.Far * by, Tol: off.Tol * by, At: q.Rotate(off.At.ScaledBy(scale)).Plus(trans)})
+	}
 	for _, tt := range a.Triangles {
 		tt.A = tt.A.ScaledBy(scale)
 		tt.B = tt.B.ScaledBy(scale)

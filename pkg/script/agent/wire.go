@@ -27,8 +27,9 @@ import (
 // option of describe; version 6 the progress of a run and the data of
 // describe and measure; version 7 the old groups of describe and of a
 // run's status; version 8 the exploded view of a picture; version 9
-// try, a script run on a copy of the drawing.
-const Protocol = 9
+// try, a script run on a copy of the drawing; version 10 the notes of
+// measure.
+const Protocol = 10
 
 // The operations of a request.
 const (

@@ -61,7 +61,8 @@ that say how closely, and offers them as presets:
 - The **angular tolerance** caps the turn between neighbouring facets, so small radii are
   followed as closely as large ones.
 - **Strict** refuses to write a mesh that has naked edges or self-intersections. Without it,
-  such a mesh is written with a warning.
+  such a mesh is written with a warning. A mesh that lies off two curved faces that touch is
+  written with a message too, Strict or not ([Check Solid](check-solid.md#curved-faces-that-touch)).
 
 Facets of no area are left out.
 

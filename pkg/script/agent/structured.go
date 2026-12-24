@@ -48,6 +48,9 @@ type Measurement struct {
 	Sound    bool     `json:"sound"`
 	Problem  string   `json:"problem,omitempty"`
 	Problems []string `json:"problems,omitempty"`
+	// Notes are what is to know of a solid that may be sound: that its mesh,
+	// and the volume with it, lies off its faces (check.Report.Notes).
+	Notes []string `json:"notes,omitempty"`
 	// Faces are the faces of the shell, of Patches surfaces, and
 	// Triangles the triangles of its mesh; 0 triangles means there is
 	// no solid.
@@ -137,7 +140,7 @@ func v6(v geom.Vector) [3]float64 { return [3]float64{g6(v.X), g6(v.Y), g6(v.Z)}
 
 // checkMeasurement is a Check Solid report as data.
 func checkMeasurement(group string, r *check.Report) Measurement {
-	return Measurement{Group: group, Sound: r.Sound(), Problem: r.Problem, Problems: r.Faults(),
+	return Measurement{Group: group, Sound: r.Sound(), Problem: r.Problem, Problems: r.Faults(), Notes: r.Notes(),
 		Faces: r.Faces, Patches: r.Patches, Triangles: r.Triangles, Volume: g6(r.Volume),
 		CenterOfMass: v6(r.CenterOfMass), Bounds: api.Bounds{Lo: v6(r.Min), Hi: v6(r.Max)}}
 }

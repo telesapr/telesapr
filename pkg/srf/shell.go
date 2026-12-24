@@ -912,6 +912,7 @@ func (s *SShell) TriangulateInto(mesh *SMesh) {
 	ms := s.TriangulateBySurface()
 	for i := range ms {
 		mesh.Triangles = append(mesh.Triangles, ms[i].Triangles...)
+		mesh.StraysAs(&ms[i])
 	}
 }
 

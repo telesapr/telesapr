@@ -741,6 +741,9 @@ func (ss *Application) ExportMeshTo(filename string) error {
 	}
 	var out bytes.Buffer
 	ss.ShowNakedEdges(true)
+	if m.Stray.Far > 0 {
+		ss.Message("%s", sketch.MeshStrayText(m.Stray))
+	}
 	switch {
 	case hasExtension(filename, "stl"):
 		if err := sketch.ExportMeshAsStlTo(&out, m, ss.ExportScale); err != nil {

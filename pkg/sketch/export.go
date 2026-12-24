@@ -75,8 +75,9 @@ func (es ExportSettings) ChordTolMm() float64 {
 
 // ExportMeshTo writes the active group's mesh, regenerated at the
 // export chord tolerance, to filename; the extension picks the format,
-// STL or 3MF. It reports a mesh that isn't watertight or
-// self-intersects through Message, but still exports it. Regenerating
+// STL or 3MF. It reports a mesh that isn't watertight,
+// self-intersects or strays from its surfaces through Message, but still
+// exports it. Regenerating
 // in export mode doesn't solve, so the sketch must have been generated
 // since it was loaded or changed.
 func (sk *Sketch) ExportMeshTo(filename string, es ExportSettings) error {
@@ -123,6 +124,9 @@ func (sk *Sketch) ExportMeshTo(filename string, es ExportSettings) error {
 		return fmt.Errorf("couldn't write to '%s'", filename)
 	}
 	sk.ShowNakedEdges(true)
+	if m.Stray.Far > 0 {
+		sk.Tell(MeshStrayText(m.Stray))
+	}
 	bw := bufio.NewWriter(f)
 	if err := write(bw); err != nil {
 		_ = f.Close()
@@ -186,6 +190,14 @@ func ExportMeshAsStlTo(w io.Writer, m *srf.SMesh, scale float64) error {
 	}
 	_, err := w.Write(buf)
 	return err
+}
+
+// MeshStrayText says how far a mesh lies off its surfaces, and where and
+// why, for a person.
+func MeshStrayText(s srf.MeshStray) string {
+	return fmt.Sprintf("The mesh lies up to %.2g mm off a curved face, as at (%.6g, %.6g, %.6g) mm, where the chord tolerance "+
+		"is %.2g mm: two curved faces touch there, or nearly do. The faces themselves are exact; "+
+		"a smaller chord tolerance brings the mesh nearer to it.", s.Far, s.At.X, s.At.Y, s.At.Z, s.Tol)
 }
 
 // ShowNakedEdges finds the active group's naked and self-intersecting

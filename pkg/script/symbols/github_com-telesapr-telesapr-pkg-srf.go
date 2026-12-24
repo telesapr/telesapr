@@ -146,6 +146,7 @@ var _github_com_telesapr_telesapr_pkg_srf_symbols = [...]symtab.Sym{
 	{Name: "MeshMass", V: (*srf.MeshMass)(nil)},
 	{Name: "MeshMeta", V: (*srf.MeshMeta)(nil)},
 	{Name: "MeshNearest", V: (*srf.MeshNearest)(nil)},
+	{Name: "MeshStray", V: (*srf.MeshStray)(nil)},
 	{Name: "MeshTree", V: (*srf.MeshTree)(nil)},
 	{Name: "Mesher", V: (*srf.Mesher)(nil)},
 	{Name: "OutlineInto", V: (*srf.OutlineInto)(nil)},

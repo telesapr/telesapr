@@ -1,5 +1,8 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
+up" under `nearMesh`).
+
 Refreshed 2026-12-23 (arm64-engaged-threads): the engaged threads' "wrong volume" on arm64 was the
 right volume of a cap placed elsewhere ("Threads screwed into each other", "The plane").
 
@@ -1849,7 +1852,12 @@ as the face is at neither end. A straight edge between two faces that cross is c
 crossing edges' ends, which lie either side of the other surface; a second finer mesh with no fewer
 crossings than the first tells the rest. Without the two, 260000 triangles were made for nothing. The
 mesh is then as before, unless the ear clipper's strays more than four tolerances: the Delaunay one is
-kept, which crosses and is found by a check. Between two and four it still says nothing.
+kept, which crosses and is found by a check. An ear clipper's mesh that is kept and lies more than two
+tolerances off says so since 2026-12-24: `SMesh.Stray` holds the worst place, a Boolean of meshes
+passes it on (`StraysAs`), and Check Solid, `Report.Notes`, the AI programs' `measure` and the mesh
+exports tell of it. It is a note and no fault: the faces are right. Of the 352 drawings in `testdata`
+none has one; helices whose profile starts on the line it turns along do (a quarter turn 20 long,
+at 0.04 %: 3.1 tolerances).
 
 **Booleans ask as before.** `meshUnsound` asks the mesh at the solid's own tolerance, nothing refined:
 taking a refined mesh for an answer would leave pairs as drawn that are fused now, and move them.

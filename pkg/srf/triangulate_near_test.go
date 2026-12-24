@@ -47,7 +47,7 @@ func TestMeshOfNearFaces(t *testing.T) {
 			s := made(Tol(chord, 20))
 			ms := s.TriangulateBySurface()
 			for i := range ms {
-				if d := s.Surface[i].apart().meshStray(&ms[i]); d > 1.5*chord {
+				if d, _ := s.Surface[i].apart().meshStray(&ms[i]); d > 1.5*chord {
 					t.Errorf("face %d's mesh is %.2g off it", i, d)
 				}
 			}

@@ -86,7 +86,8 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface, ask
 // there were. Where they cross still, or left their surfaces, the
 // Delaunay meshes are refined instead (nearMesh), and a solid that can't
 // be mended so either keeps meshes that cross, for a check or an export
-// to find, not ones that left their surfaces and say nothing. The
+// to find, not ones that left their surfaces far. One that is kept and
+// lies off its surface says so (SMesh.Stray). The
 // refined meshes have more points on the curves between them than the
 // shell: of and on are the shell and the surfaces they are the meshes of,
 // to mesh more of them by, and are s and surfs where nothing was refined.
@@ -103,7 +104,11 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, strays []bool, surfs []*SSurf
 	far := 0.0
 	for _, i := range byEars {
 		s.paced()
-		far = max(far, surfs[i].earMeshLeaves(&drawn[i], &ms[i]))
+		// A mesh taken back below, or meshed again, takes this with it.
+		ms[i].Stray = surfs[i].earMeshLeaves(&drawn[i], &ms[i])
+		if off := ms[i].Stray; off.Far > 0 {
+			far = max(far, off.Far/off.Tol)
+		}
 	}
 	if far == 0 && len((&nearMesh{of: s, ms: ms}).crossings()) == 0 {
 		return s, surfs, false
@@ -165,24 +170,25 @@ func (s *SShell) mendByEars(ms []SMesh, surfs []*SSurface) (byEars []int, off bo
 	return byEars, off
 }
 
-// earMeshLeaves is how far, in chord tolerances, ear, the ear clipper's
-// mesh of s, leaves the surface where drawn, the Delaunay one, keeps to
-// it: 0 where it is nowhere twice as far from it as that and as the
-// tolerance.
-func (s *SSurface) earMeshLeaves(drawn, ear *SMesh) float64 {
+// earMeshLeaves is how far ear, the ear clipper's mesh of s, leaves the
+// surface where drawn, the Delaunay one, keeps to it: nothing where it is
+// nowhere twice as far from it as that and as the tolerance.
+func (s *SSurface) earMeshLeaves(drawn, ear *SMesh) MeshStray {
 	f := s.apart()
 	tol := s.Tol.ChordTolMm()
-	far := f.meshStray(ear)
-	if far <= 2*tol || far <= 2*f.meshStray(drawn) {
-		return 0
+	far, at := f.meshStray(ear)
+	if far <= 2*tol {
+		return MeshStray{}
 	}
-	return far / tol
+	if by, _ := f.meshStray(drawn); far <= 2*by {
+		return MeshStray{}
+	}
+	return MeshStray{Far: far, Tol: tol, At: at}
 }
 
 // meshStray is how far the middles of m's triangles and of their sides
-// lie from s at most, m being a mesh of it.
-func (s *SSurface) meshStray(m *SMesh) float64 {
-	far := 0.0
+// lie from s at most, m being a mesh of it, and the one that does.
+func (s *SSurface) meshStray(m *SMesh) (far float64, at geom.Vector) {
 	for i := range m.Triangles {
 		t := &m.Triangles[i]
 		for _, p := range [...]geom.Vector{
@@ -191,10 +197,12 @@ func (s *SSurface) meshStray(m *SMesh) float64 {
 		} {
 			var u, v float64
 			s.ClosestPointToUV(p, &u, &v, false)
-			far = max(far, s.PointAt(u, v).Minus(p).Magnitude())
+			if d := s.PointAt(u, v).Minus(p).Magnitude(); d > far {
+				far, at = d, p
+			}
 		}
 	}
-	return far
+	return far, at
 }
 
 // partsBy is how far two meshes of one face part on the average: the

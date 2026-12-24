@@ -916,6 +916,7 @@ func (g *Group) combineMeshes(prevg *Group, how CombineAs) {
 		root := srf.SKdNodeFrom(&outm)
 		root.SnapToMesh(&outm)
 		root.MakeMeshInto(&g.RunningMesh)
+		g.RunningMesh.StraysAs(&prevm, &thism)
 	} else {
 		g.RunningMesh.MakeFromCopyOf(&outm)
 	}
@@ -972,6 +973,7 @@ func (g *Group) generateOwnDisplayItems(sk *Sketch) {
 	giveBack := sk.lendPace(&g.RunningShell)
 	g.RunningShell.TriangulateInto(&g.DisplayMesh)
 	giveBack()
+	g.DisplayMesh.StraysAs(&g.RunningMesh)
 	for _, t := range g.RunningMesh.Triangles {
 		trn := t
 		n := trn.Normal()

@@ -167,6 +167,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "MeshQualitySettings", V: sketch.MeshQualitySettings},
 	{Name: "MeshQualityStandard", V: sketch.MeshQualityStandard},
 	{Name: "MeshSoundnessError", V: sketch.MeshSoundnessError},
+	{Name: "MeshStrayText", V: sketch.MeshStrayText},
 	{Name: "MissingSize", V: symtab.Lit{Text: "-1", Kind: token.INT}},
 	{Name: "MotionSecondsPerStep", V: symtab.Lit{Text: "0.1000000000000000000013552527156068805425093160010874271392822266", Kind: token.FLOAT}},
 	{Name: "NewGroup", V: sketch.NewGroup},

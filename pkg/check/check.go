@@ -77,6 +77,12 @@ type Report struct {
 	// TouchAt is a point of the contact.
 	Touches bool
 	TouchAt geom.Vector
+
+	// Stray is how far the mesh, and so the volume measured on it, lies
+	// off the solid's surfaces where two curved ones touch, or nearly do:
+	// past twice the chord tolerance, or nothing (Far is 0). The solid
+	// is no less sound for it.
+	Stray srf.MeshStray
 }
 
 // Empty reports whether there is no solid at all.
@@ -100,6 +106,7 @@ func Solid(shell *srf.SShell, mesh *srf.SMesh) Report {
 		r.BooleanFailed = shell.BooleanFailed
 	}
 	r.Triangles = len(mesh.Triangles)
+	r.Stray = mesh.Stray
 	if r.Triangles == 0 {
 		return r
 	}
@@ -223,6 +230,15 @@ func (r Report) Faults() []string {
 	return out
 }
 
+// Notes are what Summary says of a solid besides its faults: that its
+// mesh lies off it (Stray).
+func (r Report) Notes() []string {
+	if r.Stray.Far == 0 {
+		return nil
+	}
+	return []string{sketch.MeshStrayText(r.Stray)}
+}
+
 // Summary is the report for a person, in millimetres.
 func (r Report) Summary() string {
 	if r.Empty() {
@@ -246,6 +262,9 @@ func (r Report) Summary() string {
 			b.WriteString("    " + f + "\n")
 		}
 		b.WriteString("\n")
+	}
+	for _, n := range r.Notes() {
+		b.WriteString(n + "\n\n")
 	}
 	if r.Patches != r.Faces {
 		fmt.Fprintf(&b, "Faces: %d, of %d patches\nTriangles: %d\n", r.Faces, r.Patches, r.Triangles)

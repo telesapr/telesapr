@@ -58,6 +58,14 @@ its screen and "(note)" in the list of groups: "round faces 0.03 mm off the soli
 chord tolerance, were made to meet them". Within a tenth of the chord tolerance they are moved
 without a note. To keep such a gap, set the chord tolerance finer than it.
 
+### Curved faces that touch
+
+Where two curved faces of a solid touch, or nearly do, no mesh can follow both within the chord
+tolerance without crossing itself. The solid can still be sound. When its mesh lies more than twice
+the tolerance off a face there, the message adds how far and where: "The mesh lies up to 0.031 mm
+off a curved face, as at (x, y, z) mm". The volume is measured on that mesh. A smaller chord
+tolerance brings it nearer. Exporting a triangle mesh says the same.
+
 ### About the volume
 
 The volume is the mesh's. The mesh follows curved faces with straight chords, within the chord
@@ -74,6 +82,7 @@ if !r.Sound() {
 }
 fmt.Println(r.Faces, r.Volume, r.CenterOfMass, r.Touches, r.TouchAt)
 fmt.Println(group.Note())
+fmt.Println(r.Notes(), r.Stray.Far, r.Stray.At) // how far the mesh lies off the faces, if it does
 ```
 
 `group.Solid().Problems()` lists the topology's problems, face by face and edge by edge.

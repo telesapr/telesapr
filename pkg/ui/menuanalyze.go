@@ -459,6 +459,9 @@ func (ss *Application) CheckSolid() {
 		}
 		b.WriteString("\nThe problem edges are marked.\n\n")
 	}
+	for _, n := range r.Notes() {
+		b.WriteString(n + "\n\n")
+	}
 	c, d := r.CenterOfMass, r.Max.Minus(r.Min)
 	if r.Patches != r.Faces {
 		fmt.Fprintf(&b, "Faces: %d, of %d patches\n", r.Faces, r.Patches)

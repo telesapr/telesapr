@@ -49,7 +49,7 @@ the browser too, where the console's `help()` and the page's agent connection re
 The window listens on a Unix socket in a folder of the user's (`agent.SocketDir`), turned on by
 Script > Allow AI Connections or `--agent`. A client sends one JSON object per line (a call: its
 name, its arguments) and reads one JSON line back (the text, the images, whether it failed). Each answer carries the
-drawing's revision (see above). The protocol has a version, 9 since the try (8 since the
+drawing's revision (see above). The protocol has a version, 10 since measure's notes (9 since the try, 8 since the
 revision), and the command and the window must have the same one. The messages are
 in `pkg/script/agent/wire.go` (`socket_js.go` is the browser's listener, over postMessage).
 
