@@ -42,6 +42,8 @@ const (
 	cmdNearestOrtho
 	cmdNearestIso
 	cmdCenterView
+	cmdPreviousGroup
+	cmdNextGroup
 	cmdShowToolbar
 	cmdShowTextWnd
 	cmdUnitsInches

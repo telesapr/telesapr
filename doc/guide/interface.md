@@ -64,6 +64,8 @@ The home screen lists the groups in the order they are made:
 
 - **active**: click the circle to make a group active. You draw in the active group, and the
   groups after it are left out of the model until you go back.
+  Page Up and Page Down (View > Previous Group and Next Group) go through the groups one by one,
+  over those left out of the model.
 - **shown**: the box hides or shows the group. A "-" marks a group after the active one.
 - **dof**: how the group solved (the table below). Click the value to see more.
 - **group-name**: click it to open the group's screen. The arrows move the group earlier or

@@ -15,6 +15,8 @@ func TestAcceleratorDescription(t *testing.T) {
 		{KeyboardEvent{Key: KeyCharacter, Chr: 's', ControlDown: true}, "Ctrl+S"},
 		{KeyboardEvent{Key: KeyCharacter, Chr: 's', ControlDown: true, ShiftDown: true}, "Ctrl+Shift+S"},
 		{KeyboardEvent{Key: KeyFunction, Num: 3}, "F3"},
+		{KeyboardEvent{Key: KeyPage, Num: PageUp}, "PgUp"},
+		{KeyboardEvent{Key: KeyPage, Num: PageDown}, "PgDn"},
 		{KeyboardEvent{Key: KeyCharacter, Chr: '\t'}, "Tab"},
 		{KeyboardEvent{Key: KeyCharacter, Chr: ' '}, "Space"},
 		{KeyboardEvent{Key: KeyCharacter, Chr: '\x1b'}, "Esc"},

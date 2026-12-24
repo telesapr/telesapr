@@ -27,6 +27,8 @@ var arrowNames = map[string]int{
 	"ArrowDown":  platform.ArrowDown,
 }
 
+var pageNames = map[string]int{"PageUp": platform.PageUp, "PageDown": platform.PageDown}
+
 // keyCandidates maps a browser key event to the events the application
 // is offered, in order, until it takes one; nil for a key that is not
 // the application's (modifiers, Home, a key with Alt held). The first is
@@ -53,6 +55,10 @@ func keyCandidates(key, code string, shift, ctrl, alt, meta bool) []platform.Key
 	}
 	if n, ok := arrowNames[key]; ok {
 		k.Key, k.Num = platform.KeyArrow, n
+		return []platform.KeyboardEvent{k}
+	}
+	if n, ok := pageNames[key]; ok {
+		k.Key, k.Num = platform.KeyPage, n
 		return []platform.KeyboardEvent{k}
 	}
 	if rest, ok := strings.CutPrefix(key, "F"); ok && len(key) > 1 {

@@ -59,10 +59,14 @@ func acceleratorEvent(rawAccel int) platform.KeyboardEvent {
 	if rawAccel&ctrlMask != 0 {
 		accel.ControlDown = true
 	}
-	if rawAccel&fnMask != 0 {
+	switch {
+	case rawAccel&fnMask != 0:
 		accel.Key = platform.KeyFunction
 		accel.Num = rawAccel & 0xff
-	} else {
+	case rawAccel&pageMask != 0:
+		accel.Key = platform.KeyPage
+		accel.Num = rawAccel & 0xff
+	default:
 		accel.Key = platform.KeyCharacter
 		accel.Chr = rune(rawAccel & 0xff)
 	}
@@ -443,6 +447,15 @@ func (gw *graphicsWindow) MenuView(id Command) {
 		gw.alignView(id)
 	case cmdCenterView:
 		gw.centerViewAtPoint()
+	case cmdPreviousGroup, cmdNextGroup:
+		by := 1
+		if id == cmdPreviousGroup {
+			by = -1
+		}
+		if hg, ok := ss.SK.GroupBeside(gw.activeGroupH(), by); ok {
+			gw.ClearSelection()
+			ss.TW.ScreenActivateGroup(0, hg.V)
+		}
 	case cmdShowToolbar:
 		ss.ShowToolbar = !ss.ShowToolbar
 		gw.EnsureValidActives()

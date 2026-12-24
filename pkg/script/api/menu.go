@@ -60,6 +60,8 @@ var MenuCalls = map[string]string{
 	"View/Nearest Ortho View":                            "- the window's view",
 	"View/Nearest Isometric View":                        "- the window's view",
 	"View/Center View At Point":                          "- the window's view",
+	"View/Previous Group":                                "Doc.Groups Doc.Activate",
+	"View/Next Group":                                    "Doc.Groups Doc.Activate",
 	"View/Show/Workplanes of Inactive Groups":            "- what the window shows",
 	"View/Show/Normals":                                  "- what the window shows",
 	"View/Show/Points":                                   "- what the window shows",

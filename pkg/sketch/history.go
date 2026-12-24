@@ -394,6 +394,22 @@ func (sk *Sketch) blockOrder(h core.HGroup, moved []core.HGroup, before core.HGr
 	return newOrder, nil
 }
 
+// GroupBeside is the group before hg in the history (by -1) or after it
+// (by 1) that can be made active: the reference planes and the groups
+// left out of the model are passed over. ok is false past either end.
+func (sk *Sketch) GroupBeside(hg core.HGroup, by int) (beside core.HGroup, ok bool) {
+	at := slices.Index(sk.GroupOrder, hg)
+	if at < 0 {
+		return beside, false
+	}
+	for i := at + by; i >= 0 && i < len(sk.GroupOrder); i += by {
+		if h := sk.GroupOrder[i]; h.V != core.HGroupReferences && sk.SuppressedReason(h) == "" {
+			return h, true
+		}
+	}
+	return beside, false
+}
+
 // ActivateSurvivor makes the right group active after a change that
 // deleted groups, as deleting one deletes what used it: was, the group
 // that was active before, if it is still there; else, of order, the

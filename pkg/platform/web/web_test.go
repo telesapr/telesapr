@@ -109,6 +109,7 @@ func TestKeyCandidates(t *testing.T) {
 		{name: "delete", key: "Delete", want: []platform.KeyboardEvent{ch('\x7f', false, false)}},
 		{name: "arrow", key: "ArrowUp", want: []platform.KeyboardEvent{{Key: platform.KeyArrow, Num: platform.ArrowUp}}},
 		{name: "function", key: "F10", want: []platform.KeyboardEvent{{Key: platform.KeyFunction, Num: 10}}},
+		{name: "page", key: "PageDown", want: []platform.KeyboardEvent{{Key: platform.KeyPage, Num: platform.PageDown}}},
 		{name: "shift plus offers the plain key", key: "+", code: "Equal", shift: true,
 			want: []platform.KeyboardEvent{ch('+', true, false), ch('+', false, false)}},
 		{name: "digit row", key: "#", code: "Digit3", shift: true,

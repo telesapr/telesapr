@@ -28,6 +28,7 @@ const (
 	shiftMask = 0x100
 	ctrlMask  = 0x200
 	fnMask    = 0x400
+	pageMask  = 0x800
 )
 
 // menuEntry is a line of the menu table.
@@ -47,6 +48,7 @@ const (
 	shift = shiftMask
 	ctrl  = ctrlMask
 	fnKey = fnMask
+	page  = pageMask
 )
 
 // menuTable is the menu bar: the menus, their entries and what each
@@ -110,6 +112,9 @@ var menuTable = []menuEntry{
 	{1, "Nearest &Ortho View", cmdNearestOrtho, fnKey | 2, kn, mView},
 	{1, "Nearest &Isometric View", cmdNearestIso, fnKey | 3, kn, mView},
 	{1, "&Center View At Point", cmdCenterView, fnKey | 4, kn, mView},
+	{1, "", cmdNone, 0, kn, nil},
+	{1, "Pre&vious Group", cmdPreviousGroup, page | platform.PageUp, kn, mView},
+	{1, "&Next Group", cmdNextGroup, page | platform.PageDown, kn, mView},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "S&how", cmdNone, 0, kn, nil},
 	{2, "&Workplanes of Inactive Groups", cmdShowWorkplanes, 0, kc, mShow},

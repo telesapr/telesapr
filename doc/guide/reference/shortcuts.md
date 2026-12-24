@@ -34,6 +34,8 @@ The keys of the menu entries, plain keys first. They work while the pointer is o
 | <kbd>N</kbd> | Constrain > Angle / Equal Angle |
 | <kbd>O</kbd> | Constrain > On Point / Curve / Plane |
 | <kbd>P</kbd> | Sketch > Datum Point |
+| <kbd>PgDn</kbd> | View > Next Group |
+| <kbd>PgUp</kbd> | View > Previous Group |
 | <kbd>Q</kbd> | Constrain > Equal Length / Radius |
 | <kbd>R</kbd> | Sketch > Rectangle |
 | <kbd>S</kbd> | Sketch > Line Segment |

@@ -452,6 +452,9 @@ func (w *Window) key(typ platform.KeyboardEventType, ev *event.Event) bool {
 	} else if arrow, ok := arrowKeys[ev.KeySym]; ok {
 		k.Key = platform.KeyArrow
 		k.Num = arrow
+	} else if page, ok := pageKeys[ev.KeySym]; ok {
+		k.Key = platform.KeyPage
+		k.Num = page
 	} else {
 		return false
 	}
@@ -500,6 +503,13 @@ func digitRowKey(keycode uint) (rune, bool) {
 var arrowKeys = map[tkplatform.KeySym]int{
 	0xff51: platform.ArrowLeft, 0xff52: platform.ArrowUp, 0xff53: platform.ArrowRight, 0xff54: platform.ArrowDown,
 	0xff96: platform.ArrowLeft, 0xff97: platform.ArrowUp, 0xff98: platform.ArrowRight, 0xff99: platform.ArrowDown,
+}
+
+// pageKeys are Page Up's and Page Down's symbols, on the main block and
+// on the keypad.
+var pageKeys = map[tkplatform.KeySym]int{
+	0xff55: platform.PageUp, 0xff56: platform.PageDown,
+	0xff9a: platform.PageUp, 0xff9b: platform.PageDown,
 }
 
 const (

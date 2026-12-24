@@ -55,14 +55,15 @@ const (
 	KeyRelease
 )
 
-// KeyKind says whether a key is a character, a function key or an
-// arrow key.
+// KeyKind says whether a key is a character, a function key, an arrow
+// key, or Page Up or Page Down.
 type KeyKind int
 
 const (
 	KeyCharacter KeyKind = iota
 	KeyFunction
 	KeyArrow
+	KeyPage
 )
 
 // The arrow keys, KeyArrow's Num.
@@ -73,8 +74,15 @@ const (
 	ArrowDown
 )
 
+// Page Up and Page Down, KeyPage's Num.
+const (
+	PageUp = iota + 1
+	PageDown
+)
+
 // KeyboardEvent is a keyboard input event: Chr for a character, Num for
-// function key F<Num> or for an arrow key (ArrowLeft to ArrowDown).
+// function key F<Num>, for an arrow key (ArrowLeft to ArrowDown), and
+// for PageUp and PageDown.
 type KeyboardEvent struct {
 	Type        KeyboardEventType
 	Key         KeyKind
@@ -105,6 +113,8 @@ func AcceleratorDescription(accel KeyboardEvent) string {
 	switch accel.Key {
 	case KeyFunction:
 		fmt.Fprintf(&b, "F%d", accel.Num)
+	case KeyPage:
+		b.WriteString(map[int]string{PageUp: "PgUp", PageDown: "PgDn"}[accel.Num])
 	case KeyCharacter:
 		switch {
 		case accel.Chr == '\t':

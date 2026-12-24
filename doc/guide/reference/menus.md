@@ -58,6 +58,8 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Nearest Ortho View | <kbd>F2</kbd> | none: the window's view |
 | Nearest Isometric View | <kbd>F3</kbd> | none: the window's view |
 | Center View At Point | <kbd>F4</kbd> | none: the window's view |
+| Previous Group | <kbd>PgUp</kbd> | `Doc.Groups`, `Doc.Activate` |
+| Next Group | <kbd>PgDn</kbd> | `Doc.Groups`, `Doc.Activate` |
 | Show > Workplanes of Inactive Groups *(on/off)* |  | none: what the window shows |
 | Show > Normals *(on/off)* |  | none: what the window shows |
 | Show > Points *(on/off)* |  | none: what the window shows |
