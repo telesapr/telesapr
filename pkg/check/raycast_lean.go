@@ -170,7 +170,11 @@ func (ls *leanSweep) inside(x geom.Vector) bool {
 	case ls.slope != 0:
 		s0 := ls.th0 + (z-ls.d0-ls.zHi)/ls.slope
 		s1 := ls.th0 + (z-ls.d0-ls.zLo)/ls.slope
-		t0, t1 = math.Max(t0, math.Min(s0, s1)), math.Min(t1, math.Max(s0, s1))
+		// A profile square to the axis is at one height, and the angles are
+		// one: between two that rounding alone sets apart, or none, f was
+		// seen to change sign for some points and not for others.
+		const pad = 1e-9
+		t0, t1 = math.Max(t0, math.Min(s0, s1)-pad), math.Min(t1, math.Max(s0, s1)+pad)
 	case z-ls.d0 < ls.zLo || z-ls.d0 > ls.zHi:
 		return false
 	}
