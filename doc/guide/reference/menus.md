@@ -16,6 +16,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Export > Image (.png)... |  | `File.Render` |
 | Export > 2d View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... |  | `File.Export`, `File.ExportAs` |
 | Export > 2d Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... |  | `File.ExportSection`, `File.ExportAs` |
+| Export > 2d Selection (.pdf, .eps, .svg, .dxf, .plt, .ngc)... |  | `File.ExportSelection`, `File.ExportAs` |
 | Export > 3d Wireframe (.step, .dxf)... |  | `File.Export`, `File.ExportAs` |
 | Export > Triangle Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... |  | `File.Export`, `File.ExportAs`, `File.SetMeshQuality` |
 | Export > Surfaces (.step)... |  | `File.Export`, `File.ExportAs` |

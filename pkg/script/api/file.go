@@ -93,6 +93,15 @@ func (m FileMenu) ExportSection(path string) error {
 	return m.ExportAs(ExportSection, path)
 }
 
+// ExportSelection writes the selected lines, curves and edges of the
+// solid, and nothing else, as a 2d file (.svg, .dxf, .pdf, ...) laid out
+// as the view shows them, as File > Export > 2d Selection does. Select
+// them with Edit.Select or Edit.SelectEdges first. Nothing hides them,
+// and the constraints and the solid's shading stay out.
+func (m FileMenu) ExportSelection(path string) error {
+	return m.ExportAs(ExportSelection, path)
+}
+
 // Render draws the sketch into a PNG file of width by height pixels,
 // fitted to it and seen from "top", "bottom", "left", "right",
 // "front", "back" or "isometric"; or "window", as the application's

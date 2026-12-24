@@ -18,6 +18,7 @@ File > Export has one entry for each kind of file:
 | Image | `.png` | `File.Render(path, w, h, view)` |
 | 2d View | `.pdf`, `.eps`, `.svg`, `.dxf`, `.plt`, `.ngc` | `File.Export` |
 | 2d Section | the same | `File.ExportSection` |
+| 2d Selection | the same | `File.ExportSelection` |
 | 3d Wireframe | `.step`, `.dxf` | `File.ExportAs(ExportWireframe, …)` |
 | Triangle Mesh | `.stl`, `.3mf`, `.glb`, `.obj`, `.html`, `.js`, `.wrl` | `File.Export` |
 | Surfaces | `.step` | `File.Export` |
@@ -114,6 +115,20 @@ what is selected:
 From a script, `File.ExportSection` uses the section view's plane when the section view is on
 ([Section view](section-view.md)), and otherwise the active workplane. A plane that misses the
 solid writes nothing and says so.
+
+### 2d Selection
+
+2d Selection writes the selected lines, curves and edges of the solid, and nothing else: the outline
+to cut, say, without the lines drawn to build it. They are laid out as the view shows them, so look at
+the sketch straight on first (View > Align View to Workplane). The entry is greyed while nothing is
+selected.
+
+From a script, select them first:
+
+```go
+doc.Edit.SelectEdges(plate.Solid().FaceAt(api.V(1, 1, 10)).Edges()...)
+err := doc.File.ExportSelection("outline.dxf")
+```
 
 The scale, page size and margins of the 2d exports are set on the preferences screen: Edit >
 Preferences, or **configuration** on the home screen of the property browser. From a script

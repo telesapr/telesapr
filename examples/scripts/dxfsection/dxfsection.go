@@ -13,7 +13,8 @@
 // the sketch as File > Import does, extrudes it, sets the export scale
 // and page as the configuration screen would, and writes the section of
 // the plate by the plane half way up to dxfsection.svg, as File >
-// Export > 2d Section does. It also rotates a linked part a quarter, as
+// Export > 2d Section does, and the outline of its top face alone, as
+// File > Export > 2d Selection does. It also rotates a linked part a quarter, as
 // Edit > Rotate Imported 90° does.
 package main
 
@@ -72,6 +73,14 @@ func main() {
 		panic(err)
 	}
 	fmt.Println("wrote dxfsection.svg, the section of", plate.Name())
+
+	// Only what is selected: the top face's outline, to cut by.
+	top := plate.Solid().FaceAt(api.V(1, 1, 10))
+	doc.Edit.SelectEdges(top.Edges()...)
+	if err := doc.File.ExportSelection("dxfsection-outline.svg"); err != nil {
+		panic(err)
+	}
+	fmt.Println("wrote dxfsection-outline.svg,", len(top.Edges()), "edges")
 
 	// A part linked from a file is placed by a move and a turn.
 	part := filepath.Join(dir, "part.tlspr")

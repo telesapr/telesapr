@@ -56,6 +56,9 @@ const (
 	// PDF, ...): the section view's plane when it is on, and otherwise
 	// the active workplane.
 	ExportSection
+	// ExportSelection is the selected lines, curves and edges of the
+	// solid alone, as the view shows them (SVG, DXF, PDF, ...).
+	ExportSelection
 )
 
 // Host owns a sketch on behalf of a Doc: it is the program around the

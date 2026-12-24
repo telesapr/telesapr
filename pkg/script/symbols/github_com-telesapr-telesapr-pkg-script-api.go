@@ -26,6 +26,7 @@ var _github_com_telesapr_telesapr_pkg_script_api_symbols = [...]symtab.Sym{
 	{Name: "ErrNotStylable", V: symtab.Var{P: &api.ErrNotStylable}},
 	{Name: "ExportMesh", V: api.ExportMesh},
 	{Name: "ExportSection", V: api.ExportSection},
+	{Name: "ExportSelection", V: api.ExportSelection},
 	{Name: "ExportSurfaces", V: api.ExportSurfaces},
 	{Name: "ExportView", V: api.ExportView},
 	{Name: "ExportWireframe", V: api.ExportWireframe},

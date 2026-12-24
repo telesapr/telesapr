@@ -620,6 +620,8 @@ func (h *ScriptHost) Export(kind api.ExportKind, path string) error {
 			xerr = ss.ExportSurfacesTo(path)
 		case api.ExportSection:
 			xerr = ss.ExportSectionHere(path)
+		case api.ExportSelection:
+			xerr = ss.ExportSelectionTo(path)
 		default:
 			xerr = fmt.Errorf("nothing to export as %d", kind)
 		}

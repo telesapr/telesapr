@@ -366,32 +366,7 @@ func (ss *Application) ExportViewOrWireframeTo(filename string, exportWireframe 
 
 		return ss.ExportWireframeCurves(&edges, &beziers, out)
 	}
-	{
-		u := gw.view.ProjRight
-		v := gw.view.ProjUp
-		n := u.Cross(v)
-		origin := gw.view.Offset.ScaledBy(-1)
-
-		out.SetModelviewProjection(u, v, n, origin, ss.CameraTangent()*gw.view.Scale, ss.ExportScale)
-
-		err = ss.ExportLinesAndMesh(&edges, &beziers, sm, u, v, n, origin, ss.CameraTangent()*gw.view.Scale, out)
-
-		if !out.HasCanvasSize() {
-			// These file formats don't have a canvas size, so they just
-			// get exported in the raw coordinate system. So indicate
-			// what that was on-screen.
-			ss.GW.justExported.ShowOrigin = true
-			ss.GW.justExported.Pt = origin
-			ss.GW.justExported.U = u
-			ss.GW.justExported.V = v
-		} else {
-			ss.GW.justExported.ShowOrigin = false
-		}
-
-		ss.GW.justExported.Draw = true
-		gw.Invalidate(false)
-	}
-	return err
+	return ss.exportAsViewed(out, &edges, &beziers, sm)
 }
 
 // ExportWireframeCurves writes the edges and curves in 3d.

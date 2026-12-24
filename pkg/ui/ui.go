@@ -27,6 +27,7 @@ const (
 	cmdExportSurfaces
 	cmdExportView
 	cmdExportSection
+	cmdExportSelection
 	cmdExportWireframe
 	cmdImport
 	cmdExit

@@ -69,6 +69,7 @@ var menuTable = []menuEntry{
 	{2, "&Image (.png)...", cmdExportImage, 0, kn, mFile},
 	{2, "2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)...", cmdExportView, 0, kn, mFile},
 	{2, "2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)...", cmdExportSection, 0, kn, mFile},
+	{2, "2d Se&lection (.pdf, .eps, .svg, .dxf, .plt, .ngc)...", cmdExportSelection, 0, kn, mFile},
 	{2, "3d &Wireframe (.step, .dxf)...", cmdExportWireframe, 0, kn, mFile},
 	{2, "Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)...", cmdExportMesh, 0, kn, mFile},
 	{2, "Sur&faces (.step)...", cmdExportSurfaces, 0, kn, mFile},

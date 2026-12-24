@@ -23,6 +23,7 @@ var MenuCalls = map[string]string{
 	"File/Export/Image (.png)...": "File.Render",
 	"File/Export/2d View (.pdf, .eps, .svg, .dxf, .plt, .ngc)...":             "File.Export File.ExportAs",
 	"File/Export/2d Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)...":          "File.ExportSection File.ExportAs",
+	"File/Export/2d Selection (.pdf, .eps, .svg, .dxf, .plt, .ngc)...":        "File.ExportSelection File.ExportAs",
 	"File/Export/3d Wireframe (.step, .dxf)...":                               "File.Export File.ExportAs",
 	"File/Export/Triangle Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)...": "File.Export File.ExportAs File.SetMeshQuality",
 	"File/Export/Surfaces (.step)...":                                         "File.Export File.ExportAs",

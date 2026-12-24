@@ -329,6 +329,7 @@ var apiGuarded = []string{
 	"FileMenu.ExportAs",
 	"FileMenu.ExportScript",
 	"FileMenu.ExportSection",
+	"FileMenu.ExportSelection",
 	"FileMenu.ImportDXF",
 	"FileMenu.Load",
 	"FileMenu.Render",

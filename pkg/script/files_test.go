@@ -203,6 +203,7 @@ func TestGuardedScript(t *testing.T) {
 		"doc.File.Export(" + q(away+".stl") + ")",
 		"doc.File.ExportAs(ExportMesh, " + q(away+".stl") + ")",
 		"doc.File.ExportSection(" + q(away+".svg") + ")",
+		"doc.File.ExportSelection(" + q(away+".svg") + ")",
 		"doc.File.Render(" + q(away+".png") + ", 10, 10, \"top\")",
 		"doc.File.ImportDXF(" + q(away+".dxf") + ")",
 		"doc.Drawing.Export(" + q(away+".pdf") + ")",

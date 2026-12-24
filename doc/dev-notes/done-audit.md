@@ -345,6 +345,9 @@ application or `telesapr-cli run` is the way to a 2d file.
   section view's plane when it is on, else the active workplane; `telesapr-cli export-section
   --plane` (`ui.Application.ExportSectionByPlane`). Tests: `TestExportSectionPaths`,
   `TestExportSection` and `TestParsePlane` (`cmd/telesapr-cli`). Example: `dxfsection`.
+- 2d export of the selection: `File.ExportSelection` (or `File.ExportAs(ExportSelection, path)`),
+  File > Export > 2d Selection (`ui.Application.ExportSelectionTo`). Test:
+  `TestExportSelectionPaths`. Example: `dxfsection`.
 - Placing a linked part: `LinkGroup.Rotate90(axis)` (Edit > Rotate Imported 90°),
   `SetOrientation(u, v)`, `Rotate`, `Move`, `Offset`, `Orientation`. Test:
   `TestRotateImportedPaths`. `SetOffset`, `PlaceAtOrigin`, `Fix` and `Free` are in the

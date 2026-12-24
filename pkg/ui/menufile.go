@@ -462,7 +462,7 @@ func (ss *Application) MenuFile(id Command) {
 	case cmdSaveAs:
 		ss.Report(ss.SaveToChosenFile(true))
 
-	case cmdExportImage, cmdExportView, cmdExportWireframe, cmdExportSection,
+	case cmdExportImage, cmdExportView, cmdExportWireframe, cmdExportSection, cmdExportSelection,
 		cmdExportMesh, cmdExportSurfaces, cmdExportScript, cmdImport:
 		ss.menuExport(id)
 
@@ -520,6 +520,11 @@ func (ss *Application) menuExport(id Command) {
 	case cmdExportSection:
 		if filename, ok := ss.exportDialog(platform.VectorFileFilters, "ExportSection"); ok {
 			ss.reportWithProgress(filename, func() error { return ss.ExportSectionTo(filename) })
+		}
+
+	case cmdExportSelection:
+		if filename, ok := ss.exportDialog(platform.VectorFileFilters, "ExportSelection"); ok {
+			ss.reportWithProgress(filename, func() error { return ss.ExportSelectionTo(filename) })
 		}
 
 	case cmdExportMesh:

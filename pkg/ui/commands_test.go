@@ -41,10 +41,12 @@ func TestFindCommands(t *testing.T) {
 		t.Errorf("EXTRUDE: %s", got)
 	}
 	// An entry whose name starts with the words comes first.
-	// With nothing selected, Select Edge Chain can't run: it comes after
-	// what can, and Select All is first.
+	// With nothing selected, Select Edge Chain and the export of the
+	// selection can't run: they come after what can, and Select All is
+	// first.
 	if got := names("sel"); !strings.HasPrefix(got, "Edit > Select All; ") ||
-		!strings.HasSuffix(got, "Edit > Select Edge Chain; Edit > Snap Selection to Grid") {
+		!strings.HasSuffix(got, "; Edit > Select Edge Chain; "+
+			"File > Export > 2d Selection (.pdf, .eps, .svg, .dxf, .plt, .ngc)...; Edit > Snap Selection to Grid") {
 		t.Errorf("sel: %s", got)
 	}
 	if got := names("  "); got != "" {
