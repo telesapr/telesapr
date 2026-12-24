@@ -726,8 +726,10 @@ func (m FeaturesMenu) ShellSolid(faces []SolidFace, thick float64, name string) 
 // to, with ruled faces, curve by curve, and closes the ends with the
 // sketches' planes: each loop must be one closed loop; a circle counts
 // as four curves, and a loop with fewer curves than the other has its
-// longest split until they match. The solid joins the solid so far as
-// an extrusion's does. The new group becomes active.
+// longest split until they match. One of the two may be a sketch of a
+// point alone, in a workplane or in 3D: the loft runs straight to it, a
+// pyramid over a square, a cone over a circle. The solid joins the solid
+// so far as an extrusion's does. The new group becomes active.
 func (m FeaturesMenu) Loft(from, to Group, name string) Group {
 	d := m.d
 	return d.add(func(sk *sketch.Sketch) sketch.Group {

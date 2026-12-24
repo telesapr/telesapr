@@ -28,6 +28,10 @@ import (
 // its first and last profiles, the ring's surface meeting itself tangent
 // there. Its solid joins the solid so far by its combine, as an
 // extrusion's does.
+//
+// The one profile of two may be a point instead, a sketch with a datum
+// point and nothing else drawn (loftTip): the loft then runs straight to
+// it, a cone or a pyramid over the other.
 
 // loftLoop is the one closed loop of a profile group, or why there is
 // none.
@@ -52,9 +56,68 @@ func (sk *Sketch) loftLoop(hg core.HGroup) ([]srf.SBezier, error) {
 	return append([]srf.SBezier(nil), sets[0].Outer.Curves...), nil
 }
 
+// loftTip is the point of a sketch that is a point, for a loft to run to,
+// and whether hg is one: a sketch in a workplane or in 3D whose one request
+// is a datum point, but for construction.
+func (sk *Sketch) loftTip(hg core.HGroup) (geom.Vector, bool) {
+	g := sk.Group(hg)
+	if g == nil || g.Type != GroupDrawingWorkplane && g.Type != GroupDrawing3D {
+		return geom.Vector{}, false
+	}
+	tip := core.NoEntity
+	for i := range sk.Requests {
+		r := &sk.Requests[i]
+		if r.Group != hg || r.Construction {
+			continue
+		}
+		if r.Type != RequestDatumPoint || tip != core.NoEntity {
+			return geom.Vector{}, false
+		}
+		tip = r.H.Entity(0)
+	}
+	e := sk.Entity(tip)
+	if e == nil {
+		return geom.Vector{}, false
+	}
+	return e.PointGetNum(sk), true
+}
+
+// pointedLoft is the shell of the loft where one of its two profiles is a
+// point; ok is false where none is.
+func (g *Group) pointedLoft(sk *Sketch, origin uint32) (sh *srf.SShell, ok bool, err error) {
+	var tip geom.Vector
+	profile, tips := core.HGroup{}, 0
+	for _, h := range g.LoftProfiles() {
+		if p, is := sk.loftTip(h); is {
+			tip = p
+			tips++
+		} else {
+			profile = h
+		}
+	}
+	switch {
+	case tips == 0:
+		return nil, false, nil
+	case len(g.LoftThrough) > 0:
+		return nil, true, errors.New("a loft to a point has one other profile; it can't go through more")
+	case tips == 2:
+		return nil, true, errors.New("both profiles are points; a loft needs a closed loop to start from")
+	case g.LoftEnds() != (topo.LoftEnds{}) || g.LoftAlongSides != [2]bool{}:
+		return nil, true, errors.New("a loft to a point runs straight; leave both ends free")
+	case len(g.Edges) > 0:
+		return nil, true, errors.New("a loft to a point runs straight; it takes no guide curves")
+	}
+	loop, err := sk.loftLoop(profile)
+	if err != nil {
+		return nil, true, err
+	}
+	sh, err = topo.MakePointedLoft(loop, tip, g.Color, origin, sk.tol)
+	return sh, true, err
+}
+
 // NewLoft starts a loft from the profile of group from to that of group
-// to, both sketches in workplanes with one closed loop. It is what the
-// interface and scripts add with AddGroupAfterActive.
+// to, both sketches in workplanes with one closed loop, or one of them a
+// sketch of a point alone. It is what the interface and scripts add with AddGroupAfterActive.
 func (sk *Sketch) NewLoft(from, to core.HGroup, name string) (Group, error) {
 	return sk.NewSmoothLoft([]core.HGroup{from, to}, name)
 }
@@ -250,6 +313,9 @@ func (g *Group) LoftTurn(n int) int {
 
 // loftShell is the shell of the loft, its faces' origins from origin.
 func (g *Group) loftShell(sk *Sketch, origin uint32) (*srf.SShell, error) {
+	if sh, ok, err := g.pointedLoft(sk, origin); ok {
+		return sh, err
+	}
 	var loops [][]srf.SBezier
 	for _, h := range g.LoftProfiles() {
 		l, err := sk.loftLoop(h)

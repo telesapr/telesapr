@@ -492,6 +492,13 @@ func TestSolidGoldens(t *testing.T) {
 			d.Sketch.Rect(api.V(-4, -4, 15), api.V(4, 4, 15))
 			d.Features.Loft(bottom, top, "").AsLoft().SetTurn(1)
 		},
+		"loft-to-point": func(d *api.Doc) {
+			base := d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Circle(api.V(0, 0, 0), 5)
+			tip := d.Features.Sketch3D("")
+			d.Sketch.Point(api.V(2, 1, 12))
+			d.Features.Loft(base, tip, "")
+		},
 		"loft-circle-to-square": func(d *api.Doc) {
 			bottom := d.Features.SketchIn(d.Workplane("XY"), "")
 			d.Sketch.Circle(api.V(0, 0, 0), 5)

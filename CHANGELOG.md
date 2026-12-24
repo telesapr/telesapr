@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- A loft can run to a point: a pyramid over a square, a cone over any closed outline. Draw a point alone in a sketch of its own and choose Features > Loft To Selected Profile; from a script, `Features.Loft`.
 - Settings on the configuration screen: turntable navigation about Y, the wheel zooming about the middle of the window, a drawing tool that stays after a shape until Esc, and one size for all labels.
 - Features > Hole drills the solid at every point of a sketch: plain, counterbored or countersunk, through or to a depth. Type a screw such as M6 for its ISO 273 clearance hole, or `M6 tap` for the hole of its tap, or set the sizes by hand. Scripts have `Features.Hole`, `Features.HoleFor` and `Group.AsHole`.
 - File > Export > 2d Selection writes only the selected lines, curves and edges of the solid, as the view shows them. From a script: `doc.File.ExportSelection`.

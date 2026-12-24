@@ -469,7 +469,8 @@ func (ss *Application) groupLoft(g *sketch.Group) bool {
 			"in a workplane, to others. Select:\n\n"+
 			"    * an entity of another sketch, to join the two by ruled faces\n"+
 			"    * entities of two or more other sketches, to join them all by one smooth "+
-			"surface, in the order of the history from the active one\n", capitalize(err.Error()))
+			"surface, in the order of the history from the active one\n"+
+			"    * a point that is alone in its sketch, to run to it as a cone or a pyramid does\n", capitalize(err.Error()))
 		return false
 	}
 	*g = lg

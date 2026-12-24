@@ -536,6 +536,13 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the loft: type %d, problem %q", g.Type, g.Problem.Msg)
 		}
 	},
+	// A loft from the point the active sketch is to a square picked with the
+	// mouse, and the same made by a script.
+	"loft_point": func(t *testing.T, ui, _ *sketch.Sketch) {
+		if g := ui.Group(ui.Active); g.Type != sketch.GroupLoft || g.Problem.Msg != "" || len(g.ThisShell.Surface) != 5 {
+			t.Errorf("the loft: type %d, problem %q, %d faces", g.Type, g.Problem.Msg, len(g.ThisShell.Surface))
+		}
+	},
 	// A smooth loft from the active sketch through two picked with the
 	// mouse, and the same made by a script (roadmap 20).
 	"loft_smooth": func(t *testing.T, ui, _ *sketch.Sketch) {

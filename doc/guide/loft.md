@@ -78,6 +78,26 @@ The group's screen shows:
 - its guides ([Guide curves](#guide-curves));
 - for a smooth loft, how it passes each middle profile, and whether it is closed into a ring.
 
+### To a point
+
+One of two profiles may be a point: the loft runs straight to it, a pyramid over a square, a cone
+over a circle or any other closed outline. Draw the point (Sketch > Datum Point) alone in a sketch
+of its own, in a workplane or in 3D; construction lines may be there too. Then make the loft as
+between two profiles. The point need not be above the middle of the profile, only out of its plane.
+Drag it, or hold it with dimensions, and the solid follows. Example:
+[`examples/scripts/stake`](../../examples/scripts/stake/stake.go), a post with a pointed end.
+
+```go
+tip := doc.Features.Sketch3D("tip")
+doc.Sketch.Point(api.V(0, 0, 140))
+doc.Features.Loft(top, tip, "stake")
+```
+
+A loft to a point goes through no other profile, both its ends are free, and it takes no guides. It
+says so if they are set.
+
+### How it passes the profiles
+
 The smooth surface passes exactly through each profile. Arcs stay exact, so circles about one
 axis loft to a true surface of revolution. Where a profile has a corner, the surface has a
 crease there, which fades out toward smooth profiles; the window draws it as an edge.

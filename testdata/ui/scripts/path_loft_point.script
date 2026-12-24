@@ -1,0 +1,8 @@
+# The point of loft_point.tlspr, alone in its sketch, lofted to the square
+# picked with the mouse; the same as path_loft_point.go makes
+# (TestPathEquivalence/loft_point).
+file $testdata/ui/loft_point.tlspr
+menu File|Open...
+view default
+click-entity 40000
+menu Features|Loft To Selected Profile

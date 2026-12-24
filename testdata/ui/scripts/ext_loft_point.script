@@ -1,0 +1,12 @@
+# Loft to a point: with a sketch of a point alone active and a line of the
+# square picked, Features > Loft To Selected Profile makes a pyramid, which
+# Analyze > Check Solid finds sound.
+file $testdata/ui/loft_point.tlspr
+menu File|Open...
+view default
+click-entity 40000
+menu Features|Loft To Selected Profile
+dump
+tw
+answer ok
+menu Analyze|Check Solid
