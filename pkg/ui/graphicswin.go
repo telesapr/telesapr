@@ -322,13 +322,14 @@ func (gw *graphicsWindow) AnimateOntoWorkplane() {
 	w := sk.Entity(gw.ActiveWorkplane())
 	quatf := w.NormalEntity(sk).NormalGetNum(sk)
 
-	// Get Z pointing vertical, if we're on turntable nav mode:
+	// Get the upright axis pointing vertical, if we're on turntable nav mode:
 	if gw.ss.TurntableNav {
+		upright := gw.uprightAxis()
 		normalRight := quatf.RotationU()
 		normalUp := quatf.RotationV()
 		normal := normalRight.Cross(normalUp)
-		if normalRight.Z != 0 {
-			theta := libm.Atan2(normalUp.Z, normalRight.Z)
+		if normalRight.Dot(upright) != 0 {
+			theta := libm.Atan2(normalUp.Dot(upright), normalRight.Dot(upright))
 			theta -= libm.Atan2(1, 0)
 			normalRight = normalRight.RotatedAroundAxis(normal, theta)
 			normalUp = normalUp.RotatedAroundAxis(normal, theta)
@@ -342,6 +343,28 @@ func (gw *graphicsWindow) AnimateOntoWorkplane() {
 	gw.ss.ScheduleShowTW()
 
 	gw.AnimateOnto(quatf, offsetf)
+}
+
+// uprightAxis is the axis the turntable navigation keeps upright.
+func (gw *graphicsWindow) uprightAxis() geom.Vector {
+	if gw.ss.TurntableY {
+		return geom.Vector{Y: 1}
+	}
+	return geom.Vector{Z: 1}
+}
+
+// standUpright turns the view so that the turntable's axis is upright, if
+// the turntable navigation is on: seen from the back for Z, from the top's
+// side, the XY plane, for Y.
+func (gw *graphicsWindow) standUpright() {
+	if !gw.ss.TurntableNav {
+		return
+	}
+	right := geom.Vector{X: -1}
+	if gw.ss.TurntableY {
+		right = geom.Vector{X: 1}
+	}
+	gw.AnimateOnto(geom.QuaternionFromBasis(right, gw.uprightAxis()), gw.view.Offset)
 }
 
 // AnimateOnto animates the view to orientation quatf and offset
@@ -525,14 +548,14 @@ func (gw *graphicsWindow) alignView(id Command) {
 
 	// There are 24 possible views (3*2*2*2), if all are allowed. If
 	// the user is in turn-table mode, the isometric view must have
-	// the z-axis facing up, leaving 8 possible views (2*1*2*2).
+	// the upright axis facing up, leaving 8 possible views (2*1*2*2).
 	requireTurntable := id == cmdNearestIso && ss.TurntableNav
 	for i := range 3 {
 		for j := range 3 {
 			if i == j {
 				continue
 			}
-			if requireTurntable && j != 2 {
+			if requireTurntable && ortho[j] != gw.uprightAxis() {
 				continue
 			}
 			for negi := range 2 {

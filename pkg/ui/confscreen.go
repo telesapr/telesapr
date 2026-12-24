@@ -104,12 +104,32 @@ func (tw *textWindow) ScreenChangeBackFaces(link int, v uint32) {
 func (tw *textWindow) ScreenChangeTurntableNav(link int, v uint32) {
 	ss := tw.ss
 	ss.TurntableNav = !ss.TurntableNav
-	if ss.TurntableNav {
-		// If turntable nav is being turned on, align view so Z is
-		// vertical
-		ss.GW.AnimateOnto(geom.QuaternionFromBasis(geom.Vector{X: -1}, geom.Vector{Z: 1}),
-			ss.GW.view.Offset)
-	}
+	ss.GW.standUpright()
+}
+
+// ScreenChangeTurntableY changes the axis the turntable keeps upright
+// between Z and Y.
+func (tw *textWindow) ScreenChangeTurntableY(link int, v uint32) {
+	tw.ss.TurntableY = !tw.ss.TurntableY
+	tw.ss.GW.standUpright()
+}
+
+// ScreenChangeZoomAboutMiddle has the wheel zoom about the middle of the
+// window or about the pointer.
+func (tw *textWindow) ScreenChangeZoomAboutMiddle(link int, v uint32) {
+	tw.ss.ZoomAboutMiddle = !tw.ss.ZoomAboutMiddle
+}
+
+// ScreenChangeKeepDrawingTool turns keeping the drawing tool after a shape
+// on or off.
+func (tw *textWindow) ScreenChangeKeepDrawingTool(link int, v uint32) {
+	tw.ss.KeepDrawingTool = !tw.ss.KeepDrawingTool
+}
+
+// ScreenChangeLabelScale edits the size every label is drawn at.
+func (tw *textWindow) ScreenChangeLabelScale(link int, v uint32) {
+	tw.ShowEditControl(3, strconv.Itoa(tw.ss.LabelScale))
+	tw.edit.meaning = editLabelScale
 }
 
 // ScreenChangeUseOpenGL switches between the OpenGL and the software
@@ -454,6 +474,16 @@ func (tw *textWindow) ShowConfiguration() {
 	tw.Printf(false, "")
 	tw.Printf(false, "  %Fd%f%Ll%s  while dragging, make solids off the thread (they lag)%E",
 		lf(tw.ScreenChangeDragSolidsLate), checkMark(ss.DragSolidsLate))
+	tw.Printf(false, "  %Fd%f%Ll%s  turntable navigation keeps Y upright, not Z%E",
+		lf(tw.ScreenChangeTurntableY), checkMark(ss.TurntableY))
+	tw.Printf(false, "  %Fd%f%Ll%s  the wheel zooms about the middle of the window%E",
+		lf(tw.ScreenChangeZoomAboutMiddle), checkMark(ss.ZoomAboutMiddle))
+	tw.Printf(false, "  %Fd%f%Ll%s  keep the drawing tool after a shape, until Esc%E",
+		lf(tw.ScreenChangeKeepDrawingTool), checkMark(ss.KeepDrawingTool))
+	tw.Printf(false, "")
+	tw.Printf(false, "%Ft size of all labels (in %% of their style's)%E")
+	tw.Printf(false, "%Ba   %d %Fl%Ll%f[change]%E",
+		ss.LabelScale, lf(tw.ScreenChangeLabelScale))
 
 	if tw.canvas != nil {
 		vendor, renderer, version := tw.canvas.Ident()
@@ -629,6 +659,13 @@ func (tw *textWindow) EditControlDoneForConfiguration(s string) bool {
 		ss.SetAgentFiles(ss.AgentGuarded, folders)
 	case editScriptLibrary:
 		ss.SetScriptLibrary(strings.TrimSpace(s))
+	case editLabelScale:
+		if scale := atoi(s); scale > 0 {
+			ss.LabelScale = clampLabelScale(scale)
+		} else {
+			ss.LabelScale = 100
+		}
+		ss.GW.Invalidate(true)
 	case editAnimationSpeed:
 		speed := atoi(s)
 		if speed >= 0 {

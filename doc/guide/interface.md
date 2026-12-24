@@ -212,9 +212,20 @@ right click finishes it as it is shown, and Esc cancels it.
 | Snap to the nearest isometric view | F3 (View > Nearest Isometric View) |
 | Center the view at a point | Select the point, F4 (View > Center View At Point) |
 
-The configuration screen has two switches for the mouse: "use turntable mouse navigation" keeps
-the Z axis upright while turning, and "use camera mouse navigation" turns the view the other
-way, as if you moved the camera instead of the model.
+The configuration screen has switches for the mouse:
+
+- "use turntable mouse navigation" keeps the Z axis upright while turning. With "turntable
+  navigation keeps Y upright, not Z" it is the Y axis.
+- "use camera mouse navigation" turns the view the other way, as if you moved the camera instead
+  of the model.
+- "the wheel zooms about the middle of the window" has the wheel zoom as + and - do, wherever
+  the pointer is.
+- "keep the drawing tool after a shape, until Esc" is for drawing many of one kind: when a line,
+  a rectangle, a circle, an arc, a spline or a point is done, the next click begins another.
+
+"Size of all labels" on the same screen makes the dimensions and other labels larger or smaller
+together, from 25% to 1000% of the height their styles give. A text whose style gives its height in
+mm is part of the drawing and keeps its size. Exported files are not changed.
 
 Zoom To Fit fits the solid, the visible sketches and their dimensions, or only what is selected. It
 gives the same view wherever the window was before. The small marks of the other constraints,

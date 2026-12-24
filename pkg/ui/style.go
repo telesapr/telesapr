@@ -30,9 +30,15 @@ func (ss *Application) styleColor(hs core.HStyle) core.RGBA {
 	return ss.SK.StyleColor(hs, false, false)
 }
 
-// styleTextHeight is a style's text height in pixels.
+// styleTextHeight is the height in pixels a label of a style is drawn at:
+// the style's, at the scale set for all labels. A text sized in mm is part
+// of the drawing and keeps its size.
 func (ss *Application) styleTextHeight(hs core.HStyle) float64 {
-	return ss.SK.StyleTextHeight(hs, ss.GW.view.Scale)
+	h := ss.SK.StyleTextHeight(hs, ss.GW.view.Scale)
+	if ss.SK.StyleGet(hs).TextHeightAs == core.UnitsPixels {
+		h *= float64(ss.LabelScale) / 100
+	}
+	return h
 }
 
 // defaultTextHeight is the constraint style's text height.

@@ -11,10 +11,9 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- Settings on the configuration screen: turntable navigation about Y, the wheel zooming about the middle of the window, a drawing tool that stays after a shape until Esc, and one size for all labels.
 - Features > Hole drills the solid at every point of a sketch: plain, counterbored or countersunk, through or to a depth. Type a screw such as M6 for its ISO 273 clearance hole, or `M6 tap` for the hole of its tap, or set the sizes by hand. Scripts have `Features.Hole`, `Features.HoleFor` and `Group.AsHole`.
 - File > Export > 2d Selection writes only the selected lines, curves and edges of the solid, as the view shows them. From a script: `doc.File.ExportSelection`.
-- A linked file drawn anew, so that a constraint of the assembly is on another kind of entity than it can use, no longer ends the program: the constraint is taken away and listed in Broken References, as one whose entity is gone.
-- Letters of a text that overlap have one outline around them, so that the text can be extruded; it was refused as a sketch that crosses itself.
 - An SVG has a layer for each line style, named after it, that Inkscape and other programs show as a group.
 - Analyze > Trace Point follows every selected point, not one only, and the CSV file that Stop Tracing writes has a row of headings, with each point's name. When the file can't be written the trace is kept, to save elsewhere.
 - A revolve of less than a whole turn draws the arcs its corners go along, to dimension and constrain to, as a lathe draws circles.
@@ -28,6 +27,9 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- With the turntable navigation, the view tilts by the same amount for the same move of the mouse from every side. Seen along the X axis it tilted by a third less than along Y.
+- A linked file drawn anew, so that a constraint of the assembly is on another kind of entity than it can use, no longer ends the program: the constraint is taken away and listed in Broken References, as one whose entity is gone.
+- Letters of a text that overlap have one outline around them, so that the text can be extruded; it was refused as a sketch that crosses itself.
 - Paste Transformed with a scale scales a length difference too, as it does lengths and diameters. Two lines of 30 and 20 pasted at twice the size came out 55 and 45, not 60 and 40.
 - A save that fails, as on a full disk, leaves the file it was to replace as it was. The file was emptied first, so what did not fit was lost, and the cut file opened with groups missing.
 - STEP export of a solid united from parts of different colours that meet flush, such as two boxes side by side, no longer ends in an error, and writes them as the one solid they are. Interfering Parts and Clearance take such a part as one piece too.

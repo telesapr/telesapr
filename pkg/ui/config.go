@@ -55,7 +55,19 @@ type config struct {
 	// its job ends, a frame or more behind the pointer; off, the solids
 	// are made on the thread at every frame, so linked parts follow the
 	// pointer, which holds the window on a large model.
-	DragSolidsLate        bool
+	DragSolidsLate bool
+	// TurntableY has the turntable navigation keep the Y axis upright
+	// rather than the Z axis.
+	TurntableY bool
+	// ZoomAboutMiddle has the wheel zoom about the middle of the window
+	// rather than about the pointer.
+	ZoomAboutMiddle bool
+	// KeepDrawingTool begins another of the same shape when one is done,
+	// until Esc.
+	KeepDrawingTool bool
+	// LabelScale is what the text of every label is drawn at, in percent of
+	// its style's height.
+	LabelScale            int
 	ShowToolbar           bool
 	BackgroundColor       core.RGBA
 	ExportShadedTriangles bool
@@ -140,6 +152,10 @@ func (c *config) Thaw(s core.Settings) {
 	c.Shaded = core.ThawBool(s, "Shaded", false)
 	c.UseOpenGL = core.ThawBool(s, "UseOpenGL", true)
 	c.DragSolidsLate = core.ThawBool(s, "DragSolidsLate", false)
+	c.TurntableY = core.ThawBool(s, "TurntableY", false)
+	c.ZoomAboutMiddle = core.ThawBool(s, "ZoomAboutMiddle", false)
+	c.KeepDrawingTool = core.ThawBool(s, "KeepDrawingTool", false)
+	c.LabelScale = clampLabelScale(int(s.ThawInt("LabelScale", 100)))
 	c.ShowContourAreas = core.ThawBool(s, "ShowContourAreas", false)
 	c.ExportShadedTriangles = core.ThawBool(s, "ExportShadedTriangles", true)
 	c.ExportPwlCurves = core.ThawBool(s, "ExportPwlCurves", false)
@@ -227,6 +243,10 @@ func (c *config) Freeze(s core.Settings) {
 	core.FreezeBool(s, "Shaded", c.Shaded)
 	core.FreezeBool(s, "UseOpenGL", c.UseOpenGL)
 	core.FreezeBool(s, "DragSolidsLate", c.DragSolidsLate)
+	core.FreezeBool(s, "TurntableY", c.TurntableY)
+	core.FreezeBool(s, "ZoomAboutMiddle", c.ZoomAboutMiddle)
+	core.FreezeBool(s, "KeepDrawingTool", c.KeepDrawingTool)
+	s.FreezeInt("LabelScale", uint32(c.LabelScale))
 	core.FreezeBool(s, "ExportShadedTriangles", c.ExportShadedTriangles)
 	core.FreezeBool(s, "ExportPwlCurves", c.ExportPwlCurves)
 	core.FreezeColor(s, "BackgroundColor", c.BackgroundColor)
@@ -251,3 +271,7 @@ func (c *config) Freeze(s core.Settings) {
 	s.FreezeString("AgentFolders", strings.Join(c.AgentFolders, string(filepath.ListSeparator)))
 	s.FreezeInt("AutosaveInterval", uint32(c.AutosaveInterval))
 }
+
+// clampLabelScale keeps a scale of the labels, in percent, to what can be
+// read and still leaves the model to be seen.
+func clampLabelScale(percent int) int { return min(max(percent, 25), 1000) }

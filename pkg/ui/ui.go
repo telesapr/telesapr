@@ -503,8 +503,11 @@ type graphicsWindow struct {
 	hoverList                   []Hover
 	hover                       Selection
 	hoverWasSelectedOnMousedown bool
-	selection                   []Selection
-	gs                          groupedSelection
+	// keptTool is the command that draws the shape in progress, which
+	// KeepDrawingTool has draw another when it is done.
+	keptTool  Command
+	selection []Selection
+	gs        groupedSelection
 
 	toolbarHovered Command
 	// toolbarIcons are the toolbar's pictures, by name (toolbarIcon).

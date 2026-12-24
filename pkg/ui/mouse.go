@@ -182,10 +182,11 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 				sign = -1.0
 			}
 			s := 0.3 * (geom.Pi / 180) * v.Scale * sign // degrees per pixel
-			if ss.TurntableNav {                        // lock the Z to vertical
-				v.ProjRight = gw.orig.projRight.RotatedAroundAxis(geom.Vector{Z: 1}, -s*dx)
-				v.ProjUp = gw.orig.projUp.RotatedAroundAxis(
-					geom.Vector{X: gw.orig.projRight.X, Y: gw.orig.projRight.Y, Z: gw.orig.projRight.Y}, s*dy)
+			if ss.TurntableNav {
+				// About the upright axis, then about the level one.
+				axis := gw.uprightAxis()
+				v.ProjRight = gw.orig.projRight.RotatedAroundAxis(axis, -s*dx)
+				v.ProjUp = gw.orig.projUp.RotatedAroundAxis(axis, -s*dx).RotatedAroundAxis(v.ProjRight, s*dy)
 			} else {
 				v.ProjRight = gw.orig.projRight.RotatedAroundAxis(gw.orig.projUp, -s*dx)
 				v.ProjUp = gw.orig.projUp.RotatedAroundAxis(gw.orig.projRight, s*dy)
@@ -831,6 +832,7 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	gw.orig.mouse = geom.Point2d{U: mx, V: my}
 	gw.orig.mouseOnButtonDown = gw.orig.mouse
 
+	tool, begins := gw.drawingTool(), gw.pending.operation == pendingCommand
 	var hr core.HRequest
 	var hc core.HConstraint
 	switch gw.pending.operation {
@@ -878,9 +880,47 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	if g != nil {
 		g.Visible = true
 	}
+	if begins && hr.V == 0 {
+		tool = cmdNone // the click was refused
+	}
+	gw.keepTool(tool)
 
 	ss.ScheduleShowTW()
 	gw.Invalidate(false)
+}
+
+// drawingTool is the command that draws the shape in progress, or cmdNone:
+// one that a click starts, or one whose further points are being clicked.
+func (gw *graphicsWindow) drawingTool() Command {
+	switch gw.pending.operation {
+	case pendingCommand:
+		switch gw.pending.command {
+		case cmdDatumPoint, cmdLineSegment, cmdConstrSegment, cmdRectangle, cmdCircle,
+			cmdArc, cmdArcThrough, cmdArcCenter, cmdCubic:
+			return gw.pending.command
+		}
+	case pendingDraggingNewPoint, pendingDraggingNewRadius, pendingDraggingNewCubicPoint,
+		pendingDraggingNewLinePoint, pendingDraggingNewArcPoint, pendingBendingNewArc,
+		pendingDraggingNewArcStart, pendingDraggingNewArcEnd:
+		return gw.keptTool
+	}
+	return cmdNone
+}
+
+// keepTool has tool, whose shape the click just taken went into, draw
+// another when that click was its last, if the tool is to be kept.
+func (gw *graphicsWindow) keepTool(tool Command) {
+	gw.keptTool = cmdNone
+	if tool == cmdNone || !gw.ss.KeepDrawingTool {
+		return
+	}
+	if gw.pending.operation != pendingNone {
+		gw.keptTool = tool // more of its points are to come
+		return
+	}
+	gw.ClearSelection()
+	gw.MenuSketch(tool)
+	gw.pending.description += ", or press Esc"
 }
 
 // clickForCommand is a left click while pendingCommand.
@@ -1473,6 +1513,10 @@ func (gw *graphicsWindow) MouseScroll(zoomMultiplyer float64) {
 	// scale *= exp(ln(1.2) * zoomMultiplyer), so that the same total
 	// scroll delta always gives the same zoom however it was split into
 	// events.
+	if gw.ss.ZoomAboutMiddle {
+		gw.zoomFromMenu(zoomMultiplyer)
+		return
+	}
 	gw.ZoomToMouse(zoomMultiplyer)
 }
 

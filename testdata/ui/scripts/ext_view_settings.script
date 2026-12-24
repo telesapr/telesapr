@@ -1,0 +1,40 @@
+# The last settings of the configuration screen, all off by default:
+# turntable navigation about Y, the wheel zooming about the middle of the
+# window and the drawing tool kept after a shape. Each box is ticked, and
+# then two circles are drawn with one choice of the tool.
+twmove 217 202
+twdown L 217 202
+twup L 217 202
+tw
+twmove 28 1665
+twdown L 28 1665
+twup L 28 1665
+twmove 28 1685
+twdown L 28 1685
+twup L 28 1685
+twmove 28 1705
+twdown L 28 1705
+twup L 28 1705
+tw
+twmove 90 1765
+twdown L 90 1765
+twup L 90 1765
+edit 150
+tw
+key c
+move 300 300
+down L 300 300
+up L 300 300
+move 330 300
+down L 330 300
+up L 330 300
+move 500 200
+down L 500 200
+up L 500 200
+move 560 200
+down L 560 200
+up L 560 200
+dump
+key esc
+tw
+save

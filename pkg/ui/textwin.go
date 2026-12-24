@@ -110,6 +110,7 @@ const (
 	editAnimationSpeed           Edit = 121
 	editScriptLibrary            Edit = 122
 	editAgentFolders             Edit = 123
+	editLabelScale               Edit = 124
 	// For TTF text
 	editTTFText Edit = 300
 	// For the step dimension screen
