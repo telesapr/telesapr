@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
 
 <title>Exported SVG</title>
 
@@ -134,6 +134,7 @@ svg {
 background-color:#000000;
 }
 ]]></style>
+<g id="solid" inkscape:groupmode="layer" inkscape:label="solid">
 <polygon points='-5.000,105.000 -3.450,105.000 -5.000,104.000' stroke='#1e1e1e' fill='#1e1e1e'/>
 <polygon points='-5.000,104.000 -5.000,104.000 -3.450,105.000' stroke='#4e4e4e' fill='#4e4e4e'/>
 <polygon points='-3.450,105.000 -5.000,104.000 -5.000,104.000' stroke='#4e4e4e' fill='#4e4e4e'/>
@@ -155,8 +156,13 @@ background-color:#000000;
 <polygon points='-5.000,105.000 -5.000,105.000 -5.000,106.613' stroke='#505050' fill='#505050'/>
 <polygon points='-5.000,106.613 -5.000,105.000 -5.000,105.000' stroke='#505050' fill='#505050'/>
 <polygon points='-5.000,106.613 -5.000,105.000 -5.000,106.613' stroke='#505050' fill='#505050'/>
+</g>
+<g id="s001-#def-active-grp" inkscape:groupmode="layer" inkscape:label="s001-#def-active-grp">
+<path d='M-6.000 105.000 L-5.000,104.000 ' class='s1' />
+</g>
+<g id="s003-#def-inactive-grp" inkscape:groupmode="layer" inkscape:label="s003-#def-inactive-grp">
 <path d='M-5.000 106.613 L-5.000,105.000 L-6.000,105.000 L-5.000,106.613  Z' class='s3' />
 <path d='M-5.000 105.000 L-3.450,105.000 L-5.000,104.000 L-5.000,105.000  Z' class='s3' />
-<path d='M-6.000 105.000 L-5.000,104.000 ' class='s1' />
+</g>
 
 </svg>

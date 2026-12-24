@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='57.389mm' height='41.156mm' viewBox="0 0 57.389 41.156">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='57.389mm' height='41.156mm' viewBox="0 0 57.389 41.156">
 
 <title>Exported SVG</title>
 
@@ -129,6 +129,7 @@ stroke-linejoin:round;
 fill:none;
 }
 ]]></style>
+<g id="solid" inkscape:groupmode="layer" inkscape:label="solid">
 <polygon points='35.279,12.582 32.687,9.347 35.072,13.312' stroke='#484848' fill='#484848'/>
 <polygon points='35.072,13.312 32.687,9.347 32.479,10.076' stroke='#484848' fill='#484848'/>
 <polygon points='32.687,9.347 28.539,10.457 32.479,10.076' stroke='#373737' fill='#373737'/>
@@ -237,9 +238,8 @@ fill:none;
 <polygon points='37.871,15.818 34.242,5.000 35.279,12.582' stroke='#4d4d4d' fill='#4d4d4d'/>
 <polygon points='24.391,11.568 26.983,14.804 28.539,10.457' stroke='#4d4d4d' fill='#4d4d4d'/>
 <polygon points='34.761,24.511 28.020,22.386 30.613,25.622' stroke='#4d4d4d' fill='#4d4d4d'/>
-<path d='M23.147 36.156 L52.181,28.380 L52.389,27.651 L34.242,5.000 L5.207,12.776 L23.354,35.426 L52.389,27.651 ' class='s3' />
-<path d='M5.000 13.505 L23.147,36.156 L23.354,35.426 ' class='s3' />
-<path d='M5.207 12.776 L5.000,13.505 ' class='s3' />
+</g>
+<g id="s001-#def-active-grp" inkscape:groupmode="layer" inkscape:label="s001-#def-active-grp">
 <path d='M18.036 17.200 L15.888,14.519 L16.095,13.790 L18.688,17.026 L14.540,18.136 L11.948,14.901 L16.095,13.790 ' class='s1' />
 <path d='M26.332 14.979 L24.184,12.297 L24.391,11.568 L26.983,14.804 L22.836,15.915 L20.243,12.679 L24.391,11.568 ' class='s1' />
 <path d='M34.627 12.757 L32.479,10.076 L32.687,9.347 L35.279,12.582 L31.131,13.693 L28.539,10.457 L32.687,9.347 ' class='s1' />
@@ -258,5 +258,11 @@ fill:none;
 <path d='M26.258 27.462 L22.762,28.399 ' class='s1' />
 <path d='M34.553 25.241 L31.057,26.177 ' class='s1' />
 <path d='M42.849 23.019 L39.353,23.955 ' class='s1' />
+</g>
+<g id="s003-#def-inactive-grp" inkscape:groupmode="layer" inkscape:label="s003-#def-inactive-grp">
+<path d='M23.147 36.156 L52.181,28.380 L52.389,27.651 L34.242,5.000 L5.207,12.776 L23.354,35.426 L52.389,27.651 ' class='s3' />
+<path d='M5.000 13.505 L23.147,36.156 L23.354,35.426 ' class='s3' />
+<path d='M5.207 12.776 L5.000,13.505 ' class='s3' />
+</g>
 
 </svg>

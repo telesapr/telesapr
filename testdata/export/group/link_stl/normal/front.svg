@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='20.000mm' height='30.000mm' viewBox="0 0 20.000 30.000">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='20.000mm' height='30.000mm' viewBox="0 0 20.000 30.000">
 
 <title>Exported SVG</title>
 
@@ -129,6 +129,7 @@ stroke-linejoin:round;
 fill:none;
 }
 ]]></style>
+<g id="solid" inkscape:groupmode="layer" inkscape:label="solid">
 <polygon points='15.000,25.000 15.000,5.000 15.000,25.000' stroke='#1380c0' fill='#1380c0'/>
 <polygon points='15.000,25.000 15.000,5.000 15.000,5.000' stroke='#1380c0' fill='#1380c0'/>
 <polygon points='5.000,25.000 15.000,25.000 15.000,5.000' stroke='#4a1309' fill='#4a1309'/>
@@ -139,6 +140,9 @@ fill:none;
 <polygon points='5.000,5.000 15.000,5.000 15.000,5.000' stroke='#5a788c' fill='#5a788c'/>
 <polygon points='5.000,25.000 15.000,25.000 5.000,25.000' stroke='#1b242a' fill='#1b242a'/>
 <polygon points='5.000,25.000 15.000,25.000 15.000,25.000' stroke='#1b242a' fill='#1b242a'/>
+</g>
+<g id="s005-#def-solid-edge" inkscape:groupmode="layer" inkscape:label="s005-#def-solid-edge">
 <path d='M5.000 5.000 L5.000,25.000 L15.000,25.000 L15.000,5.000 L5.000,5.000  Z' class='s5' />
+</g>
 
 </svg>

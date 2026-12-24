@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
 
 <title>Exported SVG</title>
 
@@ -134,6 +134,7 @@ svg {
 background-color:#000000;
 }
 ]]></style>
+<g id="solid" inkscape:groupmode="layer" inkscape:label="solid">
 <polygon points='15.000,105.000 15.000,90.000 15.000,90.000' stroke='#505050' fill='#505050'/>
 <polygon points='15.000,90.000 15.000,105.000 15.000,105.000' stroke='#505050' fill='#505050'/>
 <polygon points='15.000,105.000 15.000,90.000 15.000,105.000' stroke='#505050' fill='#505050'/>
@@ -306,7 +307,8 @@ background-color:#000000;
 <polygon points='10.000,105.000 15.000,90.000 10.000,100.000' stroke='#1e1e1e' fill='#1e1e1e'/>
 <polygon points='-0.000,95.000 -0.000,100.000 5.000,95.000' stroke='#1e1e1e' fill='#1e1e1e'/>
 <polygon points='-0.000,115.000 -5.000,110.000 -5.000,115.000' stroke='#1e1e1e' fill='#1e1e1e'/>
-<path d='M15.000 125.000 L15.000,90.000 L-20.000,90.000 L-20.000,125.000 L15.000,125.000  Z' class='s3' />
+</g>
+<g id="s001-#def-active-grp" inkscape:groupmode="layer" inkscape:label="s001-#def-active-grp">
 <path d='M-10.000 100.000 L-15.000,100.000 L-15.000,95.000 L-10.000,95.000 L-10.000,100.000  Z' class='s1' />
 <path d='M0.000 100.000 L-5.000,100.000 L-5.000,95.000 L0.000,95.000 L0.000,100.000  Z' class='s1' />
 <path d='M10.000 100.000 L5.000,100.000 L5.000,95.000 L10.000,95.000 L10.000,100.000  Z' class='s1' />
@@ -316,5 +318,9 @@ background-color:#000000;
 <path d='M-10.000 120.000 L-15.000,120.000 L-15.000,115.000 L-10.000,115.000 L-10.000,120.000  Z' class='s1' />
 <path d='M0.000 120.000 L-5.000,120.000 L-5.000,115.000 L0.000,115.000 L0.000,120.000  Z' class='s1' />
 <path d='M10.000 120.000 L5.000,120.000 L5.000,115.000 L10.000,115.000 L10.000,120.000  Z' class='s1' />
+</g>
+<g id="s003-#def-inactive-grp" inkscape:groupmode="layer" inkscape:label="s003-#def-inactive-grp">
+<path d='M15.000 125.000 L15.000,90.000 L-20.000,90.000 L-20.000,125.000 L15.000,125.000  Z' class='s3' />
+</g>
 
 </svg>

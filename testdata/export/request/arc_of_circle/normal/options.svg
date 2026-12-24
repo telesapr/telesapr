@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
 
 <title>Exported SVG</title>
 
@@ -134,6 +134,8 @@ svg {
 background-color:#000000;
 }
 ]]></style>
+<g id="s001-#def-active-grp" inkscape:groupmode="layer" inkscape:label="s001-#def-active-grp">
 <path d='M-10.000 110.000 A10.000,10.000 0 0,0 0.000,100.000 ' class='s1' />
+</g>
 
 </svg>

@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='12.550mm' height='12.613mm' viewBox="0 0 12.550 12.613">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='12.550mm' height='12.613mm' viewBox="0 0 12.550 12.613">
 
 <title>Exported SVG</title>
 
@@ -129,6 +129,7 @@ stroke-linejoin:round;
 fill:none;
 }
 ]]></style>
+<g id="solid" inkscape:groupmode="layer" inkscape:label="solid">
 <polygon points='6.000,6.000 7.550,6.000 6.000,5.000' stroke='#1e1e1e' fill='#1e1e1e'/>
 <polygon points='6.000,5.000 6.000,5.000 7.550,6.000' stroke='#4e4e4e' fill='#4e4e4e'/>
 <polygon points='7.550,6.000 6.000,5.000 6.000,5.000' stroke='#4e4e4e' fill='#4e4e4e'/>
@@ -150,8 +151,13 @@ fill:none;
 <polygon points='6.000,6.000 6.000,6.000 6.000,7.613' stroke='#505050' fill='#505050'/>
 <polygon points='6.000,7.613 6.000,6.000 6.000,6.000' stroke='#505050' fill='#505050'/>
 <polygon points='6.000,7.613 6.000,6.000 6.000,7.613' stroke='#505050' fill='#505050'/>
+</g>
+<g id="s001-#def-active-grp" inkscape:groupmode="layer" inkscape:label="s001-#def-active-grp">
+<path d='M5.000 6.000 L6.000,5.000 ' class='s1' />
+</g>
+<g id="s003-#def-inactive-grp" inkscape:groupmode="layer" inkscape:label="s003-#def-inactive-grp">
 <path d='M6.000 7.613 L6.000,6.000 L5.000,6.000 L6.000,7.613  Z' class='s3' />
 <path d='M6.000 6.000 L7.550,6.000 L6.000,5.000 L6.000,6.000  Z' class='s3' />
-<path d='M5.000 6.000 L6.000,5.000 ' class='s1' />
+</g>
 
 </svg>

@@ -1,5 +1,5 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
+<svg xmlns="http://www.w3.org/2000/svg"  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width='100.000mm' height='100.000mm' viewBox="0 0 100.000 100.000">
 
 <title>Exported SVG</title>
 
@@ -134,6 +134,7 @@ svg {
 background-color:#000000;
 }
 ]]></style>
+<g id="s006-#def-constraint" inkscape:groupmode="layer" inkscape:label="s006-#def-constraint">
 <path d='M-13.700 98.900 L-12.500,98.900 ' class='s6' />
 <path d='M-13.100 98.900 L-13.100,101.100 ' class='s6' />
 <path d='M-10.700 101.100 L-11.325,101.100 L-11.398,101.093 L-11.468,101.071 L-11.533,101.037 L-11.589,100.992 L-11.636,100.936 L-11.671,100.873 L-11.692,100.805 L-11.700,100.733 L-11.700,100.122 L-11.662,99.935 L-11.554,99.777 L-11.391,99.671 L-11.200,99.633 L-11.009,99.671 L-10.846,99.777 L-10.738,99.935 L-10.700,100.122 L-10.700,100.367 L-11.700,100.367 ' class='s6' />
@@ -141,5 +142,6 @@ background-color:#000000;
 <path d='M-9.900 99.633 L-8.900,101.100 ' class='s6' />
 <path d='M-7.833 101.100 L-7.833,98.900 ' class='s6' />
 <path d='M-8.100 99.633 L-7.300,99.633 ' class='s6' />
+</g>
 
 </svg>
