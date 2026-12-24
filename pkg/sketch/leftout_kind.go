@@ -142,6 +142,31 @@ func constraintRoles(t core.ConstraintType) [4]mendRole {
 	return r
 }
 
+// changedKind is an entity of constraint c that is of another kind than c
+// can use, or none. An entity copied from a linked file is told by its
+// place in it, and in a file drawn anew that can be a line where there was
+// a face: what c was put on is gone, as much as one with no such entity.
+func (sk *Sketch) changedKind(c *core.Constraint) core.HEntity {
+	roles := constraintRoles(c.Type)
+	for _, r := range [...]struct {
+		he   core.HEntity
+		role mendRole
+	}{
+		{c.PtA, mendPoint}, {c.PtB, mendPoint}, {c.Workplane, mendWorkplane},
+		{c.EntityA, roles[0]}, {c.EntityB, roles[1]}, {c.EntityC, roles[2]}, {c.EntityD, roles[3]},
+	} {
+		if r.he == core.NoEntity || r.he == core.FreeIn3D || r.he.IsFromRequest() {
+			continue
+		}
+		e := sk.Entity(r.he)
+		if e == nil || r.role.fits(e) || r.role == mendVector && (e.IsFace() || e.IsWorkplane()) {
+			continue
+		}
+		return r.he
+	}
+	return core.NoEntity
+}
+
 // predefRoles is the kind a group's Predef.EntityB and EntityC must
 // be, as the group's generation uses them: a lathe's, a revolve's, a
 // helix's or a rotation's axis is a line or a normal, an extrusion's

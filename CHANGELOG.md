@@ -13,6 +13,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 - Features > Hole drills the solid at every point of a sketch: plain, counterbored or countersunk, through or to a depth. Type a screw such as M6 for its ISO 273 clearance hole, or `M6 tap` for the hole of its tap, or set the sizes by hand. Scripts have `Features.Hole`, `Features.HoleFor` and `Group.AsHole`.
 - File > Export > 2d Selection writes only the selected lines, curves and edges of the solid, as the view shows them. From a script: `doc.File.ExportSelection`.
+- A linked file drawn anew, so that a constraint of the assembly is on another kind of entity than it can use, no longer ends the program: the constraint is taken away and listed in Broken References, as one whose entity is gone.
 - Letters of a text that overlap have one outline around them, so that the text can be extruded; it was refused as a sketch that crosses itself.
 - An SVG has a layer for each line style, named after it, that Inkscape and other programs show as a group.
 - Analyze > Trace Point follows every selected point, not one only, and the CSV file that Stop Tracing writes has a row of headings, with each point's name. When the file can't be written the trace is kept, to save elsewhere.

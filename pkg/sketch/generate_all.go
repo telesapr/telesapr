@@ -580,6 +580,9 @@ func (sk *Sketch) PruneRequestsAndConstraints(hg core.HGroup) bool {
 			}
 		}
 		if missing == core.NoEntity {
+			missing = sk.changedKind(&c)
+		}
+		if missing == core.NoEntity {
 			keptC = append(keptC, c)
 			continue
 		}
