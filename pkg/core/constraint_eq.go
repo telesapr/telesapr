@@ -640,6 +640,19 @@ func (c *Constraint) ptOnCircleEquations(sk EntitySketch, l *[]Equation) {
 
 // atMidpointEquations appends the equations of a ConstraintAtMidpoint constraint.
 func (c *Constraint) atMidpointEquations(sk EntitySketch, l *[]Equation) {
+	if arc := mustEntity(sk, c.EntityA); arc.Type == EntityArcOfCircle {
+		// The middle of an arc is a radius from its centre, to the right
+		// of the way from its start to its end, as it goes anticlockwise:
+		// so that it is on the arc however much of a circle that is, and
+		// not across from it.
+		cu, cv := mustEntity(sk, arc.Point[0]).PointGetExprsInWorkplaneUV(sk, c.Workplane)
+		au, av := mustEntity(sk, arc.Point[1]).PointGetExprsInWorkplaneUV(sk, c.Workplane)
+		bu, bv := mustEntity(sk, arc.Point[2]).PointGetExprsInWorkplaneUV(sk, c.Workplane)
+		du, dv := bu.Minus(au), bv.Minus(av)
+		k := arc.CircleGetRadiusExpr(sk).Div(du.Square().Plus(dv.Square()).Sqrt())
+		c.midpointAt(sk, l, cu.Plus(k.Times(dv)), cv.Minus(k.Times(du)))
+		return
+	}
 	if IsFreeIn3D(c.Workplane) {
 		ln := mustEntity(sk, c.EntityA)
 		a := mustEntity(sk, ln.Point[0]).PointGetExprs(sk)
@@ -663,17 +676,22 @@ func (c *Constraint) atMidpointEquations(sk EntitySketch, l *[]Equation) {
 		bu, bv := b.PointGetExprsInWorkplaneUV(sk, c.Workplane)
 		mu := NewConstant(0.5).Times(au.Plus(bu))
 		mv := NewConstant(0.5).Times(av.Plus(bv))
-
-		if c.PtA.V != 0 {
-			p := mustEntity(sk, c.PtA)
-			pu, pv := p.PointGetExprsInWorkplaneUV(sk, c.Workplane)
-			c.addEq(l, pu.Minus(mu), 0)
-			c.addEq(l, pv.Minus(mv), 1)
-		} else {
-			m := PointInThreeSpace(sk, c.Workplane, mu, mv)
-			c.addEq(l, PointPlaneDistance(sk, m, c.EntityB), 0)
-		}
+		c.midpointAt(sk, l, mu, mv)
 	}
+}
+
+// midpointAt appends the equations that put the middle of a
+// ConstraintAtMidpoint's entity, mu, mv in its workplane, at its point or
+// in its plane.
+func (c *Constraint) midpointAt(sk EntitySketch, l *[]Equation, mu, mv *Expr) {
+	if c.PtA.V == 0 {
+		m := PointInThreeSpace(sk, c.Workplane, mu, mv)
+		c.addEq(l, PointPlaneDistance(sk, m, c.EntityB), 0)
+		return
+	}
+	pu, pv := mustEntity(sk, c.PtA).PointGetExprsInWorkplaneUV(sk, c.Workplane)
+	c.addEq(l, pu.Minus(mu), 0)
+	c.addEq(l, pv.Minus(mv), 1)
 }
 
 // symmetricEquations appends the equations of a ConstraintSymmetric constraint.
@@ -888,6 +906,17 @@ func (c *Constraint) arcLineTangentEquations(sk EntitySketch, l *[]Equation) {
 	arc := mustEntity(sk, c.EntityA)
 	line := mustEntity(sk, c.EntityB)
 
+	if arc.Type == EntityCircle {
+		// The line is a radius from the centre, on the side of it that
+		// Other says: it touches the circle somewhere, at no end.
+		d := PointLineDistance(sk, c.Workplane, arc.Point[0], c.EntityB)
+		if c.Other {
+			d = d.Negate()
+		}
+		c.addEq(l, d.Minus(arc.CircleGetRadiusExpr(sk)), 0)
+		return
+	}
+
 	ac := mustEntity(sk, arc.Point[0]).PointGetExprs(sk)
 	pt := arc.Point[1]
 	if c.Other {
@@ -927,6 +956,20 @@ func (c *Constraint) cubicLineTangentEquations(sk EntitySketch, l *[]Equation) {
 
 // curveCurveTangentEquations appends the equations of a ConstraintCurveCurveTangent constraint.
 func (c *Constraint) curveCurveTangentEquations(sk EntitySketch, l *[]Equation) {
+	if ea, eb := mustEntity(sk, c.EntityA), mustEntity(sk, c.EntityB); ea.Type == EntityCircle || eb.Type == EntityCircle {
+		// Whole circles touch from outside, or with Other one inside the
+		// other: B in A, or with Other2 A in B.
+		ra, rb := ea.CircleGetRadiusExpr(sk), eb.CircleGetRadiusExpr(sk)
+		apart := ra.Plus(rb)
+		switch {
+		case c.Other && c.Other2:
+			apart = rb.Minus(ra)
+		case c.Other:
+			apart = ra.Minus(rb)
+		}
+		c.addEq(l, DistanceExpr(sk, c.Workplane, ea.Point[0], eb.Point[0]).Minus(apart), 0)
+		return
+	}
 	parallel := true
 	var dir [2]ExprVector
 	for i := range 2 {

@@ -235,7 +235,12 @@ func (ss *Application) MarkDraggedParams() []core.HParam {
 	}
 	if pd.circle.V != 0 {
 		if circ := sk.Entity(pd.circle); circ != nil {
-			if dist := sk.MustEntity(circ.Distance); dist.Type == core.EntityDistance {
+			if circ.Type == core.EntityArcOfCircle {
+				// An arc's radius is where its points are.
+				for _, hp := range circ.Point[:3] {
+					dragged = append(dragged, sk.MustEntity(hp).Param[:2]...)
+				}
+			} else if dist := sk.MustEntity(circ.Distance); dist.Type == core.EntityDistance {
 				dragged = append(dragged, dist.Param[0])
 			}
 		}

@@ -379,7 +379,10 @@ func (m ConstrainMenu) Angle(a, b Entity, degrees float64) Constraint {
 // another arc or cubic. They are tangent where they share an end; for
 // curves that don't, give the end points to make tangent: the end of
 // the arc or cubic for a line segment, and an end of each curve for two
-// curves, as selecting the points does in the window.
+// curves, as selecting the points does in the window. A circle is tangent
+// to a line segment, an arc or another circle wherever they touch: from
+// the side it is on, and two circles from outside or one in the other,
+// whichever is nearer.
 func (m ConstrainMenu) Tangent(a, b Entity, ends ...Entity) Constraint {
 	d := m.d
 	return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
@@ -419,13 +422,15 @@ func (m ConstrainMenu) On(point, on Entity) Constraint {
 	})
 }
 
-// Midpoint puts a point at the middle of a line segment. Given a
-// workplane in place of the point, it puts the middle of the line
-// segment in that plane.
+// Midpoint puts a point at the middle of a line segment, or half way
+// along an arc. Given a workplane in place of the point, it puts the
+// middle in that plane.
 func (m ConstrainMenu) Midpoint(point, line Entity) Constraint {
 	d := m.d
 	return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
-		line.must(sk, "a line segment", isLine)
+		line.must(sk, "a line segment or an arc", func(e *core.Entity) bool {
+			return isLine(e) || e.Type == core.EntityArcOfCircle
+		})
 		point.get(sk)
 		nc, implied, err := sk.MidpointConstraint(*c, line.H, point.H)
 		if err != nil {

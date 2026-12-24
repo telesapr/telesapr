@@ -115,6 +115,46 @@ func (m SketchMenu) Arc(center, start, end Vec) Entity {
 		})
 }
 
+// ArcThrough adds an arc of a circle from start to end that passes
+// through via, in the active workplane, as Sketch > Arc Through Three
+// Points does. The arc's Start and End are anticlockwise from one to the
+// other, so its Start is at end where it passes via clockwise.
+func (m SketchMenu) ArcThrough(start, via, end Vec) Entity {
+	d := m.d
+	return d.request(sketch.RequestArcOfCircle, needWorkplane("an arc"),
+		func(sk *sketch.Sketch, hr core.HRequest) {
+			for _, p := range []*Vec{&start, &end, &via} {
+				// As a point of the workplane.
+				forceTo(sk, hr.Entity(1), *p)
+				*p = sk.MustEntity(hr.Entity(1)).PointGetNum(sk)
+			}
+			n := sk.MustEntity(hr.Entity(0)).NormalEntity(sk).NormalN(sk)
+			center, clockwise, err := sketch.ArcThrough(start, end, via, n)
+			if err != nil {
+				fail("%v", err)
+			}
+			sk.ShapeArc(hr, hr.Entity(2), center, start, end, clockwise)
+		})
+}
+
+// ArcFrom adds an arc that goes on from the end of a line segment or an
+// arc of the active group, tangent to it, as far as to, as Sketch > Arc
+// of a Circle does started there. It is joined to the point end and
+// constrained tangent.
+func (m SketchMenu) ArcFrom(end Entity, to Vec) (arc Entity) {
+	d := m.d
+	d.change(func(sk *sketch.Sketch) {
+		sk = d.settled(sk)
+		sk.Active = sk.ActiveGroup()
+		hr, err := sk.ArcFrom(end.must(sk, "a point", isPoint), to)
+		if err != nil {
+			fail("can't draw an arc from %s: %v", end.describe(sk), err)
+		}
+		arc = Entity{d, hr.Entity(0)}
+	})
+	return arc
+}
+
 // ArcIn3D adds an arc of a circle drawn in 3d, in no workplane: around
 // center, from start counter-clockwise to end about the normal u cross
 // v, as a DXF import draws one. The window draws an arc only in a
@@ -383,7 +423,9 @@ func (m SketchMenu) ImageFrame(path string, at Vec, height, width float64) Entit
 // arcs of the active workplane meet, with an arc tangent to both, as
 // Sketch > Tangent Arc at Point does. radius 0 lets the program choose
 // it. With trim, the two are cut back to the arc; without, they become
-// construction and trimmed copies are added.
+// construction and trimmed copies are added; so does, trimmed, one whose
+// length a constraint holds. What is constrained to the corner stays on
+// it. The radius changes with the sketch until Constrain.Radius holds it.
 func (m SketchMenu) TangentArc(point Entity, radius float64, trim bool) {
 	d := m.d
 	if radius < 0 {

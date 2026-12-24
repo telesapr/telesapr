@@ -865,6 +865,7 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	sk.seedAxisAngles(hgs)
 	// An edit or a drag the user made is followed in steps, and checked
 	// for corners turned over (continuation.go); nothing else is.
+	sk.carryJoins(hgs, params)
 	m := sk.takeMotion(hgs)
 	var f *following
 	if m != nil {

@@ -1,8 +1,9 @@
-# Constraints while drawing
+# Arcs, and constraints while drawing
 
 Example: [`examples/scripts/autoconstrain`](../../examples/scripts/autoconstrain/autoconstrain.go),
 which draws a slot of two lines and two arcs, and a ring of circles, roughly, and lets the
-constraints the window would add square them up.
+constraints the window would add square them up. For arcs,
+[`examples/scripts/arcs`](../../examples/scripts/arcs/arcs.go).
 
 ## Step by step
 
@@ -21,8 +22,8 @@ line:
 
    ![A third line offered parallel to the first](images/drawing-2-parallel.png)
 
-3. Draw a line, press Esc, then press A for an arc. Click the line's end, and move the arc's
-   other end so that the line between the arc's ends is square to the line. The arc shows the
+3. Draw a line, press Esc, then press A for an arc. Click the line's end, and move the mouse to
+   where the arc should end. The arc goes on from the line, to either side of it. It shows the
    tangent sign, and is made tangent when you click.
 
    ![An arc offered tangent to the line it starts on](images/drawing-3-tangent-arc.png)
@@ -45,9 +46,6 @@ that fits:
 | | the same radius as the nearest-sized arc or circle | its radius is within one percent |
 | a circle | the same radius as an arc or a circle | as for an arc |
 
-An arc is drawn as a half circle on the line between its ends. So it is tangent to the line it
-starts from when that line between its ends is square to the line.
-
 - The constraint on offer is drawn on the entity as it follows the mouse. It is added when you
   place the point, unless it would be redundant.
 - "Nearly" means within about one degree, as for horizontal and vertical.
@@ -55,7 +53,67 @@ starts from when that line between its ends is square to the line.
 - The setting "enable automatic line constraints" on the configuration screen (Edit >
   Preferences) turns them all off.
 
+## Three ways to draw an arc
+
+All are in the Sketch menu, and need a workplane. The text window says what each click does.
+
+- **Arc of a Circle** (A): click its start, then its end. Started at the end of one line or arc,
+  it goes on along that curve and is made tangent to it. Hold Ctrl for a half circle instead.
+  Started anywhere else it is a half circle, anti-clockwise from start to end; seen from behind the
+  workplane that is clockwise, and the hint says so.
+- **Arc Through Three Points** (Shift+C): click its two ends, then a point it passes through. If
+  you click a point of the drawing, the arc is constrained to pass through it.
+
+  ![An arc being bent through a third point](images/drawing-4-three-points.png)
+
+- **Arc From Center**: click the center, the start, then the end. The arc goes the way the mouse
+  goes round, so go back over the start to turn it round.
+
+Esc cancels the arc. A right click finishes it as it is shown, once it has two ends.
+
+## Rounding a corner
+
+Select the point where two lines or arcs meet and choose **Sketch > Tangent Arc at Point**
+(Shift+A). With nothing selected, the same command shows its settings:
+
+- **choose radius automatically**, or type a radius.
+- **dimension the radius** holds the radius you typed with a dimension. Without it, the radius
+  changes when you drag what the arc rounds.
+- **modify original entities** trims the two lines. Without it they are kept, as construction, and
+  trimmed copies are added.
+
+Dimensions and points at the corner stay there: when the lines are trimmed, a point is left at the
+corner to hold them, so a 50 x 30 plate is still 50 x 30. A line that is held to the length of
+another is kept whole, as construction.
+
+## Dragging arcs
+
+- Drag the **curve** to change the radius, as for a circle. The center stays where it is. An end
+  that the constraints hold stays too: the arc grows from it, or bends between two of them. An arc
+  whose radius has a dimension is moved instead.
+- Drag the **center** to move the whole arc.
+- Drag an **end** to change the arc's length and radius.
+
+What is joined to the arc follows. In a figure that isn't fully constrained the program changes as
+little as it can, and that often means the radii: drag the side of a rounded rectangle, and its
+corners grow. Give the radius a dimension, and make the other corners equal to it, to keep them.
+
+An arc whose center you put on a point with **On Point / Curve / Plane** goes there whole, and what
+is joined to it goes too.
+
 ## From a script
+
+```go
+line := doc.Sketch.Line(V(0, 0, 0), V(40, 0, 0))
+bend := doc.Sketch.ArcFrom(line.End(), V(40, 24, 0))                     // on from the line
+arch := doc.Sketch.ArcThrough(V(0, 40, 0), V(20, 48, 0), V(40, 40, 0))   // start, through, end
+doc.Sketch.Arc(V(80, 0, 0), V(90, 0, 0), V(80, 10, 0))                   // center, start, end
+arch.BendTo(V(20, 50, 0))                                                // as dragging its curve
+doc.Constrain.Radius(bend, 12)
+```
+
+`Sketch.TangentArc(point, radius, trim)` rounds a corner; add `Constrain.Radius` to hold the
+radius.
 
 `Constrain.Auto` adds to a line, an arc or a circle of the active group what the
 window would add when it is placed. It says whether it added one:
@@ -72,4 +130,5 @@ if con, ok := doc.Constrain.Auto(c); ok {
 - Cubic splines, points and text get no offers.
 - A line or an arc that ends on the middle of another entity is not made tangent or
   perpendicular there.
-- A circle is not made tangent to a line.
+- A circle is not offered tangent to a line. Make it so with Constrain > Parallel / Tangent.
+- An arc drawn on from a corner, where two curves end, is a half circle.

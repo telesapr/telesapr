@@ -415,7 +415,7 @@ func (k *constraining) constrainAtMidpoint() {
 	c := k.c
 
 	switch {
-	case gs.lineSegments == 1 && (gs.points == 1 || gs.workplanes == 1) && gs.n == 2:
+	case gs.lineSegments+gs.arcs == 1 && (gs.points == 1 || gs.workplanes == 1) && gs.n == 2:
 		var line, other core.HEntity
 		switch {
 		case gs.points == 1:
@@ -438,8 +438,8 @@ func (k *constraining) constrainAtMidpoint() {
 	default:
 		k.errorf("Bad selection for at midpoint constraint. This " +
 			"constraint can apply to:\n\n" +
-			"    * a line segment and a point (point at midpoint)\n" +
-			"    * a line segment and a workplane (line's midpoint on plane)\n")
+			"    * a line segment or an arc and a point (point at midpoint)\n" +
+			"    * a line segment or an arc and a workplane (midpoint on plane)\n")
 		return
 	}
 }
@@ -725,6 +725,13 @@ func (k *constraining) constrainParallel() {
 			return
 		}
 		pending = append(pending, nc)
+	case gs.circlesOrArcs-gs.arcs > 0 && gs.circlesOrArcs+gs.lineSegments == 2 && gs.n == 2:
+		nc, err := sk.TangentConstraint(c, gs.entity[0], gs.entity[1])
+		if err != nil {
+			ss.Report(err)
+			return
+		}
+		pending = append(pending, nc)
 	case gs.cubics+gs.arcs == 2 && (gs.n == 2 || (gs.points == 2 && gs.n == 4)):
 		if !gw.LockedInWorkplane() {
 			k.errorf("Curve-curve tangency must apply in workplane.")
@@ -746,7 +753,8 @@ func (k *constraining) constrainParallel() {
 			"    * two line segments, arcs, or beziers, that share " +
 			"an endpoint (tangent)\n" +
 			"    * two line segments, arcs, or beziers, that do not share " +
-			"an endpoint and the end point(s) of the curve(s) (tangent)\n")
+			"an endpoint and the end point(s) of the curve(s) (tangent)\n" +
+			"    * a circle and a line segment, an arc or a circle (tangent)\n")
 		return
 	}
 	ss.UndoRemember()

@@ -56,7 +56,7 @@ reordered still work.
 
 | Page | What it covers | Example |
 |---|---|---|
-| [Constraints while drawing](drawing.md) | Tangent, perpendicular, parallel and equal, added by themselves as you draw | `autoconstrain` |
+| [Arcs, and constraints while drawing](drawing.md) | Three ways to draw an arc, rounding a corner, dragging arcs; tangent, perpendicular, parallel and equal, added by themselves as you draw | `autoconstrain`, `arcs` |
 | [Constraints](constraints.md) | Ratios and differences of lengths, equal distances and angles, distances along a direction, constraints on faces, what lies at a point, a text's font, large edits and drags | `ratio`, `equal`, `text`, `overlap` |
 | [Parameters and units](parameters-and-units.md) | Named values that drive dimensions; an extrusion's depth and a revolve's angle held; configurations; a motion study; dimensions read by name; the document's unit of length; measuring | `plate`, `extent`, `configurations`, `motion`, `dimensions`, `feedback` |
 | [Datums](datums.md) | Names for what a part offers, on entities or on its solid's faces and edges; mates by name | `datums`, `datums_solid`, `datums_freeform` |

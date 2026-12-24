@@ -63,11 +63,11 @@ func (sk *Sketch) noteMove(he core.HEntity, from geom.Vector) {
 	sk.moves = append(sk.moves, pointMove{p: he, from: from})
 }
 
-// forgetMotion forgets the edits and moves not yet followed, at the end
+// forgetMotion forgets the edits, moves and joins not yet followed, at the end
 // of a regeneration, and at undo, which puts back a state they were
 // not made in.
 func (sk *Sketch) forgetMotion() {
-	sk.edits, sk.moves = nil, nil
+	sk.edits, sk.moves, sk.joins = nil, nil, nil
 }
 
 // motion is what the user edited and moved in one block of groups.

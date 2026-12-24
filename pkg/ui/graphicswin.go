@@ -810,7 +810,8 @@ func (gw *graphicsWindow) unselectAll() {
 	// Some pending operations need an Undo to properly clean up on ESC.
 	switch gw.pending.operation {
 	case pendingDraggingNewPoint, pendingDraggingNewLinePoint,
-		pendingDraggingNewArcPoint, pendingDraggingNewRadius:
+		pendingDraggingNewArcPoint, pendingBendingNewArc, pendingDraggingNewArcStart, pendingDraggingNewArcEnd,
+		pendingDraggingNewRadius:
 		gw.ClearSuper()
 		ss.UndoUndo()
 	}
@@ -1025,8 +1026,10 @@ func (gw *graphicsWindow) MenuSketch(id Command) {
 		gw.startTangentArc()
 		return
 
-	case cmdArc:
-		s = "click point on arc (draws anti-clockwise)"
+	case cmdArc, cmdArcThrough:
+		s = "click start of arc"
+	case cmdArcCenter:
+		s = "click center of arc"
 	case cmdDatumPoint:
 		s = "click to place datum point"
 	case cmdLineSegment:
@@ -1140,6 +1143,7 @@ func (gw *graphicsWindow) toggleConstruction() {
 	// if we are drawing
 	switch gw.pending.operation {
 	case pendingDraggingNewPoint, pendingDraggingNewLinePoint, pendingDraggingNewArcPoint,
+		pendingBendingNewArc, pendingDraggingNewArcStart, pendingDraggingNewArcEnd,
 		pendingDraggingNewCubicPoint, pendingDraggingNewRadius:
 		for _, hr := range gw.pending.requests {
 			r := sk.Request(hr)

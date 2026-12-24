@@ -1230,8 +1230,14 @@ func (d *constraintDrawer) layoutTangent() {
 	// Where the letter goes, pixels off the place the curves touch at.
 	var textAt, at, u, v geom.Vector
 
-	switch c.Type {
-	case core.ConstraintArcLineTangent:
+	switch {
+	case sk.TangentToCircle(c):
+		wn := sk.Entity(c.Workplane).NormalEntity(sk)
+		u, v = wn.NormalU(sk), wn.NormalV(sk)
+		var out geom.Vector
+		at, out = d.circleTouch()
+		textAt = at.Plus(out.WithMagnitude(14 / d.camera.Scale))
+	case c.Type == core.ConstraintArcLineTangent:
 		arc := sk.Entity(c.EntityA)
 		norm := sk.Entity(arc.Normal)
 		ctr := d.drawNum(arc.Point[0])
@@ -1245,7 +1251,7 @@ func (d *constraintDrawer) layoutTangent() {
 		textAt = p.Plus(r.WithMagnitude(14 / d.camera.Scale))
 		u = norm.NormalU(sk)
 		v = norm.NormalV(sk)
-	case core.ConstraintCubicLineTangent:
+	case c.Type == core.ConstraintCubicLineTangent:
 		var n geom.Vector
 		if core.IsFreeIn3D(c.Workplane) {
 			u, v, n = d.gr, d.gu, d.gn
@@ -1300,6 +1306,27 @@ func (d *constraintDrawer) layoutTangent() {
 	d.canvas.DrawVectorText("T", d.textHeight, textAt.Minus(ex.ScaledBy(0.5)),
 		u.WithMagnitude(1), v.WithMagnitude(1), d.hcs)
 	d.addMark(textAt, at)
+}
+
+// circleTouch is where the two of a tangent constraint of a circle touch,
+// and the direction there out of the circle.
+func (d *constraintDrawer) circleTouch() (at, out geom.Vector) {
+	sk := d.gw.sk()
+	c := d.c
+	ea, eb := sk.Entity(c.EntityA), sk.Entity(c.EntityB)
+	a := d.drawNum(ea.Point[0])
+	if eb.Type == core.EntityLineSegment {
+		p, q := d.drawNum(eb.Point[0]), d.drawNum(eb.Point[1])
+		at = a.ClosestPointOnLine(p, q.Minus(p))
+		return at, at.Minus(a)
+	}
+	b := d.drawNum(eb.Point[0])
+	if c.Other && c.Other2 {
+		out = a.Minus(b)
+		return b.Plus(out.WithMagnitude(eb.CircleGetRadiusNum(sk))), out
+	}
+	out = b.Minus(a)
+	return a.Plus(out.WithMagnitude(ea.CircleGetRadiusNum(sk))), out
 }
 
 // layoutParallel lays out a core.ConstraintParallel constraint.
@@ -1576,6 +1603,13 @@ func (d *constraintDrawer) layoutMidpointOrAxis() {
 		b := d.drawNum(e.Point[1])
 		m := a.ScaledBy(0.5).Plus(b.ScaledBy(0.5))
 		offset := a.Minus(b).Cross(n)
+		if e.Type == core.EntityArcOfCircle {
+			// Its points are the centre and the two ends, and its middle a
+			// radius off, to the right of the way between those.
+			an := e.NormalEntity(sk).NormalN(sk)
+			offset = an.Cross(d.drawNum(e.Point[2]).Minus(b))
+			m = a.Minus(offset.WithMagnitude(e.CircleGetRadiusNum(sk)))
+		}
 		offset = offset.WithMagnitude(d.textHeight)
 		// Draw midpoint constraint on other side of line, so that a
 		// line can be midpoint and horizontal at same time.

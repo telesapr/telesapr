@@ -204,6 +204,8 @@ const (
 	cmdOpenPart
 	cmdExplodeParts
 	cmdParts
+	cmdArcThrough
+	cmdArcCenter
 )
 
 // Pending is an operation to be completed by doing something with the
@@ -223,6 +225,10 @@ const (
 	pendingDraggingNormal
 	pendingDraggingNewRadius
 	pendingDraggingMarquee
+	pendingBendingNewArc
+	pendingDraggingNewArcStart
+	pendingDraggingNewArcEnd
+	pendingDraggingArc
 )
 
 // showConstraintMode says which constraints are drawn.
@@ -344,6 +350,15 @@ type pendingState struct {
 	circle     core.HEntity
 	normal     core.HEntity
 	constraint core.HConstraint
+
+	// arcFirst is the point of the arc being drawn that was clicked
+	// first, which is its start or its end as it goes one way or the
+	// other (sketch.ShapeArc), and arcClockwise the way it goes about its
+	// normal, where the mouse chooses that; arcTurn is the angle from its
+	// start the mouse was at last.
+	arcFirst     core.HEntity
+	arcClockwise bool
+	arcTurn      float64
 
 	description string
 	filename    string

@@ -1,7 +1,7 @@
 # The pictures of drawing.md: a line, then a second from its end nearly
 # square to it, which is offered perpendicular; a third nearly
-# parallel to the first; a line and an arc from its end with the chord
-# square to it, offered tangent. The mouse moves twice to each point,
+# parallel to the first; a line and an arc from its end, which goes on
+# along it, offered tangent; an arc bent through a third point. The mouse moves twice to each point,
 # as a drag does: what is offered is worked out before the point
 # follows.
 cursor on
@@ -42,9 +42,23 @@ key a
 move 440 480
 down L 440 480
 up L 440 480
-move 440 401
-move 440 400
+move 491 421
+move 490 420
 shot drawing-3-tangent-arc gw
-down L 440 400
-up L 440 400
+down L 490 420
+up L 490 420
+key esc
+menu Sketch|Arc Through Three Points
+move 380 250
+down L 380 250
+up L 380 250
+move 520 249
+move 520 250
+down L 520 250
+up L 520 250
+move 450 201
+move 450 200
+shot drawing-4-three-points gw
+down L 450 200
+up L 450 200
 key esc

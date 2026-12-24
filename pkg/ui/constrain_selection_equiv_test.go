@@ -71,6 +71,30 @@ func TestTangentCurvesAtEndsMatchesScript(t *testing.T) {
 	})
 }
 
+// A circle is made tangent to a line segment, an arc and a circle, and a
+// point put half way along an arc, alike by the window and by a script.
+func TestCircleTangentMatchesScript(t *testing.T) {
+	t.Parallel()
+	for _, other := range []func(doc *api.Doc) api.Entity{
+		func(doc *api.Doc) api.Entity { return doc.Sketch.Line(api.V(0, 0, 0), api.V(10, 0, 0)) },
+		func(doc *api.Doc) api.Entity { return doc.Sketch.Arc(api.V(0, 0, 0), api.V(5, 0, 0), api.V(0, 5, 0)) },
+		func(doc *api.Doc) api.Entity { return doc.Sketch.Circle(api.V(0, 0, 0), 5) },
+	} {
+		build := func(doc *api.Doc) []api.Entity {
+			return []api.Entity{doc.Sketch.Circle(api.V(5, 9, 0), 4), other(doc)}
+		}
+		requireSameConstraint(t, cmdParallel, build, all, func(doc *api.Doc, es []api.Entity) {
+			doc.Constrain.Tangent(es[0], es[1])
+		})
+	}
+	build := func(doc *api.Doc) []api.Entity {
+		return []api.Entity{doc.Sketch.Arc(api.V(0, 0, 0), api.V(5, 0, 0), api.V(0, 5, 0)), doc.Sketch.Point(api.V(4, 4, 0))}
+	}
+	requireSameConstraint(t, cmdAtMidpoint, build, all, func(doc *api.Doc, es []api.Entity) {
+		doc.Constrain.Midpoint(es[1], es[0])
+	})
+}
+
 // Two faces are made parallel and perpendicular alike by the window
 // and by a script.
 func TestFacesMatchScript(t *testing.T) {

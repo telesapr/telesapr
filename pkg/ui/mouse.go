@@ -73,6 +73,10 @@ func (gw *graphicsWindow) StartDraggingByEntity(he core.HEntity) {
 	switch {
 	case e.IsPoint():
 		gw.AddPointToDraggedList(e.H)
+		// An arc goes with its centre, as a circle does.
+		for _, h := range sk.CarriedByCenter(e.H) {
+			gw.AddPointToDraggedList(h)
+		}
 	case e.Type == core.EntityLineSegment || e.Type == core.EntityArcOfCircle ||
 		e.Type == core.EntityCubic || e.Type == core.EntityCubicPeriodic ||
 		e.Type == core.EntityCircle || e.Type == core.EntityTTFText || e.Type == core.EntityImage:
@@ -244,6 +248,9 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 					// Drag the radius.
 					gw.pending.circle = dragEntity
 					gw.pending.operation = pendingDraggingRadius
+				case e.Type == core.EntityArcOfCircle && len(gw.selection) <= 1 && gw.arcBends(e):
+					gw.pending.circle = dragEntity
+					gw.pending.operation = pendingDraggingArc
 				case e.IsNormal():
 					gw.pending.normal = dragEntity
 					gw.pending.operation = pendingDraggingNormal
@@ -335,6 +342,18 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 
 	case pendingDraggingNewArcPoint:
 		gw.dragNewArcPoint(x, y, ctrlDown)
+
+	case pendingBendingNewArc:
+		gw.dragNewArcBulge(x, y, ctrlDown)
+
+	case pendingDraggingNewArcStart:
+		gw.dragNewArcStart(x, y)
+
+	case pendingDraggingNewArcEnd:
+		gw.dragNewArcEnd(x, y, ctrlDown)
+
+	case pendingDraggingArc:
+		gw.dragArc(x, y)
 
 	case pendingDraggingNewRadius, pendingDraggingRadius:
 		gw.dragRadius(x, y, ctrlDown)
@@ -486,26 +505,6 @@ func (gw *graphicsWindow) dragNewCubicPoint(x, y float64) {
 	sk.MarkGroupDirtyByEntity(gw.pending.point)
 }
 
-// dragNewArcPoint moves what a pendingDraggingNewArcPoint drag holds to the mouse.
-func (gw *graphicsWindow) dragNewArcPoint(x, y float64, ctrlDown bool) {
-	sk := gw.sk()
-	mp := geom.Point2d{U: x, V: y}
-
-	gw.UpdatePlacedPoint(gw.pending.point, x, y)
-	gw.HitTestMakeSelection(mp)
-
-	hr := gw.pending.point.Request()
-	ona := sk.Entity(hr.Entity(2)).PointGetNum(sk)
-	onb := sk.Entity(hr.Entity(3)).PointGetNum(sk)
-	center := ona.Plus(onb).ScaledBy(0.5)
-
-	sk.Entity(hr.Entity(1)).PointForceTo(sk, center)
-	gw.suggestFor(hr, ctrlDown)
-
-	gw.orig.mouse = mp
-	sk.MarkGroupDirtyByEntity(gw.pending.point)
-}
-
 // dragRadius moves what a pendingDraggingNewRadius, pendingDraggingRadius drag holds to the mouse.
 func (gw *graphicsWindow) dragRadius(x, y float64, ctrlDown bool) {
 	ss := gw.ss
@@ -580,7 +579,7 @@ func (gw *graphicsWindow) ClearPending(scheduleShowTW bool) {
 // back and the solid would never follow the pointer.
 func (gw *graphicsWindow) draggingGeometry() bool {
 	switch gw.pending.operation {
-	case pendingDraggingPoints, pendingDraggingRadius, pendingDraggingNormal:
+	case pendingDraggingPoints, pendingDraggingRadius, pendingDraggingArc, pendingDraggingNormal:
 		return true
 	}
 	return false
@@ -643,8 +642,16 @@ func (gw *graphicsWindow) MouseRightUp(x, y float64) {
 		return
 	}
 
+	if gw.arcUnshaped(geom.Point2d{U: x, V: y}) {
+		// There is no arc yet to keep: cancel it, as Esc does.
+		gw.ClearSuper()
+		ss.UndoUndo()
+		return
+	}
+
 	switch gw.pending.operation {
-	case pendingDraggingNewLinePoint, pendingDraggingNewArcPoint, pendingDraggingNewRadius:
+	case pendingDraggingNewLinePoint, pendingDraggingNewArcPoint, pendingBendingNewArc, pendingDraggingNewArcEnd,
+		pendingDraggingNewRadius:
 		if gw.pending.hasSuggestion {
 			gw.applySuggestion(gw.pending.suggestion)
 		}
@@ -652,6 +659,7 @@ func (gw *graphicsWindow) MouseRightUp(x, y float64) {
 
 	switch gw.pending.operation {
 	case pendingDraggingNewLinePoint, pendingDraggingNewCubicPoint, pendingDraggingNewArcPoint,
+		pendingBendingNewArc, pendingDraggingNewArcEnd,
 		pendingDraggingNewRadius, pendingDraggingNewPoint:
 		// Special case; use a right click to stop drawing lines, since a
 		// left click would draw another one. This is quicker and more
@@ -807,7 +815,13 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	constraintSuggestion := gw.pending.suggestion
 
 	// Make sure the hover is up to date.
-	gw.MouseMoved(mx, my, false, false, false, false, false)
+	drawingArc := gw.drawingArc()
+	gw.MouseMoved(mx, my, false, false, false, false, ctrlDown && drawingArc)
+	if drawingArc {
+		// An arc's ends may have changed places in that move, and the
+		// suggestion says which end it is of.
+		hasConstraintSuggestion, constraintSuggestion = gw.pending.hasSuggestion, gw.pending.suggestion
+	}
 	gw.orig.mouse = geom.Point2d{U: mx, V: my}
 	gw.orig.mouseOnButtonDown = gw.orig.mouse
 
@@ -817,11 +831,14 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	case pendingCommand:
 		hr, hc = gw.clickForCommand(mx, my)
 
-	case pendingDraggingRadius:
+	case pendingDraggingRadius, pendingDraggingArc:
 		gw.clickEndsRadius()
 
-	case pendingDraggingNewPoint, pendingDraggingNewArcPoint:
-		gw.clickPlacesPoint(mx, my, constraintSuggestion, hasConstraintSuggestion)
+	case pendingDraggingNewPoint:
+		gw.clickPlacesPoint(mx, my)
+
+	case pendingDraggingNewArcPoint, pendingBendingNewArc, pendingDraggingNewArcStart, pendingDraggingNewArcEnd:
+		gw.clickPlacesArc(mx, my, constraintSuggestion, hasConstraintSuggestion)
 
 	case pendingDraggingNewCubicPoint:
 		gw.clickPlacesCubicPoint(mx, my)
@@ -878,7 +895,7 @@ func (gw *graphicsWindow) clickForCommand(mx, my float64) (core.HRequest, core.H
 	case cmdCircle:
 		hr = gw.placeCircle(mx, my)
 
-	case cmdArc:
+	case cmdArc, cmdArcThrough, cmdArcCenter:
 		hr = gw.placeArc(mx, my)
 
 	case cmdCubic:
@@ -1019,42 +1036,6 @@ func (gw *graphicsWindow) placeCircle(mx, my float64) core.HRequest {
 	gw.pending.operation = pendingDraggingNewRadius
 	gw.pending.circle = hr.Entity(0)
 	gw.pending.description = "click to set radius"
-	return hr
-}
-
-// placeArc starts a cmdArc at the click.
-func (gw *graphicsWindow) placeArc(mx, my float64) core.HRequest {
-	ss := gw.ss
-	sk := gw.sk()
-	mouse := geom.Point2d{U: mx, V: my}
-	vw := &gw.view
-	v := vw.Offset.ScaledBy(-1)
-	v = v.Plus(vw.ProjRight.ScaledBy(mx / vw.Scale))
-	v = v.Plus(vw.ProjUp.ScaledBy(my / vw.Scale))
-	pointForceTo := func(he core.HEntity, p geom.Vector) { sk.Entity(he).PointForceTo(sk, p) }
-	var hr core.HRequest
-
-	if !gw.LockedInWorkplane() {
-		ss.Error("Can't draw arc in 3d; first, activate a workplane " +
-			"with Sketch -> In Workplane.")
-		gw.ClearPending(true)
-		return hr
-	}
-	hr = gw.AddRequest(sketch.RequestArcOfCircle, true)
-	// This fudge factor stops us from immediately failing to solve
-	// because of the arc's implicit (equal radius) tangent.
-	adj := vw.ProjRight.WithMagnitude(2 / vw.Scale)
-	pointForceTo(hr.Entity(1), v.Minus(adj))
-	pointForceTo(hr.Entity(2), v)
-	pointForceTo(hr.Entity(3), v)
-	gw.ConstrainPointByHovered(hr.Entity(2), &mouse)
-
-	gw.ClearSuper()
-	gw.AddToPending(hr)
-
-	gw.pending.operation = pendingDraggingNewArcPoint
-	gw.pending.point = hr.Entity(3)
-	gw.pending.description = "click to place point"
 	return hr
 }
 
@@ -1199,15 +1180,11 @@ func (gw *graphicsWindow) clickEndsRadius() {
 	gw.ClearPending(true)
 }
 
-// clickPlacesPoint is a left click while pendingDraggingNewPoint, pendingDraggingNewArcPoint.
-func (gw *graphicsWindow) clickPlacesPoint(mx, my float64, suggestion sketch.Suggestion, hasSuggestion bool) {
+// clickPlacesPoint is a left click while pendingDraggingNewPoint.
+func (gw *graphicsWindow) clickPlacesPoint(mx, my float64) {
 	mouse := geom.Point2d{U: mx, V: my}
 
-	arc := gw.pending.operation == pendingDraggingNewArcPoint
 	gw.ConstrainPointByHovered(gw.pending.point, &mouse)
-	if arc && hasSuggestion {
-		gw.applySuggestion(suggestion)
-	}
 	gw.ClearPending(true)
 }
 
@@ -1322,7 +1299,7 @@ func (gw *graphicsWindow) MouseLeftUp(mx, my float64, shiftDown, ctrlDown bool) 
 	gw.orig.mouseDown = false
 
 	switch gw.pending.operation {
-	case pendingDraggingPoints, pendingDraggingConstraint, pendingDraggingNormal, pendingDraggingRadius:
+	case pendingDraggingPoints, pendingDraggingConstraint, pendingDraggingNormal, pendingDraggingRadius, pendingDraggingArc:
 		if !gw.hoverWasSelectedOnMousedown {
 			// And then clear the selection again, since they probably
 			// didn't want that selected if they just were dragging it.

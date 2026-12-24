@@ -78,7 +78,11 @@ height over a plane. In a script: `Constrain.ProjectedDistance(a, b, along, v)`.
   segments and normals (`Constrain.Parallel`, `Constrain.Perpendicular`).
 - **Tangent** for two curves that don't share an end: select the ends to make tangent too. In a
   script, `Constrain.Tangent(arc, line, arcEnd)`; for two curves, give an end of each.
-- **At Midpoint** works inside a workplane.
+- **Tangent** for a circle takes a line segment, an arc or another circle, and no ends: they touch
+  wherever they meet. The circle stays on the side of the line it is on. Two circles touch from
+  outside, or one inside the other, whichever is nearer when you make the constraint.
+- **At Midpoint** works inside a workplane. It takes an arc too: the point is then half way along
+  it.
 - **Symmetric** with only a line segment selected makes its two ends symmetric about the
   workplane's axis. The line's horizontal or vertical constraint is dropped, as it is no longer
   needed (`Constrain.Symmetric(line, api.Entity{}, api.Entity{})`).
@@ -125,6 +129,8 @@ step.
 
 ## Not yet
 
+- An arc that is tangent to a line or an arc is so at an end of it, not somewhere along it. Only a
+  circle touches anywhere.
 - A ratio or difference takes the lengths of lines and arcs only: not cubics, nor the radii of
   circles.
 - Ratios and differences can't be minimum or maximum bounds ([Limits](limits.md)).

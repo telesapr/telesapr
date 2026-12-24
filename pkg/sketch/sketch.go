@@ -209,6 +209,9 @@ type Sketch struct {
 	// follows (continuation.go); cleared at the end of each regeneration.
 	edits []dimEdit
 	moves []pointMove
+	// joins are the new constraints that put an arc's centre elsewhere,
+	// for the next solve of their group (carry.go).
+	joins []core.HConstraint
 	// NoFollow has every solve take an edit or a drag in one step and
 	// leave what turned over, as before continuation.go; for a measure
 	// of what following them saves.

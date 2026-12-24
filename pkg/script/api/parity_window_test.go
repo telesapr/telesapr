@@ -285,6 +285,7 @@ var windowActions = map[string]string{
 	"ScreenChangeTangentArc/r":        "Sketch.TangentArc",
 	"ScreenChangeTangentArc/a":        "Sketch.TangentArc",
 	"ScreenChangeTangentArc/m":        "Sketch.TangentArc",
+	"ScreenChangeTangentArc/d":        "Constrain.Radius",
 	"ScreenChangeAppearance":          "Group.SetAppearance",
 	"ScreenMoveGroup":                 "GroupHistory.MoveBefore GroupHistory.MoveToEnd",
 	"ScreenShowBrokenReferences":      "- navigation; Features.BrokenReferences lists them",
@@ -660,7 +661,11 @@ var windowActions = map[string]string{
 	"dragConstraint":    "Constraint.SetLabelOffset",
 	"dragNewPoint":      "Sketch.Point Sketch.Line Sketch.Rect Sketch.Circle",
 	"dragNewCubicPoint": "Sketch.Cubic",
-	"dragNewArcPoint":   "Sketch.Arc",
+	"dragNewArcPoint":   "Sketch.Arc Sketch.ArcFrom",
+	"dragNewArcBulge":   "Sketch.ArcThrough",
+	"dragNewArcStart":   "Sketch.Arc",
+	"dragNewArcEnd":     "Sketch.Arc",
+	"dragArc":           "Entity.BendTo",
 	"dragRadius":        "Entity.SetRadius",
 	"dragNormal":        "Entity.SetOrientation LinkGroup.SetOrientation",
 }
@@ -880,6 +885,7 @@ Center           -q
 Normal           -q
 Radius           -q
 SetRadius        dragRadius
+BendTo           dragArc
 Orientation      -q
 SetOrientation   dragNormal
 Length           -q

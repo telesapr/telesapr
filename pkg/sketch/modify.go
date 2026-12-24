@@ -3,6 +3,7 @@ package sketch
 import (
 	"errors"
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -20,8 +21,12 @@ type TangentArcSettings struct {
 	Manual bool
 	Radius float64
 	// Modify trims the original entities instead of making them
-	// construction and adding trimmed copies.
+	// construction and adding trimmed copies. What is constrained to the
+	// corner keeps to it: to a point left there (keepCorner).
 	Modify bool
+	// HoldRadius dimensions the arc's radius, where Manual gives it; else
+	// it changes with what the arc rounds.
+	HoldRadius bool
 }
 
 // isReasonable is true for NaN and huge values, despite its name.
@@ -348,25 +353,18 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 
 	sk.UndoRemember()
 
-	if settings.Modify {
-		// Delete the coincident constraint for the removed point.
-		kept := sk.Constraints[:0]
-		for _, cs := range sk.Constraints {
-			if cs.Group == sk.ActiveGroup() &&
-				cs.Workplane == sk.ActiveWorkplane() &&
-				cs.Type == core.ConstraintPointsCoincident &&
-				sk.MustEntity(cs.PtA).PointGetNum(sk).Equals(pshared) {
-				continue
-			}
-			kept = append(kept, cs)
+	// Trim the original entities, or make them construction and trim
+	// copies, according to user preference; but one whose length a
+	// constraint holds is copied in any case, as the constraint is on
+	// the whole of it.
+	var trim [2]bool
+	for i := range trim {
+		trim[i] = settings.Modify && !sk.lengthConstrained(hent[i])
+		if !trim[i] {
+			sk.Request(hreq[i]).Construction = true
 		}
-		sk.Constraints = kept
-	} else {
-		// Make the original entities construction, or delete them
-		// entirely, according to user preference.
-		sk.Request(hreq[0]).Construction = true
-		sk.Request(hreq[1]).Construction = true
 	}
+	sk.keepCorner(pshared, hent, pointf, trim)
 
 	// Create and position the new tangent arc.
 	harc := sk.AddRequestOfType(RequestArcOfCircle, false)
@@ -379,11 +377,124 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 
 	// Modify or duplicate the original entities and connect them to the
 	// tangent arc.
-	sk.createRequestTrimmedTo(&pc[0], t[0], settings.Modify,
+	sk.createRequestTrimmedTo(&pc[0], t[0], trim[0],
 		hent[0], hearc, b == 1, pointf[0])
-	sk.createRequestTrimmedTo(&pc[1], t[1], settings.Modify,
+	sk.createRequestTrimmedTo(&pc[1], t[1], trim[1],
 		hent[1], hearc, a == 1, pointf[1])
+	// The points on a trimmed line, the corners kept on it among them,
+	// are at other places along it now.
+	for i := range sk.Constraints {
+		if c := &sk.Constraints[i]; c.EntityA == hent[0] || c.EntityA == hent[1] {
+			c.SeedParam(sk)
+		}
+	}
+	if settings.Manual && settings.HoldRadius {
+		c := core.Constraint{Type: core.ConstraintDiameter, Group: sk.ActiveGroup(), Workplane: sk.ActiveWorkplane(),
+			EntityA: hearc, ValA: 2 * r, Other: true}
+		sk.ClearNewLabel(&c)
+		sk.AddConstraintRemember(&c, false)
+		sk.SettleConstraint(c.H)
+	}
 	return nil
+}
+
+// lengthConstrained reports whether a constraint holds the length of
+// line or arc he, or the place of its middle, by the entity and not by
+// its ends: trimmed, it would mean another length.
+func (sk *Sketch) lengthConstrained(he core.HEntity) bool {
+	return slices.ContainsFunc(sk.Constraints, func(c core.Constraint) bool {
+		if !slices.Contains([]core.HEntity{c.EntityA, c.EntityB, c.EntityC, c.EntityD}, he) {
+			return false
+		}
+		switch c.Type {
+		case core.ConstraintEqualLengthLines, core.ConstraintLengthRatio, core.ConstraintLengthDifference,
+			core.ConstraintArcArcLenRatio, core.ConstraintArcLineLenRatio,
+			core.ConstraintArcArcDifference, core.ConstraintArcLineDifference,
+			core.ConstraintEqualLineArcLen, core.ConstraintEqLenPtLineD,
+			core.ConstraintAtMidpoint:
+			return true
+		}
+		return false
+	})
+}
+
+// keepCorner readies the corner at pshared, where the ends of hent that
+// pointf says meet (its finish, or its start), for its rounding: the ends
+// of those to be trimmed are freed to move back along them. What else is
+// constrained to such an end, a dimension or another point, meant the
+// corner, so it goes to a point that stays there: the end of the one not
+// trimmed, or a new one, which the lines and circles of the two hold.
+func (sk *Sketch) keepCorner(pshared geom.Vector, hent [2]core.HEntity, pointf, trim [2]bool) {
+	if !trim[0] && !trim[1] {
+		return
+	}
+	var end [2]core.HEntity
+	for i, he := range hent {
+		e := sk.MustEntity(he)
+		k := 0
+		if e.Type == core.EntityArcOfCircle {
+			k = 1
+		}
+		if pointf[i] {
+			k++
+		}
+		end[i] = e.Point[k]
+	}
+	freed := func(h core.HEntity) bool { return trim[0] && h == end[0] || trim[1] && h == end[1] }
+	isEnd := func(h core.HEntity) bool { return h == end[0] || h == end[1] }
+	joinsEnds := func(c *core.Constraint) bool {
+		return c.Type == core.ConstraintPointsCoincident && isEnd(c.PtA) && isEnd(c.PtB)
+	}
+
+	var corner core.HEntity
+	switch {
+	case !trim[0]:
+		corner = end[0]
+	case !trim[1]:
+		corner = end[1]
+	case slices.ContainsFunc(sk.Constraints, func(c core.Constraint) bool {
+		return !joinsEnds(&c) && (freed(c.PtA) || freed(c.PtB))
+	}):
+		corner = sk.AddRequestOfType(RequestDatumPoint, false).Entity(0)
+		sk.MustEntity(corner).PointForceTo(sk, pshared)
+	}
+
+	kept := make([]core.Constraint, 0, len(sk.Constraints))
+	for _, c := range sk.Constraints {
+		if joinsEnds(&c) {
+			continue
+		}
+		a, b := c.PtA, c.PtB
+		if freed(a) {
+			c.PtA = corner
+		}
+		if freed(b) {
+			c.PtB = corner
+		}
+		// Both ends on one other point are one constraint now.
+		if (c.PtA != a || c.PtB != b) && c.Type == core.ConstraintPointsCoincident &&
+			slices.ContainsFunc(kept, func(k core.Constraint) bool {
+				return k.Type == c.Type && k.Workplane == c.Workplane &&
+					(k.PtA == c.PtA && k.PtB == c.PtB || k.PtA == c.PtB && k.PtB == c.PtA)
+			}) {
+			continue
+		}
+		kept = append(kept, c)
+	}
+	sk.Constraints = kept
+	if corner.V == 0 {
+		return
+	}
+	for i, he := range hent {
+		if !trim[i] {
+			continue
+		}
+		on := core.ConstraintPtOnLine
+		if sk.MustEntity(he).Type == core.EntityArcOfCircle {
+			on = core.ConstraintPtOnCircle
+		}
+		sk.Constrain(on, corner, core.NoEntity, he, core.NoEntity, false, false)
+	}
 }
 
 // splitLine splits line segment he at pinter into two, and returns the
@@ -424,7 +535,9 @@ func (sk *Sketch) splitLine(he core.HEntity, pinter geom.Vector) core.HEntity {
 }
 
 // splitCircle splits circle or arc he at pinter: a circle into a 360
-// degree arc, an arc into two. It returns the point at the split.
+// degree arc, an arc into two about one centre. It returns the point at
+// the split. Where the original is about to be deleted, its constraints
+// go to what replaces it.
 func (sk *Sketch) splitCircle(he core.HEntity, pinter geom.Vector) core.HEntity {
 	circle := sk.MustEntity(he)
 	if circle.Type == core.EntityCircle {
@@ -439,6 +552,10 @@ func (sk *Sketch) splitCircle(he core.HEntity, pinter geom.Vector) core.HEntity 
 		sk.MustEntity(arcPt[1]).PointForceTo(sk, pinter)
 		sk.MustEntity(arcPt[2]).PointForceTo(sk, pinter)
 
+		if sk.splitDeletes(he) {
+			sk.ReplacePointInConstraints(circle.Point[0], arcPt[0])
+			sk.replaceArcInConstraints(he, hr.Entity(0), hr.Entity(0))
+		}
 		sk.ConstrainCoincident(arcPt[1], arcPt[2])
 		return arcPt[1]
 	}
@@ -465,8 +582,70 @@ func (sk *Sketch) splitCircle(he core.HEntity, pinter geom.Vector) core.HEntity 
 
 	sk.ReplacePointInConstraints(hs, arc0Pt[1])
 	sk.ReplacePointInConstraints(hf, arc1Pt[2])
+	if sk.splitDeletes(he) {
+		sk.ReplacePointInConstraints(hc, arc0Pt[0])
+		sk.replaceArcInConstraints(he, hr0.Entity(0), hr1.Entity(0))
+	}
 	sk.ConstrainCoincident(arc0Pt[2], arc1Pt[1])
+	// The two stay parts of one circle. Where they close one, sharing
+	// both ends, one centre for both is redundant with their radii, and
+	// equal radii hold them instead, but for two halves, whose radii
+	// don't change as a centre leaves the line between the ends.
+	if sk.TryConstrain(core.ConstraintPointsCoincident, arc0Pt[0], arc1Pt[0],
+		core.NoEntity, core.NoEntity, false, false).V == 0 {
+		sk.TryConstrain(core.ConstraintEqualRadius, core.NoEntity, core.NoEntity,
+			hr0.Entity(0), hr1.Entity(0), false, false)
+	}
 	return arc0Pt[2]
+}
+
+// splitDeletes reports whether splitEntity deletes entity he when it has
+// split it: he is a request's own, of the active group, and not
+// construction.
+func (sk *Sketch) splitDeletes(he core.HEntity) bool {
+	if !he.IsFromRequest() || he != he.Request().Entity(0) {
+		return false
+	}
+	r := sk.Request(he.Request())
+	return r.Group == sk.ActiveGroup() && !r.Construction
+}
+
+// replaceArcInConstraints moves the constraints on circle or arc he that
+// still mean the same once it is split in two: on its radius to the part
+// at its start, tangent at an end to the part with that end. Those on
+// its length are left, to go with it.
+func (sk *Sketch) replaceArcInConstraints(he, atStart, atFinish core.HEntity) {
+	for i := range sk.Constraints {
+		c := &sk.Constraints[i]
+		part := func(finish bool) core.HEntity {
+			if finish {
+				return atFinish
+			}
+			return atStart
+		}
+		a, b := atStart, atStart
+		switch c.Type {
+		case core.ConstraintDiameter, core.ConstraintEqualRadius, core.ConstraintPtOnCircle:
+		case core.ConstraintArcLineTangent, core.ConstraintCurveCurveTangent:
+			if sk.MustEntity(he).Type == core.EntityCircle {
+				// It touches the circle somewhere, which may be on either
+				// part and is at no end of them.
+				continue
+			}
+			if sk.TangentToCircle(c) {
+				break
+			}
+			a, b = part(c.Other), part(c.Other2)
+		default:
+			continue
+		}
+		if c.EntityA == he {
+			c.EntityA = a
+		}
+		if c.EntityB == he {
+			c.EntityB = b
+		}
+	}
 }
 
 // splitCubic splits cubic he at pinter into cubic segments, and returns
@@ -542,6 +721,10 @@ func (sk *Sketch) splitCubic(he core.HEntity, pinter geom.Vector) core.HEntity {
 // group), and returns the point at the split.
 func (sk *Sketch) splitEntity(he core.HEntity, pinter geom.Vector) (core.HEntity, error) {
 	e := sk.MustEntity(he)
+	before := make(map[core.HRequest]bool, len(sk.Requests))
+	for i := range sk.Requests {
+		before[sk.Requests[i].H] = true
+	}
 
 	var ret core.HEntity
 	switch {
@@ -559,19 +742,20 @@ func (sk *Sketch) splitEntity(he core.HEntity, pinter geom.Vector) (core.HEntity
 	}
 
 	// Finally, delete the request that generated the original entity.
-	if he.IsFromRequest() && he == he.Request().Entity(0) {
-		hr := he.Request()
-		// Only delete the original request if we actually made a split
-		// (i.e. the split point is not from the original request)
-		if hr != ret.Request() {
-			r := sk.Request(hr)
-			// If the user wants to keep the old entities around, they can
-			// just mark them construction first.
-			if r.Group == sk.ActiveGroup() && !r.Construction {
-				r.Tag = 1
-				sk.DeleteTaggedRequests()
+	// If the user wants to keep the old entities around, they can just
+	// mark them construction first. Only delete the original request if we
+	// actually made a split (i.e. the split point is not from the
+	// original request).
+	if hr := he.Request(); sk.splitDeletes(he) && hr != ret.Request() {
+		// What replaces it is drawn in its style.
+		style := sk.Request(hr).Style
+		for i := range sk.Requests {
+			if r := &sk.Requests[i]; !before[r.H] {
+				r.Style = style
 			}
 		}
+		sk.Request(hr).Tag = 1
+		sk.DeleteTaggedRequests()
 	}
 
 	return ret, nil

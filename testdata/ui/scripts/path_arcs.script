@@ -1,0 +1,47 @@
+# Arcs drawn three ways, a line's end first; the same as path_arcs.go
+# makes (TestPathEquivalence/arcs). The mouse moves twice to each point,
+# as a drag does.
+key s
+move 200 200
+down L 200 200
+up L 200 200
+move 300 200
+move 300 200
+down L 300 200
+up L 300 200
+key esc
+key a
+move 300 200
+down L 300 200
+up L 300 200
+move 350 249
+move 350 250
+down L 350 250
+up L 350 250
+key esc
+menu Sketch|Arc Through Three Points
+move 200 400
+down L 200 400
+up L 200 400
+move 400 399
+move 400 400
+down L 400 400
+up L 400 400
+move 300 499
+move 300 500
+down L 300 500
+up L 300 500
+menu Sketch|Arc From Center
+move 450 150
+down L 450 150
+up L 450 150
+move 510 149
+move 510 150
+down L 510 150
+up L 510 150
+move 500 110
+move 450 91
+move 450 90
+down L 450 90
+up L 450 90
+key esc

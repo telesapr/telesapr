@@ -23,5 +23,9 @@ no entity names (workplane subtype `face`, added within version 2 on 2026-10-10)
 maximum length, and a point on a segment (`min-distance`, `max-distance` and `pt-on-segment`,
 added within version 2 on 2026-10-10).
 
+`arcs.tlspr` is the drawing of `examples/scripts/arcs`: a circle tangent to a line
+(`arc-line-tangent` with a circle) and a point half way along an arc (`at-midpoint` with an arc),
+both added within version 2 on 2026-12-24.
+
 `wrap.tlspr` is a cylinder with a rectangle wrapped onto it and raised 1 mm (group type `wrap`,
 field `height`, added within version 2 on 2026-10-22).

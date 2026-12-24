@@ -31,6 +31,10 @@ const (
 	mendAxis
 	mendVector
 	mendArcOrCubic
+	// mendTangent is a curve with a tangent to share: one with ends, or a
+	// circle.
+	mendTangent
+	mendLineOrArc
 	mendPlane
 	mendAny
 )
@@ -39,6 +43,7 @@ const (
 func (r mendRole) String() string {
 	return [...]string{"a point", "a workplane", "a curve", "a line", "a circle or an arc",
 		"an arc", "a cubic", "a face", "a normal", "a normal or a line segment", "a line or a normal", "an arc or a cubic",
+		"an arc, a cubic or a circle", "a line or an arc",
 		"a workplane or a planar face", "an entity"}[r]
 }
 
@@ -67,6 +72,10 @@ func (r mendRole) fits(e *core.Entity) bool {
 		return e.HasVector()
 	case mendArcOrCubic:
 		return e.Type == core.EntityArcOfCircle || e.Type == core.EntityCubic
+	case mendTangent:
+		return e.IsCircle() || e.Type == core.EntityCubic
+	case mendLineOrArc:
+		return e.Type == core.EntityLineSegment || e.Type == core.EntityArcOfCircle
 	case mendPlane:
 		return e.IsWorkplane() || e.IsFace()
 	case mendAny:
@@ -104,7 +113,7 @@ func constraintRoles(t core.ConstraintType) [4]mendRole {
 	case core.ConstraintArcArcLenRatio, core.ConstraintArcArcDifference:
 		r[0], r[1] = mendArc, mendArc
 	case core.ConstraintAtMidpoint:
-		r[0], r[1] = mendLine, mendWorkplane
+		r[0], r[1] = mendLineOrArc, mendWorkplane
 	case core.ConstraintDiameter, core.ConstraintPtOnCircle:
 		r[0] = mendCircle
 	case core.ConstraintEqualRadius:
@@ -118,11 +127,11 @@ func constraintRoles(t core.ConstraintType) [4]mendRole {
 	case core.ConstraintAxisAngle:
 		r[0] = mendAxis
 	case core.ConstraintArcLineTangent:
-		r[0], r[1] = mendArc, mendLine
+		r[0], r[1] = mendCircle, mendLine
 	case core.ConstraintCubicLineTangent:
 		r[0], r[1] = mendCubic, mendLine
 	case core.ConstraintCurveCurveTangent:
-		r[0], r[1] = mendArcOrCubic, mendArcOrCubic
+		r[0], r[1] = mendTangent, mendTangent
 	}
 	return r
 }

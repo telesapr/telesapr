@@ -5,7 +5,7 @@
     - Getting started: getting-started.md
     - The window: interface.md
 - Sketching:
-    - Constraints while drawing: drawing.md
+    - Arcs, and constraints while drawing: drawing.md
     - Constraints: constraints.md
     - Parameters and units: parameters-and-units.md
     - Datums: datums.md

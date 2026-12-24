@@ -1,0 +1,82 @@
+# The other ways to draw an arc (an extension): through three points and
+# from the centre, with what each click asks for; then an arc's curve
+# dragged to another radius, its centre dragged to another place, a circle
+# made tangent to a line, and a point put half way along an arc.
+menu Sketch|Arc Through Three Points
+dump
+move 150 200
+down L 150 200
+up L 150 200
+dump
+move 250 199
+move 250 200
+down L 250 200
+up L 250 200
+dump
+move 200 169
+move 200 170
+down L 200 170
+up L 200 170
+menu Sketch|Arc From Center
+dump
+move 450 200
+down L 450 200
+up L 450 200
+dump
+move 499 200
+move 500 200
+down L 500 200
+up L 500 200
+dump
+move 490 240
+move 450 251
+move 450 250
+down L 450 250
+up L 450 250
+dump
+save
+# The second arc's curve, then its centre.
+move 485 235
+move 485 235
+down L 485 235
+move 490 240 L
+move 495 245 L
+move 499 249 L
+up L 499 249
+move 450 200
+move 450 200
+down L 450 200
+move 440 205 L
+move 430 210 L
+up L 430 210
+save
+key s
+move 100 450
+down L 100 450
+up L 100 450
+move 300 449
+move 300 450
+down L 300 450
+up L 300 450
+key esc
+key c
+move 200 400
+down L 200 400
+up L 200 400
+move 240 400
+move 240 400
+down L 240 400
+up L 240 400
+key esc
+key p
+move 400 400
+down L 400 400
+up L 400 400
+save
+click-entity 60000
+click-entity 70000
+menu Constrain|Parallel / Tangent
+click-entity 80000
+click-entity 40000
+menu Constrain|At Midpoint
+save

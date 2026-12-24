@@ -163,6 +163,8 @@ var menuTable = []menuEntry{
 	{1, "&Rectangle", cmdRectangle, 'r', kn, mSketch},
 	{1, "&Circle", cmdCircle, 'c', kn, mSketch},
 	{1, "&Arc of a Circle", cmdArc, 'a', kn, mSketch},
+	{1, "Arc Through T&hree Points", cmdArcThrough, shift | 'c', kn, mSketch},
+	{1, "Arc From C&enter", cmdArcCenter, 0, kn, mSketch},
 	{1, "&Bezier Cubic Spline", cmdCubic, 'b', kn, mSketch},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "&Text in TrueType Font", cmdTTFText, 't', kn, mSketch},

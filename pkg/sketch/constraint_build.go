@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/geom"
 )
 
 // This file makes the constraints that the Constrain menu makes from a
@@ -51,7 +52,10 @@ func (sk *Sketch) entityOf(he core.HEntity) (*core.Entity, error) {
 // order), or an arc or a cubic with another, in the workplane of base.
 // They are tangent where they share an end; ends are the end points to
 // use when they do not, one of the arc or cubic for a line segment, and
-// one of each curve for two curves.
+// one of each curve for two curves. A circle is tangent wherever it
+// touches, to a line segment, an arc or another circle, in the workplane
+// of base, and takes no ends; it touches from the side it is on, and two
+// circles from outside or one in the other, whichever is nearer.
 func (sk *Sketch) TangentConstraint(base core.Constraint, a, b core.HEntity, ends ...core.HEntity) (core.Constraint, error) {
 	ea, err := sk.entityOf(a)
 	if err != nil {
@@ -79,6 +83,12 @@ func (sk *Sketch) TangentConstraint(base core.Constraint, a, b core.HEntity, end
 		ea, eb = eb, ea
 	}
 	c := base
+	if ea.Type == core.EntityCircle || eb.Type == core.EntityCircle {
+		if len(pts) > 0 {
+			return base, selectionError("a circle has no end to be tangent at")
+		}
+		return sk.circleTangent(base, ea, eb)
+	}
 	switch {
 	case isLine(ea) && isCurve(eb):
 		if len(pts) > 1 {
@@ -120,6 +130,32 @@ func (sk *Sketch) TangentConstraint(base core.Constraint, a, b core.HEntity, end
 	return c, nil
 }
 
+// circleTangent is TangentConstraint for ea and eb of which one is a
+// circle, a line segment being ea.
+func (sk *Sketch) circleTangent(base core.Constraint, ea, eb *core.Entity) (core.Constraint, error) {
+	c := base
+	if core.IsFreeIn3D(c.Workplane) {
+		return base, selectionError("a circle is made tangent in a workplane, and none is active")
+	}
+	switch {
+	case ea.Type == core.EntityLineSegment:
+		c.Type, c.EntityA, c.EntityB = core.ConstraintArcLineTangent, eb.H, ea.H
+		c.Other = core.EvalExpr(sk, core.PointLineDistance(sk, c.Workplane, eb.Point[0], ea.H)) < 0
+	case ea.IsCircle() && eb.IsCircle():
+		c.Type, c.EntityA, c.EntityB = core.ConstraintCurveCurveTangent, ea.H, eb.H
+		d := sk.pointNum(ea.Point[0]).Minus(sk.pointNum(eb.Point[0])).Magnitude()
+		if d < geom.LengthEps {
+			return base, selectionError("circles about one centre can not touch")
+		}
+		ra, rb := ea.CircleGetRadiusNum(sk), eb.CircleGetRadiusNum(sk)
+		c.Other = math.Abs(d-math.Abs(ra-rb)) < math.Abs(d-ra-rb)
+		c.Other2 = c.Other && rb > ra
+	default:
+		return base, selectionError("a circle is tangent to a line segment, an arc or a circle")
+	}
+	return c, nil
+}
+
 // ParallelConstraint makes the constraint that makes a and b parallel,
 // as a copy of base: two line segments or normals in any mix, or two
 // faces.
@@ -152,10 +188,11 @@ func (sk *Sketch) directionConstraint(base core.Constraint, typ core.ConstraintT
 }
 
 // MidpointConstraint makes the constraint that puts the middle of the
-// line segment line at point, which may be a point or a workplane (the
+// line segment or arc line at point, which may be a point or a workplane (the
 // middle then lies in the plane), as a copy of base. A point at the
 // middle of a line needn't also be on it, so the constraint that puts
-// it on the line is implied.
+// it on the line is implied. An arc's middle is half way along it, in the
+// workplane it is drawn in.
 func (sk *Sketch) MidpointConstraint(base core.Constraint, line, point core.HEntity) (core.Constraint, []Implied, error) {
 	el, err := sk.entityOf(line)
 	if err != nil {
@@ -165,20 +202,28 @@ func (sk *Sketch) MidpointConstraint(base core.Constraint, line, point core.HEnt
 	if err != nil {
 		return base, nil, err
 	}
-	if el.Type != core.EntityLineSegment {
-		return base, nil, selectionError("a midpoint is of a line segment")
-	}
 	c := base
+	on := core.ConstraintPtOnLine
+	switch el.Type {
+	case core.EntityLineSegment:
+	case core.EntityArcOfCircle:
+		on = core.ConstraintPtOnCircle
+		if core.IsFreeIn3D(c.Workplane) || el.Workplane != c.Workplane {
+			return base, nil, selectionError("an arc's midpoint is taken in the arc's own workplane, which is not active")
+		}
+	default:
+		return base, nil, selectionError("a midpoint is of a line segment or an arc")
+	}
 	c.Type, c.EntityA = core.ConstraintAtMidpoint, line
 	switch {
 	case ep.IsPoint():
 		c.PtA = point
-		return c, []Implied{{core.ConstraintPtOnLine, line, point}}, nil
+		return c, []Implied{{on, line, point}}, nil
 	case ep.IsWorkplane():
 		c.EntityB = point
 		return c, nil, nil
 	}
-	return base, nil, selectionError("a line segment's midpoint is at a point or in a workplane")
+	return base, nil, selectionError("a midpoint is at a point or in a workplane")
 }
 
 // SymmetricConstraint makes the constraint that makes two points

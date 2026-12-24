@@ -2107,6 +2107,8 @@ func (tw *textWindow) ScreenChangeTangentArc(link int, v uint32) {
 		ss.TangentArcManual = !ss.TangentArcManual
 	case 'm':
 		ss.TangentArcModify = !ss.TangentArcModify
+	case 'd':
+		ss.TangentArcFree = !ss.TangentArcFree
 	}
 }
 
@@ -2126,6 +2128,10 @@ func (tw *textWindow) ShowTangentArc() {
 	tw.Printf(false, "")
 	tw.Printf(false, "  %Fd%f%La%s  choose radius automatically%E",
 		lf(tw.ScreenChangeTangentArc), checkMark(!ss.TangentArcManual))
+	if ss.TangentArcManual {
+		tw.Printf(false, "  %Fd%f%Ld%s  dimension the radius%E",
+			lf(tw.ScreenChangeTangentArc), checkMark(!ss.TangentArcFree))
+	}
 	tw.Printf(false, "  %Fd%f%Lm%s  modify original entities%E",
 		lf(tw.ScreenChangeTangentArc), checkMark(ss.TangentArcModify))
 

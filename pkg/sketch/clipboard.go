@@ -291,6 +291,8 @@ func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Sele
 			c.ValA *= math.Abs(scale)
 		case core.ConstraintArcLineTangent:
 			if scale < 0 {
+				// A circle has no ends: it is on the other side of the line
+				// now, which Other says of it.
 				// When mirroring swap the end point of the arc. The reason is that arcs are
 				// defined as counter-clockwise from the start point to the end point. And we
 				// swapped its points in mapPoint above to avoid inverting it.
@@ -299,7 +301,7 @@ func (sk *Sketch) PasteClipboard(trans geom.Vector, theta, scale float64) []Sele
 		case core.ConstraintCubicLineTangent:
 			// Nothing to do for CUBIC unlike the ARC_OF_CIRCLE above and below.
 		case core.ConstraintCurveCurveTangent:
-			if scale < 0 {
+			if scale < 0 && !sk.TangentToCircle(&c) {
 				// When mirroring swap the end points of arcs. The reason is that arcs are
 				// defined as counter-clockwise from the start point to the end point. And we
 				// swapped their points in mapPoint above to avoid inverting them.

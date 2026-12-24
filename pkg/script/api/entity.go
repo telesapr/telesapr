@@ -320,6 +320,19 @@ func (e Entity) SetRadius(r float64) {
 	})
 }
 
+// BendTo makes the curve of an arc or a circle pass through p, as dragging
+// it does. The centre stays and the radius changes; but an end of an arc
+// that the constraints hold stays, the arc growing from it, and between
+// two such ends it bends. The solver then moves it as the constraints
+// require.
+func (e Entity) BendTo(p Vec) {
+	e.d.moving(func(sk *sketch.Sketch) {
+		if err := sk.BendArc(e.get(sk).H, p); err != nil {
+			fail("%s can't be bent there: %v", e.describe(sk), err)
+		}
+	})
+}
+
 // Length is the length of a line segment, an arc or a circle.
 func (e Entity) Length() (l float64) {
 	e.d.read(func(sk *sketch.Sketch) {

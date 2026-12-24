@@ -739,8 +739,8 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 
 	// Draw the "pending" constraint, i.e. a constraint that would be
 	// placed on a line that is almost horizontal or vertical.
-	if (gw.pending.operation == pendingDraggingNewLinePoint || gw.pending.operation == pendingDraggingNewArcPoint ||
-		gw.pending.operation == pendingDraggingNewRadius) && gw.pending.hasSuggestion {
+	if (gw.pending.operation == pendingDraggingNewLinePoint || gw.pending.operation == pendingDraggingNewRadius ||
+		gw.drawingArc()) && gw.pending.hasSuggestion {
 		var c core.Constraint
 		c.Group = gw.activeGroupH()
 		c.Workplane = gw.ActiveWorkplane()

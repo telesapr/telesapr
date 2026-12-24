@@ -89,6 +89,8 @@ type Application struct {
 	TangentArcRadius float64
 	TangentArcManual bool
 	TangentArcModify bool
+	// TangentArcFree leaves out the dimension that holds a radius given.
+	TangentArcFree bool
 
 	SaveFile string
 

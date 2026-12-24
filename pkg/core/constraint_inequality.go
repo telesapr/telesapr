@@ -138,12 +138,14 @@ func IsCrossed(by float64) bool { return by > atBound }
 // leaves the inequality at its bound, within the solver's tolerance.
 func IsAtBound(by float64) bool { return math.Abs(by) <= atBound }
 
-// SeedParam gives a point on a segment its place along it, nearest the
-// point and between the ends, so that the first solve moves it no more
-// than it must. It does nothing for other constraints, or before the
-// param is made.
+// SeedParam gives a point on a line or a segment its place along it,
+// nearest the point, and on a segment between the ends, so that the
+// first solve moves it no more than it must: from 0, the line's start, a
+// point already on the line is moved with the line and all it holds. It
+// does nothing for other constraints, or before the param is made.
 func (c *Constraint) SeedParam(sk EntitySketch) {
-	if c.Type != ConstraintPtOnSegment || sk.Param(c.ValP) == nil {
+	onLine := c.Type == ConstraintPtOnLine
+	if !onLine && c.Type != ConstraintPtOnSegment || sk.Param(c.ValP) == nil {
 		return
 	}
 	ln := mustEntity(sk, c.EntityA)
@@ -155,5 +157,8 @@ func (c *Constraint) SeedParam(sk EntitySketch) {
 	if len2 := EvalExpr(sk, ab.Dot(ab)); len2 > 0 {
 		t = EvalExpr(sk, ab.Dot(ep.Minus(ea))) / len2
 	}
-	setParamVal(sk, c.ValP, min(max(t, 0), 1))
+	if !onLine {
+		t = min(max(t, 0), 1)
+	}
+	setParamVal(sk, c.ValP, t)
 }

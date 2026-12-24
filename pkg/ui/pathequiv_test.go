@@ -972,6 +972,9 @@ var pathEquivalences = map[string]pathCheck{
 	// A circle made as big as another as it is drawn, and by a script
 	// through Constrain.Auto (roadmap 29.4).
 	"auto_constrain": nil,
+	// Arcs on from a line, through three points and about a centre, drawn
+	// with the mouse and by a script.
+	"arcs": nil,
 	// A face's diameter on the drawing, the face picked with the mouse on
 	// the drawing's screen, and by a script (roadmap 29.2).
 	"drawing_faces": func(t *testing.T, ui, _ *sketch.Sketch) {

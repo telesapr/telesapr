@@ -498,6 +498,13 @@ at its start and 1 at its end. Whether a bound holds at its value is worked out 
 and isn't saved. Files of 2026-10-10 that wrote `min-distance` and `max-distance` as types of
 their own read as `pt-pt-distance` with `limit min` and `limit max`.
 
+`arc-line-tangent` with a circle for `entity-a`, and `curve-curve-tangent` with a circle for
+either entity (added within version 2 on 2026-12-24), hold wherever the two touch, not at an end.
+For a line, `other` is the side of it the circle is on. For two circles or a circle and an arc,
+neither flag is a touch from outside, `other` alone the second inside the first, and `other` with
+`other2` the first inside the second. `at-midpoint` with an arc for `entity-a` (added the same day)
+is half way along the arc.
+
 ### Style
 
 Fields that are left out are zero. Unlike `.slvs`, they do not take the default style's values.

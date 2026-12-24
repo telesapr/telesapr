@@ -34,6 +34,8 @@ func (gw *graphicsWindow) MakeTangentArc() {
 		Manual: ss.TangentArcManual,
 		Radius: ss.TangentArcRadius,
 		Modify: ss.TangentArcModify,
+
+		HoldRadius: !ss.TangentArcFree,
 	})
 	ss.afterEngineEdit(undo)
 	if err != nil {
