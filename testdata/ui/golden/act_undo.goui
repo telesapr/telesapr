@@ -53,6 +53,9 @@
   Nearest &Isometric View [F3] ind=0 en=1 act=0
   &Center View At Point [F4] ind=0 en=1 act=0
   ---
+  Pre&vious Group [PgUp] ind=0 en=1 act=0
+  &Next Group [PgDn] ind=0 en=1 act=0
+  ---
   S&how ind=0 en=1 act=0
     &Workplanes of Inactive Groups ind=1 en=1 act=0
     &Normals ind=1 en=1 act=1
@@ -285,6 +288,9 @@ tw 0 unsaved 1 cursor 0 tooltip ""
   Nearest &Ortho View [F2] ind=0 en=1 act=0
   Nearest &Isometric View [F3] ind=0 en=1 act=0
   &Center View At Point [F4] ind=0 en=1 act=0
+  ---
+  Pre&vious Group [PgUp] ind=0 en=1 act=0
+  &Next Group [PgDn] ind=0 en=1 act=0
   ---
   S&how ind=0 en=1 act=0
     &Workplanes of Inactive Groups ind=1 en=1 act=0

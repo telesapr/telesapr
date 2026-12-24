@@ -54,6 +54,9 @@ dialog 0 No workplane is active, so the grid will not appear.|
   Nearest &Isometric View [F3] ind=0 en=1 act=0
   &Center View At Point [F4] ind=0 en=1 act=0
   ---
+  Pre&vious Group [PgUp] ind=0 en=1 act=0
+  &Next Group [PgDn] ind=0 en=1 act=0
+  ---
   S&how ind=0 en=1 act=0
     &Workplanes of Inactive Groups ind=1 en=1 act=0
     &Normals ind=1 en=1 act=1
@@ -287,6 +290,9 @@ dialog 0 No workplane selected.|Activating default workplane for this group.
   Nearest &Ortho View [F2] ind=0 en=1 act=0
   Nearest &Isometric View [F3] ind=0 en=1 act=0
   &Center View At Point [F4] ind=0 en=1 act=0
+  ---
+  Pre&vious Group [PgUp] ind=0 en=1 act=0
+  &Next Group [PgDn] ind=0 en=1 act=0
   ---
   S&how ind=0 en=1 act=0
     &Workplanes of Inactive Groups ind=1 en=1 act=0
