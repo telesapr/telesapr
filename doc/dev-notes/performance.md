@@ -228,6 +228,9 @@ and the goldens go in a commit of their own.
 - `GOAMD64=v3`: 91 of 296 fixtures regenerated otherwise (FMA, `pkg/libm` included), with the
   thread no faster. Tiled rasteriser, SIMD (`simd/archsimd` is behind `GOEXPERIMENT` in Go 1.27,
   and no profile has a wide loop over contiguous floats), a BVH for mesh Booleans: not taken.
+- Skipping a plane's trims that lie nowhere near the surface it meets (SolveSpace pull request
+  1859): `containsCurve` stops at the first point off the surface, and has no sample in the
+  profile of 64 pins joined to a plate with 400 holes, 1604 trims to a face (2026-12-25).
 - PGO from the corpus's profiles: −7% to +4% by model.
 - Tried and no gain, or bits changed: clearing the factorisation's `mark` and `tval` only where
   touched (they are `memclr`s, and `tval` is touched outside the pattern); incremental edge
