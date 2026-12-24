@@ -3694,7 +3694,12 @@ row 37    c004-pt-on-line
 row 40 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 42 
+row 43  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 45    c004-pt-on-line
+ 0-99 64 61 0
+row 47 
  0-99 64 64 0
 screen entity 50001
 row 0         in plane: g002-sketch-in-plane
@@ -3754,7 +3759,12 @@ row 27    c003-pts-coincident
 row 30 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 32 
+row 33  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 35    c004-pt-on-line
+ 0-99 64 61 0
+row 37 
  0-99 64 64 0
 screen entity 50002
 row 0         in plane: g002-sketch-in-plane
@@ -3830,7 +3840,12 @@ row 35    c001-pts-coincident
 row 38 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 40 
+row 41  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 43    c004-pt-on-line
+ 0-99 64 61 0
+row 45 
  0-99 64 64 0
 screen entity 60000
 row 0         in plane: g002-sketch-in-plane
@@ -4283,7 +4298,14 @@ row 44    c009-curve-curve-tangent
 row 47 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 49 
+row 50  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 52    c005-arc-line-tangent
+ 0-99 64 61 0
+row 54    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 56 
  0-99 64 64 0
 screen entity 70001
 row 0         in plane: g002-sketch-in-plane
@@ -4327,7 +4349,14 @@ row 16 IN WORKPLANE  g002-sketch-in-plane
 row 19 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 21 
+row 22  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 24    c005-arc-line-tangent
+ 0-99 64 61 0
+row 26    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 28 
  0-99 64 64 0
 screen entity 70002
 row 0         in plane: g002-sketch-in-plane
@@ -4389,7 +4418,14 @@ row 27    c007-pts-coincident
 row 30 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 32 
+row 33  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 35    c005-arc-line-tangent
+ 0-99 64 61 0
+row 37    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 39 
  0-99 64 64 0
 screen entity 70003
 row 0         in plane: g002-sketch-in-plane
@@ -4451,7 +4487,14 @@ row 27    c002-pts-coincident
 row 30 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 32 
+row 33  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 35    c005-arc-line-tangent
+ 0-99 64 61 0
+row 37    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 39 
  0-99 64 64 0
 screen entity 70020
 row 0         in plane: g002-sketch-in-plane
@@ -4511,7 +4554,14 @@ row 23 IN WORKPLANE  g002-sketch-in-plane
 row 26 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 28 
+row 29  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 31    c005-arc-line-tangent
+ 0-99 64 61 0
+row 33    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entity 80000
 row 0         in plane: g002-sketch-in-plane
@@ -4591,7 +4641,14 @@ row 37    c005-arc-line-tangent
 row 40 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 42 
+row 43  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 45    c004-pt-on-line
+ 0-99 64 61 0
+row 47    c005-arc-line-tangent
+ 0-99 64 64 0
+row 49 
  0-99 64 64 0
 screen entity 80001
 row 0         in plane: g002-sketch-in-plane
@@ -4657,7 +4714,14 @@ row 29    c004-pt-on-line
 row 32 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 34 
+row 35  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 37    c004-pt-on-line
+ 0-99 64 61 0
+row 39    c005-arc-line-tangent
+ 0-99 64 64 0
+row 41 
  0-99 64 64 0
 screen entity 80002
 row 0         in plane: g002-sketch-in-plane
@@ -4715,7 +4779,14 @@ row 25    c003-pts-coincident
 row 28 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 30 
+row 31  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 33    c004-pt-on-line
+ 0-99 64 61 0
+row 35    c005-arc-line-tangent
+ 0-99 64 64 0
+row 37 
  0-99 64 64 0
 screen entity 90000
 row 0         in plane: g002-sketch-in-plane
@@ -4810,7 +4881,12 @@ row 44    c009-curve-curve-tangent
 row 47 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 49 
+row 50  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 52    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 54 
  0-99 64 64 0
 screen entity 90001
 row 0         in plane: g002-sketch-in-plane
@@ -4868,7 +4944,12 @@ row 25    c006-pts-coincident
 row 28 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 30 
+row 31  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 33    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 35 
  0-99 64 64 0
 screen entity 90002
 row 0         in plane: g002-sketch-in-plane
@@ -4930,7 +5011,12 @@ row 27    c007-pts-coincident
 row 30 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 32 
+row 33  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 35    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 37 
  0-99 64 64 0
 screen entity 90003
 row 0         in plane: g002-sketch-in-plane
@@ -4988,7 +5074,12 @@ row 25    c008-pts-coincident
 row 28 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 30 
+row 31  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 33    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 35 
  0-99 64 64 0
 screen entity 90020
 row 0         in plane: g002-sketch-in-plane
@@ -5055,7 +5146,12 @@ row 28    c006-pts-coincident
 row 31 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 33 
+row 34  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 36    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 38 
  0-99 64 64 0
 screen entity 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -5572,7 +5668,12 @@ row 19  pt-ln distance = 2.24
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50000 50001
 row 0         in plane: g002-sketch-in-plane
@@ -5625,7 +5726,12 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50001 50002
 row 0         in plane: g002-sketch-in-plane
@@ -5674,7 +5780,12 @@ row 18   d(x, y, z) = (30.00, 15.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c004-pt-on-line
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 50002 60000
 row 0         in plane: g002-sketch-in-plane
@@ -5721,7 +5832,12 @@ row 21    distance = 0.00
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c004-pt-on-line
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entities 60000 60001
 row 0         in plane: g002-sketch-in-plane
@@ -5904,7 +6020,14 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 70000 70001
 row 0         in plane: g002-sketch-in-plane
@@ -5951,7 +6074,14 @@ row 21    distance = -7.92
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c005-arc-line-tangent
+ 0-99 64 61 0
+row 31    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 33 
  0-99 64 64 0
 screen entities 70001 70002
 row 0         in plane: g002-sketch-in-plane
@@ -6000,7 +6130,14 @@ row 18   d(x, y, z) = (-0.57, 7.90, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c005-arc-line-tangent
+ 0-99 64 61 0
+row 28    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 30 
  0-99 64 64 0
 screen entities 70002 70003
 row 0         in plane: g002-sketch-in-plane
@@ -6049,7 +6186,14 @@ row 18   d(x, y, z) = (-2.97, -0.82, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c005-arc-line-tangent
+ 0-99 64 61 0
+row 28    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 30 
  0-99 64 64 0
 screen entities 70003 70020
 row 0         in plane: g002-sketch-in-plane
@@ -6068,7 +6212,14 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 70020 80000
 row 0         in plane: g002-sketch-in-plane
@@ -6114,7 +6265,16 @@ row 18  or angle =  90.00 (mod 180)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c004-pt-on-line
+ 0-99 64 61 0
+row 28    c005-arc-line-tangent
+ 0-99 64 64 0
+row 30    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 32 
  0-99 64 64 0
 screen entities 80000 80001
 row 0         in plane: g002-sketch-in-plane
@@ -6167,7 +6327,14 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29    c005-arc-line-tangent
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 80001 80002
 row 0         in plane: g002-sketch-in-plane
@@ -6216,7 +6383,14 @@ row 18   d(x, y, z) = (-28.47, -14.24, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c004-pt-on-line
+ 0-99 64 61 0
+row 28    c005-arc-line-tangent
+ 0-99 64 64 0
+row 30 
  0-99 64 64 0
 screen entities 80002 90000
 row 0         in plane: g002-sketch-in-plane
@@ -6263,7 +6437,16 @@ row 21    distance = 26.10
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c004-pt-on-line
+ 0-99 64 61 0
+row 31    c005-arc-line-tangent
+ 0-99 64 64 0
+row 33    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 35 
  0-99 64 64 0
 screen entities 90000 90001
 row 0         in plane: g002-sketch-in-plane
@@ -6310,7 +6493,12 @@ row 21    distance = -20.00
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entities 90001 90002
 row 0         in plane: g002-sketch-in-plane
@@ -6359,7 +6547,12 @@ row 18   d(x, y, z) = (1.44, -19.95, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 90002 90003
 row 0         in plane: g002-sketch-in-plane
@@ -6408,7 +6601,12 @@ row 18   d(x, y, z) = (18.56, 19.95, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 90003 90020
 row 0         in plane: g002-sketch-in-plane
@@ -6427,7 +6625,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 90020 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -6446,7 +6649,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -6757,7 +6965,12 @@ row 19   proj_d = -8.94
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40002 50000 50001
 row 0         in plane: g002-sketch-in-plane
@@ -6808,7 +7021,12 @@ row 19   proj_d = 40.25
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50000 50001 50002
 row 0         in plane: g002-sketch-in-plane
@@ -6859,7 +7077,12 @@ row 19   proj_d = -33.54
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50001 50002 60000
 row 0         in plane: g002-sketch-in-plane
@@ -6878,7 +7101,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 50002 60000 60001
 row 0         in plane: g002-sketch-in-plane
@@ -6897,7 +7125,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 60000 60001 60002
 row 0         in plane: g002-sketch-in-plane
@@ -7005,7 +7238,14 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 60020 70000 70001
 row 0         in plane: g002-sketch-in-plane
@@ -7024,7 +7264,14 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 70000 70001 70002
 row 0         in plane: g002-sketch-in-plane
@@ -7043,7 +7290,14 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 70001 70002 70003
 row 0         in plane: g002-sketch-in-plane
@@ -7062,7 +7316,14 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c005-arc-line-tangent
+ 0-99 64 61 0
+row 18    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 70002 70003 70020
 row 0         in plane: g002-sketch-in-plane
@@ -7113,7 +7374,14 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c005-arc-line-tangent
+ 0-99 64 61 0
+row 29    c009-curve-curve-tangent
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 70003 70020 80000
 row 0         in plane: g002-sketch-in-plane
@@ -7132,7 +7400,16 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18    c005-arc-line-tangent
+ 0-99 64 64 0
+row 20    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 22 
  0-99 64 64 0
 screen entities 70020 80000 80001
 row 0         in plane: g002-sketch-in-plane
@@ -7151,7 +7428,16 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18    c005-arc-line-tangent
+ 0-99 64 64 0
+row 20    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 22 
  0-99 64 64 0
 screen entities 80000 80001 80002
 row 0         in plane: g002-sketch-in-plane
@@ -7202,7 +7488,14 @@ row 19   proj_d = -31.83
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c004-pt-on-line
+ 0-99 64 61 0
+row 29    c005-arc-line-tangent
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 80001 80002 90000
 row 0         in plane: g002-sketch-in-plane
@@ -7221,7 +7514,16 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18    c005-arc-line-tangent
+ 0-99 64 64 0
+row 20    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 22 
  0-99 64 64 0
 screen entities 80002 90000 90001
 row 0         in plane: g002-sketch-in-plane
@@ -7240,7 +7542,16 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c004-pt-on-line
+ 0-99 64 61 0
+row 18    c005-arc-line-tangent
+ 0-99 64 64 0
+row 20    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 22 
  0-99 64 64 0
 screen entities 90000 90001 90002
 row 0         in plane: g002-sketch-in-plane
@@ -7259,7 +7570,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 90001 90002 90003
 row 0         in plane: g002-sketch-in-plane
@@ -7278,7 +7594,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 90002 90003 90020
 row 0         in plane: g002-sketch-in-plane
@@ -7329,7 +7650,12 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 90003 90020 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -7348,7 +7674,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 90020 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -7367,7 +7698,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c009-curve-curve-tangent
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
 row 0         in plane: g002-sketch-in-plane

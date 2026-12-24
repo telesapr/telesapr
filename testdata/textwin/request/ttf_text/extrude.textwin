@@ -227,7 +227,12 @@ row 37  constraints in group (4 DOF)
  0-99 74 64 0
 row 39    (none)
  0-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g003-extrude
+ 0-99 64 61 0
+row 46 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   in plane: g002-sketch-in-plane
@@ -304,9 +309,14 @@ row 37  constraints in group (4 DOF)
  0-99 74 64 0
 row 39    (none)
  0-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g003-extrude
+ 0-99 64 61 0
+row 46 
  0-99 64 64 0
-row 43 
+row 48 
  0-99 64 64 0
 screen group 3
 row 0  home › g003-extrude   in plane: g002-sketch-in-plane

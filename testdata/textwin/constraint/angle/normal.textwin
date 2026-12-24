@@ -3467,7 +3467,12 @@ row 33    c002-angle
 row 36 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 38 
+row 39  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 41    c002-angle
+ 0-99 64 61 0
+row 43 
  0-99 64 64 0
 screen entity 40001
 row 0         in plane: g002-sketch-in-plane
@@ -3511,7 +3516,12 @@ row 16 IN WORKPLANE  g002-sketch-in-plane
 row 19 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 21 
+row 22  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 24    c002-angle
+ 0-99 64 61 0
+row 26 
  0-99 64 64 0
 screen entity 40002
 row 0         in plane: g002-sketch-in-plane
@@ -3569,7 +3579,12 @@ row 25    c001-pts-coincident
 row 28 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 30 
+row 31  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 33    c002-angle
+ 0-99 64 61 0
+row 35 
  0-99 64 64 0
 screen entity 50000
 row 0         in plane: g002-sketch-in-plane
@@ -3641,7 +3656,12 @@ row 33    c002-angle
 row 36 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 38 
+row 39  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 41    c002-angle
+ 0-99 64 61 0
+row 43 
  0-99 64 64 0
 screen entity 50001
 row 0         in plane: g002-sketch-in-plane
@@ -3699,7 +3719,12 @@ row 25    c001-pts-coincident
 row 28 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 30 
+row 31  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 33    c002-angle
+ 0-99 64 61 0
+row 35 
  0-99 64 64 0
 screen entity 50002
 row 0         in plane: g002-sketch-in-plane
@@ -3743,7 +3768,12 @@ row 16 IN WORKPLANE  g002-sketch-in-plane
 row 19 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 21 
+row 22  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 24    c002-angle
+ 0-99 64 61 0
+row 26 
  0-99 64 64 0
 screen entity 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -4097,7 +4127,12 @@ row 18  or angle =  45.00 (mod 180)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c002-angle
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 40000 40001
 row 0         in plane: g002-sketch-in-plane
@@ -4150,7 +4185,12 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40001 40002
 row 0         in plane: g002-sketch-in-plane
@@ -4199,7 +4239,12 @@ row 18   d(x, y, z) = (-10.00, -10.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c002-angle
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 40002 50000
 row 0         in plane: g002-sketch-in-plane
@@ -4252,7 +4297,12 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50000 50001
 row 0         in plane: g002-sketch-in-plane
@@ -4305,7 +4355,12 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50001 50002
 row 0         in plane: g002-sketch-in-plane
@@ -4354,7 +4409,12 @@ row 18   d(x, y, z) = (10.00, 0.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c002-angle
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 50002 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -4373,7 +4433,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-angle
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -4563,7 +4628,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-angle
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 30020 40000 40001
 row 0         in plane: g002-sketch-in-plane
@@ -4582,7 +4652,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-angle
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 40000 40001 40002
 row 0         in plane: g002-sketch-in-plane
@@ -4633,7 +4708,12 @@ row 19   proj_d = -14.14
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40001 40002 50000
 row 0         in plane: g002-sketch-in-plane
@@ -4684,7 +4764,12 @@ row 19   proj_d = 10.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40002 50000 50001
 row 0         in plane: g002-sketch-in-plane
@@ -4735,7 +4820,12 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50000 50001 50002
 row 0         in plane: g002-sketch-in-plane
@@ -4786,7 +4876,12 @@ row 19   proj_d = -10.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c002-angle
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50001 50002 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -4805,7 +4900,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-angle
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 50002 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -4824,7 +4924,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-angle
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
 row 0         in plane: g002-sketch-in-plane
@@ -4992,7 +5097,12 @@ row 36 (assign to style s100-custom)
 row 39 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 41 
+row 42  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 44    c002-angle
+ 0-99 64 61 0
+row 46 
  0-99 64 64 0
 screen custom style info
 row 0  home › style   in plane: g002-sketch-in-plane

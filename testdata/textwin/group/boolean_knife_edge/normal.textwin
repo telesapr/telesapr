@@ -329,7 +329,16 @@ row 75    c01e-pt-pt-distance
  0-2 64 64 0
  3-21 6c 64 108 1e 1 1
  22-99 64 64 0
-row 77 
+row 78  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 80    g003-extrude
+ 0-99 64 61 0
+row 82    g004-sketch-in-plane
+ 0-99 64 64 0
+row 84    g005-extrude
+ 0-99 64 61 0
+row 86 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   drawing / constraining in 3d
@@ -480,9 +489,18 @@ row 75    c01e-pt-pt-distance
  0-2 64 64 0
  3-21 6c 64 108 1e 1 1
  22-99 64 64 0
-row 77 
+row 78  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 80    g003-extrude
+ 0-99 64 61 0
+row 82    g004-sketch-in-plane
  0-99 64 64 0
-row 79 
+row 84    g005-extrude
+ 0-99 64 61 0
+row 86 
+ 0-99 64 64 0
+row 88 
  0-99 64 64 0
 screen group 3
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -629,7 +647,14 @@ row 59    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g004-sketch-in-plane
+ 0-99 64 61 0
+row 66    g005-extrude
+ 0-99 64 64 0
+row 68 
  0-99 64 64 0
 screen solve 3
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -776,9 +801,16 @@ row 59    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g004-sketch-in-plane
+ 0-99 64 61 0
+row 66    g005-extrude
  0-99 64 64 0
-row 63 
+row 68 
+ 0-99 64 64 0
+row 70 
  0-99 64 64 0
 screen group 4
 row 0  home › g004-sketch-in-plane   drawing / constraining in 3d
@@ -885,7 +917,12 @@ row 53    c018-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 18 1 1
  22-99 64 64 0
-row 55 
+row 56  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 58    g005-extrude
+ 0-99 64 61 0
+row 60 
  0-99 64 64 0
 screen solve 4
 row 0  home › g004-sketch-in-plane   drawing / constraining in 3d
@@ -992,9 +1029,14 @@ row 53    c018-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 18 1 1
  22-99 64 64 0
-row 55 
+row 56  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 58    g005-extrude
+ 0-99 64 61 0
+row 60 
  0-99 64 64 0
-row 57 
+row 62 
  0-99 64 64 0
 screen group 5
 row 0  home › g005-extrude   drawing / constraining in 3d
@@ -1415,7 +1457,14 @@ row 55    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 57 
+row 58  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 60    g004-sketch-in-plane
+ 0-99 64 61 0
+row 62    g005-extrude
+ 0-99 64 64 0
+row 64 
  0-99 64 64 0
 screen variant 3 1
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -1554,7 +1603,14 @@ row 57    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 59 
+row 60  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 62    g004-sketch-in-plane
+ 0-99 64 61 0
+row 64    g005-extrude
+ 0-99 64 64 0
+row 66 
  0-99 64 64 0
 screen variant 3 2
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -1707,7 +1763,14 @@ row 65    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 67 
+row 68  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 70    g004-sketch-in-plane
+ 0-99 64 61 0
+row 72    g005-extrude
+ 0-99 64 64 0
+row 74 
  0-99 64 64 0
 screen variant 3 3
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -1823,7 +1886,14 @@ row 51    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 53 
+row 54  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 56    g004-sketch-in-plane
+ 0-99 64 61 0
+row 58    g005-extrude
+ 0-99 64 64 0
+row 60 
  0-99 64 64 0
 screen variant 3 4
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -1932,7 +2002,14 @@ row 49    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 51 
+row 52  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 54    g004-sketch-in-plane
+ 0-99 64 61 0
+row 56    g005-extrude
+ 0-99 64 64 0
+row 58 
  0-99 64 64 0
 screen variant 3 5
 row 0  home › g003-extrude   drawing / constraining in 3d
@@ -2087,7 +2164,14 @@ row 67    c01f-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 1f 1 1
  22-99 64 61 0
-row 69 
+row 70  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 72    g004-sketch-in-plane
+ 0-99 64 61 0
+row 74    g005-extrude
+ 0-99 64 64 0
+row 76 
  0-99 64 64 0
 screen variant 5 0
 row 0  home › g005-extrude   drawing / constraining in 3d
@@ -6491,7 +6575,16 @@ row 39    c019-pts-coincident
 row 42 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 44 
+row 45  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 47    g004-sketch-in-plane
+ 0-99 64 61 0
+row 49    g005-extrude
+ 0-99 64 64 0
+row 51    c012-eq-length
+ 0-99 64 61 0
+row 53 
  0-99 64 64 0
 screen entity 70001
 row 0         drawing / constraining in 3d
@@ -6621,7 +6714,16 @@ row 61    c011-pts-coincident
 row 64 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 66 
+row 67  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 69    g004-sketch-in-plane
+ 0-99 64 61 0
+row 71    g005-extrude
+ 0-99 64 64 0
+row 73    c012-eq-length
+ 0-99 64 61 0
+row 75 
  0-99 64 64 0
 screen entity 70002
 row 0         drawing / constraining in 3d
@@ -6703,7 +6805,16 @@ row 37    c019-pts-coincident
 row 40 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 42 
+row 43  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 45    g004-sketch-in-plane
+ 0-99 64 61 0
+row 47    g005-extrude
+ 0-99 64 64 0
+row 49    c012-eq-length
+ 0-99 64 61 0
+row 51 
  0-99 64 64 0
 screen entity a0000
 row 0         drawing / constraining in 3d
@@ -6791,7 +6902,18 @@ row 41    c01e-pt-pt-distance
 row 44 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 46 
+row 47  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 49    g004-sketch-in-plane
+ 0-99 64 61 0
+row 51    g005-extrude
+ 0-99 64 64 0
+row 53    c012-eq-length
+ 0-99 64 61 0
+row 55    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 57 
  0-99 64 64 0
 screen entity a0001
 row 0         drawing / constraining in 3d
@@ -6925,7 +7047,18 @@ row 63    c01e-pt-pt-distance
 row 66 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 68 
+row 69  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 71    g004-sketch-in-plane
+ 0-99 64 61 0
+row 73    g005-extrude
+ 0-99 64 64 0
+row 75    c012-eq-length
+ 0-99 64 61 0
+row 77    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 79 
  0-99 64 64 0
 screen entity a0002
 row 0         drawing / constraining in 3d
@@ -7011,7 +7144,18 @@ row 39    c01e-pt-pt-distance
 row 42 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 44 
+row 45  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 47    g004-sketch-in-plane
+ 0-99 64 61 0
+row 49    g005-extrude
+ 0-99 64 64 0
+row 51    c012-eq-length
+ 0-99 64 61 0
+row 53    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 55 
  0-99 64 64 0
 screen entity b0000
 row 0         drawing / constraining in 3d
@@ -7091,7 +7235,16 @@ row 37    c01d-pts-coincident
 row 40 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 42 
+row 43  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 45    g004-sketch-in-plane
+ 0-99 64 61 0
+row 47    g005-extrude
+ 0-99 64 64 0
+row 49    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 51 
  0-99 64 64 0
 screen entity b0001
 row 0         drawing / constraining in 3d
@@ -7157,7 +7310,16 @@ row 29    c01b-pts-coincident
 row 32 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 34 
+row 35  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 37    g004-sketch-in-plane
+ 0-99 64 61 0
+row 39    g005-extrude
+ 0-99 64 64 0
+row 41    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 43 
  0-99 64 64 0
 screen entity b0002
 row 0         drawing / constraining in 3d
@@ -7287,7 +7449,16 @@ row 61    c01d-pts-coincident
 row 64 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 66 
+row 67  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 69    g004-sketch-in-plane
+ 0-99 64 61 0
+row 71    g005-extrude
+ 0-99 64 64 0
+row 73    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 75 
  0-99 64 64 0
 screen entity c0000
 row 0         drawing / constraining in 3d
@@ -11726,7 +11897,16 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities 70000 70001
 row 0         drawing / constraining in 3d
@@ -11779,7 +11959,16 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities 70001 70002
 row 0         drawing / constraining in 3d
@@ -11828,7 +12017,16 @@ row 18   d(x, y, z) = (-1.00, 0.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    g004-sketch-in-plane
+ 0-99 64 61 0
+row 28    g005-extrude
+ 0-99 64 64 0
+row 30    c012-eq-length
+ 0-99 64 61 0
+row 32 
  0-99 64 64 0
 screen entities 70002 a0000
 row 0         drawing / constraining in 3d
@@ -11881,7 +12079,18 @@ row 19  pt-ln distance = 1.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entities a0000 a0001
 row 0         drawing / constraining in 3d
@@ -11934,7 +12143,18 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entities a0001 a0002
 row 0         drawing / constraining in 3d
@@ -11983,7 +12203,18 @@ row 18   d(x, y, z) = (0.00, 1.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    g004-sketch-in-plane
+ 0-99 64 61 0
+row 28    g005-extrude
+ 0-99 64 64 0
+row 30    c012-eq-length
+ 0-99 64 61 0
+row 32    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 34 
  0-99 64 64 0
 screen entities a0002 b0000
 row 0         drawing / constraining in 3d
@@ -12036,7 +12267,20 @@ row 19  pt-ln distance = 1.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 37 
  0-99 64 64 0
 screen entities b0000 b0001
 row 0         drawing / constraining in 3d
@@ -12089,7 +12333,16 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities b0001 b0002
 row 0         drawing / constraining in 3d
@@ -12138,7 +12391,16 @@ row 18   d(x, y, z) = (-1.55, 0.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    g004-sketch-in-plane
+ 0-99 64 61 0
+row 28    g005-extrude
+ 0-99 64 64 0
+row 30    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 32 
  0-99 64 64 0
 screen entities b0002 c0000
 row 0         drawing / constraining in 3d
@@ -12191,7 +12453,16 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities c0000 c0001
 row 0         drawing / constraining in 3d
@@ -15093,7 +15364,16 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities 40002 70000 70001
 row 0         drawing / constraining in 3d
@@ -15144,7 +15424,16 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities 70000 70001 70002
 row 0         drawing / constraining in 3d
@@ -15195,7 +15484,16 @@ row 19   proj_d = -1.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities 70001 70002 a0000
 row 0         drawing / constraining in 3d
@@ -15246,7 +15544,18 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entities 70002 a0000 a0001
 row 0         drawing / constraining in 3d
@@ -15297,7 +15606,18 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entities a0000 a0001 a0002
 row 0         drawing / constraining in 3d
@@ -15348,7 +15668,18 @@ row 19   proj_d = -1.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35 
  0-99 64 64 0
 screen entities a0001 a0002 b0000
 row 0         drawing / constraining in 3d
@@ -15399,7 +15730,20 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 37 
  0-99 64 64 0
 screen entities a0002 b0000 b0001
 row 0         drawing / constraining in 3d
@@ -15450,7 +15794,20 @@ row 19   proj_d = 1.55
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c012-eq-length
+ 0-99 64 61 0
+row 33    c01e-pt-pt-distance
+ 0-99 64 64 0
+row 35    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 37 
  0-99 64 64 0
 screen entities b0000 b0001 b0002
 row 0         drawing / constraining in 3d
@@ -15501,7 +15858,16 @@ row 19   proj_d = -1.55
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities b0001 b0002 c0000
 row 0         drawing / constraining in 3d
@@ -15552,7 +15918,16 @@ row 19   proj_d = 1.55
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities b0002 c0000 c0001
 row 0         drawing / constraining in 3d
@@ -15603,7 +15978,16 @@ row 19   proj_d = 1.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g004-sketch-in-plane
+ 0-99 64 61 0
+row 29    g005-extrude
+ 0-99 64 64 0
+row 31    c01f-pt-pt-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entities c0000 c0001 c0002
 row 0         drawing / constraining in 3d

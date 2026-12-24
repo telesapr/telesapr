@@ -3455,7 +3455,12 @@ row 31    c001-pt-line-distance
 row 34 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 36 
+row 37  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 39    c001-pt-line-distance
+ 0-99 64 61 0
+row 41 
  0-99 64 64 0
 screen entity 40001
 row 0         in plane: g002-sketch-in-plane
@@ -3499,7 +3504,12 @@ row 16 IN WORKPLANE  g002-sketch-in-plane
 row 19 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 21 
+row 22  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 24    c001-pt-line-distance
+ 0-99 64 61 0
+row 26 
  0-99 64 64 0
 screen entity 40002
 row 0         in plane: g002-sketch-in-plane
@@ -3543,7 +3553,12 @@ row 16 IN WORKPLANE  g002-sketch-in-plane
 row 19 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 21 
+row 22  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 24    c001-pt-line-distance
+ 0-99 64 61 0
+row 26 
  0-99 64 64 0
 screen entity 50000
 row 0         in plane: g002-sketch-in-plane
@@ -3592,7 +3607,12 @@ row 21    c001-pt-line-distance
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c001-pt-line-distance
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entity 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -3946,7 +3966,12 @@ row 18  or angle =  90.00 (mod 180)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c001-pt-line-distance
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 40000 40001
 row 0         in plane: g002-sketch-in-plane
@@ -3999,7 +4024,12 @@ row 19  pt-ln distance = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c001-pt-line-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40001 40002
 row 0         in plane: g002-sketch-in-plane
@@ -4048,7 +4078,12 @@ row 18   d(x, y, z) = (10.00, 0.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c001-pt-line-distance
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 40002 50000
 row 0         in plane: g002-sketch-in-plane
@@ -4097,7 +4132,12 @@ row 18   d(x, y, z) = (-5.00, 5.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c001-pt-line-distance
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 50000 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -4116,7 +4156,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -4306,7 +4351,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 30020 40000 40001
 row 0         in plane: g002-sketch-in-plane
@@ -4325,7 +4375,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 40000 40001 40002
 row 0         in plane: g002-sketch-in-plane
@@ -4376,7 +4431,12 @@ row 19   proj_d = -10.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c001-pt-line-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 40001 40002 50000
 row 0         in plane: g002-sketch-in-plane
@@ -4395,7 +4455,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 40002 50000 80020000
 row 0         in plane: g002-sketch-in-plane
@@ -4414,7 +4479,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 50000 80020000 80020001
 row 0         in plane: g002-sketch-in-plane
@@ -4433,7 +4503,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c001-pt-line-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
 row 0         in plane: g002-sketch-in-plane
@@ -4562,7 +4637,12 @@ row 34 (assign to style s100-custom)
 row 37 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 39 
+row 40  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 42    c001-pt-line-distance
+ 0-99 64 61 0
+row 44 
  0-99 64 64 0
 screen custom style info
 row 0  home › style   in plane: g002-sketch-in-plane

@@ -491,7 +491,14 @@ row 37  constraints in group (3 DOF)
  0-99 74 64 0
 row 39    (none)
  0-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g008-sketch
+ 0-99 64 61 0
+row 46    g009-extrude
+ 0-99 64 64 0
+row 48 
  0-99 64 64 0
 screen solve 3
 row 0  home › g003-helpers   drawing / constraining in 3d
@@ -568,9 +575,16 @@ row 37  constraints in group (3 DOF)
  0-99 74 64 0
 row 39    (none)
  0-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g008-sketch
+ 0-99 64 61 0
+row 46    g009-extrude
  0-99 64 64 0
-row 43 
+row 48 
+ 0-99 64 64 0
+row 50 
  0-99 64 64 0
 screen group 4
 row 0  home › g004-sketch   drawing / constraining in 3d
@@ -659,7 +673,12 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g005-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
 screen solve 4
 row 0  home › g004-sketch   drawing / constraining in 3d
@@ -748,9 +767,14 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g005-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
-row 49 
+row 54 
  0-99 64 64 0
 screen group 5
 row 0  home › g005-extrude   drawing / constraining in 3d
@@ -1129,7 +1153,12 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g007-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
 screen solve 6
 row 0  home › g006-sketch   drawing / constraining in 3d
@@ -1216,9 +1245,14 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g007-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
-row 49 
+row 54 
  0-99 64 64 0
 screen group 7
 row 0  home › g007-extrude   drawing / constraining in 3d
@@ -1593,7 +1627,12 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g009-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
 screen solve 8
 row 0  home › g008-sketch   drawing / constraining in 3d
@@ -1680,9 +1719,14 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g009-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
-row 49 
+row 54 
  0-99 64 64 0
 screen group 9
 row 0  home › g009-extrude   drawing / constraining in 3d
@@ -2057,7 +2101,12 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g00b-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
 screen solve a
 row 0  home › g00a-sketch   drawing / constraining in 3d
@@ -2144,9 +2193,14 @@ row 43  constraints in group (16 DOF)
  0-99 74 64 0
 row 45    (none)
  0-99 64 61 0
-row 47 
+row 48  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 50    g00b-extrude
+ 0-99 64 61 0
+row 52 
  0-99 64 64 0
-row 49 
+row 54 
  0-99 64 64 0
 screen group b
 row 0  home › g00b-extrude   drawing / constraining in 3d
@@ -8876,7 +8930,14 @@ row 40 NOT LOCKED IN WORKPLANE
 row 43 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 45 
+row 46  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 48    g008-sketch
+ 0-99 64 61 0
+row 50    g009-extrude
+ 0-99 64 64 0
+row 52 
  0-99 64 64 0
 screen entity 50000
 row 0         drawing / constraining in 3d
@@ -13791,7 +13852,14 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    g008-sketch
+ 0-99 64 61 0
+row 18    g009-extrude
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 40000 50000
 row 0         drawing / constraining in 3d
@@ -13844,7 +13912,14 @@ row 19  pt-ln distance = 10.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g008-sketch
+ 0-99 64 61 0
+row 29    g009-extrude
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 50000 50001
 row 0         drawing / constraining in 3d
@@ -17364,7 +17439,14 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g008-sketch
+ 0-99 64 61 0
+row 29    g009-extrude
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 30020 40000 50000
 row 0         drawing / constraining in 3d
@@ -17383,7 +17465,14 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    g008-sketch
+ 0-99 64 61 0
+row 18    g009-extrude
+ 0-99 64 64 0
+row 20 
  0-99 64 64 0
 screen entities 40000 50000 50001
 row 0         drawing / constraining in 3d
@@ -17434,7 +17523,14 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    g008-sketch
+ 0-99 64 61 0
+row 29    g009-extrude
+ 0-99 64 64 0
+row 31 
  0-99 64 64 0
 screen entities 50000 50001 50002
 row 0         drawing / constraining in 3d
@@ -20611,7 +20707,14 @@ row 40 NOT LOCKED IN WORKPLANE
 row 43 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 45 
+row 46  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 48    g008-sketch
+ 0-99 64 61 0
+row 50    g009-extrude
+ 0-99 64 64 0
+row 52 
  0-99 64 64 0
 screen custom style info
 row 0  home › style   drawing / constraining in 3d

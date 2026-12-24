@@ -229,7 +229,12 @@ row 39    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g003-extrude
+ 0-99 64 61 0
+row 46 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   in plane: r001-#XY
@@ -308,9 +313,14 @@ row 39    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 41 
+row 42  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 44    g003-extrude
+ 0-99 64 61 0
+row 46 
  0-99 64 64 0
-row 43 
+row 48 
  0-99 64 64 0
 screen group 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -4861,7 +4871,12 @@ row 23    c002-pt-face-distance
 row 26 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 28 
+row 29  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 31    c002-pt-face-distance
+ 0-99 64 61 0
+row 33 
  0-99 64 64 0
 screen entity 80020000
 row 0         in plane: r001-#XY
@@ -6123,7 +6138,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-pt-face-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 50000 80020000
 row 0         in plane: r001-#XY
@@ -6142,7 +6162,12 @@ row 8 SELECTED: 2 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-pt-face-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
 row 0         in plane: r001-#XY
@@ -6907,7 +6932,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-pt-face-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 40040 50000 80020000
 row 0         in plane: r001-#XY
@@ -6926,7 +6956,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-pt-face-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 50000 80020000 80020001
 row 0         in plane: r001-#XY
@@ -6945,7 +6980,12 @@ row 8 SELECTED: 3 items
 row 11 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 14  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 16    c002-pt-face-distance
+ 0-99 64 61 0
+row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
 row 0         in plane: r001-#XY

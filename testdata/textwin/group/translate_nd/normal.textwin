@@ -325,7 +325,20 @@ row 59    c008-horizontal
  0-2 64 64 0
  3-17 6c 64 108 8 1 1
  18-99 64 64 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g003-extrude
+ 0-99 64 61 0
+row 66    g004-sketch-in-plane
+ 0-99 64 64 0
+row 68    g005-extrude
+ 0-99 64 61 0
+row 70    g006-translate
+ 0-99 64 64 0
+row 72    g007-translate
+ 0-99 64 61 0
+row 74 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   in plane: r001-#XY
@@ -444,9 +457,22 @@ row 59    c008-horizontal
  0-2 64 64 0
  3-17 6c 64 108 8 1 1
  18-99 64 64 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g003-extrude
+ 0-99 64 61 0
+row 66    g004-sketch-in-plane
  0-99 64 64 0
-row 63 
+row 68    g005-extrude
+ 0-99 64 61 0
+row 70    g006-translate
+ 0-99 64 64 0
+row 72    g007-translate
+ 0-99 64 61 0
+row 74 
+ 0-99 64 64 0
+row 76 
  0-99 64 64 0
 screen group 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -593,7 +619,18 @@ row 59    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g004-sketch-in-plane
+ 0-99 64 61 0
+row 66    g005-extrude
+ 0-99 64 64 0
+row 68    g006-translate
+ 0-99 64 61 0
+row 70    g007-translate
+ 0-99 64 64 0
+row 72 
  0-99 64 64 0
 screen solve 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -740,9 +777,20 @@ row 59    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g004-sketch-in-plane
+ 0-99 64 61 0
+row 66    g005-extrude
  0-99 64 64 0
-row 63 
+row 68    g006-translate
+ 0-99 64 61 0
+row 70    g007-translate
+ 0-99 64 64 0
+row 72 
+ 0-99 64 64 0
+row 74 
  0-99 64 64 0
 screen group 4
 row 0  home › g004-sketch-in-plane   in plane: r001-#XY
@@ -861,7 +909,16 @@ row 59    c012-horizontal
  0-2 64 64 0
  3-17 6c 64 108 12 1 1
  18-99 64 64 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g005-extrude
+ 0-99 64 61 0
+row 66    g006-translate
+ 0-99 64 64 0
+row 68    g007-translate
+ 0-99 64 61 0
+row 70 
  0-99 64 64 0
 screen solve 4
 row 0  home › g004-sketch-in-plane   in plane: r001-#XY
@@ -980,9 +1037,18 @@ row 59    c012-horizontal
  0-2 64 64 0
  3-17 6c 64 108 12 1 1
  18-99 64 64 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g005-extrude
+ 0-99 64 61 0
+row 66    g006-translate
  0-99 64 64 0
-row 63 
+row 68    g007-translate
+ 0-99 64 61 0
+row 70 
+ 0-99 64 64 0
+row 72 
  0-99 64 64 0
 screen group 5
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -1127,7 +1193,14 @@ row 57  constraints in group (1 DOF)
  0-99 74 64 0
 row 59    (none)
  0-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g006-translate
+ 0-99 64 61 0
+row 66    g007-translate
+ 0-99 64 64 0
+row 68 
  0-99 64 64 0
 screen solve 5
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -1272,9 +1345,16 @@ row 57  constraints in group (1 DOF)
  0-99 74 64 0
 row 59    (none)
  0-99 64 61 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g006-translate
+ 0-99 64 61 0
+row 66    g007-translate
  0-99 64 64 0
-row 63 
+row 68 
+ 0-99 64 64 0
+row 70 
  0-99 64 64 0
 screen group 6
 row 0  home › g006-translate   in plane: r001-#XY
@@ -1388,7 +1468,12 @@ row 49  constraints in group (3 DOF)
  0-99 74 64 0
 row 51    (none)
  0-99 64 61 0
-row 53 
+row 54  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 56    g007-translate
+ 0-99 64 61 0
+row 58 
  0-99 64 64 0
 screen solve 6
 row 0  home › g006-translate   in plane: r001-#XY
@@ -1502,9 +1587,14 @@ row 49  constraints in group (3 DOF)
  0-99 74 64 0
 row 51    (none)
  0-99 64 61 0
-row 53 
+row 54  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 56    g007-translate
+ 0-99 64 61 0
+row 58 
  0-99 64 64 0
-row 55 
+row 60 
  0-99 64 64 0
 screen group 7
 row 0  home › g007-translate   in plane: r001-#XY
@@ -1863,7 +1953,18 @@ row 55    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 57 
+row 58  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 60    g004-sketch-in-plane
+ 0-99 64 61 0
+row 62    g005-extrude
+ 0-99 64 64 0
+row 64    g006-translate
+ 0-99 64 61 0
+row 66    g007-translate
+ 0-99 64 64 0
+row 68 
  0-99 64 64 0
 screen variant 3 1
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -2002,7 +2103,18 @@ row 57    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 59 
+row 60  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 62    g004-sketch-in-plane
+ 0-99 64 61 0
+row 64    g005-extrude
+ 0-99 64 64 0
+row 66    g006-translate
+ 0-99 64 61 0
+row 68    g007-translate
+ 0-99 64 64 0
+row 70 
  0-99 64 64 0
 screen variant 3 2
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -2155,7 +2267,18 @@ row 65    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 67 
+row 68  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 70    g004-sketch-in-plane
+ 0-99 64 61 0
+row 72    g005-extrude
+ 0-99 64 64 0
+row 74    g006-translate
+ 0-99 64 61 0
+row 76    g007-translate
+ 0-99 64 64 0
+row 78 
  0-99 64 64 0
 screen variant 3 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -2271,7 +2394,18 @@ row 51    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 53 
+row 54  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 56    g004-sketch-in-plane
+ 0-99 64 61 0
+row 58    g005-extrude
+ 0-99 64 64 0
+row 60    g006-translate
+ 0-99 64 61 0
+row 62    g007-translate
+ 0-99 64 64 0
+row 64 
  0-99 64 64 0
 screen variant 3 4
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -2380,7 +2514,18 @@ row 49    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 51 
+row 52  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 54    g004-sketch-in-plane
+ 0-99 64 61 0
+row 56    g005-extrude
+ 0-99 64 64 0
+row 58    g006-translate
+ 0-99 64 61 0
+row 60    g007-translate
+ 0-99 64 64 0
+row 62 
  0-99 64 64 0
 screen variant 3 5
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -2535,7 +2680,18 @@ row 67    c00a-pt-pt-distance
  0-2 64 61 0
  3-21 6c 61 108 a 1 1
  22-99 64 61 0
-row 69 
+row 70  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 72    g004-sketch-in-plane
+ 0-99 64 61 0
+row 74    g005-extrude
+ 0-99 64 64 0
+row 76    g006-translate
+ 0-99 64 61 0
+row 78    g007-translate
+ 0-99 64 64 0
+row 80 
  0-99 64 64 0
 screen variant 5 0
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -2662,7 +2818,14 @@ row 53  constraints in group (1 DOF)
  0-99 74 64 0
 row 55    (none)
  0-99 64 61 0
-row 57 
+row 58  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 60    g006-translate
+ 0-99 64 61 0
+row 62    g007-translate
+ 0-99 64 64 0
+row 64 
  0-99 64 64 0
 screen variant 5 1
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -2799,7 +2962,14 @@ row 55  constraints in group (1 DOF)
  0-99 74 64 0
 row 57    (none)
  0-99 64 61 0
-row 59 
+row 60  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 62    g006-translate
+ 0-99 64 61 0
+row 64    g007-translate
+ 0-99 64 64 0
+row 66 
  0-99 64 64 0
 screen variant 5 2
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -2950,7 +3120,14 @@ row 63  constraints in group (1 DOF)
  0-99 74 64 0
 row 65    (none)
  0-99 64 61 0
-row 67 
+row 68  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 70    g006-translate
+ 0-99 64 61 0
+row 72    g007-translate
+ 0-99 64 64 0
+row 74 
  0-99 64 64 0
 screen variant 5 3
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -3064,7 +3241,14 @@ row 49  constraints in group (1 DOF)
  0-99 74 64 0
 row 51    (none)
  0-99 64 61 0
-row 53 
+row 54  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 56    g006-translate
+ 0-99 64 61 0
+row 58    g007-translate
+ 0-99 64 64 0
+row 60 
  0-99 64 64 0
 screen variant 5 4
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -3171,7 +3355,14 @@ row 47  constraints in group (1 DOF)
  0-99 74 64 0
 row 49    (none)
  0-99 64 61 0
-row 51 
+row 52  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 54    g006-translate
+ 0-99 64 61 0
+row 56    g007-translate
+ 0-99 64 64 0
+row 58 
  0-99 64 64 0
 screen variant 5 5
 row 0  home › g005-extrude   in plane: r001-#XY
@@ -3324,7 +3515,14 @@ row 65  constraints in group (1 DOF)
  0-99 74 64 0
 row 67    (none)
  0-99 64 61 0
-row 69 
+row 70  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 72    g006-translate
+ 0-99 64 61 0
+row 74    g007-translate
+ 0-99 64 64 0
+row 76 
  0-99 64 64 0
 screen configuration
 row 0  home › preferences   in plane: r001-#XY
@@ -6991,7 +7189,12 @@ row 35    c007-vertical
 row 38 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 40 
+row 41  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 43    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 45 
  0-99 64 64 0
 screen entity 60001
 row 0         in plane: r001-#XY
@@ -7057,7 +7260,12 @@ row 29    c003-pts-coincident
 row 32 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 34 
+row 35  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 37    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 39 
  0-99 64 64 0
 screen entity 60002
 row 0         in plane: r001-#XY
@@ -7123,7 +7331,12 @@ row 29    c002-pts-coincident
 row 32 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 34 
+row 35  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 37    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 39 
  0-99 64 64 0
 screen entity 70000
 row 0         in plane: r001-#XY
@@ -11371,7 +11584,12 @@ row 21     or distance = 35.00 (in workplane)
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entities 60000 60001
 row 0         in plane: r001-#XY
@@ -11428,7 +11646,12 @@ row 21     or distance = 0.00 (in workplane)
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entities 60001 60002
 row 0         in plane: r001-#XY
@@ -11477,7 +11700,12 @@ row 18   d(x, y, z) = (0.00, -35.00, 0.00)
 row 21 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 23 
+row 24  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 26    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 28 
  0-99 64 64 0
 screen entities 60002 70000
 row 0         in plane: r001-#XY
@@ -11534,7 +11762,12 @@ row 21     or distance = 35.00 (in workplane)
 row 24 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 27  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 29    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 31 
  0-99 64 64 0
 screen entities 70000 70001
 row 0         in plane: r001-#XY
@@ -14784,7 +15017,12 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 50002 60000 60001
 row 0         in plane: r001-#XY
@@ -14835,7 +15073,12 @@ row 19   proj_d = 35.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 60000 60001 60002
 row 0         in plane: r001-#XY
@@ -14886,7 +15129,12 @@ row 19   proj_d = -35.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 60001 60002 70000
 row 0         in plane: r001-#XY
@@ -14937,7 +15185,12 @@ row 19   proj_d = 0.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 60002 70000 70001
 row 0         in plane: r001-#XY
@@ -14988,7 +15241,12 @@ row 19   proj_d = 35.00
 row 22 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 24 
+row 25  deleting the selection also deletes
+ 0-35 74 64 0
+ 36-99 64 64 0
+row 27    c00a-pt-pt-distance
+ 0-99 64 61 0
+row 29 
  0-99 64 64 0
 screen entities 70000 70001 70002
 row 0         in plane: r001-#XY
