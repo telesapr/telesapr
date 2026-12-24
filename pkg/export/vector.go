@@ -144,10 +144,19 @@ func (w *epsFileWriter) FinishPath(strokeRgb core.RGBA, lineWidth float64, fille
 		strokeRgb.RedF(), strokeRgb.GreenF(), strokeRgb.BlueF(),
 		makeStipplePattern(pattern, stippleScale, ' ', false))
 	if filled {
+		op := "fill"
+		if w.evenOdd {
+			op = "eofill"
+		}
 		w.printf("    %.3f %.3f %.3f setrgbcolor\r\n"+
-			"    gsave fill grestore\r\n",
-			fillRgb.RedF(), fillRgb.GreenF(), fillRgb.BlueF())
+			"    gsave %s grestore\r\n",
+			fillRgb.RedF(), fillRgb.GreenF(), fillRgb.BlueF(), op)
 	}
+}
+
+func (w *epsFileWriter) NextLoop() {
+	w.printf("    closepath\r\n")
+	w.prevPt = veryPositiveVector
 }
 
 func (w *epsFileWriter) maybeMoveTo(st, fi geom.Vector) {
@@ -393,11 +402,19 @@ func (w *pdfFileWriter) StartPath(strokeRgb core.RGBA, lineWidth float64, filled
 
 func (w *pdfFileWriter) FinishPath(strokeRgb core.RGBA, lineWidth float64, filled bool,
 	fillRgb core.RGBA, hs core.HStyle, closed bool) {
-	if filled {
+	switch {
+	case filled && w.evenOdd:
+		w.printf("b*\r\n")
+	case filled:
 		w.printf("b\r\n")
-	} else {
+	default:
 		w.printf("S\r\n")
 	}
+}
+
+func (w *pdfFileWriter) NextLoop() {
+	w.printf("h\r\n")
+	w.prevPt = veryPositiveVector
 }
 
 func (w *pdfFileWriter) maybeMoveTo(st, fi geom.Vector) {
@@ -542,8 +559,16 @@ func (w *svgFileWriter) FinishPath(strokeRgb core.RGBA, lineWidth float64, fille
 	if filled {
 		fill = cfmt.Sprintf("fill='#%02x%02x%02x'", fillRgb.Red, fillRgb.Green, fillRgb.Blue)
 	}
+	if w.evenOdd {
+		fill += " fill-rule='evenodd'"
+	}
 	cls := cfmt.Sprintf("s%x", hs.V)
 	w.printf("' class='%s' %s/>\r\n", cls, fill)
+}
+
+func (w *svgFileWriter) NextLoop() {
+	w.printf(" Z ")
+	w.prevPt = veryPositiveVector
 }
 
 func (w *svgFileWriter) maybeMoveTo(st, fi geom.Vector) {

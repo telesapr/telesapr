@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -62,6 +63,9 @@ type Writer interface {
 	StartPath(strokeRgb core.RGBA, lineWidth float64, filled bool, fillRgb core.RGBA, hs core.HStyle)
 	FinishPath(strokeRgb core.RGBA, lineWidth float64, filled bool, fillRgb core.RGBA,
 		hs core.HStyle, closed bool)
+	// NextLoop closes the loop being written and begins another of the
+	// same path, whose fill leaves out what lies within two of them.
+	NextLoop()
 	Bezier(sb *srf.SBezier)
 	Triangle(tr *srf.STriangle)
 	OutputConstraints(constraints []core.Constraint) bool
@@ -92,7 +96,14 @@ type vectorWriter struct {
 	filename string
 
 	ptMin, ptMax geom.Vector
+
+	// evenOdd is set while a path of several loops is written, filled
+	// between them.
+	evenOdd bool
 }
+
+// NextLoop does nothing in a format that fills nothing.
+func (w *vectorWriter) NextLoop() {}
 
 func (w *vectorWriter) vw() *vectorWriter { return w }
 
@@ -199,7 +210,6 @@ func loopsOf(sbls *srf.SBezierLoopSet) []*srf.SBezierLoop {
 
 // OutputLinesAndMesh works out the canvas and writes the file.
 func (w *vectorWriter) OutputLinesAndMesh(sblss *srf.SBezierLoopSetSet, sm *srf.SMesh) error {
-	sk := w.sk
 
 	// First calculate the bounding box.
 	w.ptMin = geom.Vector{X: geom.VeryPositive, Y: geom.VeryPositive, Z: geom.VeryPositive}
@@ -250,27 +260,58 @@ func (w *vectorWriter) OutputLinesAndMesh(sblss *srf.SBezierLoopSetSet, sm *srf.
 	}
 	if sblss != nil {
 		for si := range sblss.Sets {
-			for _, sbl := range loopsOf(&sblss.Sets[si]) {
-				if len(sbl.Curves) == 0 || !sk.StyleExportable(hstyle(uint32(sbl.Curves[0].AuxA))) {
-					continue
-				}
-
-				hs := hstyle(uint32(sbl.Curves[0].AuxA))
-				stl := sk.StyleGet(hs)
-				lineWidth := w.styleWidthMm(hs) * s
-				strokeRgb := w.styleExportColor(hs)
-				fillRgb := w.styleExportFillColor(hs)
-
-				w.self.StartPath(strokeRgb, lineWidth, stl.Filled, fillRgb, hs)
-				for i := range sbl.Curves {
-					w.self.Bezier(&sbl.Curves[i])
-				}
-				w.self.FinishPath(strokeRgb, lineWidth, stl.Filled, fillRgb, hs, sbl.IsClosed())
-			}
+			w.outputLoopSet(&sblss.Sets[si], s)
 		}
 	}
 	return w.self.FinishAndCloseFile()
 }
+
+// outputLoopSet writes a loop set, its line widths times s. Closed loops
+// of one filled style are one path, filled between them and not in its
+// holes, as the window shows it; other loops are a path each.
+func (w *vectorWriter) outputLoopSet(sbls *srf.SBezierLoopSet, s float64) {
+	loops := loopsOf(sbls)
+	if len(loops) > 1 && w.self.CanOutputMesh() && len(sbls.Outer.Curves) > 0 {
+		hs := loopStyle(loops[0])
+		apart := func(l *srf.SBezierLoop) bool {
+			return len(l.Curves) == 0 || loopStyle(l) != hs || !l.IsClosed()
+		}
+		if w.sk.StyleGet(hs).Filled && w.sk.StyleExportable(hs) && !slices.ContainsFunc(loops, apart) {
+			w.outputPath(loops, s)
+			return
+		}
+	}
+	for _, sbl := range loops {
+		if len(sbl.Curves) > 0 && w.sk.StyleExportable(loopStyle(sbl)) {
+			w.outputPath([]*srf.SBezierLoop{sbl}, s)
+		}
+	}
+}
+
+// outputPath writes loops as one path, in the style of the first.
+func (w *vectorWriter) outputPath(loops []*srf.SBezierLoop, s float64) {
+	hs := loopStyle(loops[0])
+	filled := w.sk.StyleGet(hs).Filled
+	w.evenOdd = len(loops) > 1
+	lineWidth := w.styleWidthMm(hs) * s
+	strokeRgb := w.styleExportColor(hs)
+	fillRgb := w.styleExportFillColor(hs)
+
+	w.self.StartPath(strokeRgb, lineWidth, filled, fillRgb, hs)
+	for k, sbl := range loops {
+		if k > 0 {
+			w.self.NextLoop()
+		}
+		for i := range sbl.Curves {
+			w.self.Bezier(&sbl.Curves[i])
+		}
+	}
+	w.self.FinishPath(strokeRgb, lineWidth, filled, fillRgb, hs, loops[len(loops)-1].IsClosed())
+}
+
+// loopStyle is the style of a loop's first curve; a loop that closes is
+// of one style.
+func loopStyle(sbl *srf.SBezierLoop) core.HStyle { return hstyle(uint32(sbl.Curves[0].AuxA)) }
 
 // BezierAsPwl writes a curve as line segments.
 func (w *vectorWriter) BezierAsPwl(sb *srf.SBezier) {
