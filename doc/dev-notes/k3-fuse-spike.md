@@ -1929,3 +1929,11 @@ where a round is still nearer than the tolerance. The difference of a prism with
 whole prism, 614,585 mm³ where the ray cast gives 51,149; four shapes of SolveSpace's tests and tracker (1204, 1205,
 1806 and the two bars whose rounds meet) had the same fault. The directions are not laid in the
 tangent plane anywhere else: the trial of 2026-12-08 above did that for faces nearly tangent and made wrong solids.
+
+**A seed on a straight edge beside a touch.** Where an edge touches the other operand's face, `dropGrazingSeeds` takes
+away the seeds that are that touch found a little off, as far as an eighth of the edge's chord, for its sag. A
+straight edge has one chord however long, and no sag: a real crossing 0.66 mm from a touch, on a seam of 34, was
+dropped and its curve not made. Only curved edges give that allowance now. A sweep of 450 bars with rounded
+corners cut, joined and intersected with rounded, leaning cutters, half of them flush with a side, found it: 62 were
+refused, and 42 are with this. By the ray cast none of the others is off by more than 0.02 mm; three of the first
+150 lose a wall of 0.001 to 0.02 mm, near enough to be closed on purpose.

@@ -48,6 +48,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Skewed cylinders that start in one plane and cross are cut, joined and intersected right. Their Booleans failed.
 - A ball turned about a line that lies in a flat face is cut from the solid, and joined to it, right. Its Boolean failed.
 - A cut with a rounded side that runs smoothly into one of the solid's faces is made right. It failed, or took away the wrong part.
+- A cut with a rounded edge that crosses a rounded corner of the solid near where the corner begins is made. It failed when the cut started in the solid's flat side.
 
 ## [0.7.6] - 2026-12-24
 

@@ -761,7 +761,12 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 					sp.AuxV = sp.AuxV.WithMagnitude(1)
 
 					spl.Points = append(spl.Points, sp)
-					chords[p] = [2]geom.Vector{se.A, se.B}
+					// A line's chord is the edge itself, and its crossing
+					// where it was found: dropGrazingSeeds looks for one that
+					// a chord's sag moved.
+					if !sc.IsExact || sc.Exact.Degree > 1 {
+						chords[p] = [2]geom.Vector{se.A, se.B}
+					}
 					if liesOnRoundNear(other) && onNeighbour(p, roundNear, other) {
 						atTrims = append(atTrims, p)
 					}

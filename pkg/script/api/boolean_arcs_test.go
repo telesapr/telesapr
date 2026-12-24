@@ -252,3 +252,39 @@ func TestRoundedProfilesTangentRounds(t *testing.T) {
 		})
 	}
 }
+
+// TestLeaningCutAcrossRoundedCorner cuts a bar with rounded corners by
+// a leaning one whose own round is tangent to its slope beside a corner of
+// the bar, starting in the bar's flat side: the cutter's outline touches the
+// round where that begins. The seed on the straight edge the cutter's
+// round ends along, a real crossing half a millimetre away, was taken for
+// that touch's own by its share of the edge's length, and the curve where
+// the two rounds meet wasn't made.
+func TestLeaningCutAcrossRoundedCorner(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		low, z, lean, depth, corner, round float64
+		combine                            sketch.CombineAs
+	}{
+		{-3, 12, 8, 34, 6, 6, Union},
+		{6, 8, 8, 20, 2, 5, Intersection},
+		{4.7, 8, 4, 20, 4, 5, Intersection},
+		{0.3, 8, 8, 40, 5, 5, Difference},
+	} {
+		t.Run(fmt.Sprintf("low %g", c.low), func(t *testing.T) {
+			t.Parallel()
+			d := New()
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			roundedOutline(d, V(0, 0, 1),
+				[]Vec{V(-20, -10, 0), V(20, -10, 0), V(20, 10, 0), V(-20, 10, 0)}, []float64{5, 4, c.corner, 5})
+			d.Features.Extrude(30, "")
+			d.Features.Sketch3D("")
+			d.Features.SketchIn(d.Sketch.NewWorkplane(V(20, 0, 0), V(0, 1, 0), V(0, 0, 1)), "")
+			roundedOutline(d, V(1, 0, 0),
+				[]Vec{V(20, c.low, c.z), V(20, 25, c.z+c.lean), V(20, 25, 45), V(20, c.low, 45)}, []float64{c.round, 0, 0, 0})
+			g := d.Features.Extrude(-c.depth, "")
+			g.SetCombine(c.combine)
+			soundAtChords(t, d, g, 0.018, 0.5, 0.2, 0.1, 0.05)
+		})
+	}
+}
