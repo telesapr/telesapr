@@ -146,6 +146,24 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   refused too at some places of the seams of one's crest beside the other's (the M12xPh4.5P1.5
   pair with its ridges started 60° apart, at a turn of 225°), and where the crests lie on the
   roots but the flanks cross (a nut at a phase no screw mate gives).
+- **Shapes of SolveSpace's tests and tracker still refused (2026-12-25)**, each with "the Boolean failed" and
+  not a wrong solid. Those now made are in `TestBoxPastTurnedBend` and the tests after it.
+  - Two equal cylinders crossing, one turned 0.01° about its axis (`boolean_near_tangent_cylinders`): its
+    seams pass 0.0085 mm from where the two touch. With the seams cut where the ellipses end, and the
+    sides told by the distance to the other's axis, the shell closes and its volume is right
+    (237,322 mm³ at 0.1%, closed form 237,268), but beside the touch the two meshes cross at chord tolerances from 0.5%
+    down. Not kept: only 1% was made. Wants a mesh whose chords there are finer than the gap.
+  - A ridged roller notched along its valleys (issue 738): its curves run from a crossing to a vertex.
+    With the vertices as seeds it is right at 1, 0.2 and 0.05%, but loses some of its ridges at 0.5 and 0.1%
+    without saying so; not kept.
+  - A cutter whose end stands 0.00002 mm off the edge its side cuts in a cylinder (issue 1608, 8 naked edges at every
+    tolerance): vertices nearer than any curve can keep apart, and further than `LengthEps`.
+  - Rounds drawn 0.0004 mm off tangent to the lines they join, or as near another round (issue 1281): one
+    model of the two is made at 1, 0.5 and 0.05% and refused from 0.25 to 0.08%, the other refused at all.
+  - Two rounds tangent to one plane that meet where both leave it, the cutter's side flush with the solid's: a
+    curve that starts where the two are tangent. Found by a sweep of bars with rounded corners and rounded cutters
+    (2026-12-25), 42 of 450 refused; the dozen looked at are open round such a corner. Marching from the other
+    seeds first made none more.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules
