@@ -28,6 +28,7 @@ const (
 	cmdExportView
 	cmdExportSection
 	cmdExportSelection
+	cmdLineUpDimensions
 	cmdExportWireframe
 	cmdImport
 	cmdExit

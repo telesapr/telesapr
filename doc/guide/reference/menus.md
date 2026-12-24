@@ -40,6 +40,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Select All | <kbd>Ctrl</kbd>+<kbd>A</kbd> | `Edit.Select` |
 | Unselect All | <kbd>Esc</kbd> | `Edit.Select` |
 | Snap Selection to Grid | <kbd>.</kbd> | none: the grid is the view's; Entity.MoveTo puts a point where it is asked |
+| Line Up Dimensions |  | `Constrain.LineUp` |
 | Rotate Imported 90° | <kbd>9</kbd> | `LinkGroup.Rotate90`, `LinkGroup.Rotate`, `LinkGroup.SetOrientation`, `LinkGroup.Move` |
 | Find Command... | <kbd>Ctrl</kbd>+<kbd>K</kbd> | `Edit.RunCommand` |
 | Parameters... | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | `Params.List`, `Params.Set` |

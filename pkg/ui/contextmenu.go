@@ -118,6 +118,9 @@ func (gw *graphicsWindow) showContextMenu(x, y float64) {
 				menu.AddItem("Other Supplementary Angle", func() { ss.MenuConstrain(cmdOtherAngle) }, true)
 			}
 		}
+		if gs.constraintLabels > 1 {
+			menu.AddItem("Line Up Dimensions", func() { gw.MenuEdit(cmdLineUpDimensions) }, true)
+		}
 		if gs.constraintLabels > 0 || gs.points > 0 {
 			menu.AddItem("Snap to Grid", func() { gw.MenuEdit(cmdSnapToGrid) }, true)
 		}

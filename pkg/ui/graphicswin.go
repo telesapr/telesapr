@@ -794,6 +794,9 @@ func (gw *graphicsWindow) MenuEdit(id Command) {
 	case cmdSnapToGrid:
 		gw.snapSelectionToGrid()
 
+	case cmdLineUpDimensions:
+		gw.lineUpDimensions()
+
 	case cmdUndo:
 		ss.UndoUndo()
 
@@ -986,6 +989,24 @@ func (gw *graphicsWindow) rotateImported90() {
 
 	// and regenerate as necessary.
 	sk.MarkGroupDirty(hg, false)
+}
+
+// lineUpDimensions runs the Edit menu's cmdLineUpDimensions.
+func (gw *graphicsWindow) lineUpDimensions() {
+	ss := gw.ss
+	var picked []core.HConstraint
+	for _, s := range gw.selection {
+		if s.Constraint.V != 0 {
+			picked = append(picked, s.Constraint)
+		}
+	}
+	if err := ss.SK.UndoRememberFor(func() error { return ss.SK.LineUpDimensions(picked) }); err != nil {
+		ss.Error("Can't line up the dimensions: %s.\n\n"+
+			"Select the labels of distances, first the one that stands where the others are to.", err)
+		return
+	}
+	gw.ClearSelection()
+	gw.Invalidate(false)
 }
 
 // snapSelectionToGrid runs the Edit menu's cmdSnapToGrid.

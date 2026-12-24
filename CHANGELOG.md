@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- Edit > Line Up Dimensions puts the selected distances on one line, at the distance of the first. From a script: `Constrain.LineUp`.
 - What is copied in one window can be pasted in another, with its constraints, dimensions and line styles.
 - A loft can run to a point: a pyramid over a square, a cone over any closed outline. Draw a point alone in a sketch of its own and choose Features > Loft To Selected Profile; from a script, `Features.Loft`.
 - Settings on the configuration screen: turntable navigation about Y, the wheel zooming about the middle of the window, a drawing tool that stays after a shape until Esc, and one size for all labels.

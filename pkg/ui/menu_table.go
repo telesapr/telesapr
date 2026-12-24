@@ -94,6 +94,7 @@ var menuTable = []menuEntry{
 	{1, "&Unselect All", cmdUnselectAll, '\x1b', kn, mEdit},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "Snap Selection to &Grid", cmdSnapToGrid, '.', kn, mEdit},
+	{1, "Line Up D&imensions", cmdLineUpDimensions, 0, kn, mEdit},
 	{1, "Rotate Imported &90°", cmdRotate90, '9', kn, mEdit},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "Find Comman&d...", cmdFindCommand, ctrl | 'k', kn, func(ss *Application, c Command) { ss.MenuFindCommand() }},

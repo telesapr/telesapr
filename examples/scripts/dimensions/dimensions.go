@@ -49,8 +49,12 @@ func main() {
 	must(doc.Constrain.Length(sides[1], 40).SetExpr("width*2/3"))
 	hole := doc.Sketch.Circle(api.V(30, 20, 0), 3)
 	must(doc.Constrain.Diameter(hole, 6).SetExpr("width/10"))
-	doc.Constrain.Distance(hole.Center(), sides[0], 20)
-	doc.Constrain.Distance(hole.Center(), sides[3], 30)
+	up := doc.Constrain.Distance(hole.Center(), sides[0], 20)
+	across := doc.Constrain.Distance(hole.Center(), sides[3], 30)
+	// Their labels stand 12 mm to the right of the hole and as far above it.
+	up.SetLabelOffset(api.V(12, 0, 0))
+	across.SetLabelOffset(api.V(0, 5, 0))
+	doc.Constrain.LineUp(up, across)
 	plate := doc.Features.Extrude(5, "plate")
 
 	for _, w := range []float64{60, width} {

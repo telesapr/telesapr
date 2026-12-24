@@ -272,6 +272,25 @@ func (c Constraint) SetLabelOffset(off Vec) {
 	})
 }
 
+// LineUp puts the labels of distance dimensions at the distance the first
+// stands at, as Edit > Line Up Dimensions does: those that measure the same
+// way as the first go onto one line with it, and any other stands as far
+// off what it measures. The sizes are not changed.
+func (m ConstrainMenu) LineUp(first Constraint, others ...Constraint) {
+	d := m.d
+	d.change(func(sk *sketch.Sketch) {
+		hcs := []core.HConstraint{first.H}
+		first.get(sk)
+		for _, c := range others {
+			c.get(sk)
+			hcs = append(hcs, c.H)
+		}
+		if err := sk.LineUpDimensions(hcs); err != nil {
+			fail("%v", err)
+		}
+	})
+}
+
 // Comment is the text of a comment.
 func (c Constraint) Comment() (text string) {
 	c.d.read(func(sk *sketch.Sketch) { text = c.get(sk).Comment })

@@ -16,7 +16,7 @@ import (
 func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 	ss := gw.ss
 	switch cmd {
-	case cmdCut, cmdCopy, cmdDelete, cmdSelectChain, cmdSnapToGrid, cmdExportSelection:
+	case cmdCut, cmdCopy, cmdDelete, cmdSelectChain, cmdSnapToGrid, cmdExportSelection, cmdLineUpDimensions:
 		if len(gw.selection) == 0 {
 			return "nothing is selected"
 		}
@@ -43,7 +43,7 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 
 // enablementCommands are the commands commandUnavailable can refuse.
 var enablementCommands = []Command{
-	cmdCut, cmdCopy, cmdDelete, cmdSelectChain, cmdSnapToGrid, cmdExportSelection,
+	cmdCut, cmdCopy, cmdDelete, cmdSelectChain, cmdSnapToGrid, cmdExportSelection, cmdLineUpDimensions,
 	cmdPaste, cmdPasteTransform, cmdStopTracing, cmdScriptStop, cmdOpenPart,
 }
 

@@ -43,6 +43,7 @@ var MenuCalls = map[string]string{
 	"Edit/Select All":             "Edit.Select",
 	"Edit/Unselect All":           "Edit.Select",
 	"Edit/Snap Selection to Grid": "- the grid is the view's; Entity.MoveTo puts a point where it is asked",
+	"Edit/Line Up Dimensions":     "Constrain.LineUp",
 	"Edit/Rotate Imported 90°":    "LinkGroup.Rotate90 LinkGroup.Rotate LinkGroup.SetOrientation LinkGroup.Move",
 	"Edit/Find Command...":        "Edit.RunCommand",
 	"Edit/Parameters...":          "Params.List Params.Set",

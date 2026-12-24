@@ -99,6 +99,9 @@ height over a plane. In a script: `Constrain.ProjectedDistance(a, b, along, v)`.
 - A diameter can be shown as a radius, from its screen (`Constraint.SetShowAsRadius(true)`).
 - A new dimension's label is put clear of the labels and points already shown. Drag it to move
   it.
+- **Edit > Line Up Dimensions** puts the selected distances where the first one you selected
+  stands. Those measured in its direction go onto one line with it; any other goes as far off what
+  it measures. Only the labels move (`Constrain.LineUp(first, second, third)`).
 
 ## What lies at a point
 

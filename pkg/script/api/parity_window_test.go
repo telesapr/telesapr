@@ -633,6 +633,7 @@ var windowActions = map[string]string{
 	"ctx:Toggle Reference Dimension":         "Constraint.SetReference",
 	"ctx:Other Supplementary Angle":          "Constraint.SetOther",
 	"ctx:Snap to Grid":                       "Entity.MoveTo",
+	"ctx:Line Up Dimensions":                 "Constrain.LineUp",
 	"ctx:Remove Spline Point":                "Entity.RemoveSplinePoint",
 	"ctx:Add Spline Point":                   "Entity.AddSplinePoint",
 	"ctx:Toggle Construction":                "Entity.SetConstruction Request.SetConstruction",
