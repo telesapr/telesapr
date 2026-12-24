@@ -62,7 +62,7 @@ constraint 0x2 pts-coincident {
   group 0x2
   workplane 0x80020000
   pt-a 0x40002
-  pt-b 0x50002
+  pt-b 0x50003
 }
 
 constraint 0x3 arc-line-tangent {
@@ -70,6 +70,7 @@ constraint 0x3 arc-line-tangent {
   workplane 0x80020000
   entity-a 0x50000
   entity-b 0x40000
+  other
 }
 
 constraint 0x4 eq-radius {
@@ -107,9 +108,9 @@ value 0x40014 20
 value 0x50010 0
 value 0x50011 14
 value 0x50013 0
-value 0x50014 20
+value 0x50014 7.999999999999999
 value 0x50016 0
-value 0x50017 7.999999999999999
+value 0x50017 20
 value 0x60010 30
 value 0x60011 20
 value 0x60040 8.001249804748511
@@ -225,14 +226,14 @@ entity 0x50001 point-in-2d {
 entity 0x50002 point-in-2d {
   group 0x2
   workplane 0x80020000
-  act-point 0 20 0
+  act-point 0 7.999999999999999 0
   act-visible
 }
 
 entity 0x50003 point-in-2d {
   group 0x2
   workplane 0x80020000
-  act-point 0 7.999999999999999 0
+  act-point 0 20 0
   act-visible
 }
 

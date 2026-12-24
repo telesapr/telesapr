@@ -1,0 +1,1213 @@
+pending 1 277 "click start of arc" 0 0 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 3 12 0 21
+editor 0 "" 0 ""
+tw 0 unsaved 0 cursor 0 tooltip ""
+pending 6 277 "click end of arc" 4 40003 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 4 17 0 27
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+pending 12 277 "click a point for the arc to pass through" 4 40003 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 4 17 0 27
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+pending 1 278 "click center of arc" 0 0 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 4 17 0 27
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+pending 13 278 "click start of arc" 5 50002 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 5 22 0 33
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+pending 14 278 "click end of arc (goes the way the mouse does)" 5 50003 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 5 22 0 33
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 5 22 0 33
+editor 0 "" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+save
+telesapr 2
+
+units mm
+
+group 0x1 sketch-3d "#references" {
+  color 0 0 0 0
+  visible
+}
+
+group 0x2 sketch-in-plane "sketch-in-plane" {
+  order 1
+  subtype point-ortho
+  workplane 0x80020000
+  color 0 0 0 0
+  predef {
+    q 1 0 0 0
+    origin 0x10001
+  }
+  visible
+}
+
+request 0x1 workplane {
+  group 0x1
+}
+
+request 0x2 workplane {
+  group 0x1
+}
+
+request 0x3 workplane {
+  group 0x1
+}
+
+request 0x4 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x5 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+value 0x10010 0
+value 0x10011 0
+value 0x10012 0
+value 0x10020 1
+value 0x10021 0
+value 0x10022 0
+value 0x10023 0
+value 0x20010 0
+value 0x20011 0
+value 0x20012 0
+value 0x20020 0.5
+value 0x20021 0.5
+value 0x20022 0.5
+value 0x20023 0.5
+value 0x30010 0
+value 0x30011 0
+value 0x30012 0
+value 0x30020 0.5
+value 0x30021 -0.5
+value 0x30022 -0.5
+value 0x30023 -0.5
+value 0x40010 -20
+value 0x40011 14.666666666666668
+value 0x40013 -10
+value 0x40014 20
+value 0x40016 -30
+value 0x40017 20
+value 0x50010 30
+value 0x50011 20
+value 0x50013 30
+value 0x50014 10
+value 0x50016 40
+value 0x50017 20
+
+entity 0x10000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  normal 0x10020
+  act-visible
+}
+
+entity 0x10001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x10020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x20000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  normal 0x20020
+  act-visible
+}
+
+entity 0x20001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x20020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  act-normal 0.5 0.5 0.5 0.5
+  act-visible
+}
+
+entity 0x30000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  normal 0x30020
+  act-visible
+}
+
+entity 0x30001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x30020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x40000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001 0x40002 0x40003
+  normal 0x40020
+  act-visible
+}
+
+entity 0x40001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -20 14.666666666666668 0
+  act-visible
+}
+
+entity 0x40002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -10 20 0
+  act-visible
+}
+
+entity 0x40003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -30 20 0
+  act-visible
+}
+
+entity 0x40020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x50000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001 0x50002 0x50003
+  normal 0x50020
+  act-visible
+}
+
+entity 0x50001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 30 20 0
+  act-visible
+}
+
+entity 0x50002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 30 10 0
+  act-visible
+}
+
+entity 0x50003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 40 20 0
+  act-visible
+}
+
+entity 0x50020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020000 workplane {
+  group 0x2
+  points 0x80020002
+  normal 0x80020001
+  act-visible
+}
+
+entity 0x80020001 normal-n-copy {
+  group 0x2
+  points 0x80020002
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020002 point-n-copy {
+  group 0x2
+  construction
+  act-visible
+}
+end save
+save
+telesapr 2
+
+units mm
+
+group 0x1 sketch-3d "#references" {
+  color 0 0 0 0
+  visible
+}
+
+group 0x2 sketch-in-plane "sketch-in-plane" {
+  order 1
+  subtype point-ortho
+  workplane 0x80020000
+  color 0 0 0 0
+  predef {
+    q 1 0 0 0
+    origin 0x10001
+  }
+  visible
+}
+
+request 0x1 workplane {
+  group 0x1
+}
+
+request 0x2 workplane {
+  group 0x1
+}
+
+request 0x3 workplane {
+  group 0x1
+}
+
+request 0x4 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x5 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+value 0x10010 0
+value 0x10011 0
+value 0x10012 0
+value 0x10020 1
+value 0x10021 0
+value 0x10022 0
+value 0x10023 0
+value 0x20010 0
+value 0x20011 0
+value 0x20012 0
+value 0x20020 0.5
+value 0x20021 0.5
+value 0x20022 0.5
+value 0x20023 0.5
+value 0x30010 0
+value 0x30011 0
+value 0x30012 0
+value 0x30020 0.5
+value 0x30021 -0.5
+value 0x30022 -0.5
+value 0x30023 -0.5
+value 0x40010 -20
+value 0x40011 14.666666666666668
+value 0x40013 -10
+value 0x40014 20
+value 0x40016 -30
+value 0x40017 20
+value 0x50010 26
+value 0x50011 18
+value 0x50013 26
+value 0x50014 4.140707088743669
+value 0x50016 39.85929291125633
+value 0x50017 18
+
+entity 0x10000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  normal 0x10020
+  act-visible
+}
+
+entity 0x10001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x10020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x20000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  normal 0x20020
+  act-visible
+}
+
+entity 0x20001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x20020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  act-normal 0.5 0.5 0.5 0.5
+  act-visible
+}
+
+entity 0x30000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  normal 0x30020
+  act-visible
+}
+
+entity 0x30001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x30020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x40000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001 0x40002 0x40003
+  normal 0x40020
+  act-visible
+}
+
+entity 0x40001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -20 14.666666666666668 0
+  act-visible
+}
+
+entity 0x40002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -10 20 0
+  act-visible
+}
+
+entity 0x40003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -30 20 0
+  act-visible
+}
+
+entity 0x40020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x50000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001 0x50002 0x50003
+  normal 0x50020
+  act-visible
+}
+
+entity 0x50001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 18 0
+  act-visible
+}
+
+entity 0x50002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 4.140707088743669 0
+  act-visible
+}
+
+entity 0x50003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 39.85929291125633 18 0
+  act-visible
+}
+
+entity 0x50020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020000 workplane {
+  group 0x2
+  points 0x80020002
+  normal 0x80020001
+  act-visible
+}
+
+entity 0x80020001 normal-n-copy {
+  group 0x2
+  points 0x80020002
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020002 point-n-copy {
+  group 0x2
+  construction
+  act-visible
+}
+end save
+save
+telesapr 2
+
+units mm
+
+group 0x1 sketch-3d "#references" {
+  color 0 0 0 0
+  visible
+}
+
+group 0x2 sketch-in-plane "sketch-in-plane" {
+  order 1
+  subtype point-ortho
+  workplane 0x80020000
+  color 0 0 0 0
+  predef {
+    q 1 0 0 0
+    origin 0x10001
+  }
+  visible
+}
+
+request 0x1 workplane {
+  group 0x1
+}
+
+request 0x2 workplane {
+  group 0x1
+}
+
+request 0x3 workplane {
+  group 0x1
+}
+
+request 0x4 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x5 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x6 line-segment {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x7 circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x8 datum-point {
+  group 0x2
+  workplane 0x80020000
+}
+
+constraint 0x1 horizontal {
+  group 0x2
+  workplane 0x80020000
+  entity-a 0x60000
+}
+
+value 0x10010 0
+value 0x10011 0
+value 0x10012 0
+value 0x10020 1
+value 0x10021 0
+value 0x10022 0
+value 0x10023 0
+value 0x20010 0
+value 0x20011 0
+value 0x20012 0
+value 0x20020 0.5
+value 0x20021 0.5
+value 0x20022 0.5
+value 0x20023 0.5
+value 0x30010 0
+value 0x30011 0
+value 0x30012 0
+value 0x30020 0.5
+value 0x30021 -0.5
+value 0x30022 -0.5
+value 0x30023 -0.5
+value 0x40010 -20
+value 0x40011 14.666666666666668
+value 0x40013 -10
+value 0x40014 20
+value 0x40016 -30
+value 0x40017 20
+value 0x50010 26
+value 0x50011 18
+value 0x50013 26
+value 0x50014 4.140707088743669
+value 0x50016 39.85929291125633
+value 0x50017 18
+value 0x60010 -40
+value 0x60011 -30
+value 0x60013 0
+value 0x60014 -30
+value 0x70010 -20
+value 0x70011 -20
+value 0x70040 8
+value 0x80010 20
+value 0x80011 -20
+
+entity 0x10000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  normal 0x10020
+  act-visible
+}
+
+entity 0x10001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x10020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x20000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  normal 0x20020
+  act-visible
+}
+
+entity 0x20001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x20020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  act-normal 0.5 0.5 0.5 0.5
+  act-visible
+}
+
+entity 0x30000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  normal 0x30020
+  act-visible
+}
+
+entity 0x30001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x30020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x40000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001 0x40002 0x40003
+  normal 0x40020
+  act-visible
+}
+
+entity 0x40001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -20 14.666666666666668 0
+  act-visible
+}
+
+entity 0x40002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -10 20 0
+  act-visible
+}
+
+entity 0x40003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -30 20 0
+  act-visible
+}
+
+entity 0x40020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x50000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001 0x50002 0x50003
+  normal 0x50020
+  act-visible
+}
+
+entity 0x50001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 18 0
+  act-visible
+}
+
+entity 0x50002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 4.140707088743669 0
+  act-visible
+}
+
+entity 0x50003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 39.85929291125633 18 0
+  act-visible
+}
+
+entity 0x50020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x60000 line-segment {
+  group 0x2
+  workplane 0x80020000
+  points 0x60001 0x60002
+  act-visible
+}
+
+entity 0x60001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -40 -30 0
+  act-visible
+}
+
+entity 0x60002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 0 -30 0
+  act-visible
+}
+
+entity 0x70000 circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x70001
+  normal 0x70020
+  distance 0x70040
+  act-visible
+}
+
+entity 0x70001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -20 -20 0
+  act-visible
+}
+
+entity 0x70020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x70001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x70040 distance {
+  group 0x2
+  workplane 0x80020000
+  act-distance 8
+  act-visible
+}
+
+entity 0x80000 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 20 -20 0
+  act-visible
+}
+
+entity 0x80020000 workplane {
+  group 0x2
+  points 0x80020002
+  normal 0x80020001
+  act-visible
+}
+
+entity 0x80020001 normal-n-copy {
+  group 0x2
+  points 0x80020002
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020002 point-n-copy {
+  group 0x2
+  construction
+  act-visible
+}
+end save
+save
+telesapr 2
+
+units mm
+
+group 0x1 sketch-3d "#references" {
+  color 0 0 0 0
+  visible
+}
+
+group 0x2 sketch-in-plane "sketch-in-plane" {
+  order 1
+  subtype point-ortho
+  workplane 0x80020000
+  color 0 0 0 0
+  predef {
+    q 1 0 0 0
+    origin 0x10001
+  }
+  visible
+}
+
+request 0x1 workplane {
+  group 0x1
+}
+
+request 0x2 workplane {
+  group 0x1
+}
+
+request 0x3 workplane {
+  group 0x1
+}
+
+request 0x4 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x5 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x6 line-segment {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x7 circle {
+  group 0x2
+  workplane 0x80020000
+}
+
+request 0x8 datum-point {
+  group 0x2
+  workplane 0x80020000
+}
+
+constraint 0x1 horizontal {
+  group 0x2
+  workplane 0x80020000
+  entity-a 0x60000
+}
+
+constraint 0x2 arc-line-tangent {
+  group 0x2
+  workplane 0x80020000
+  entity-a 0x70000
+  entity-b 0x60000
+  other
+}
+
+constraint 0x3 at-midpoint {
+  group 0x2
+  workplane 0x80020000
+  pt-a 0x80000
+  entity-a 0x40000
+}
+
+value 0x10010 0
+value 0x10011 0
+value 0x10012 0
+value 0x10020 1
+value 0x10021 0
+value 0x10022 0
+value 0x10023 0
+value 0x20010 0
+value 0x20011 0
+value 0x20012 0
+value 0x20020 0.5
+value 0x20021 0.5
+value 0x20022 0.5
+value 0x20023 0.5
+value 0x30010 0
+value 0x30011 0
+value 0x30012 0
+value 0x30020 0.5
+value 0x30021 -0.5
+value 0x30022 -0.5
+value 0x30023 -0.5
+value 0x40010 -16.835480192506626
+value 0x40011 4.126266525901092
+value 0x40013 -5.820105917434844
+value 0x40014 6.932750798782338
+value 0x40016 -9.977665048143265
+value 0x40017 13.191871626476756
+value 0x50010 26
+value 0x50011 18
+value 0x50013 26
+value 0x50014 4.140707088743669
+value 0x50016 39.85929291125633
+value 0x50017 18
+value 0x60010 -40
+value 0x60011 -29.6
+value 0x60013 0
+value 0x60014 -29.6
+value 0x70010 -20
+value 0x70011 -20.8
+value 0x70040 8.8
+value 0x80010 -7.3667488419152685
+value 0x80011 10.415777715506481
+
+entity 0x10000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  normal 0x10020
+  act-visible
+}
+
+entity 0x10001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x10020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x10001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x20000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  normal 0x20020
+  act-visible
+}
+
+entity 0x20001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x20020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x20001
+  act-normal 0.5 0.5 0.5 0.5
+  act-visible
+}
+
+entity 0x30000 workplane {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  normal 0x30020
+  act-visible
+}
+
+entity 0x30001 point-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  construction
+  act-visible
+}
+
+entity 0x30020 normal-in-3d {
+  group 0x1
+  workplane 0xffffffff
+  points 0x30001
+  act-normal 0.5 -0.5 -0.5 -0.5
+  act-visible
+}
+
+entity 0x40000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001 0x40002 0x40003
+  normal 0x40020
+  act-visible
+}
+
+entity 0x40001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -16.835480192506626 4.126266525901092 0
+  act-visible
+}
+
+entity 0x40002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -5.820105917434844 6.932750798782338 0
+  act-visible
+}
+
+entity 0x40003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -9.977665048143265 13.191871626476756 0
+  act-visible
+}
+
+entity 0x40020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x40001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x50000 arc-of-circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001 0x50002 0x50003
+  normal 0x50020
+  act-visible
+}
+
+entity 0x50001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 18 0
+  act-visible
+}
+
+entity 0x50002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 26 4.140707088743669 0
+  act-visible
+}
+
+entity 0x50003 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 39.85929291125633 18 0
+  act-visible
+}
+
+entity 0x50020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x50001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x60000 line-segment {
+  group 0x2
+  workplane 0x80020000
+  points 0x60001 0x60002
+  act-visible
+}
+
+entity 0x60001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -40 -29.6 0
+  act-visible
+}
+
+entity 0x60002 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point 0 -29.6 0
+  act-visible
+}
+
+entity 0x70000 circle {
+  group 0x2
+  workplane 0x80020000
+  points 0x70001
+  normal 0x70020
+  distance 0x70040
+  act-visible
+}
+
+entity 0x70001 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -20 -20.8 0
+  act-visible
+}
+
+entity 0x70020 normal-in-2d {
+  group 0x2
+  workplane 0x80020000
+  points 0x70001
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x70040 distance {
+  group 0x2
+  workplane 0x80020000
+  act-distance 8.8
+  act-visible
+}
+
+entity 0x80000 point-in-2d {
+  group 0x2
+  workplane 0x80020000
+  act-point -7.3667488419152685 10.415777715506481 0
+  act-visible
+}
+
+entity 0x80020000 workplane {
+  group 0x2
+  points 0x80020002
+  normal 0x80020001
+  act-visible
+}
+
+entity 0x80020001 normal-n-copy {
+  group 0x2
+  points 0x80020002
+  act-normal 1 0 0 0
+  act-visible
+}
+
+entity 0x80020002 point-n-copy {
+  group 0x2
+  construction
+  act-visible
+}
+end save

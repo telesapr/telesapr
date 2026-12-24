@@ -3815,23 +3815,27 @@ row 16     choose radius automatically
  0-1 64 64 0
  2-31 64 64 97 0 1 0
  32-99 64 64 0
-row 18     modify original entities
+row 18     dimension the radius
+ 0-1 64 64 0
+ 2-24 64 64 100 0 1 0
+ 25-99 64 64 0
+row 20     modify original entities
  0-1 64 64 0
  2-28 64 64 109 0 1 0
  29-99 64 64 0
-row 20 
+row 22 
  0-99 64 64 0
-row 22 To create a tangent arc at a point,
+row 24 To create a tangent arc at a point,
  0-99 64 64 0
-row 24 select that point and then choose
+row 26 select that point and then choose
  0-99 64 64 0
-row 26 Sketch -> Tangent Arc at Point.
+row 28 Sketch -> Tangent Arc at Point.
  0-99 64 64 0
-row 29 (or back to home screen)
+row 31 (or back to home screen)
  0-3 64 64 0
  4-22 6c 64 108 0 1 0
  23-99 64 64 0
-row 31 
+row 33 
  0-99 64 64 0
 screen paste
 row 0  home › paste transformed   in plane: g002-sketch-in-plane

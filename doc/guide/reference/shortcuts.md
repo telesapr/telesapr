@@ -53,6 +53,7 @@ The keys of the menu entries, plain keys first. They work while the pointer is o
 | <kbd>Shift</kbd>+<kbd>3</kbd> | Features > Sketch In 3d |
 | <kbd>Shift</kbd>+<kbd>A</kbd> | Sketch > Tangent Arc at Point |
 | <kbd>Shift</kbd>+<kbd>B</kbd> | Features > Sketch On Face |
+| <kbd>Shift</kbd>+<kbd>C</kbd> | Sketch > Arc Through Three Points |
 | <kbd>Shift</kbd>+<kbd>D</kbd> | Constrain > Reference Dimension |
 | <kbd>Shift</kbd>+<kbd>E</kbd> | Features > Screw Thread... |
 | <kbd>Shift</kbd>+<kbd>F</kbd> | Features > Fillet Edges |

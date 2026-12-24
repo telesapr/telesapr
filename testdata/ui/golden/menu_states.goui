@@ -105,6 +105,8 @@ dialog 0 No workplane is active, so the grid will not appear.|
   &Rectangle [R] ind=0 en=1 act=0
   &Circle [C] ind=0 en=1 act=0
   &Arc of a Circle [A] ind=0 en=1 act=0
+  Arc Through T&hree Points [Shift+C] ind=0 en=1 act=0
+  Arc From C&enter ind=0 en=1 act=0
   &Bezier Cubic Spline [B] ind=0 en=1 act=0
   ---
   &Text in TrueType Font [T] ind=0 en=1 act=0
@@ -337,6 +339,8 @@ dialog 0 No workplane selected.|Activating default workplane for this group.
   &Rectangle [R] ind=0 en=1 act=0
   &Circle [C] ind=0 en=1 act=0
   &Arc of a Circle [A] ind=0 en=1 act=0
+  Arc Through T&hree Points [Shift+C] ind=0 en=1 act=0
+  Arc From C&enter ind=0 en=1 act=0
   &Bezier Cubic Spline [B] ind=0 en=1 act=0
   ---
   &Text in TrueType Font [T] ind=0 en=1 act=0

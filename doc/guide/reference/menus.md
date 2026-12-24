@@ -103,7 +103,9 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Construction Line Segment | <kbd>Shift</kbd>+<kbd>S</kbd> | `Sketch.Line`, `Entity.SetConstruction` |
 | Rectangle | <kbd>R</kbd> | `Sketch.Rect` |
 | Circle | <kbd>C</kbd> | `Sketch.Circle` |
-| Arc of a Circle | <kbd>A</kbd> | `Sketch.Arc` |
+| Arc of a Circle | <kbd>A</kbd> | `Sketch.Arc`, `Sketch.ArcFrom` |
+| Arc Through Three Points | <kbd>Shift</kbd>+<kbd>C</kbd> | `Sketch.ArcThrough` |
+| Arc From Center |  | `Sketch.Arc` |
 | Bezier Cubic Spline | <kbd>B</kbd> | `Sketch.Cubic` |
 | Text in TrueType Font | <kbd>T</kbd> | `Sketch.Text` |
 | Image |  | `Sketch.Image` |

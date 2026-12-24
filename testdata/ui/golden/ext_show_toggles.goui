@@ -104,6 +104,8 @@
   &Rectangle [R] ind=0 en=1 act=0
   &Circle [C] ind=0 en=1 act=0
   &Arc of a Circle [A] ind=0 en=1 act=0
+  Arc Through T&hree Points [Shift+C] ind=0 en=1 act=0
+  Arc From C&enter ind=0 en=1 act=0
   &Bezier Cubic Spline [B] ind=0 en=1 act=0
   ---
   &Text in TrueType Font [T] ind=0 en=1 act=0
@@ -327,6 +329,8 @@ Sc&ript ind=0 en=1 act=0
   &Rectangle [R] ind=0 en=1 act=0
   &Circle [C] ind=0 en=1 act=0
   &Arc of a Circle [A] ind=0 en=1 act=0
+  Arc Through T&hree Points [Shift+C] ind=0 en=1 act=0
+  Arc From C&enter ind=0 en=1 act=0
   &Bezier Cubic Spline [B] ind=0 en=1 act=0
   ---
   &Text in TrueType Font [T] ind=0 en=1 act=0

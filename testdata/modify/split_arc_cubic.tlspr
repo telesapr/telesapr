@@ -66,11 +66,18 @@ constraint 0x1 pts-coincident {
 constraint 0x2 pts-coincident {
   group 0x2
   workplane 0x80020000
+  pt-a 0x70001
+  pt-b 0x80001
+}
+
+constraint 0x3 pts-coincident {
+  group 0x2
+  workplane 0x80020000
   pt-a 0x90004
   pt-b 0xa0001
 }
 
-constraint 0x3 pts-coincident {
+constraint 0x4 pts-coincident {
   group 0x2
   workplane 0x80020000
   pt-a 0x70003
