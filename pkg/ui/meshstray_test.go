@@ -9,7 +9,8 @@ import (
 )
 
 // Check Solid and the mesh export tell of a mesh that lies off its faces,
-// as two of them touch, and not as of an error.
+// as two of them touch, and not as of an error. The solid is that of
+// strayHelix in pkg/check, whose mesh crosses nothing on amd64 or arm64.
 func TestMeshOffFacesTold(t *testing.T) {
 	t.Parallel()
 	ss, _ := newTestApp(t)
@@ -19,8 +20,8 @@ func TestMeshOffFacesTold(t *testing.T) {
 	axis := doc.Sketch.Line(api.V(0, 0, 0), api.V(0, 10, 0))
 	axis.SetConstruction(true)
 	doc.Features.SketchAt(doc.Sketch.Point(api.V(5, 0, 0)), api.V(0, 0, 1), api.V(0, 1, 0), "")
-	doc.Sketch.Rect(api.V(5, 0, 0), api.V(5, 6, 6))
-	r := doc.Features.Helix(axis, 90, 20, "").Analyze().Check()
+	doc.Sketch.Rect(api.V(5, 0, 0), api.V(5, 6, 8))
+	r := doc.Features.Helix(axis, 90, 24, "").Analyze().Check()
 
 	var said []string
 	ss.messageSink = func(text string, isError bool) {

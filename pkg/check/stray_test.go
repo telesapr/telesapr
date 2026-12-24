@@ -13,10 +13,13 @@ import (
 
 // strayHelix is a quarter turn of a helix whose faces touch along the line
 // where its profile starts: at this tolerance its mesh crosses nothing and
-// lies three tolerances off one of them.
+// lies three and a half tolerances off one of them. Whether such a mesh
+// crosses is up to the last bits: at most sizes it does on amd64 or on
+// arm64, whose multiply-adds are fused. At this one, a little longer and
+// at coarser tolerances it does on neither.
 func strayHelix() (*api.Doc, api.Group) {
 	d := api.New()
-	straddleCase{kind: "helix", degrees: 90, length: 20, z0: 0, z1: 6}.build(d)
+	straddleCase{kind: "helix", degrees: 90, length: 24, z0: 0, z1: 8}.build(d)
 	d.Edit.SetChordTolerance(0.04)
 	return d, d.Active()
 }

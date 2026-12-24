@@ -1857,7 +1857,9 @@ tolerances off says so since 2026-12-24: `SMesh.Stray` holds the worst place, a 
 passes it on (`StraysAs`), and Check Solid, `Report.Notes`, the AI programs' `measure` and the mesh
 exports tell of it. It is a note and no fault: the faces are right. Of the 352 drawings in `testdata`
 none has one; helices whose profile starts on the line it turns along do (a quarter turn 20 long,
-at 0.04 %: 3.1 tolerances).
+at 0.04 %: 3.1 tolerances). Whether the kept mesh crosses turns on the last bits: that one crosses
+nothing on amd64 and in three edges on arm64, and others the other way round. The tests take one 24
+long of a profile 8 high, clear on both.
 
 **Booleans ask as before.** `meshUnsound` asks the mesh at the solid's own tolerance, nothing refined:
 taking a refined mesh for an answer would leave pairs as drawn that are fused now, and move them.
