@@ -31,7 +31,7 @@ tool (
 	golang.org/x/vuln/cmd/govulncheck
 )
 
-replace github.com/traefik/yaegi/v2 => github.com/telesapr/yaegi/v2 v2.0.3-0.20261223142318-72522476758c
+replace github.com/traefik/yaegi/v2 => github.com/telesapr/yaegi/v2 v2.0.3-0.20261224083828-31a819c332b8
 
 // Copies of two modules without what this program has no use for, which
 // brings net/http, crypto/tls and encoding/gob with it: third_party/README.md.
