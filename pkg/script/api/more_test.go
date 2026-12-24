@@ -323,3 +323,36 @@ func TestChordTolerance(t *testing.T) {
 		d.Edit.SetChordTolerance(0)
 	}()
 }
+
+// A curve marked as construction stays when it is split, under pieces
+// that are drawn; any other goes.
+func TestSplitKeepsConstruction(t *testing.T) {
+	t.Parallel()
+	for _, keep := range []bool{false, true} {
+		d := New()
+		a := d.Sketch.Line(V(-20, 0, 0), V(20, 0, 0))
+		b := d.Sketch.Line(V(0, -20, 0), V(0, 20, 0))
+		if keep {
+			a.SetConstruction(true)
+		}
+		d.Sketch.Split(a, b, V(0, 0, 0))
+		drawn, construction := 0, 0
+		for _, e := range d.Active().Entities() {
+			if e.Kind() != "line" {
+				continue
+			}
+			if e.Construction() {
+				construction++
+			} else {
+				drawn++
+			}
+		}
+		want := 0
+		if keep {
+			want = 1
+		}
+		if drawn != 4 || construction != want {
+			t.Errorf("kept %v: %d lines drawn and %d of construction, not 4 and %d", keep, drawn, construction, want)
+		}
+	}
+}

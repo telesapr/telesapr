@@ -92,6 +92,17 @@ Dimensions and points at the corner stay there: when the lines are trimmed, a po
 corner to hold them, so a 50 x 30 plate is still 50 x 30. A line that is held to the length of
 another is kept whole, as construction.
 
+## Splitting curves
+
+Select two lines, circles, arcs or splines that cross, or one of them and a point on it, and choose
+**Sketch > Split Curves at Intersection** (I). Each is cut in two there, and the pieces stay joined.
+Of several crossings it takes the one nearest the pointer.
+
+The pieces take the place of what was split. To keep the original too, make it construction first
+(**Sketch > Toggle Construction**, G): the pieces are then drawn over it, and it stays as a
+construction curve. The dimensions and points at its ends go to the pieces, so the original is free
+to move.
+
 ## Dragging arcs
 
 - Drag the **curve** to change the radius, as for a circle. The center stays where it is. An end
