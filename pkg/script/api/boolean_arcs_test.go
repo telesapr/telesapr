@@ -140,3 +140,32 @@ func TestSkewedCylindersFromOnePlane(t *testing.T) {
 		})
 	}
 }
+
+// TestSphericalCutPoleInFace cuts half a ball out of the top of a cube,
+// and joins it to it, the axis the ball is turned about lying in the top's
+// plane, so that the plane passes the ball's poles, where its patches fold
+// to a point, and cuts the ball along its patches' sides.
+func TestSphericalCutPoleInFace(t *testing.T) {
+	t.Parallel()
+	for name, combine := range map[string]sketch.CombineAs{"union": Union, "difference": Difference} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			want := 27000 + 2000*math.Pi/3
+			if combine == Difference {
+				want = 27000 - 2000*math.Pi/3
+			}
+			d := New()
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Rect(V(-15, -15, 0), V(15, 15, 0))
+			d.Features.Extrude(-30, "")
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Arc(V(0, 0, 0), V(0, 10, 0), V(0, -10, 0))
+			g := d.Features.Lathe(d.Sketch.Line(V(0, 10, 0), V(0, -10, 0)), "")
+			g.SetCombine(combine)
+			soundAtChords(t, d, g, 0.018, 1, 0.5, 0.2, 0.1, 0.05)
+			if got := g.Analyze().Check().Volume; math.Abs(got-want) > 1e-3*want {
+				t.Errorf("volume %g, want %g", got, want)
+			}
+		})
+	}
+}

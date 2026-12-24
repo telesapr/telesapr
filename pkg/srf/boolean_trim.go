@@ -487,7 +487,11 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			// axis) has no points between to hold it to its line.
 			// Lines alone: the outline's other curves through a pole
 			// keep the points the goldens record.
-			if ic.IsExact && ic.Exact.Degree == 1 && poles.mend(&ta, &tb) {
+			// So does a curve along the patch's own side to its pole, as
+			// the plane through a ball's axis meets it along the seams of
+			// its patches: the outline has the same piece there, ending at
+			// the corner.
+			if ic.IsExact && (ic.Exact.Degree == 1 || poles.alongSeam(ta, tb)) && poles.mend(&ta, &tb) {
 				mendedPoles = true
 			}
 

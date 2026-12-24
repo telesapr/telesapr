@@ -46,6 +46,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A box, or another flat side, that cuts a turned part close beside its axis is cut right at every chord tolerance. At some the Boolean failed, and at the next one up or down it didn't.
 - Two rounded sides of a block that meet at a corner, cut one after the other, are made. The second cut failed.
 - Skewed cylinders that start in one plane and cross are cut, joined and intersected right. Their Booleans failed.
+- A ball turned about a line that lies in a flat face is cut from the solid, and joined to it, right. Its Boolean failed.
 
 ## [0.7.6] - 2026-12-24
 

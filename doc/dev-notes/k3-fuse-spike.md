@@ -1911,3 +1911,9 @@ in where their outlines cross. Each outline lies in the plane of the other's bas
 at right angles to its normal, and `exactTouch` took that for the solids touching there; `dropGrazingSeeds`
 then took all four seeds away. A curve at right angles to the surface's normal at both ends of the chord lies
 in the surface (`lyingAlong`) and touches it nowhere.
+
+**A plane through a ball's poles.** A ball turned about a line in a flat face has its poles in that face, and the
+face cuts it along the sides of its patches. The arcs reach the pole along a patch's side, and in the patch's
+parameters a point there may lie anywhere on the folded side: the arc's end was put elsewhere on it than the
+corner where the outline has the same piece, and the pieces didn't join. Such a piece's end is
+put at the corner (`alongSeam`), as a straight one's was.

@@ -151,6 +151,26 @@ func (ps *poleSides) mend(a, b *geom.Vector) bool {
 	return !p.Equals(was)
 }
 
+// alongSeam tells whether the piece from a to b of a curve in the
+// patch's parameters, one of them at a pole, comes to it along a side of
+// the patch across the folded one.
+func (ps *poleSides) alongSeam(a, b geom.Vector) bool {
+	ka, kb := ps.side(a), ps.side(b)
+	if (ka >= 0) == (kb >= 0) {
+		return false
+	}
+	q, k := b, ka
+	if kb >= 0 {
+		q, k = a, kb
+	}
+	t := q.X
+	if k < 2 {
+		t = q.Y
+	}
+	const eps = 1e-9
+	return math.Abs(t) < eps || math.Abs(t-1) < eps
+}
+
 // splitAt splits the edges of orig along a pole's side where an edge of
 // inter ends on it between their ends: the curve reached the pole there
 // (mend), and the outline's pieces either side of the point are kept or
