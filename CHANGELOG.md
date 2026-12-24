@@ -12,6 +12,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Added
 
 - Features > Hole drills the solid at every point of a sketch: plain, counterbored or countersunk, through or to a depth. Type a screw such as M6 for its ISO 273 clearance hole, or `M6 tap` for the hole of its tap, or set the sizes by hand. Scripts have `Features.Hole`, `Features.HoleFor` and `Group.AsHole`.
+- An SVG has a layer for each line style, named after it, that Inkscape and other programs show as a group.
 - Analyze > Trace Point follows every selected point, not one only, and the CSV file that Stop Tracing writes has a row of headings, with each point's name. When the file can't be written the trace is kept, to save elsewhere.
 - A revolve of less than a whole turn draws the arcs its corners go along, to dimension and constrain to, as a lathe draws circles.
 - A group's screen, and the screen of what is selected, list what else a delete would take with it: the groups made on it, and the requests and constraints elsewhere that use it. Scripts ask with `Group.DeleteTakes` and `Entity.DeleteTakes`.

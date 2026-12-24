@@ -4,6 +4,7 @@ package export
 // DXF.
 
 import (
+	"html"
 	"math"
 	"strings"
 
@@ -468,6 +469,43 @@ func (w *pdfFileWriter) Bezier(sb *srf.SBezier) {
 type svgFileWriter struct {
 	vectorWriter
 	prevPt geom.Vector
+
+	// layer is the name of the layer being written, empty for none, and
+	// layers how many of each name there have been.
+	layer  string
+	layers map[string]int
+}
+
+// HasLayers is true: a style's paths are a group, which Inkscape takes for
+// a layer and other programs for a group with the style's name for its id.
+func (w *svgFileWriter) HasLayers() bool { return true }
+
+// intoLayer begins the layer of the given name, unless it is the one being
+// written. A name that comes again has its number in the id, which is the
+// file's only one of its kind.
+func (w *svgFileWriter) intoLayer(name string) {
+	if w.layer == name {
+		return
+	}
+	w.endLayer()
+	if w.layers == nil {
+		w.layers = map[string]int{}
+	}
+	w.layers[name]++
+	id := name
+	if n := w.layers[name]; n > 1 {
+		id = cfmt.Sprintf("%s-%d", name, n)
+	}
+	w.printf("<g id=\"%s\" inkscape:groupmode=\"layer\" inkscape:label=\"%s\">\r\n",
+		html.EscapeString(strings.Join(strings.Fields(id), "_")), html.EscapeString(name))
+	w.layer = name
+}
+
+func (w *svgFileWriter) endLayer() {
+	if w.layer != "" {
+		w.printf("</g>\r\n")
+	}
+	w.layer = ""
 }
 
 func (w *svgFileWriter) HasCanvasSize() bool { return true }
@@ -478,6 +516,7 @@ func (w *svgFileWriter) StartFile() {
 		"\"http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd\">\r\n"+
 		"<svg xmlns=\"http://www.w3.org/2000/svg\"  "+
 		"xmlns:xlink=\"http://www.w3.org/1999/xlink\" "+
+		"xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\" "+
 		"width='%.3fmm' height='%.3fmm' "+
 		"viewBox=\"0 0 %.3f %.3f\">\r\n"+
 		"\r\n"+
@@ -546,6 +585,7 @@ func (w *svgFileWriter) Background(color core.RGBA) {
 
 func (w *svgFileWriter) StartPath(strokeRgb core.RGBA, lineWidth float64, filled bool,
 	fillRgb core.RGBA, hs core.HStyle) {
+	w.intoLayer(w.sk.StyleGet(hs).DescriptionString())
 	w.printf("<path d='")
 	w.prevPt = veryPositiveVector
 }
@@ -580,6 +620,7 @@ func (w *svgFileWriter) maybeMoveTo(st, fi geom.Vector) {
 }
 
 func (w *svgFileWriter) Triangle(tr *srf.STriangle) {
+	w.intoLayer("solid")
 	c := tr.Meta.RGBA
 	w.printf("<polygon points='%.3f,%.3f %.3f,%.3f %.3f,%.3f' "+
 		"stroke='#%02x%02x%02x' "+
@@ -635,6 +676,7 @@ func (w *svgFileWriter) Bezier(sb *srf.SBezier) {
 }
 
 func (w *svgFileWriter) FinishAndCloseFile() error {
+	w.endLayer()
 	w.printf("\r\n</svg>\r\n")
 	return w.closeFile()
 }

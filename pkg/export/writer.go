@@ -2,6 +2,7 @@ package export
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -74,6 +75,8 @@ type Writer interface {
 	FinishAndCloseFile() error
 	HasCanvasSize() bool
 	CanOutputMesh() bool
+	// HasLayers is whether the paths of a style are written as a layer.
+	HasLayers() bool
 	// SetModelviewProjection sets the projection the curves are
 	// written in; OutputLinesAndMesh writes the loops and the mesh and
 	// finishes the file.
@@ -104,6 +107,9 @@ type vectorWriter struct {
 
 // NextLoop does nothing in a format that fills nothing.
 func (w *vectorWriter) NextLoop() {}
+
+// HasLayers is false but for the formats that say otherwise.
+func (w *vectorWriter) HasLayers() bool { return false }
 
 func (w *vectorWriter) vw() *vectorWriter { return w }
 
@@ -259,17 +265,38 @@ func (w *vectorWriter) OutputLinesAndMesh(sblss *srf.SBezierLoopSetSet, sm *srf.
 		}
 	}
 	if sblss != nil {
+		var paths [][]*srf.SBezierLoop
 		for si := range sblss.Sets {
-			w.outputLoopSet(&sblss.Sets[si], s)
+			paths = append(paths, w.pathsOf(&sblss.Sets[si])...)
+		}
+		if w.self.HasLayers() {
+			w.sortByStyle(paths)
+		}
+		for _, loops := range paths {
+			w.outputPath(loops, s)
 		}
 	}
 	return w.self.FinishAndCloseFile()
 }
 
-// outputLoopSet writes a loop set, its line widths times s. Closed loops
-// of one filled style are one path, filled between them and not in its
-// holes, as the window shows it; other loops are a path each.
-func (w *vectorWriter) outputLoopSet(sbls *srf.SBezierLoopSet, s float64) {
+// sortByStyle puts the paths of one style together, so that each style is
+// one layer of the file. Where a style fills, what is written later covers
+// what came before, and the order stays: a style may then have several
+// layers.
+func (w *vectorWriter) sortByStyle(paths [][]*srf.SBezierLoop) {
+	fills := func(p []*srf.SBezierLoop) bool { return w.sk.StyleGet(loopStyle(p[0])).Filled }
+	if slices.ContainsFunc(paths, fills) {
+		return
+	}
+	slices.SortStableFunc(paths, func(a, b []*srf.SBezierLoop) int {
+		return cmp.Compare(loopStyle(a[0]).V, loopStyle(b[0]).V)
+	})
+}
+
+// pathsOf is the paths a loop set is written as. Closed loops of one
+// filled style are one path, filled between them and not in its holes, as
+// the window shows it; other loops are a path each.
+func (w *vectorWriter) pathsOf(sbls *srf.SBezierLoopSet) [][]*srf.SBezierLoop {
 	loops := loopsOf(sbls)
 	if len(loops) > 1 && w.self.CanOutputMesh() && len(sbls.Outer.Curves) > 0 {
 		hs := loopStyle(loops[0])
@@ -277,15 +304,16 @@ func (w *vectorWriter) outputLoopSet(sbls *srf.SBezierLoopSet, s float64) {
 			return len(l.Curves) == 0 || loopStyle(l) != hs || !l.IsClosed()
 		}
 		if w.sk.StyleGet(hs).Filled && w.sk.StyleExportable(hs) && !slices.ContainsFunc(loops, apart) {
-			w.outputPath(loops, s)
-			return
+			return [][]*srf.SBezierLoop{loops}
 		}
 	}
+	var paths [][]*srf.SBezierLoop
 	for _, sbl := range loops {
 		if len(sbl.Curves) > 0 && w.sk.StyleExportable(loopStyle(sbl)) {
-			w.outputPath([]*srf.SBezierLoop{sbl}, s)
+			paths = append(paths, []*srf.SBezierLoop{sbl})
 		}
 	}
+	return paths
 }
 
 // outputPath writes loops as one path, in the style of the first.

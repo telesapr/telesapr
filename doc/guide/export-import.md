@@ -27,6 +27,12 @@ File > Export has one entry for each kind of file:
 `File.Export` tells from the extension what to write (`.step` is Surfaces). Every export is of
 the model as it is at the active group.
 
+An SVG has a layer for each line style, named after it, and one for the shaded solid. Inkscape shows
+them in its Layers panel, so cuts and engravings drawn in styles of their own are picked with one
+click. Other programs see them as groups. DXF has had a layer per style all along. In a drawing
+with a filled style, the SVG keeps its order of drawing, since a fill covers what is under it, and
+a style can then have more than one layer.
+
 Surfaces writes each face of the solid as an exact surface with the curves that bound it, in
 STEP AP242 (edition 4):
 
