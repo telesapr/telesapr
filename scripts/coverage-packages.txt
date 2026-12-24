@@ -22,3 +22,4 @@ pkg/internal/fixtures
 pkg/platform/lineedit
 examples
 pkg/internal/atomicfile
+pkg/internal/leftover

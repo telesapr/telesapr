@@ -15,6 +15,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/leftover"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/res"
 	"github.com/telesapr/telesapr/pkg/sketch"
@@ -132,6 +133,11 @@ type Application struct {
 	// connect.
 	agent         *agentServer
 	autosaveTimer platform.Timer
+	// AutosaveDir is the folder drawings that have no file yet are
+	// autosaved in (platform.DefaultAutosaveDir), "" for nowhere, and
+	// untitled the present drawing's place there, once it has one.
+	AutosaveDir string
+	untitled    *leftover.Slot
 	// linkCheckTimer looks every few seconds for linked files changed on
 	// disk; linksChangedShown is what it last found (link_fresh.go).
 	linkCheckTimer    platform.Timer

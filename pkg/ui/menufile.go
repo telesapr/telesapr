@@ -284,17 +284,28 @@ func modelFileName(name string) string {
 	}
 }
 
-// Autosave saves a backup of an unsaved sketch next to its file.
+// Autosave saves a backup of an unsaved sketch next to its file, or in
+// AutosaveDir while it has none.
 func (ss *Application) Autosave() {
 	ss.ScheduleAutosave()
 
-	if ss.SaveFile != "" && ss.SK.Unsaved {
+	switch {
+	case !ss.SK.Unsaved:
+	case ss.SaveFile != "":
 		ss.Report(ss.SaveToFile(withExtension(ss.SaveFile, backupExt)))
+	case ss.AutosaveDir != "":
+		if err := ss.autosaveUntitled(); err != nil {
+			// Said once, and not every few minutes: the folder isn't one the
+			// user chose or can be expected to mend.
+			ss.Report(fmt.Errorf("the drawing can't be autosaved until it is saved to a file: %w", err))
+			ss.AutosaveDir = ""
+		}
 	}
 }
 
 // RemoveAutosave deletes the sketch's autosave file.
 func (ss *Application) RemoveAutosave() {
+	ss.removeUntitledAutosave()
 	if ss.SaveFile == "" {
 		return
 	}

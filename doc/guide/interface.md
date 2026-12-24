@@ -250,5 +250,20 @@ Edit > Undo (Ctrl+Z) takes back the last step: a line drawn, a constraint, a gro
 changed. Edit > Redo (Ctrl+Y or Ctrl+Shift+Z) puts it back. Edit > Regenerate All (Space) solves
 and rebuilds the whole model again.
 
+## Autosave
+
+Every five minutes, a drawing with unsaved changes is written to a backup beside its file, with a
+`~` after the name. Open the file after a crash and TeleSAPR asks whether to load the backup
+instead. A drawing you have not saved yet has no file, so its backup goes to a folder of the
+program's own. The next time you start TeleSAPR without naming a file, it asks what to do with it:
+
+- **Open** opens it as a new drawing. Save it to give it a file.
+- **Delete** throws it away.
+- **Later** leaves it, and asks again at the next start.
+
+Saving the drawing, or answering Don't Save, removes the backup. "autosave interval (in minutes)"
+on the configuration screen changes how often it is written. The browser version backs up only
+drawings that have a file.
+
 These pictures are made by [`scenarios/interface.scenario`](scenarios/interface.scenario), which
 replays the same clicks on the program (`scripts/regen-doc-images.sh`).

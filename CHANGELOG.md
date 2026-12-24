@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Added
+
+- A drawing that was never saved is autosaved too, every few minutes, in the program's own folder. If TeleSAPR or the computer goes down, the next start offers to open it.
+
 ### Fixed
 
 - A save that fails, as on a full disk, leaves the file it was to replace as it was. The file was emptied first, so what did not fit was lost, and the cut file opened with groups missing.

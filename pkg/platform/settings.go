@@ -31,6 +31,17 @@ func DefaultSettingsPath() string {
 	return filepath.Join(dir, "telesapr", "settings.json")
 }
 
+// DefaultAutosaveDir is the folder drawings that have no file yet are
+// autosaved in, autosave beside the settings, or "" where there is no
+// place for those.
+func DefaultAutosaveDir() string {
+	s := DefaultSettingsPath()
+	if s == "" {
+		return ""
+	}
+	return filepath.Join(filepath.Dir(s), "autosave")
+}
+
 // OpenJSONSettings loads the settings in path, if it exists; with an
 // empty path nothing is saved.
 func OpenJSONSettings(path string) *JSONSettings {

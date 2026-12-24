@@ -65,8 +65,12 @@ func run(cfg options, logger *slog.Logger) error {
 		}
 		ss.StartWindow = windows.Start
 	}
+	ss.AutosaveDir = platform.DefaultAutosaveDir()
 	ss.Init()
 
+	if len(cfg.files) == 0 && cfg.scriptFile == "" {
+		ss.OfferLeftoverDrawing()
+	}
 	if len(cfg.files) >= 1 {
 		if len(cfg.files) > 1 {
 			logger.Warn("only the first file passed on the command line will be opened")
