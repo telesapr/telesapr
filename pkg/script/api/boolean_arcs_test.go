@@ -169,3 +169,86 @@ func TestSphericalCutPoleInFace(t *testing.T) {
 		})
 	}
 }
+
+// TestQuarterRoundAlongSlantedSides cuts a block with slanted sides, and
+// keeps the part, by a side rounded a quarter turn that starts tangent to
+// the block's narrow face and ends along its wide one (SolveSpace's
+// test/group/boolean_tangent_at_shell_edge). Where the round leaves the
+// face, the edges of both run on each other's faces, and which side of the
+// other a face lies was asked in directions a chord off its own plane.
+func TestQuarterRoundAlongSlantedSides(t *testing.T) {
+	t.Parallel()
+	for name, combine := range map[string]sketch.CombineAs{"difference": Difference, "intersection": Intersection} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			y := 60 - 60/math.Sqrt(3)
+			d := New()
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Polyline(true, V(-30, y, 0), V(30, 60, 0), V(30, -60, 0), V(-30, -y, 0))
+			d.Features.Extrude(120, "")
+			d.Features.SketchIn(d.Workplane("ZX"), "")
+			d.Sketch.Arc(V(30, 0, 60), V(-30, 0, 60), V(30, 0, 120))
+			d.Sketch.Line(V(-30, 0, 60), V(-30, 0, 0))
+			d.Sketch.Line(V(-30, 0, 0), V(30, 0, 0))
+			d.Sketch.Line(V(30, 0, 0), V(30, 0, 120))
+			g := d.Features.Extrude(120, "")
+			g.SetTwoSided(true)
+			g.SetCombine(combine)
+			// The round's chords are long beside the sliver left of the block.
+			soundAtChords(t, d, g, 0.07, 1, 0.5, 0.2, 0.1, 0.05)
+		})
+	}
+}
+
+// roundedOutline draws the closed outline through points in the active
+// workplane, whose normal is n, the corner at each rounded by its radius,
+// or left sharp for 0.
+func roundedOutline(d *Doc, n Vec, points []Vec, radii []float64) {
+	ends := make([][2]Vec, len(points))
+	for i, p := range points {
+		if ends[i] = [2]Vec{p, p}; radii[i] == 0 {
+			continue
+		}
+		in := points[(i+len(points)-1)%len(points)].Minus(p).WithMagnitude(1)
+		out := points[(i+1)%len(points)].Minus(p).WithMagnitude(1)
+		half := math.Acos(in.Dot(out)) / 2
+		ends[i] = [2]Vec{p.Plus(in.ScaledBy(radii[i] / math.Tan(half))), p.Plus(out.ScaledBy(radii[i] / math.Tan(half)))}
+		center := p.Plus(in.Plus(out).WithMagnitude(radii[i] / math.Sin(half)))
+		if in.Cross(out).Dot(n) < 0 {
+			d.Sketch.Arc(center, ends[i][0], ends[i][1])
+		} else {
+			d.Sketch.Arc(center, ends[i][1], ends[i][0])
+		}
+	}
+	for i := range points {
+		d.Sketch.Line(ends[i][1], ends[(i+1)%len(points)][0])
+	}
+}
+
+// TestRoundedProfilesTangentRounds cuts a bar of a rounded profile by
+// another across it, whose own round is tangent to the bar's flat side
+// (SolveSpace's test/group/boolean_tangent_fillets_meet): the rounds of
+// the two meet where both are tangent to that side, short of the bar's
+// middle, past it, and with the cut all the way through.
+func TestRoundedProfilesTangentRounds(t *testing.T) {
+	t.Parallel()
+	for _, depth := range []float64{14.152462154241202, 21.97951612052092, 70} {
+		t.Run(fmt.Sprintf("depth %.4g", depth), func(t *testing.T) {
+			t.Parallel()
+			d := New()
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			roundedOutline(d, V(0, 0, 1),
+				[]Vec{V(35, 0, 0), V(35, -10, 0), V(-35, -10, 0), V(-35, 0, 0), V(-20, 0, 0), V(-11.5, 35, 0), V(11.5, 35, 0), V(20, 0, 0)},
+				[]float64{0, 0, 0, 0, 7.5, 7.5, 7.5, 7.5})
+			d.Features.Extrude(50, "")
+			d.Features.Sketch3D("")
+			wp := d.Sketch.NewWorkplane(V(35, 0, 0), V(0, 1, 0), V(0, 0, 1))
+			d.Features.SketchIn(wp, "")
+			roundedOutline(d, V(1, 0, 0),
+				[]Vec{V(35, 35, 25), V(35, 0, 40), V(35, 0, 55), V(35, 40, 55)}, []float64{0, 7.5, 0, 0})
+			g := d.Features.Extrude(-depth, "")
+			g.SetCombine(Difference)
+			soundAtChords(t, d, g, 0.018, 1, 0.5, 0.2, 0.1, 0.05)
+		})
+	}
+}

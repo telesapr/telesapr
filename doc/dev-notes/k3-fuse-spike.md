@@ -1917,3 +1917,15 @@ face cuts it along the sides of its patches. The arcs reach the pole along a pat
 parameters a point there may lie anywhere on the folded side: the arc's end was put elsewhere on it than the
 corner where the outline has the same piece, and the pieces didn't join. Such a piece's end is
 put at the corner (`alongSeam`), as a straight one's was.
+
+**Sides of an edge where faces are tangent.** Where an edge of the other shell lies on the face being classified, and a
+face at that edge is tangent to it, `classifyEdgeOn` asks which side the tangent face leaves to. Three things
+misled it. The direction out of the edge was a chord in the patch's parameters, which dips off a round patch by more
+than the tangency test allows (1e-5), so a tangent face was taken for one crossing; it is laid in the tangent
+plane now. The face was measured against the tangent plane of the patch and not the patch: a flat top beside a
+cutter's quarter round is flat in that plane and was taken for lying on the round (`tangentDeviation` measures from
+the patch itself). And a flat patch was asked whether a curved face lies on it, a quarter of a short edge along,
+where a round is still nearer than the tolerance. The difference of a prism with a quarter round came out as the
+whole prism, 614,585 mm³ where the ray cast gives 51,149; four shapes of SolveSpace's tests and tracker (1204, 1205,
+1806 and the two bars whose rounds meet) had the same fault. The directions are not laid in the
+tangent plane anywhere else: the trial of 2026-12-08 above did that for faces nearly tangent and made wrong solids.

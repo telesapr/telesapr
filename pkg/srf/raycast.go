@@ -69,6 +69,53 @@ func ProbeTangentFace(srf *SSurface, p, interEdgeN, nu geom.Vector, f *geom.Vect
 	return dev
 }
 
+// tangentDeviation is ProbeTangentFace for a face of the other shell
+// tangent at p to own, the surface being classified: how far the face
+// strays from own along nu a step f into the face, and whether that is
+// nothing. own itself may curve away from the plane both are tangent to
+// there, as a cutter's round side does from the flat top it is tangent
+// to along the top's edge: against that plane the top is flat, and was
+// taken for lying on the cutter's side, though it leaves it at once.
+func tangentDeviation(own, srf *SSurface, p, interEdgeN, nu geom.Vector) (f geom.Vector, dev float64, flat bool) {
+	dev = ProbeTangentFace(srf, p, interEdgeN, nu, &f, &flat)
+	if own == nil {
+		return f, dev, flat
+	}
+	if !flat && coincidesWith(own, srf, p, f) {
+		return f, dev, true
+	}
+	if own.isPlane() {
+		return f, dev, flat
+	}
+	// The step is shortened until own's patch reaches as far; one that
+	// has no such step to show is taken for its tangent plane.
+	for step, n := f, 0; n < 6; step, n = step.ScaledBy(0.5), n+1 {
+		var ouv, suv geom.Point2d
+		own.ClosestPointTo(p.Plus(step), &ouv, false)
+		q := own.PointAtUv(ouv)
+		if q.Minus(p).Dot(step) < 0.75*step.MagSquared() {
+			continue
+		}
+		srf.ClosestPointTo(q, &suv, false)
+		off := srf.PointAtUv(suv).Minus(q)
+		d := off.Dot(nu)
+		if off.Magnitude() > 1.1*math.Abs(d)+lengthEps {
+			// The face's nearest point is on its edge, beside q.
+			continue
+		}
+		return f, d, math.Abs(d) < geom.Max(lengthEps, 1e-3*step.Magnitude())
+	}
+	return f, dev, flat
+}
+
+// isPlane tells whether s is a flat patch: a bilinear one whose fourth
+// corner is in the plane of the others, as a loft's twisted side's isn't.
+func (s *SSurface) isPlane() bool {
+	pl := planeOf(s)
+	return pl.ok && math.Abs(s.PointAt(1, 0).Minus(pl.p).Dot(pl.n)) < lengthEps &&
+		math.Abs(s.PointAt(0, 1).Minus(pl.p).Dot(pl.n)) < lengthEps
+}
+
 // ClassifyEdge decides whether an edge (ea, eb) of a shell lies
 // inside, outside, or coincident with the shell, in two directions
 // (indir / outdir). The point p is on the edge, and edge_n_in /
@@ -129,10 +176,12 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		}
 	}
 
-	if edgeInters == 2 && own != nil {
+	if edgeInters == 2 && own != nil && !own.isPlane() {
 		// The faces either side of the edge lie on the surface being
 		// classified (a pin's side across its seam, in a bore of its
-		// radius): the regions either side are coincident with them.
+		// radius): the regions either side are coincident with them. A
+		// flat one has no curved face on it, only tangent to it along the
+		// edge, which a step of a quarter of a short edge doesn't show.
 		// The edge's normals, taken along chords in the surface's
 		// parameters, dip off a curved surface by its curvature, and the
 		// tests below would take that dip for a side (roadmap K3).
@@ -201,10 +250,16 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		}
 	}
 	if edgeInters == 2 {
-		// Two faces meet at the shell's edge. Classify each side.
+		// Two faces meet at the shell's edge. Classify each side, in own's
+		// tangent plane: edgeNOut, taken along a chord in own's parameters,
+		// dips off a curved patch by more than the tangency test allows.
 		var dotp [2]float64
+		tOut := eb.Minus(ea).Cross(surfN)
+		if tOut.Dot(edgeNOut) < 0 {
+			tOut = tOut.ScaledBy(-1)
+		}
 		for i := range 2 {
-			dotp[i] = edgeNOut.DirectionCosineWith(interSurfN[i])
+			dotp[i] = tOut.DirectionCosineWith(interSurfN[i])
 		}
 		// Put the more-aligned face first.
 		if math.Abs(dotp[1]) < DotProductTol {
@@ -219,13 +274,7 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		}
 		// Face 0 tangent, face 1 not tangent: probe face 0.
 		if math.Abs(dotp[0]) < DotProductTol && math.Abs(dotp[1]) >= DotProductTol {
-			var f geom.Vector
-			var flat bool
-			dev := ProbeTangentFace(interSrf[0], p, interEdgeN[0], surfN.WithMagnitude(1), &f, &flat)
-			if !flat && own != nil && coincidesWith(own, interSrf[0], p, f) {
-				flat = true
-			}
-			if !flat {
+			if _, dev, flat := tangentDeviation(own, interSrf[0], p, interEdgeN[0], surfN.WithMagnitude(1)); !flat {
 				if dev*surfN.Dot(interSurfN[0]) > 0 {
 					towards0 = SurfInside
 				} else {
@@ -240,10 +289,7 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 			var flat [2]bool
 			nu := surfN.WithMagnitude(1)
 			for i := range 2 {
-				dev[i] = ProbeTangentFace(interSrf[i], p, interEdgeN[i], nu, &f[i], &flat[i])
-				if !flat[i] && own != nil && coincidesWith(own, interSrf[i], p, f[i]) {
-					flat[i] = true
-				}
+				f[i], dev[i], flat[i] = tangentDeviation(own, interSrf[i], p, interEdgeN[i], nu)
 			}
 			dirs := [2]*Class{indir, outdir}
 			en := [2]geom.Vector{edgeNIn, edgeNOut}
