@@ -166,7 +166,14 @@ row 69  constraints in group (1 DOF)
  0-99 74 64 0
 row 71    (none)
  0-99 64 61 0
-row 73 
+row 74  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 76    c002-pt-on-line
+ 0-99 64 61 0
+row 78    c004-pt-on-line
+ 0-99 64 64 0
+row 80 
  0-99 64 64 0
 row 0  home › g005-coupler   drawing / constraining in 3d
  0-0 64 64 0
@@ -335,7 +342,14 @@ row 69  constraints in group (1 DOF)
  0-99 74 64 0
 row 71    (none)
  0-99 64 61 0
-row 73 
+row 74  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 76    c004-pt-on-line
+ 0-99 64 61 0
+row 78    c006-pt-on-line
+ 0-99 64 64 0
+row 80 
  0-99 64 64 0
 row 0  home › g006-rocker   drawing / constraining in 3d
  0-0 64 64 0

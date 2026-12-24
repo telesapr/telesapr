@@ -237,7 +237,20 @@ row 41    c014-diameter
  0-2 64 64 0
  3-15 6c 64 108 14 1 1
  16-99 64 64 0
-row 43 
+row 44  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 46    g005-shank
+ 0-99 64 61 0
+row 48    g006-M8-blank
+ 0-99 64 64 0
+row 50    g007-M8-core
+ 0-99 64 61 0
+row 52    g008-M8-profile
+ 0-99 64 64 0
+row 54    g009-M8-thread
+ 0-99 64 61 0
+row 56 
  0-99 64 64 0
 row 0  home › g004-shank-sketch   drawing / constraining in 3d
  0-0 64 64 0
@@ -323,7 +336,20 @@ row 43    c014-diameter
  0-2 64 64 0
  3-15 6c 64 108 14 1 1
  16-99 64 64 0
-row 45 
+row 46  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 48    g005-shank
+ 0-99 64 61 0
+row 50    g006-M8-blank
+ 0-99 64 64 0
+row 52    g007-M8-core
+ 0-99 64 61 0
+row 54    g008-M8-profile
+ 0-99 64 64 0
+row 56    g009-M8-thread
+ 0-99 64 61 0
+row 58 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

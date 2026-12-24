@@ -266,7 +266,16 @@ row 59    c012-horizontal
  0-2 64 64 0
  3-17 6c 64 108 12 1 1
  18-99 64 64 0
-row 61 
+row 62  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 64    g005-extrude
+ 0-99 64 61 0
+row 66    g006-translate
+ 0-99 64 64 0
+row 68    g007-translate
+ 0-99 64 61 0
+row 70 
  0-99 64 64 0
 dialog 0 Additional sketch elements were deleted, because they depend on the element that was just deleted explicitly.|These include: \n     4 requests\n     8 constraints\n     3 groups\n\nChoose Edit -> Undo to undelete all elements.
 row 0  home   drawing / constraining in 3d
