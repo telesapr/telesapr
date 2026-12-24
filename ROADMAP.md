@@ -168,6 +168,8 @@ edition 4, where we stand on each, and the exchange check (`scripts/step-exchang
 | Item | State |
 |---|---|
 | Dockable property browser | takigo decides; lowest |
+| Constraints offered while a line is drawn | Worked out before the point follows the mouse (`dragNewPoint`, `pkg/ui/mouse.go`), so one fast move to a place shows the offer of the place before; an arc's are worked out after |
+| An arc tangent somewhere along it | Tangent at its ends only (`doc/dev-notes/arcs.md`); a circle touches anywhere |
 | Stopping a long check | Show Interfering Parts, Clearance and Walls and their script calls (`Assembly.InterferencesContext`, `ClearancesContext`, `WallThicknessContext`) can be stopped (`doc/dev-notes/progress-window.md`); the browser, with one thread, runs them to their end |
 
 ### F6 IGES import and export

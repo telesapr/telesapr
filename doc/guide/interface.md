@@ -139,6 +139,8 @@ selected.
 **Dragging.**
 
 - Drag a point or a line to move it. What is not held follows.
+- Drag a circle or the curve of an arc to change its radius, and the center to move it
+  ([Arcs](drawing.md#dragging-arcs)).
 - A long drag keeps the sketch the way it was drawn: an arm's elbow stays bent the same way, and
   a triangle does not turn over. Where that can't be done, the drag still moves it, and the
   group is marked "(note)" ([Constraints](constraints.md#large-edits-and-drags)).
@@ -190,7 +192,8 @@ A line can lie along only part of an edge, or run on past its end, as an extrusi
 past a rounded corner. Its menu has no Fillet Edges, which needs a whole edge. Chamfer Edges
 stays where it can cut along the line.
 
-While you draw lines or arcs, a right click stops drawing, as Esc does.
+While you draw lines, a right click stops drawing, as Esc does. While you draw an arc or a circle, a
+right click finishes it as it is shown, and Esc cancels it.
 
 ## Moving the view
 

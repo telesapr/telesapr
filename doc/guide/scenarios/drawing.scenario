@@ -1,7 +1,8 @@
 # The pictures of drawing.md: a line, then a second from its end nearly
 # square to it, which is offered perpendicular; a third nearly
 # parallel to the first; a line and an arc from its end, which goes on
-# along it, offered tangent; an arc bent through a third point. The mouse moves twice to each point,
+# along it, offered tangent; an arc bent through a third point; a
+# corner rounded. The mouse moves twice to each point,
 # as a drag does: what is offered is worked out before the point
 # follows.
 cursor on
@@ -62,3 +63,39 @@ shot drawing-4-three-points gw
 down L 450 200
 up L 450 200
 key esc
+# Rounding a corner: a dimensioned rectangle, the tangent arc's settings
+# with a radius typed, and the corner rounded, still as wide as it was.
+answer ok
+key a ctrl
+key del
+key r
+move 180 200
+down L 180 200
+up L 180 200
+move 440 380
+move 440 380
+down L 440 380
+up L 440 380
+key esc
+move 310 200
+down L 310 200
+up L 310 200
+key d
+key ret
+key esc
+key a shift
+click-tw choose radius automatically
+click-tw [change]
+edit 12
+click-tw modify original entities
+cursor off
+shot drawing-5-settings tw
+cursor on
+move 440 200
+down L 440 200
+up L 440 200
+menu Sketch|Tangent Arc at Point
+key esc
+move 500 470
+cursor off
+shot drawing-6-rounded gw

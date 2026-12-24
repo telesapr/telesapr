@@ -82,6 +82,10 @@ Select the point where two lines or arcs meet and choose **Sketch > Tangent Arc 
 - **modify original entities** trims the two lines. Without it they are kept, as construction, and
   trimmed copies are added.
 
+![The settings of Tangent Arc at Point](images/drawing-5-settings.png)
+
+![A corner rounded with these settings](images/drawing-6-rounded.png)
+
 Dimensions and points at the corner stay there: when the lines are trimmed, a point is left at the
 corner to hold them, so a 50 x 30 plate is still 50 x 30. A line that is held to the length of
 another is kept whole, as construction.

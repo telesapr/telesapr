@@ -81,6 +81,11 @@ height over a plane. In a script: `Constrain.ProjectedDistance(a, b, along, v)`.
 - **Tangent** for a circle takes a line segment, an arc or another circle, and no ends: they touch
   wherever they meet. The circle stays on the side of the line it is on. Two circles touch from
   outside, or one inside the other, whichever is nearer when you make the constraint.
+
+  ![A circle and a line selected](images/constraints-4-circle-and-line.png)
+
+  ![The circle made tangent to the line](images/constraints-5-circle-tangent.png)
+
 - **At Midpoint** works inside a workplane. It takes an arc too: the point is then half way along
   it.
 - **Symmetric** with only a line segment selected makes its two ends symmetric about the

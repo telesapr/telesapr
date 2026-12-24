@@ -1,6 +1,6 @@
 # The pictures of constraints.md: a rectangle whose depth is held to
 # half its width by a ratio, so that one dimension on the width sizes
-# both.
+# both; and a circle made tangent to a line.
 cursor on
 key r
 move 200 200
@@ -28,3 +28,37 @@ menu View|Zoom To Fit
 menu View|Zoom Out
 cursor off
 shot constraints-3-width-60 gw
+# A circle beside a line, made tangent to it.
+answer ok
+key a ctrl
+key del
+key s
+move 200 400
+down L 200 400
+up L 200 400
+move 480 340
+move 480 340
+down L 480 340
+up L 480 340
+key esc
+key c
+move 330 250
+down L 330 250
+up L 330 250
+move 380 250
+move 380 250
+down L 380 250
+up L 380 250
+key esc
+cursor on
+move 380 250
+down L 380 250
+up L 380 250
+move 270 385
+down L 270 385
+up L 270 385
+shot constraints-4-circle-and-line gw
+menu Constrain|Parallel / Tangent
+key esc
+cursor off
+shot constraints-5-circle-tangent gw
