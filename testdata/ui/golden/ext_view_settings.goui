@@ -1006,7 +1006,7 @@ row 181 (renderer)
 row 183 (renderer)
 row 185 
  0-99 64 64 0
-pending 1 156 "click center of circle, or press Esc" 0 0 0 0
+pending 1 157 "click center of circle, or press Esc" 0 0 0 0
 hover 0 0 0
 selection 0
 active 2 80020000

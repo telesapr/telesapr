@@ -37,6 +37,7 @@ filedialog open
   &Unselect All [Esc] ind=0 en=1 act=0
   ---
   Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Line Up D&imensions ind=0 en=0 act=0
   Rotate Imported &90° [9] ind=0 en=1 act=0
   ---
   Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
@@ -277,6 +278,7 @@ tw 1 unsaved 1 cursor 0 tooltip ""
   &Unselect All [Esc] ind=0 en=1 act=0
   ---
   Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Line Up D&imensions ind=0 en=0 act=0
   Rotate Imported &90° [9] ind=0 en=1 act=0
   ---
   Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
@@ -722,6 +724,7 @@ tw 20 unsaved 1 cursor 0 tooltip ""
   &Unselect All [Esc] ind=0 en=1 act=0
   ---
   Snap Selection to &Grid [.] ind=0 en=0 act=0
+  Line Up D&imensions ind=0 en=0 act=0
   Rotate Imported &90° [9] ind=0 en=1 act=0
   ---
   Find Comman&d... [Ctrl+K] ind=0 en=1 act=0
