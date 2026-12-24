@@ -158,7 +158,7 @@ func (c *Constraint) ptOnCubicEquations(sk EntitySketch, l *[]Equation) {
 	for m := 2; m >= 0; m-- {
 		on = on.ScaledBy(u).Plus(power[m])
 	}
-	c.addEqVector(l, on.Minus(mustEntity(sk, c.PtA).PointGetExprsInWorkplane(sk, c.Workplane)), 0)
+	c.addEqVector(l, on.Minus(mustEntity(sk, c.PtA).PointGetExprsInWorkplane(sk, c.Workplane)))
 
 	switch c.Bound {
 	case BoundStart:

@@ -67,6 +67,7 @@ nav:
       - Pattern: pattern.md
       - Loft: loft.md
       - Sweep: sweep.md
+      - Holes: hole.md
       - Wrap: wrap.md
       - Threads: threads.md
       - History: history.md

@@ -64,8 +64,8 @@ func (ss *Application) addConstraint(c *core.Constraint, rememberForUndo bool) c
 }
 
 // constrain adds a constraint in the active group and workplane.
-func (ss *Application) constrain(typ core.ConstraintType, ptA, ptB, entityA core.HEntity) {
-	ss.SK.Constrain(typ, ptA, ptB, entityA, core.HEntity{}, false, false)
+func (ss *Application) constrain(typ core.ConstraintType, ptA, entityA core.HEntity) {
+	ss.SK.Constrain(typ, ptA, core.HEntity{}, entityA, core.HEntity{}, false, false)
 }
 
 // constrainCoincident makes two points coincident.

@@ -194,11 +194,11 @@ func (c *Constraint) addEq(l *[]Equation, expr *Expr, index int) {
 }
 
 // addEqVector adds v's components, the z one only in 3d.
-func (c *Constraint) addEqVector(l *[]Equation, v ExprVector, baseIndex int) {
-	c.addEq(l, v.X, baseIndex)
-	c.addEq(l, v.Y, baseIndex+1)
+func (c *Constraint) addEqVector(l *[]Equation, v ExprVector) {
+	c.addEq(l, v.X, 0)
+	c.addEq(l, v.Y, 1)
 	if IsFreeIn3D(c.Workplane) {
-		c.addEq(l, v.Z, baseIndex+2)
+		c.addEq(l, v.Z, 2)
 	}
 }
 
@@ -630,7 +630,7 @@ func (c *Constraint) ptOnLineEquations(sk EntitySketch, l *[]Equation) {
 	ptOnLine := ea.Plus(eb.Minus(ea).ScaledBy(NewParam(c.ValP)))
 	eq := ptOnLine.Minus(ep)
 
-	c.addEqVector(l, eq, 0)
+	c.addEqVector(l, eq)
 }
 
 // ptOnCircleEquations appends the equations of a ConstraintPtOnCircle constraint.
@@ -959,7 +959,7 @@ func (c *Constraint) cubicLineTangentEquations(sk EntitySketch, l *[]Equation) {
 
 	if IsFreeIn3D(c.Workplane) {
 		eq := VectorsParallel3d(a, b, c.ValP)
-		c.addEqVector(l, eq, 0)
+		c.addEqVector(l, eq)
 	} else {
 		w := mustEntity(sk, c.Workplane)
 		wn := w.NormalEntity(sk).NormalExprsN(sk)
@@ -1033,7 +1033,7 @@ func (c *Constraint) parallelEquations(sk EntitySketch, l *[]Equation) {
 
 	if IsFreeIn3D(c.Workplane) {
 		eq := VectorsParallel3d(a, b, c.ValP)
-		c.addEqVector(l, eq, 0)
+		c.addEqVector(l, eq)
 	} else {
 		// We use expressions written in workplane csys, so we can
 		// assume the workplane normal is (0, 0, 1); the pseudo-scalar

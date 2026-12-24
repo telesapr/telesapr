@@ -731,19 +731,19 @@ func (gw *graphicsWindow) ConstrainPointByHovered(pt core.HEntity, projected *ge
 		if projected != nil {
 			point.PointForceTo(sk, gw.SnapToEntityByScreenPoint(*projected, e.H))
 		}
-		gw.ss.constrain(core.ConstraintPtOnCircle, pt, core.HEntity{}, e.H)
+		gw.ss.constrain(core.ConstraintPtOnCircle, pt, e.H)
 		return true
 	case e.Type == core.EntityCubic || e.Type == core.EntityCubicPeriodic:
 		if projected != nil {
 			point.PointForceTo(sk, gw.SnapToEntityByScreenPoint(*projected, e.H))
 		}
-		gw.ss.constrain(core.ConstraintPtOnCubic, pt, core.HEntity{}, e.H)
+		gw.ss.constrain(core.ConstraintPtOnCubic, pt, e.H)
 		return true
 	case e.Type == core.EntityLineSegment:
 		if projected != nil {
 			point.PointForceTo(sk, gw.SnapToEntityByScreenPoint(*projected, e.H))
 		}
-		gw.ss.constrain(core.ConstraintPtOnLine, pt, core.HEntity{}, e.H)
+		gw.ss.constrain(core.ConstraintPtOnLine, pt, e.H)
 		return true
 	}
 	return false
@@ -1040,7 +1040,7 @@ func (gw *graphicsWindow) placeRectangle(mx, my float64) core.HRequest {
 		if i%2 != 0 {
 			typ = core.ConstraintHorizontal
 		}
-		ss.constrain(typ, core.HEntity{}, core.HEntity{}, lns[i].Entity(0))
+		ss.constrain(typ, core.HEntity{}, lns[i].Entity(0))
 	}
 	if gw.ConstrainPointByHovered(lns[2].Entity(1), &mouse) {
 		pos := sk.Entity(lns[2].Entity(1)).PointGetNum(sk)
