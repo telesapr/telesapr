@@ -150,9 +150,8 @@ func (ss *Application) NewFile() {
 // AfterNewFile generates a new or loaded sketch and resets the windows
 // to it.
 func (ss *Application) AfterNewFile() {
-	// Clear out the traced point, which is no longer valid
-	ss.GW.traced.Point = core.HEntity{}
-	ss.GW.traced.Path.Points = nil
+	// Clear out the traced points, which are no longer valid
+	ss.GW.traced = nil
 	// and the naked edges
 	ss.GW.nakedEdges.Clear()
 	ss.GW.clearClearanceMarks()
@@ -257,14 +256,7 @@ func (ss *Application) MarkDraggedParams() []core.HParam {
 // regeneration.
 func (ss *Application) onGenerated(requests, constraints, groups int) {
 	sk := ss.SK
-	// Make sure the point that we're tracing exists.
-	if ss.GW.traced.Point.V != 0 && sk.Entity(ss.GW.traced.Point) == nil {
-		ss.GW.traced.Point = core.HEntity{}
-	}
-	// And if we're tracing a point, add its new value to the path
-	if ss.GW.traced.Point.V != 0 {
-		ss.GW.traced.Path.AddPoint(sk.MustEntity(ss.GW.traced.Point).PointGetNum(sk))
-	}
+	ss.GW.addToTraces(sk)
 
 	ss.GW.Invalidate(false)
 

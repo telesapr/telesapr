@@ -176,6 +176,10 @@ A mate's parameter can be driven too:
 
 A step past a range set on the joint, as a lid's past its 110°, is marked unsolved.
 
+To see the paths points take, select one or more points and choose Analyze > Trace Point before the
+study, or before dragging something. The window draws each path. Analyze > Stop Tracing saves them
+as a CSV file, with a column for each point's x, y and z and a row for each step, and clears them.
+
 To run the hinged lid of [mechanisms](mechanisms.md) open, with a second parameter driven beside
 it (here `gap`, added in Edit > Parameters as `gap = 2`):
 

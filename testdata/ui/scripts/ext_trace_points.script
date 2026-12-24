@@ -1,0 +1,33 @@
+# Analyze > Trace Point with both ends of a line selected (an extension)
+# follows both while one is dragged, and Stop Tracing writes a table with
+# a row of headings, each point's name, and a row for each place. With
+# nothing but points selected it starts; a line among them is refused. A
+# file that can't be written keeps the trace.
+key s
+move 250 200
+down L 250 200
+up L 250 200
+move 350 250
+down L 350 250
+up L 350 250
+key esc
+answer ok
+click-entity 40000
+menu Analyze|Trace Point
+key esc
+click-entity 40001
+click-entity 40002
+menu Analyze|Trace Point
+move 350 250
+down L 350 250
+move 360 240 L
+move 370 230 L
+up L 370 230
+key esc
+file $tmp/none/trace.csv
+answer ok
+menu Analyze|Stop Tracing...
+file $tmp/trace.csv
+menu Analyze|Stop Tracing...
+cat $tmp/trace.csv
+dump

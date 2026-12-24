@@ -25,7 +25,7 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 			return "the clipboard is empty"
 		}
 	case cmdStopTracing:
-		if gw.traced.Point.V == 0 {
+		if len(gw.traced) == 0 {
 			return "no point is traced"
 		}
 	case cmdScriptStop:

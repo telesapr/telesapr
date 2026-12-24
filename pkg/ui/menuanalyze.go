@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"slices"
 	"strings"
 
@@ -102,12 +101,7 @@ func (ss *Application) MenuAnalyze(id Command) {
 		ss.GenerateAllFindFree(sketch.GenerateAll)
 
 	case cmdTracePt:
-		if gs.points == 1 && gs.n == 1 {
-			ss.GW.traced.Point = gs.point[0]
-			gw.ClearSelection()
-		} else {
-			ss.Error("Bad selection for trace; select a single point.")
-		}
+		ss.analyzeTracePoints()
 
 	case cmdBillOfMaterials:
 		ss.analyzeBillOfMaterials()
@@ -348,37 +342,6 @@ func (ss *Application) analyzeBillOfMaterials() {
 	ss.TW.GoToScreen(screenBillOfMaterials)
 	gw.ForceTextWindowShown()
 	ss.ScheduleShowTW()
-}
-
-// analyzeStopTracing runs the Analyze menu's cmdStopTracing.
-func (ss *Application) analyzeStopTracing() {
-	settings := ss.Settings
-	gw := ss.GW
-
-	if ss.GW.traced.Point.V == 0 {
-		return
-	}
-	dialog := ss.Platform.CreateSaveFileDialog(gw.window)
-	dialog.AddFilters(platform.CsvFileFilters)
-	dialog.ThawChoices(settings, "Trace")
-	dialog.SetFilename(ss.SaveFile)
-	if dialog.RunModal() {
-		dialog.FreezeChoices(settings, "Trace")
-
-		var b strings.Builder
-		s := ss.ExportScale
-		for _, pt := range ss.GW.traced.Path.Points {
-			p := pt.P
-			fmt.Fprintf(&b, "%.10f, %.10f, %.10f\r\n", p.X/s, p.Y/s, p.Z/s)
-		}
-		if err := os.WriteFile(dialog.Filename(), []byte(b.String()), 0o644); err != nil {
-			ss.Error("Couldn't write to '%s'", dialog.Filename())
-		}
-	}
-	// Clear the trace, and stop tracing
-	ss.GW.traced.Point = core.HEntity{}
-	ss.GW.traced.Path.Points = nil
-	gw.Invalidate(false)
 }
 
 // ShowNakedEdges finds the naked and self-intersecting edges of the

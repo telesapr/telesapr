@@ -786,9 +786,11 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 	strokeAnalyze.Layer = render.LayerFront
 	hcsAnalyze := canvas.InternStroke(strokeAnalyze)
 
-	// Draw the traced path, if one exists
+	// Draw the traced paths
 	var tracedEdges srf.SEdgeList
-	ss.GW.traced.Path.MakeEdgesInto(&tracedEdges)
+	for i := range ss.GW.traced {
+		ss.GW.traced[i].Path.MakeEdgesInto(&tracedEdges)
+	}
 	canvas.DrawEdges(&tracedEdges, hcsAnalyze)
 
 	strokeError := ss.styleStroke(hstyle(core.StyleDrawError))

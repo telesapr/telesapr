@@ -195,8 +195,8 @@ var MenuCalls = map[string]string{
 	"Analyze/Clearance and Walls...":       "Assembly.Clearances Assembly.ClearancesWithin GroupAnalysis.WallThickness Assembly.ClearancesContext Assembly.ClearancesWithinContext GroupAnalysis.WallThicknessContext",
 	"Analyze/Show Naked Edges":             "GroupAnalysis.Check",
 	"Analyze/Show Underconstrained Points": "Entity.Free Group.Dof",
-	"Analyze/Trace Point":                  "- draws a point's path in the window; Assembly.MotionStudy reports positions",
-	"Analyze/Stop Tracing...":              "- draws a point's path in the window; Assembly.MotionStudy reports positions",
+	"Analyze/Trace Point":                  "- draws the points' paths in the window; Assembly.MotionStudy reports positions",
+	"Analyze/Stop Tracing...":              "- draws the points' paths in the window; Assembly.MotionStudy reports positions",
 	"Analyze/Step Dimension...":            "Constraint.Set",
 
 	"Script/Show Console":         "- the window's console",
