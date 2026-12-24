@@ -1881,3 +1881,16 @@ triangles they had. The refused ones had right trims at every tolerance `retryFi
 at each: where none is sound at its own tolerance, the first that is once refined is taken
 (`soundRefined`), and `retryFused` no longer refuses a solid that is. Drawing a union refined takes 0.3
 to 1 s where it took 0.1 to 0.5.
+
+## Ordinary shapes that failed (srf-booleans, 2026-12-25)
+
+SolveSpace's test models and the models of its issue reports, regenerated here and compared with the
+ray cast: a dozen failed that its later versions close, all of plain extrudes and lathes with arcs in
+their profiles. The tests are in `pkg/script/api/boolean_arcs_test.go`, each at several tolerances and
+against the ray cast.
+
+**A march past a sharp bend.** A plane 0.7 mm off a cone's axis cuts it along a hyperbola, nearly
+straight but for a bend beside the axis. The march's step had grown along the straight, and 20 tries, a
+tenth shorter each, bring it down only eightfold: it was taken as it was, cutting off the bend by more
+than the tolerance, so whether the Boolean closed changed with the tolerance (open at 0.2 and 0.1 %, not at
+0.15). `marchStep` tries up to 40 while the step is still out of tolerance.

@@ -908,7 +908,6 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 	padd := SCurvePt{Vertex: true, P: start}
 	pts := []SCurvePt{padd}
 
-	var npc geom.Vector
 	fwd, reached := false, false
 	// Better to start with a too-small step, so that we don't miss
 	// features of the curve entirely.
@@ -932,23 +931,7 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		if !fwd {
 			dp = dp.ScaledBy(-1.0)
 		}
-		for range 20 {
-			np := start.Plus(dp.ScaledBy(step))
-			npc = s.ClosestPointOnThisAndSurface(b, np)
-			tol := npc.Minus(np).Magnitude()
-
-			if tol > maxtol*0.8 {
-				step *= 0.90
-			} else {
-				step /= 0.90
-			}
-
-			if tol < maxtol && tol > maxtol/2 {
-				// If we meet the chord tolerance test, and we're
-				// not too fine, then we break out.
-				break
-			}
-		}
+		npc := s.marchStep(b, start, dp, &step, maxtol)
 
 		// The step ends at the first seed it reaches, with any seed
 		// at the same place; one beyond is where a later curve
@@ -1000,6 +983,43 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		start = npc
 	}
 	return pts, reached
+}
+
+// marchTries is how many lengths a march tries for a step, each a tenth
+// off the last, while it looks for one as long as the chord tolerance
+// allows; marchTriesOut how many while every one so far leaves the curve
+// by more than the tolerance.
+const (
+	marchTries    = 20
+	marchTriesOut = 40
+)
+
+// marchStep is the point the next step of a march along the curve where
+// s meets b ends at: step along dp from at, taken to the nearest point of
+// the curve, step made longer or shorter until the chord strays by half
+// the tolerance to all of it. step is left for the next one to start
+// from.
+//
+// A step grows along a stretch that is nearly straight, and where the
+// curve then bends sharply, as a cone's does passing near its axis, a
+// tenth at a time brings it down only eightfold in marchTries: the step
+// it was left with cut the bend off, by as much as several tolerances,
+// and the curve crossed its neighbours. Too short a step costs only
+// points, and is taken as it is.
+func (s *SSurface) marchStep(b *SSurface, at, dp geom.Vector, step *float64, maxtol float64) geom.Vector {
+	for try := 1; ; try++ {
+		np := at.Plus(dp.ScaledBy(*step))
+		npc := s.ClosestPointOnThisAndSurface(b, np)
+		tol := npc.Minus(np).Magnitude()
+		if tol > maxtol*0.8 {
+			*step *= 0.90
+		} else {
+			*step /= 0.90
+		}
+		if tol < maxtol && tol > maxtol/2 || try >= marchTriesOut || try >= marchTries && !(tol > maxtol) {
+			return npc
+		}
+	}
 }
 
 // marchReach is how far from its seed a march along the curve where a
@@ -1279,20 +1299,7 @@ func (s *SSurface) marchLoop(b *SSurface, start geom.Vector) ([]SCurvePt, bool) 
 			return nil, false
 		}
 		dp = dp.WithMagnitude(1)
-		var npc geom.Vector
-		for range 20 {
-			np := at.Plus(dp.ScaledBy(step))
-			npc = s.ClosestPointOnThisAndSurface(b, np)
-			tol := npc.Minus(np).Magnitude()
-			if tol > maxtol*0.8 {
-				step *= 0.90
-			} else {
-				step /= 0.90
-			}
-			if tol < maxtol && tol > maxtol/2 {
-				break
-			}
-		}
+		npc := s.marchStep(b, at, dp, &step, maxtol)
 		if !inTrim(s, npc) || !inTrim(b, npc) {
 			return nil, false
 		}
