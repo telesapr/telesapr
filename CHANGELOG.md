@@ -9,7 +9,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
-## [0.7.5] - 2026-12-24
+## [0.7.6] - 2026-12-24
 
 ### Added
 
