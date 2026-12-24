@@ -505,6 +505,19 @@ func (g Group) Delete() {
 	})
 }
 
+// DeleteTakes names what Delete would delete besides the group itself:
+// the groups made on it, what was drawn on its workplanes in groups that
+// stay, and the constraints there that hold to it. Constraints that only
+// join points or hold a line level or upright are left out.
+func (g Group) DeleteTakes() (names []string) {
+	g.d.read(func(sk *sketch.Sketch) {
+		g.get(sk)
+		takes := sk.DeleteTakes([]core.HGroup{g.H}, nil)
+		names = takes.Names(sk)
+	})
+	return names
+}
+
 // displayMesh is the triangles of the model up to and with a group,
 // which are made when they are first wanted.
 func displayMesh(sk *sketch.Sketch, group *sketch.Group) *srf.SMesh {

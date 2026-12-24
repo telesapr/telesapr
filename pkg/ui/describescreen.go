@@ -228,6 +228,28 @@ func (tw *textWindow) DescribeSelection() {
 	}
 
 	tw.Printf(true, "%Fl%f%Ll(unselect all)%E", lf(tw.ScreenUnselectAll))
+	tw.showSelectionDeleteTakes()
+}
+
+// showSelectionDeleteTakes lists what Edit > Delete would take with what
+// is selected. What is selected itself is no news.
+func (tw *textWindow) showSelectionDeleteTakes() {
+	var requests []core.HRequest
+	var constraints []core.HConstraint
+	for _, s := range tw.ss.GW.selection {
+		if s.Constraint.V != 0 {
+			constraints = append(constraints, s.Constraint)
+		}
+		if s.Entity.V != 0 && s.Entity.IsFromRequest() && !s.Entity.Request().IsFromReferences() {
+			requests = append(requests, s.Entity.Request())
+		}
+	}
+	if len(requests) == 0 {
+		return
+	}
+	takes := tw.ss.SK.DeleteTakes(nil, requests)
+	takes.Constraints = slices.DeleteFunc(takes.Constraints, func(h core.HConstraint) bool { return slices.Contains(constraints, h) })
+	tw.showDeleteTakes("the selection", &takes)
 }
 
 // describe writes the description of the selection by its shape.

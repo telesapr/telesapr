@@ -437,6 +437,22 @@ func (e Entity) Delete() {
 	})
 }
 
+// DeleteTakes names what Delete would delete besides what was drawn to
+// make the entity: the groups made on it, what was drawn on it where it
+// is a workplane, and the constraints that hold to it. Constraints that
+// only join points or hold a line level or upright are left out.
+func (e Entity) DeleteTakes() (names []string) {
+	e.d.read(func(sk *sketch.Sketch) {
+		e.get(sk)
+		if !e.H.IsFromRequest() || e.H.Request().IsFromReferences() {
+			return
+		}
+		takes := sk.DeleteTakes(nil, []core.HRequest{e.H.Request()})
+		names = takes.Names(sk)
+	})
+	return names
+}
+
 // AddSplinePoint adds a point at p to the cubic spline the entity is,
 // in the span of the spline's points that passes nearest p, as the
 // context menu's Add Spline Point does where the curve is clicked. The

@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- A group's screen, and the screen of what is selected, list what else a delete would take with it: the groups made on it, and the requests and constraints elsewhere that use it. Scripts ask with `Group.DeleteTakes` and `Entity.DeleteTakes`.
 - Holding the mouse over a group's name, in the list of groups or on its screen, lights up the group's lines and curves in the drawing. A linked part lights up whole, as in the list of parts.
 - Sketch > Tangent Arc at Point rounds every selected corner in one step, with one radius for all, and `Sketch.TangentArcs` does in a script.
 - Page Up and Page Down, or View > Previous Group and Next Group, make the group before or after the active one active.

@@ -181,7 +181,8 @@ has none, is not in the way.
 
 ## Broken references
 
-Deleting a group deletes the groups that use it. A constraint goes with the entities it held.
+Deleting a group deletes the groups that use it. The foot of a group's screen lists what would go
+with it, and so does the screen of what you selected, so you can look before you delete. A constraint goes with the entities it held.
 Features > Broken References... lists each thing a deletion took, with what it used. The home
 screen links to the list while it is not empty. Undo brings them back.
 

@@ -177,9 +177,7 @@ func (sk *Sketch) RemoveConstraintsForPointBeingDeleted(hpt core.HEntity) {
 	for _, c := range sk.Constraints {
 		if c.PtA == hpt || c.PtB == hpt {
 			sk.Deleted.Constraints++
-			if c.Type != core.ConstraintPointsCoincident &&
-				c.Type != core.ConstraintHorizontal &&
-				c.Type != core.ConstraintVertical {
+			if !onlyJoins(&c) {
 				sk.Deleted.NonTrivialConstraints++
 			}
 			continue

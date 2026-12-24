@@ -585,9 +585,7 @@ func (sk *Sketch) PruneRequestsAndConstraints(hg core.HGroup) bool {
 		}
 		sk.broke(hg, c.DescriptionString(), sk.entityName(missing))
 
-		if c.Type != core.ConstraintPointsCoincident &&
-			c.Type != core.ConstraintHorizontal &&
-			c.Type != core.ConstraintVertical {
+		if !onlyJoins(&c) {
 			sk.Deleted.NonTrivialConstraints++
 		}
 	}

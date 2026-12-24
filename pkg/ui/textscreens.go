@@ -1884,6 +1884,33 @@ func (tw *textWindow) showGroupItems(g *sketch.Group) {
 	if a == 0 {
 		tw.Printf(false, "%Ba   (none)")
 	}
+	if g.H.V != core.HGroupReferences {
+		takes := sk.DeleteTakes([]core.HGroup{g.H}, nil)
+		tw.showDeleteTakes("the group", &takes)
+	}
+}
+
+// maxTakesShown bounds the rows of showDeleteTakes; the rest is counted.
+const maxTakesShown = 8
+
+// showDeleteTakes lists what deleting what would take with it, so that
+// it is known before.
+func (tw *textWindow) showDeleteTakes(what string, takes *sketch.Taken) {
+	if takes.None() {
+		return
+	}
+	tw.Printf(true, "%Ft deleting %s also deletes%E", what)
+	names := takes.Names(tw.ss.SK)
+	for i, name := range names[:min(len(names), maxTakesShown)] {
+		bg := byte('a')
+		if i&1 != 0 {
+			bg = 'd'
+		}
+		tw.Printf(false, "%Bp   %s", bg, name)
+	}
+	if more := len(names) - maxTakesShown; more > 0 {
+		tw.Printf(false, "   and %d more", more)
+	}
 }
 
 // ScreenAllowRedundant allows the shown group redundant constraints.

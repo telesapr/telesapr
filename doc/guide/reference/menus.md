@@ -34,7 +34,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Copy | <kbd>Ctrl</kbd>+<kbd>C</kbd> | `Edit.Copy` |
 | Paste | <kbd>Ctrl</kbd>+<kbd>V</kbd> | `Edit.Paste` |
 | Paste Transformed... | <kbd>Ctrl</kbd>+<kbd>T</kbd> | `Edit.Paste` |
-| Delete | <kbd>Del</kbd> | `Entity.Delete`, `Constraint.Delete`, `Group.Delete` |
+| Delete | <kbd>Del</kbd> | `Entity.Delete`, `Entity.DeleteTakes`, `Constraint.Delete`, `Group.Delete`, `Group.DeleteTakes` |
 | Select Edge Chain | <kbd>Ctrl</kbd>+<kbd>E</kbd> | none: a selection made with the mouse; a script names the entities, Edit.Select |
 | Select All | <kbd>Ctrl</kbd>+<kbd>A</kbd> | `Edit.Select` |
 | Unselect All | <kbd>Esc</kbd> | `Edit.Select` |

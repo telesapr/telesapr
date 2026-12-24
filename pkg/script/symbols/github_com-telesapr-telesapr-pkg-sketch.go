@@ -296,6 +296,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "Sketch", V: (*sketch.Sketch)(nil)},
 	{Name: "SketchDiagnostic", V: (*sketch.SketchDiagnostic)(nil)},
 	{Name: "Suggestion", V: (*sketch.Suggestion)(nil)},
+	{Name: "Taken", V: (*sketch.Taken)(nil)},
 	{Name: "TangentArcSettings", V: (*sketch.TangentArcSettings)(nil)},
 	{Name: "ThinSpot", V: (*sketch.ThinSpot)(nil)},
 	{Name: "ThreadBand", V: (*sketch.ThreadBand)(nil)},

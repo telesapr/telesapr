@@ -37,7 +37,7 @@ var MenuCalls = map[string]string{
 	"Edit/Copy":                   "Edit.Copy",
 	"Edit/Paste":                  "Edit.Paste",
 	"Edit/Paste Transformed...":   "Edit.Paste",
-	"Edit/Delete":                 "Entity.Delete Constraint.Delete Group.Delete",
+	"Edit/Delete":                 "Entity.Delete Entity.DeleteTakes Constraint.Delete Group.Delete Group.DeleteTakes",
 	"Edit/Select Edge Chain":      "- a selection made with the mouse; a script names the entities, Edit.Select",
 	"Edit/Select All":             "Edit.Select",
 	"Edit/Unselect All":           "Edit.Select",
