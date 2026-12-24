@@ -17,6 +17,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - SVG, PDF and EPS export of a filled contour with holes leaves the holes empty, as the window does. They were filled too.
 - Analyze > Show Underconstrained Points marks a point that is joined to another, or level with it, when it can move. Such points looked held.
 - Analyze > Measure Perimeter gives the length in the drawing's unit, with as many decimals as dimensions have. It gave 124.99 mm as "0.12 m".
+- On Windows, the fonts a user installed for themselves are listed for text, and not only those installed for all users.
 
 ## [0.7.6] - 2026-12-24
 
