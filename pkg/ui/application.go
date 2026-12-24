@@ -415,6 +415,16 @@ func (ss *Application) MmToString(v float64, editable bool) string {
 	return cFixed(digits, v)
 }
 
+// mmToStringUnit is MmToString with the unit after it, which feet and
+// inches are written with already.
+func (ss *Application) mmToStringUnit(v float64) string {
+	s := ss.MmToString(v, false)
+	if ss.ViewUnits == core.UnitFeetInches {
+		return s
+	}
+	return s + " " + ss.UnitName()
+}
+
 func dimToString(dim int) string {
 	switch dim {
 	case 3:

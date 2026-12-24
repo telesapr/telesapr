@@ -16,6 +16,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - `1/0`, or a number as large as `1e20`, typed as the angle of Paste Transformed or of a style's text no longer hangs the program. Paste Transformed says that it can't take it, as the angle, the scale or the number of copies, and so does a script's `Edit.Paste`.
 - SVG, PDF and EPS export of a filled contour with holes leaves the holes empty, as the window does. They were filled too.
 - Analyze > Show Underconstrained Points marks a point that is joined to another, or level with it, when it can move. Such points looked held.
+- Analyze > Measure Perimeter gives the length in the drawing's unit, with as many decimals as dimensions have. It gave 124.99 mm as "0.12 m".
 
 ## [0.7.6] - 2026-12-24
 

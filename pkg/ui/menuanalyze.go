@@ -91,7 +91,7 @@ func (ss *Application) MenuAnalyze(id Command) {
 				"    %s\n\n"+
 				"Curves have been approximated as piecewise linear.\n"+
 				"This introduces error, typically of around 1%%.",
-				ss.MmToStringSI(perimeter, 1))
+				ss.mmToStringUnit(perimeter))
 		} else {
 			ss.Error("Bad selection for perimeter; select line segments, arcs, and curves.")
 		}
