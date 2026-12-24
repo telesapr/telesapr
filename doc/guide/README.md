@@ -71,6 +71,7 @@ reordered still work.
 | [Pattern along a path](pattern.md) | A solid repeated along a path | `pattern` |
 | [Loft](loft.md) | Profiles joined by ruled faces or by one smooth surface | `loft` |
 | [Sweep](sweep.md) | A profile moved along a path | `sweep` |
+| [Holes](hole.md) | Plain, counterbored and countersunk holes at the points of a sketch, sized by a screw | `hole` |
 | [Wrap and emboss](wrap.md) | A sketch rolled onto a cylinder or a cone, raised from it or sunk into it | `wrap` |
 | [Screw threads](threads.md) | Metric, unified, trapezoidal, Whitworth, pipe, ACME and buttress threads | `bolt` |
 | [History](history.md) | Moving a group, suppressing a group with what uses it, broken references, damaged files | `history`, `damaged` |

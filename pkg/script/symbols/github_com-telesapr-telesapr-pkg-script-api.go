@@ -121,6 +121,7 @@ var _github_com_telesapr_telesapr_pkg_script_api_symbols = [...]symtab.Sym{
 	{Name: "GroupAnalysis", V: (*api.GroupAnalysis)(nil)},
 	{Name: "GroupHistory", V: (*api.GroupHistory)(nil)},
 	{Name: "GroupInfo", V: (*api.GroupInfo)(nil)},
+	{Name: "HoleGroup", V: (*api.HoleGroup)(nil)},
 	{Name: "Host", V: (*api.Host)(nil)},
 	{Name: "Interference", V: (*api.Interference)(nil)},
 	{Name: "LinkGroup", V: (*api.LinkGroup)(nil)},

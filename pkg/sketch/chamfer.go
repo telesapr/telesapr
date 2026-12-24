@@ -361,10 +361,15 @@ func (sk *Sketch) SolidEdgeName(n topo.Name) string {
 // FaceName names a face of a solid by its identity: by the entity
 // that made it, "top face of g003-extrude" or "side face of
 // g003-extrude from r005-line-segment", or for a face no entity names,
-// by its number in the group that made it, "face 4 of g003-lathe".
+// by its number in the group that made it, "face 4 of g003-lathe", or
+// by its part of a hole, "wall of the hole of g005-hole at
+// r008-datum-point".
 func (sk *Sketch) FaceName(id srf.FaceID) string {
 	he := core.HEntity{V: uint32(id)}
 	if g := faceGroup(id); id&(1<<30) != 0 && id&(1<<31) == 0 {
+		if name, ok := sk.holeFaceName(g, uint32(id)&0xffff); ok {
+			return name
+		}
 		return fmt.Sprintf("face %d of %s", uint32(id)&0xffff, sk.anyGroupName(g))
 	}
 	if he.IsFromRequest() {

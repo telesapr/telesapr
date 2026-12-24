@@ -387,6 +387,20 @@ func encodeThread(t sketch.GroupThread, mmPer float64) *Node {
 	return n
 }
 
+// encodeHole writes what a hole group is besides its lengths.
+func encodeHole(h sketch.HoleShape) *Node {
+	n := block("hole")
+	n.add(field("kind", Word(enumName(holeKinds, h.Kind))))
+	n.real("sink", h.Sink)
+	n.real("tip", h.Tip)
+	n.flag("flip", h.Flip)
+	if h.Size != "" {
+		n.str("size", h.Size)
+		n.add(field("fit", Word(enumName(holeFits, h.Fit))))
+	}
+	return n
+}
+
 // encodeGroup writes a group; a length the user typed is written in
 // the document's unit, mmPer millimetres.
 func encodeGroup(g *sketch.Group, mmPer float64) *Node {
@@ -416,7 +430,11 @@ func encodeGroup(g *sketch.Group, mmPer float64) *Node {
 		n.add(field("through-tangency", args...))
 	}
 	n.flag("closed-loft", g.LoftClosed)
-	n.expr(g.FieldName(sketch.GroupCopies), g.ValA, g.ExprA)
+	valA := g.ValA
+	if g.IsLength(sketch.GroupCopies) {
+		valA /= mmPer
+	}
+	n.expr(g.FieldName(sketch.GroupCopies), valA, g.ExprA)
 	valB := g.ValB
 	if g.IsLength(sketch.GroupPitch) {
 		valB /= mmPer
@@ -467,6 +485,9 @@ func encodeGroup(g *sketch.Group, mmPer float64) *Node {
 	n.real("density", g.Density)
 	if g.Thread.IsThread() {
 		n.add(encodeThread(g.Thread, mmPer))
+	}
+	if g.Type == sketch.GroupHole {
+		n.add(encodeHole(g.Hole))
 	}
 	for _, f := range g.SolidFaces {
 		n.add(field("solid-face", hex(uint32(f))))

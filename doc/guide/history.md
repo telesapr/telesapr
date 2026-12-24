@@ -138,6 +138,7 @@ an extrusion, or the group a mirror reflects. To make the feature from another g
 | Feature | Its source |
 |---|---|
 | Extrude, lathe, revolve, helix, sweep, wrap | a sketch with closed loops, in a workplane |
+| Hole | a sketch in a workplane with a point at each hole |
 | Step and repeat, mirror | any group |
 | Pattern along a path | a group with a solid |
 

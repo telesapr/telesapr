@@ -64,6 +64,10 @@ const (
 	// cylinder or a cone of the solid so far, SolidFaces[0], raised ValB
 	// above it or, combined as a difference, sunk ValB into it (wrap.go).
 	GroupWrap
+	// GroupHole drills the solid so far at the points of its sketch
+	// (OpA): holes ValA wide and ValB deep, with a head ValC wide and
+	// Extent deep (hole.go).
+	GroupHole
 )
 
 type GroupSubtype int
@@ -362,6 +366,9 @@ type Group struct {
 	// none on any other group (thread_edit.go).
 	Thread GroupThread
 
+	// Hole is what a hole group is besides its lengths (hole.go).
+	Hole HoleShape
+
 	// Edges are the entities a chamfer cuts, the path a sweep
 	// follows, or a loft's guide curves, in the order the user gave
 	// them.
@@ -550,7 +557,8 @@ func (g *Group) IsMeshGroup() bool {
 		g.Type == GroupLoft ||
 		g.Type == GroupShell ||
 		g.Type == GroupPathPattern ||
-		g.Type == GroupWrap
+		g.Type == GroupWrap ||
+		g.Type == GroupHole
 }
 
 // IsCopyGroup reports whether the group copies its source group,

@@ -157,6 +157,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Loft To Selected Profile | <kbd>Shift</kbd>+<kbd>O</kbd> | `Features.Loft` |
 | Guide Loft by Selected Curves |  | `LoftGroup.SetGuides` |
 | Screw Thread... | <kbd>Shift</kbd>+<kbd>E</kbd> | `Features.Thread`, `Features.ThreadOnFace`, `Features.ThreadOnEdge` |
+| Hole |  | `Features.Hole`, `Features.HoleFor` |
 | Wrap Sketch Onto Face |  | `Features.Emboss` |
 | Fillet Edges | <kbd>Shift</kbd>+<kbd>F</kbd> | `Features.Fillet` |
 | Chamfer Edges | <kbd>Shift</kbd>+<kbd>Q</kbd> | `Features.Chamfer` |

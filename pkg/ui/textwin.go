@@ -191,7 +191,9 @@ const (
 	// For where a link places its part (an extension)
 	editLinkPlacement Edit = 935
 	// For the datums (an extension)
-	editDatumAdd   Edit = 932
+	editDatumAdd Edit = 932
+	// For a size of a hole
+	editHole       Edit = 942
 	editDatumName  Edit = 933
 	editDatumSolid Edit = 934
 )

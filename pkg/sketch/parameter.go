@@ -110,6 +110,19 @@ func (g *Group) FieldName(f GroupValue) string {
 	if f == GroupPitch && g.Type == GroupWrap {
 		return "height"
 	}
+	if g.Type == GroupHole {
+		switch f {
+		case GroupCopies:
+			return "hole-diameter"
+		case GroupPitch:
+			return "hole-depth"
+		case GroupValC:
+			return "head-diameter"
+		case GroupExtent:
+			return "head-depth"
+		case GroupScale:
+		}
+	}
 	if f == GroupValC && g.Type == GroupExtrude {
 		return "draft"
 	}
@@ -147,7 +160,7 @@ func (g *Group) FieldName(f GroupValue) string {
 // interface shows in its unit: a helix's pitch, a chamfer's distances.
 func (g *Group) IsLength(f GroupValue) bool {
 	return f == GroupPitch && g.Type != GroupLoft || f == GroupValC && g.Type == GroupChamfer ||
-		f == GroupExtent && g.Type == GroupExtrude
+		f == GroupExtent && g.Type == GroupExtrude || g.Type == GroupHole && f != GroupScale
 }
 
 // Value returns the field's number and its expression, both
@@ -278,6 +291,9 @@ var groupValues = []GroupValue{GroupCopies, GroupPitch, GroupValC, GroupScale, G
 func checkGroupValue(g *Group, f GroupValue, v float64) error {
 	if math.IsNaN(v) || math.IsInf(v, 0) {
 		return errors.New("not a number")
+	}
+	if g.Type == GroupHole && f != GroupScale {
+		return checkHoleValue(g, f, v)
 	}
 	switch f {
 	case GroupCopies:

@@ -26,14 +26,16 @@ type Parameter struct {
 // sketch.GroupPitch for a helix's fixed pitch, a length in the
 // document's unit (View.Units), sketch.GroupScale for a link,
 // sketch.GroupExtent for an extrusion's held depth, a length, or a
-// revolve's or helix's held angle in degrees. A plain
+// revolve's or helix's held angle in degrees. A hole's diameter is
+// sketch.GroupCopies, its depth sketch.GroupPitch, its head's diameter
+// sketch.GroupValC and a counterbore's depth sketch.GroupExtent. A plain
 // number is stored as its value; any other text is kept and evaluated
 // again at each regeneration.
 func (g Group) SetExpr(value sketch.GroupValue, expr string) (err error) {
 	g.d.change(func(sk *sketch.Sketch) {
 		group := g.get(sk)
-		if value == sketch.GroupCopies && group.Type != sketch.GroupTranslate && group.Type != sketch.GroupRotate && group.Type != sketch.GroupPathPattern {
-			fail("%s isn't a step and repeat or a pattern", groupDescription(group))
+		if value == sketch.GroupCopies && group.Type != sketch.GroupTranslate && group.Type != sketch.GroupRotate && group.Type != sketch.GroupPathPattern && group.Type != sketch.GroupHole {
+			fail("%s isn't a step and repeat, a pattern or a hole", groupDescription(group))
 		}
 		err = sk.SetGroupText(g.H, value, expr)
 	})

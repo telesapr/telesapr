@@ -45,6 +45,7 @@ var groupTypes = newEnum("group type", map[sketch.GroupType]string{
 	sketch.GroupShell:            "shell",
 	sketch.GroupLoft:             "loft",
 	sketch.GroupWrap:             "wrap",
+	sketch.GroupHole:             "hole",
 })
 
 var groupSubtypes = newEnum("group subtype", map[sketch.GroupSubtype]string{
@@ -64,6 +65,19 @@ var combines = newEnum("combine", map[sketch.CombineAs]string{
 	sketch.CombineDifference:   "difference",
 	sketch.CombineAssemble:     "assemble",
 	sketch.CombineIntersection: "intersection",
+})
+
+var holeKinds = newEnum("kind of hole", map[sketch.HoleKind]string{
+	sketch.HolePlain:       "plain",
+	sketch.HoleCounterbore: "counterbore",
+	sketch.HoleCountersink: "countersink",
+})
+
+var holeFits = newEnum("hole fit", map[thread.HoleFit]string{
+	thread.FitFine:   "fine",
+	thread.FitMedium: "medium",
+	thread.FitCoarse: "coarse",
+	thread.FitTap:    "tap",
 })
 
 var threadForms = newEnum("thread form", map[thread.Form]string{

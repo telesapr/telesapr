@@ -27,7 +27,7 @@ func (g *Group) HasCombine() bool {
 // keep the colours of what they edit.
 func (g *Group) HasColor() bool {
 	switch g.Type {
-	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupLoft, GroupWrap:
+	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupLoft, GroupWrap, GroupHole:
 		return true
 	}
 	return false

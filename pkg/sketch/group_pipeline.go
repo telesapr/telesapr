@@ -216,6 +216,8 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 		g.generateSweepShell(sk)
 	case GroupLoft:
 		g.generateLoftShell(sk)
+	case GroupHole:
+		g.generateHoleShell(sk)
 	case GroupWrap:
 		if !g.IsForcedToMesh(sk) {
 			// It combines the band with the solid so far by Booleans of

@@ -84,6 +84,11 @@ func (ss *Application) MenuFeatures(id Command, linkFile string) {
 			return
 		}
 
+	case cmdGroupHole:
+		if !ss.groupHole(&g) {
+			return
+		}
+
 	case cmdGroupLoft:
 		if !ss.groupLoft(&g) {
 			return

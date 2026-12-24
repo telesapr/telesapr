@@ -32,7 +32,7 @@ import (
 // copies of a group.
 func (g *Group) HasSource() bool {
 	switch g.Type {
-	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupWrap,
+	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupWrap, GroupHole,
 		GroupTranslate, GroupRotate, GroupPathPattern, GroupMirror:
 		return true
 	}
@@ -143,8 +143,12 @@ func (sk *Sketch) trySketchSource(g, trial, src *Group) error {
 		wp = src.H.Entity(0)
 	}
 	if e := sk.Entity(wp); core.IsFreeIn3D(wp) || e == nil || !e.IsWorkplane() ||
-		(src.Type == GroupDrawing3D && (g.Type == GroupSweep || g.Type == GroupWrap)) {
+		(src.Type == GroupDrawing3D && (g.Type == GroupSweep || g.Type == GroupWrap || g.Type == GroupHole)) {
 		return fmt.Errorf("%s is not a sketch in a workplane: %s is made from one", src.DescriptionString(), what)
+	}
+	if g.Type == GroupHole {
+		_, err := trial.holeShell(sk, sk.solidBefore(g))
+		return err
 	}
 	if msg, _, bad := src.PolyProblem(); bad {
 		return fmt.Errorf("the sketch %s %s", src.DescriptionString(), msg)

@@ -1,0 +1,53 @@
+# Features > Hole (an extension): with no point in the sketch the menu
+# says what to draw; with two on an extrusion's top face it drills both
+# through, and the group screen shows the screw the hole is for, its
+# sizes and its mouth. A counterbore takes the screw's head, a smaller
+# screw typed on the screen changes hole and head, a depth makes the
+# holes blind with a drill's point, and drilled to the other side the
+# group says that the solid isn't there.
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+click-face top face of g003-extrude
+menu Features|Sketch On Face
+answer ok
+menu Features|Hole
+menu Sketch|Datum Point
+move 340 180
+down L 340 180
+up L 340 180
+key esc
+menu Sketch|Datum Point
+move 390 250
+down L 390 250
+up L 390 250
+key esc
+menu Features|Hole
+tw
+answer ok
+menu Analyze|Check Solid
+click-tw counterbore
+click-tw #1 [change]
+edit M4 fine
+tw
+click-tw #3 [change]
+edit 4*2
+tw
+answer ok
+menu Analyze|Check Solid
+click-tw countersink
+click-tw #4 [change]
+edit 0
+tw
+click-tw #1 [change]
+answer ok
+edit M7 fine
+click-tw plain
+click-tw to the other side
+tw

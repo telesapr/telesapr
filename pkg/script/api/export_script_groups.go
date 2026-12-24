@@ -100,6 +100,11 @@ func (w *scriptWriter) groupCall(g *sketch.Group) (call string, from core.HGroup
 			what = "Engrave"
 		}
 		return fmt.Sprintf("doc.Features.%s(%s, %s, %s)", what, faces[0], num(g.ValB), name), g.OpA
+	case sketch.GroupHole:
+		if size, fit, ok := g.HoleSize(); ok {
+			return fmt.Sprintf("doc.Features.HoleFor(%q, %q, %s, %s)", size, fit, num(g.ValB), name), g.OpA
+		}
+		return fmt.Sprintf("doc.Features.Hole(%s, %s, %s)", num(g.ValA), num(g.ValB), name), g.OpA
 	case sketch.GroupLinked:
 		return fmt.Sprintf("linked(doc.Assembly.Link(%q, %s))", link.Path(w.file, g.LinkFile), name), core.HGroup{}
 	}
@@ -565,6 +570,21 @@ func (w *scriptWriter) writeKindOptions(g *sketch.Group, v string) {
 					w.line("%s.AsChamfer().%s(%d, %s)", v, l.method, er.Edge, num(er.Val))
 				}
 			}
+		}
+	case sketch.GroupHole:
+		switch g.Hole.Kind {
+		case sketch.HoleCounterbore:
+			w.line("%s.AsHole().SetCounterbore(%s, %s)", v, num(g.ValC), num(g.Extent))
+		case sketch.HoleCountersink:
+			w.line("%s.AsHole().SetCountersink(%s, %s)", v, num(g.ValC), num(g.Hole.Sink))
+		case sketch.HolePlain:
+		}
+		if g.Hole.Tip != sketch.DefaultHoleTip {
+			w.line("%s.AsHole().SetTip(%s)", v, num(g.Hole.Tip))
+		}
+		if g.Hole.Flip || g.Problem.Msg != "" {
+			// The call picks the side the solid is on.
+			w.line("%s.AsHole().SetFlipped(%v)", v, g.Hole.Flip)
 		}
 	case sketch.GroupFillet:
 		for _, er := range g.EdgeRadii {

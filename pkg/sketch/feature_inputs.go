@@ -54,6 +54,8 @@ func groupTypeName(t GroupType) string {
 		return "mirror"
 	case GroupWrap:
 		return "wrap"
+	case GroupHole:
+		return "hole"
 	case GroupExtrude:
 		return "extrusion"
 	case GroupLathe:

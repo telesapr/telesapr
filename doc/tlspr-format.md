@@ -228,6 +228,8 @@ group <handle> <type> <name> {
   distance = <expression>   # chamfer: the distance from each edge, a length (the field pitch under another name)
   radius = <expression>     # fillet: the radius of its edges, a length (the field pitch)
   thickness = <expression>  # shell: the walls' thickness, a length (the field pitch)
+  hole-diameter = <expression>  # hole: a length (the field copies)
+  hole-depth = <expression>  # hole: the depth of the full diameter, a length; 0 or left out through the solid (the field pitch)
   height = <expression>     # wrap: how far it raises or sinks its loops, a length (the field pitch)
   corner-radius = <expression>  # sweep: the radius its path's sharp corners are rounded to, a length; left out for none (the field pitch)
   draft-neutral = <expression>  # extrusion: where along it, from the sketch's plane, the draft's neutral plane lies, a length (the field pitch)
@@ -238,6 +240,8 @@ group <handle> <type> <name> {
   end-tangency = <expression>    # loft: how square it reaches its last profile (the field val-c)
   depth = <expression>      # extrude: the depth held along its sketch's normal, a length; left out when free, to be dragged or dimensioned (the field extent)
   angle = <expression>      # revolve, helix: the angle held end to end, in degrees; left out when free (the field extent)
+  head-diameter = <expression>  # hole: the diameter of its counterbore or countersink, a length (the field val-c)
+  head-depth = <expression>  # hole: the depth of its counterbore, a length (the field extent)
   color <colour>
   skip-first
   start-along-sides         # loft: leaves its first profile along the solid's sides, not square to it
@@ -251,6 +255,7 @@ group <handle> <type> <name> {
   appearance <name>         # matte, plastic, glossy or metal; left out for plastic
   face-appearance <face> <name>  # a face's own appearance, by its identity; one line each
   density <real>            # the solid's density in g/cm³, for its mass; left out when none is set, and for a link to weigh by its file's
+  hole { ... }              # hole: what is no length; see below
   thread { ... }            # helix: what made a screw thread, for editing it as one; see below
   solid-face <face>         # shell: a face taken away; wrap, sketch on a face, datum: its face; by identity, one line each
   datum-at <u> [<v>]        # datum: where its face or edge was picked, as fractions of the face's outer loop's bounds in its surface's parameters, or one of the edge's length from its start; left out for the middle
@@ -325,6 +330,7 @@ used again; it is no reference to the old source, and counts again if the group 
 | Loft | `loft` |
 | Pattern along a path | `pattern-path` |
 | Wrap onto a cylinder or a cone | `wrap` |
+| Hole | `hole` |
 
 A mirror reflects its `op-a` in the plane `entity-b` of its `predef`, a workplane or a planar
 face; `skip-first` leaves the original out of its solid, and `mirror-solid` has it reflect the
@@ -357,6 +363,21 @@ A wrap lays the closed loops of its `op-a`, a sketch in a workplane parallel to 
 onto the cylinder or cone of the solid so far named by its one `solid-face`, by identity as a
 shell's faces are. It raises them its `height` above the face when its `combine` is `union`, and
 sinks them that far into it when it is `difference`.
+
+A hole takes from the solid so far a drilled hole at every `datum-point` of its `op-a`, a sketch in a
+workplane, that is not `construction`; its `combine` is always `difference`. The holes go against
+the workplane's normal. Its block holds what is no length:
+
+```
+hole {
+  kind <kind>               # plain, counterbore or countersink
+  sink <real>               # the countersink's angle, in degrees
+  tip <real>                # the angle of the drill's point at the bottom of a blind hole, in degrees; left out for a flat bottom
+  flip                      # along the workplane's normal instead
+  size <string>             # the screw thread it was sized for, as "M6"; left out for none
+  fit <fit>                 # with size: fine, medium, coarse or tap
+}
+```
 
 A sketch in a workplane of subtype `face` lies in the flat face of the solid so far named by its
 one `solid-face`, by identity as a shell's faces are, and is placed in it again at every
@@ -725,6 +746,9 @@ Version 2 gained the workplane subtype `face`, with the `predef` field `at`, on 
 
 Version 2 gained the group type `wrap`, with the field `height`, on 2026-10-22 (WP-C2). A
 reader from before reports the unknown type.
+
+Version 2 gained the group type `hole`, with its block and the fields `hole-diameter`, `hole-depth`,
+`head-diameter` and `head-depth`, on 2026-12-25. A reader from before reports the unknown type.
 
 Version 2 gained the workplane subtype `datum`, and the kind on a `datum` line, on 2026-10-22. A
 reader from before reports the unknown subtype and keeps the default one, and refuses a `datum`

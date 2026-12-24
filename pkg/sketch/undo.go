@@ -249,6 +249,7 @@ func (g *Group) defining() Group {
 		FaceAppearances:        slices.Clone(g.FaceAppearances),
 		Density:                g.Density,
 		Thread:                 g.Thread,
+		Hole:                   g.Hole,
 		BooleanFailed:          g.BooleanFailed,
 		MeshCombine:            g.MeshCombine,
 		ForceToMesh:            g.ForceToMesh,

@@ -15,7 +15,7 @@ It is built and tested on Linux. See [`ROADMAP.md`](ROADMAP.md) for where it is 
 - **Solid features**: fillets and chamfers (rounded and filled edges, corners, edges of their own
   radius, edges between curved faces by a rolling ball), shell, draft, ruled and smooth lofts
   (guided, closed into a ring, along a solid's sides), sweeps along open and closed paths,
-  patterns along a path, mirror, a sketch wrapped or embossed onto a cylinder or cone, and screw
+  patterns along a path, mirror, drilled holes, a sketch wrapped or embossed onto a cylinder or cone, and screw
   threads edited as one, with run-outs, drawn by the drafting convention on drawings.
 - **Edges by name**: any edge of a solid can be picked on the model, including edges no sketch
   entity draws, and is saved by a name that holds when the model upstream changes.

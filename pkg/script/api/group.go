@@ -151,6 +151,8 @@ func kindName(t sketch.GroupType) string {
 		return "pattern"
 	case sketch.GroupWrap:
 		return "wrap"
+	case sketch.GroupHole:
+		return "hole"
 	case sketch.GroupLinked:
 		return "link"
 	}

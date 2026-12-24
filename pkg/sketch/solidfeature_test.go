@@ -564,6 +564,20 @@ func TestSolidGoldens(t *testing.T) {
 			d.Sketch.Text("Ag", "", api.V(-5, 0, 15), 8)
 			d.Features.Engrave(face, 0.6, "")
 		},
+		"hole-counterbore": func(d *api.Doc) {
+			block(d, -20, -10, 20, 10, 15)
+			d.Features.SketchAt(above(d, 15), api.V(1, 0, 0), api.V(0, 1, 0), "")
+			d.Sketch.Point(api.V(-10, 0, 15))
+			d.Sketch.Point(api.V(10, 0, 15))
+			d.Features.HoleFor("M5", "fine", 9, "").AsHole().SetCounterbore(0, 0)
+		},
+		"hole-countersink": func(d *api.Doc) {
+			block(d, -20, -10, 20, 10, 15)
+			d.Features.SketchAt(above(d, 15), api.V(1, 0, 0), api.V(0, 1, 0), "")
+			d.Sketch.Point(api.V(-3, 0, 15))
+			d.Sketch.Point(api.V(3, 0, 15))
+			d.Features.Hole(5, 0, "").AsHole().SetCountersink(9, 90)
+		},
 		"wrap-cone-raised": func(d *api.Doc) {
 			d.Features.SketchIn(d.Workplane("ZX"), "")
 			axis := d.Sketch.Line(api.V(0, 0, -2), api.V(0, 0, 32))

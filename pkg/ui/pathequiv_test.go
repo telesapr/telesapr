@@ -576,6 +576,22 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the wrap: type %d, problem %q, faces %v", g.Type, g.Problem.Msg, g.SolidFaces)
 		}
 	},
+	// Two points drawn on a face and a counterbored hole at each, sized on
+	// the group's screen, and the same made by a script.
+	"hole": func(t *testing.T, ui, _ *sketch.Sketch) {
+		g := ui.Group(ui.Active)
+		if g.Type != sketch.GroupHole || g.Problem.Msg != "" || g.ValC != 8 || g.Extent != 4 || g.ValB != 8 {
+			t.Fatalf("the holes: type %d, problem %q, head %g by %g, depth %g", g.Type, g.Problem.Msg, g.ValC, g.Extent, g.ValB)
+		}
+		var m srf.SMesh
+		g.RunningShell.TriangulateInto(&m)
+		r := check.Solid(&g.RunningShell, &m)
+		// The head, the hole below it, and the drill's point.
+		one := math.Pi*16*4 + math.Pi*2.15*2.15*(4+2.15/math.Tan(59*math.Pi/180)/3)
+		if want := 36*26*20 - 2*one; !r.Sound() || math.Abs(r.Volume-want) > 0.01*2*one {
+			t.Errorf("the drilled block: %s, want volume %g", r.String(), want)
+		}
+	},
 	// The top of an extrusion picked with the mouse and a sketch started on
 	// it, and the same made by a script (F1).
 	"sketch_on_face": func(t *testing.T, ui, _ *sketch.Sketch) {

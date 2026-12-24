@@ -48,11 +48,11 @@ func pointText(p geom.Vector) string {
 }
 
 // MakesSolidFromSketch reports whether the group makes a solid from
-// the contours of a sketch: an extrusion, lathe, revolve, helix or
-// sweep, or a loft. Such a group with a Problem added no solid.
+// a sketch: an extrusion, lathe, revolve, helix or sweep, a loft, a
+// wrap or a hole. Such a group with a Problem added no solid.
 func (g *Group) MakesSolidFromSketch() bool {
 	switch g.Type {
-	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupLoft, GroupWrap:
+	case GroupExtrude, GroupLathe, GroupRevolve, GroupHelix, GroupSweep, GroupLoft, GroupWrap, GroupHole:
 		return true
 	}
 	return false
@@ -62,7 +62,8 @@ func (g *Group) MakesSolidFromSketch() bool {
 // contours of group h.
 func (g *Group) takesProfile(h core.HGroup) bool {
 	switch {
-	case !g.MakesSolidFromSketch():
+	case !g.MakesSolidFromSketch(), g.Type == GroupHole:
+		// A hole takes its sketch's points, whatever its contours are.
 		return false
 	case g.Type == GroupLoft:
 		return slices.Contains(g.LoftProfiles(), h)

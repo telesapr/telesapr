@@ -268,6 +268,9 @@ var windowActions = map[string]string{
 	"ScreenChangeLoftProfileTangency": "LoftGroup.SetProfileTangency",
 	"ScreenDraftAllSides":             "ExtrudeGroup.SetDraftFaces",
 	"ScreenChangeInputs":              "FilletGroup.SetEdges ChamferGroup.SetEdges ShellGroup.SetFaces SweepGroup.SetPath RepeatGroup.SetPath LoftGroup.SetProfiles MirrorGroup.SetPlane WrapGroup.SetFace",
+	"ScreenChangeHole":                "HoleGroup.SetSize HoleGroup.SetDiameter HoleGroup.SetDepth HoleGroup.SetCounterbore HoleGroup.SetCountersink HoleGroup.SetTip Group.SetExpr",
+	"ScreenChangeHoleKind":            "HoleGroup.SetPlain HoleGroup.SetCounterbore HoleGroup.SetCountersink",
+	"ScreenChangeHoleFlip":            "HoleGroup.SetFlipped",
 	"ScreenChangeSource":              "Group.SetSource",
 	"ScreenRemoveInput":               "FilletGroup.SetEdges ChamferGroup.SetEdges ShellGroup.SetFaces SweepGroup.SetPath RepeatGroup.SetPath",
 	"ScreenChangeLoftStart":           "LoftGroup.SetTangency",
@@ -590,6 +593,7 @@ var windowActions = map[string]string{
 	"editParameterAdd":             "Params.Set",
 	"editParameterExpr":            "Params.Set",
 	"editParameterName":            "Params.Rename",
+	"editHole":                     "HoleGroup.SetSize HoleGroup.SetDiameter HoleGroup.SetDepth HoleGroup.SetTip Group.SetExpr",
 	"editDatumAdd":                 "Datums.Name",
 	"editDatumName":                "Datums.Name",
 	"editDatumSolid":               "Datums.NameFace Datums.NameEdge Datums.NameFaceAt Datums.NameEdgeAt",
@@ -821,6 +825,7 @@ AsChamfer             -an accessor for the typed group
 AsFillet              -an accessor for the typed group
 AsShell               -an accessor for the typed group
 AsWrap                -an accessor for the typed group
+AsHole                -an accessor for the typed group
 AsLoft                -an accessor for the typed group
 AsLink                -an accessor for the typed group
 AsRevolve             -an accessor for the typed group
@@ -1079,6 +1084,22 @@ Thickness     -q
 SetThickness  ScreenChangeHelixPitch; editHelixPitch
 Faces         -q
 SetFaces      ScreenChangeInputs; ScreenRemoveInput
+`,
+	"HoleGroup": `
+Diameter        -q
+SetDiameter     ScreenChangeHole; editHole
+Depth           -q
+SetDepth        ScreenChangeHole; editHole
+Size            -q
+SetSize         ScreenChangeHole; editHole
+SetPlain        ScreenChangeHoleKind
+SetCounterbore  ScreenChangeHoleKind; ScreenChangeHole
+SetCountersink  ScreenChangeHoleKind; ScreenChangeHole
+Head            -q
+Tip             -q
+SetTip          ScreenChangeHole; editHole
+Flipped         -q
+SetFlipped      ScreenChangeHoleFlip
 `,
 	"WrapGroup": `
 Face       -q

@@ -1,0 +1,32 @@
+# The extrusion of path_extrude, a sketch in a workplane through a corner
+# of its foot with two points, and a counterbored hole for an M4 screw at
+# each, blind; the same as path_hole.go makes (TestPathEquivalence/hole).
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+key esc
+click-entity 80030021
+key w shift
+view default
+menu Sketch|Datum Point
+move 250 240
+down L 250 240
+up L 250 240
+key esc
+menu Sketch|Datum Point
+move 320 280
+down L 320 280
+up L 320 280
+key esc
+menu Features|Hole
+click-tw counterbore
+click-tw #1 [change]
+edit M4 fine
+click-tw #3 [change]
+edit 8

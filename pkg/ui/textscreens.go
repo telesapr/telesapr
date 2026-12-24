@@ -1114,6 +1114,8 @@ func (tw *textWindow) ShowGroupInfo() {
 		tw.showShellInfo(g)
 	case sketch.GroupWrap:
 		tw.showWrapInfo(g)
+	case sketch.GroupHole:
+		tw.showHoleInfo(g)
 	case sketch.GroupSweep:
 		tw.showSweepInfo(g)
 	case sketch.GroupPathPattern:
@@ -2338,6 +2340,9 @@ func (tw *textWindow) EditControlDone(s string) {
 		if e := ss.exprFromString(s); e != nil {
 			ss.setGroupText(tw.edit.group, sketch.GroupPitch, s)
 		}
+
+	case editHole:
+		tw.holeDone(s)
 
 	case editGroupExtent:
 		if e := ss.exprFromString(s); e != nil {

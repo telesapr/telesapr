@@ -507,6 +507,9 @@ func (d *decoder) lengths() {
 	}
 	for i := range sk.Groups {
 		g := &sk.Groups[i]
+		if g.IsLength(sketch.GroupCopies) {
+			length(&g.ValA, &g.ExprA)
+		}
 		if g.IsLength(sketch.GroupPitch) {
 			length(&g.ValB, &g.ExprB)
 		}
@@ -681,6 +684,31 @@ func (d *decoder) thread(n *Node, hg core.HGroup) sketch.GroupThread {
 	return t
 }
 
+// hole reads what encodeHole writes.
+func (d *decoder) hole(n *Node) sketch.HoleShape {
+	d.head(n, 0)
+	var h sketch.HoleShape
+	for _, c := range n.Children {
+		switch c.Name {
+		case "kind":
+			enumField(d, holeKinds, c, &h.Kind)
+		case "sink":
+			h.Sink = d.realField(c)
+		case "tip":
+			h.Tip = d.realField(c)
+		case "flip":
+			h.Flip = d.flag(c)
+		case "size":
+			h.Size = d.strField(c)
+		case "fit":
+			enumField(d, holeFits, c, &h.Fit)
+		default:
+			d.unknownField(c, "hole")
+		}
+	}
+	return h
+}
+
 func (d *decoder) group(n *Node) (sketch.Group, bool) {
 	a := d.head(n, 3)
 	g := sketch.Group{H: core.HGroup{V: d.handle(a[0])}, Scale: 1, Remap: make(core.EntityMap)}
@@ -720,13 +748,13 @@ func (d *decoder) group(n *Node) (sketch.Group, bool) {
 			}
 		case "closed-loft":
 			g.LoftClosed = d.flag(c)
-		case "copies", "turn":
+		case "copies", "turn", "hole-diameter":
 			g.ValA, g.ExprA = d.expr(c, exprPlace{group: g.H, field: c.Name})
-		case "pitch", "distance", "radius", "thickness", "height", "draft-neutral", "start-tangency", "corner-radius":
+		case "pitch", "distance", "radius", "thickness", "height", "draft-neutral", "start-tangency", "corner-radius", "hole-depth":
 			g.ValB, g.ExprB = d.expr(c, exprPlace{group: g.H, field: c.Name})
-		case "val-c", "draft", "twist", "second-distance", "end-tangency":
+		case "val-c", "draft", "twist", "second-distance", "end-tangency", "head-diameter":
 			g.ValC, g.ExprC = d.expr(c, exprPlace{group: g.H, field: c.Name})
-		case "extent", "depth", "angle":
+		case "extent", "depth", "angle", "head-depth":
 			g.Extent, g.ExprExtent = d.expr(c, exprPlace{group: g.H, field: c.Name})
 		case "color":
 			g.Color = d.colorField(c)
@@ -771,6 +799,8 @@ func (d *decoder) group(n *Node) (sketch.Group, bool) {
 			g.Density = d.realField(c)
 		case "thread":
 			g.Thread = d.thread(c, g.H)
+		case "hole":
+			g.Hole = d.hole(c)
 		case "edge-radius", "edge-distance", "edge-second-distance":
 			// "edge-radius <n> = <expression>": the fillet's n-th edge,
 			// counting its entities and then its solid edges; a

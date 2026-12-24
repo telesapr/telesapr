@@ -1,0 +1,42 @@
+# The pictures of hole.md: points drawn on a plate's top, drilled
+# through, then given a counterbore on the group's screen; then the hole
+# example's plate, whole and cut open.
+cursor on
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+click-face top face of g003-extrude
+menu Features|Sketch On Face
+menu Sketch|Datum Point
+move 340 180
+down L 340 180
+up L 340 180
+key esc
+menu Sketch|Datum Point
+move 390 250
+down L 390 250
+up L 390 250
+key esc
+cursor off
+shot hole-1-points gw
+menu Features|Hole
+view rotated
+menu View|Zoom To Fit
+menu View|Zoom Out
+shot hole-2-through
+click-tw counterbore
+shot hole-3-counterbore
+file $repo/examples/scripts/hole/hole.go
+answer no
+menu File|New
+menu Script|Run File...
+view rotated
+menu View|Zoom To Fit
+menu View|Zoom Out
+shot hole-4-plate gw
