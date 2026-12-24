@@ -242,6 +242,8 @@ func newRevolution(sbls *srf.SBezierLoopSet, c, w geom.Vector, full bool, phi0, 
 		}
 	}
 	e = e.WithMagnitude(1)
+	// A turn by a negative angle ends before it starts.
+	phi0, phi1 = min(phi0, phi1), max(phi0, phi1)
 	rv := &revolution{pr: newProfile(sbls, c, w, e), c: c, w: w, e: e, f: w.Cross(e), full: full, phi0: phi0, phi1: phi1}
 	rv.zLo, rv.zHi = math.Inf(1), math.Inf(-1)
 	for _, poly := range rv.pr.polys {

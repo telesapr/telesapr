@@ -131,7 +131,7 @@ func TestOracleIntersection(t *testing.T) {
 
 // A lathed cylinder and cone, and a quarter turn revolved: the volumes
 // are the closed forms, and the quarter's centroid lies where the
-// kernel's does, on the side the turn goes.
+// kernel's does, on the side the turn goes, either way round.
 func TestOracleRevolutions(t *testing.T) {
 	t.Parallel()
 	lathe := func(angle float64) (*api.Doc, api.Group) {
@@ -150,16 +150,18 @@ func TestOracleRevolutions(t *testing.T) {
 	if m := oracleOf(t, d).Measure(5e-4, 256); !near(m.Volume, cone, 3e-3) {
 		t.Errorf("lathe: volume %g, want %g (spread %g)", m.Volume, cone, m.Spread())
 	}
-	d, g := lathe(90)
-	m := oracleOf(t, d).Measure(5e-4, 256)
-	if !near(m.Volume, cone/4, 3e-3) {
-		t.Errorf("revolve: volume %g, want %g", m.Volume, cone/4)
-	}
-	if c := g.Analyze().Check().CenterOfMass; m.CenterOfMass.Minus(c).Magnitude() > 0.05 {
-		t.Errorf("revolve: centroid %v, the kernel's %v", m.CenterOfMass, c)
-	}
-	if diffs := oracleOf(t, d).Diff(meshOf(d), 16, 0.1); len(diffs) != 0 {
-		t.Errorf("revolve: %d rays disagree with the mesh, as %+v", len(diffs), diffs[0])
+	for _, angle := range []float64{90, -90} {
+		d, g := lathe(angle)
+		m := oracleOf(t, d).Measure(5e-4, 256)
+		if !near(m.Volume, cone/4, 3e-3) {
+			t.Errorf("revolve by %g: volume %g, want %g", angle, m.Volume, cone/4)
+		}
+		if c := g.Analyze().Check().CenterOfMass; m.CenterOfMass.Minus(c).Magnitude() > 0.05 {
+			t.Errorf("revolve by %g: centroid %v, the kernel's %v", angle, m.CenterOfMass, c)
+		}
+		if diffs := oracleOf(t, d).Diff(meshOf(d), 16, 0.1); len(diffs) != 0 {
+			t.Errorf("revolve by %g: %d rays disagree with the mesh, as %+v", angle, len(diffs), diffs[0])
+		}
 	}
 }
 
