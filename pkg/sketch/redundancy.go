@@ -52,6 +52,9 @@ func (sk *Sketch) RedundancyText(hg core.HGroup) string {
 		verb := " over-determine each other"
 		if len(names) == 1 {
 			verb = " fixes nothing not fixed already"
+			if c := sk.Constraint(hs[0]); c.Type == core.ConstraintParallel && sk.seenEndOn(c) {
+				verb = " fixes nothing, as its workplane sees one of the two end on; delete it and make it again, in 3d"
+			}
 		}
 		clauses = append(clauses, joinAnd(names)+verb)
 	}

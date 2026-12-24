@@ -1,7 +1,8 @@
 # The constraint-solver literature against TeleSAPR's solver (read 2026-11-08)
 
 Refreshed 2026-12-25: an edit that fails or turns over is followed again in steps cut to what solves
-("Edits that failed with following", after item 2). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
+("Edits that failed with following", after item 2), and a linked part held by one constraint solves
+("A free part and one constraint", after that). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
 stands"). Refreshed 2026-11-09: the work this note suggested is finished. Items 1 and 2 are built, as the
 two paragraphs below describe, and item 3 will not be done ("The work, and what came of it", at
 the end). The sections between keep the reading as it was on 2026-11-08, each closed by what came
@@ -18,8 +19,8 @@ several), in `Group.Redundancies` and the description. `FindWhichToRemoveToFixJa
 the fallback when the reduction finds no dependency the rank test did, with its timeout.
 `TryConstrain` decides on the rank before the solve, but a parallel between two lines at an
 angle is kept (`TestTryConstrainParallelAtAnAngle`): the new constraint's gradient there is
-generic. It would misjudge only a constraint whose gradient vanishes where it is not yet
-satisfied; none is known, so it is left as it is.
+generic. It misjudges a constraint whose gradient vanishes where it is not yet satisfied: an angle
+between two directions along one line, found since (ROADMAP, "Constraint leftovers").
 
 Item 2 is built too (`pkg/sketch/continuation.go`,
 `flip.go`). A dimension the user edits (`Sketch.SetConstraintText`, `EditConstraintValue`) or a
@@ -69,6 +70,30 @@ no golden moved, and the counts below are the same. A drag is not followed again
 the next frame, and an impossible one would pay at every frame. A dimension that a parameter gives is
 still solved in one step, and followed in these where that fails or turns over. No line search was
 needed; it would have changed the solves that work.
+
+**A free part and one constraint** (2026-12-25, `seenEndOn` in `pkg/sketch/constraint_build.go`,
+`pkg/sketch/link_solve.go`). Two causes made one constraint on a linked part, with its six
+freedoms, fail; neither is the quaternion's normalisation.
+
+- *Redundant.* A constraint made with a workplane active holds what the plane sees. Of an edge along
+  its normal it sees a point: the parallel's equation, a cross product with a projection of zero, is
+  0 = 0 wherever the part is, so its rank is 0, and the group was called redundant with 6 freedoms
+  left. The rank test was right. The same parallel in 3D takes two freedoms. So a parallel or a
+  perpendicular (whose cosine divided by zero) is made in 3D where either direction lies along the
+  normal. One already in a file is left as it is, and the message says why it holds nothing.
+- *At odds.* Newton's least step weighs a quaternion's component, a number near 1, like a millimetre,
+  so it brings a part to a mate mostly by turning it, and diverges with the distance: of 15 places a
+  part was put in, a distance of 7 mm to its corner failed in 6 from 10 mm and in 14 from 50 mm on, a
+  point on a point in 12 from 500 mm and 14 from 2 m, a point in a plane in 4 to 6 from 50 mm. A
+  parallel failed from square, and a perpendicular from parallel, where the gradient is zero. Now a
+  group with links that did not solve is solved once more, with a turn weighed a thousandth
+  (`System.Scale`) and from where each direction held in 3D is turned to its angle: all 315 solve, from
+  10 mm to 10 m, and the parallels from all 54 turns tried. Of 180 mates (hinge, flush, ball, slot,
+  cylindrical) from 36 places each, none fails;
+  Hinge failed in 3, Slot and Ball in 9 each before, and Cylindrical was refused.
+
+The weight is not used in the first solve: it would move the last bits of every assembly. The second
+costs a group that nothing satisfies two solves more, and is not made during a drag.
 
 A check of what the research on geometric constraint solving offers this program: what the
 field has settled, what it calls open, and which of it maps onto a weakness of `pkg/solver` or
@@ -179,7 +204,7 @@ yet satisfied there. `TryConstrain` does decide on that pre-solve rank, so a fal
 possible. Checked 2026-11-09: two lines at an angle keep a Parallel added between them
 (`TestTryConstrainParallelAtAnAngle`), since the new constraint's gradient there is generic.
 Nothing was changed; only a constraint whose gradient vanishes where it is not yet satisfied
-would be misjudged, and none is known.
+is misjudged, as an angle between two directions along one line in 3D.
 
 The rank tolerance is already scale-relative, which is what the FreeCAD proposal asks for; no
 action there.

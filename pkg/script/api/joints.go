@@ -98,7 +98,7 @@ func (m AssemblyMenu) Cylindrical(a, b Entity) []Constraint {
 			u := va.get(sk).VectorGetNum(sk).WithMagnitude(1)
 			v := vb.get(sk).VectorGetNum(sk).WithMagnitude(1)
 			if u.Cross(v).Magnitude() > 1e-6 {
-				fail("the axes of %s and %s can't be made parallel from where they are; turn the part nearer first",
+				fail("the axes of %s and %s can't be made parallel: the part can't be turned to it",
 					a.describe(sk), b.describe(sk))
 			}
 		})

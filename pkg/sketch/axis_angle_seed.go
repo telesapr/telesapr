@@ -45,16 +45,6 @@ func (sk *Sketch) seedAxisAngles(hgs []core.HGroup) {
 		at := o.PointGetNum(sk)
 		axis, _, _ := c.AxisFrameNum(sk)
 		r := geom.QuaternionFromAxisAngle(axis, delta)
-		var t geom.Vector
-		var q geom.Quaternion
-		vals := []*float64{&t.X, &t.Y, &t.Z, &q.W, &q.X, &q.Y, &q.Z}
-		for k, v := range vals {
-			*v = sk.MustParam(p.Param[k]).Val
-		}
-		t = at.Plus(r.Rotate(t.Minus(at)))
-		q = r.Times(q)
-		for k, v := range vals {
-			sk.MustParam(p.Param[k]).Val = *v
-		}
+		sk.turnPart(p.Param[:7], at, r)
 	}
 }

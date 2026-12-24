@@ -75,7 +75,9 @@ height over a plane. In a script: `Constrain.ProjectedDistance(a, b, along, v)`.
 ## Faces, tangents, midpoints, symmetry, comments
 
 - **Parallel / Tangent** and **Perpendicular** take two flat faces of the solid, as well as line
-  segments and normals (`Constrain.Parallel`, `Constrain.Perpendicular`).
+  segments and normals (`Constrain.Parallel`, `Constrain.Perpendicular`). With a workplane active
+  they hold what the workplane sees. Where it sees a line end on, as an upright edge of a part
+  from above, there is nothing to hold in it, and the constraint is made in 3D.
 - **Tangent** for two curves that don't share an end: select the ends to make tangent too. In a
   script, `Constrain.Tangent(arc, line, arcEnd)`; for two curves, give an end of each.
 - **Tangent** for a circle takes a line segment, an arc or another circle, and no ends: they touch

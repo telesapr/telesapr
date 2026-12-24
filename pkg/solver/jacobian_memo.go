@@ -10,7 +10,7 @@ import (
 
 // Reseed makes s ready to solve again, as a new System of the same
 // unknowns would be: each unknown's value is the sketch's again, as sk
-// gives it, and nothing is dragged. The Jacobians it wrote are kept.
+// gives it, and nothing is dragged or scaled. The Jacobians it wrote are kept.
 func (s *System) Reseed(sk func(core.HParam) *core.Param) {
 	s.sortParams()
 	for _, p := range s.Param {
@@ -18,7 +18,7 @@ func (s *System) Reseed(sk func(core.HParam) *core.Param) {
 		p.Known = false
 		p.Tag = 0
 	}
-	s.Dragged = nil
+	s.Dragged, s.Scale = nil, nil
 }
 
 // Unsolved is how many equations the last solve left to solve together

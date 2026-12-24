@@ -68,6 +68,10 @@ type System struct {
 	// Dragged are the params the user is dragging, which the least
 	// squares step prefers to change.
 	Dragged map[core.HParam]bool
+	// Scale is how much of a change of a param the least squares step
+	// counts as 1, for one it is to change less than the others where
+	// either would do; a param not in it counts as it is.
+	Scale map[core.HParam]float64
 	// SK looks up the sketch's params: those that aren't unknowns are
 	// read as constants, and Solve writes the solution back to it.
 	SK func(core.HParam) *core.Param
@@ -546,6 +550,9 @@ func (s *System) SolveLeastSquares() bool {
 			// It's least squares, so this parameter doesn't need to be all
 			// that big to get a large effect.
 			scale[c] = 1 / 20.0
+		}
+		if w, ok := s.Scale[s.mat.param[c]]; ok {
+			scale[c] *= w
 		}
 	}
 	a := s.sparseJacobian()

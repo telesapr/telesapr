@@ -23,11 +23,12 @@ item is sized only after a two-day spike on its hardest fixture.
 | 4 | [K5 STEP repair](#k5-step-repair-and-accounting-rules) | kernel foundation | ? | The corpus reads sound; shapes not read exactly still come in as triangles |
 | 5 | [OpenGL leftovers](#opengl-leftovers) | defects | ? | Windows only, and needs a Windows machine; software drawing works there |
 | 6 | [Refused load leftovers](#refused-load-leftovers) | defects | S | Rare |
-| 7 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
-| 8 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
-| 9 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
-| 10 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
-| 11 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
+| 7 | [Constraint leftovers](#constraint-leftovers) | defects | S each | Rare, with a way round |
+| 8 | [STEP to AP242](#step-to-ap242) | feature | S each | PCURVE, PMI and the rest only if asked |
+| 9 | [F9 Mechanisms](#f9-mechanisms) | feature | S | Only if asked |
+| 10 | [F5 small conveniences](#f5-small-ui-and-cli-conveniences) | feature | S each | Usability, not capability |
+| 11 | [F8 TeleSAPR in a browser](#f8-telesapr-in-a-browser) | feature | S each | Built; module size only |
+| 12 | [F6 IGES](#f6-iges-import-and-export) | feature | L | Only if asked for |
 
 ## Open defects
 
@@ -97,6 +98,20 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 | Item | State | Approach |
 |---|---|---|
 | A goroutine that a script left running, and `doc.Host()` with the file guard off | can still save the drawing over the file whose load was refused; the guide says so (`doc/guide/ai.md`) | Tried and dropped: keeping the refusal by goroutine or by the script's step. A call in `doc.Batch` runs on the event loop, and a refusal kept by mistake blocked the user's own scripts |
+
+### Constraint leftovers
+
+Found on 2026-12-25 with the two solver faults fixed then (`doc/dev-notes/solver-literature.md`,
+"A free part and one constraint"). Rare, and each has a way round.
+
+- An angle made between two directions in 3D that lie along one line is made a reference dimension:
+  at that place its gradient is zero, and the rank test (`SettleConstraint`) takes it for redundant.
+  Turned a hundredth of a degree first, it holds. **S**
+- Mate Hinge on an edge square to the other leaves out its second constraint for the same reason,
+  with nothing said: 2 of 36 starting places tried. **S**
+- Parallel between two faces with a workplane other than XY active reads the normals in the
+  drawing's axes, not the workplane's (`VectorGetExprsInWorkplane`): in ZX, one face at (0.96, 0,
+  -0.27) and one at (1, 0, 0) pass for parallel. In 3D it is right. **S**
 
 ## Kernel foundations
 

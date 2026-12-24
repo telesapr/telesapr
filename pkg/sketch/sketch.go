@@ -212,6 +212,9 @@ type Sketch struct {
 	// joins are the new constraints that put an arc's centre elsewhere,
 	// for the next solve of their group (carry.go).
 	joins []core.HConstraint
+	// stiffTurns has writeEqSystem weigh the turns of linked parts against
+	// their moves (link_solve.go).
+	stiffTurns bool
 	// NoFollow has every solve take an edit or a drag in one step and
 	// leave what turned over, as before continuation.go; for a measure
 	// of what following them saves.

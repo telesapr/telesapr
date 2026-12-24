@@ -504,7 +504,8 @@ Concentric stays, and Cylindrical is its own mate rather than an alias: it takes
 and refuses a workplane, where Concentric puts the centres on each other. Planar is Flush under
 the joint's name, since Flush already is in-plane + parallel-z. The `Parallel` of a cylindrical
 mate is left out by `addUnlessRedundant` both when it holds already and when the solve can't turn
-the part to it (a line square to the axis: the 3d parallel's equations are singular there), so a
+the part to it (one held from turning; until 2026-12-25 a line square to the axis too, where the 3d
+parallel's equations are singular: `pkg/sketch/link_solve.go` turns the part first), so a
 cylindrical mate whose `Parallel` was left out checks the axes and refuses if they aren't
 parallel, rather than making a slot.
 

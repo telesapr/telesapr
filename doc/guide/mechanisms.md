@@ -110,8 +110,7 @@ A joint is the mates that hold two parts together:
 - **A pin in a groove**: Mate Slot, with a line segment and a point, or a circle or arc for its
   centre, in either order. The point slides along the line and the part turns every way about it.
 
-Ball, Cylindrical and Slot are made in 3D: choose Sketch > Anywhere In 3d first. Two axes that are
-far from parallel can't be made so: turn the part nearer first.
+Ball, Cylindrical and Slot are made in 3D: choose Sketch > Anywhere In 3d first.
 
 To join two plates by a ball joint:
 

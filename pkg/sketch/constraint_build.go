@@ -158,14 +158,16 @@ func (sk *Sketch) circleTangent(base core.Constraint, ea, eb *core.Entity) (core
 
 // ParallelConstraint makes the constraint that makes a and b parallel,
 // as a copy of base: two line segments or normals in any mix, or two
-// faces.
+// faces. In a workplane it holds what the workplane sees of them, and so
+// is made in 3d where one is seen end on (seenEndOn).
 func (sk *Sketch) ParallelConstraint(base core.Constraint, a, b core.HEntity) (core.Constraint, error) {
 	return sk.directionConstraint(base, core.ConstraintParallel, a, b)
 }
 
 // PerpendicularConstraint makes the constraint that makes a and b
 // perpendicular, as a copy of base: two line segments or normals in any
-// mix, or two faces.
+// mix, or two faces; in 3d where a workplane sees one end on, as
+// ParallelConstraint.
 func (sk *Sketch) PerpendicularConstraint(base core.Constraint, a, b core.HEntity) (core.Constraint, error) {
 	return sk.directionConstraint(base, core.ConstraintPerpendicular, a, b)
 }
@@ -184,7 +186,31 @@ func (sk *Sketch) directionConstraint(base core.Constraint, typ core.ConstraintT
 	}
 	c := base
 	c.Type, c.EntityA, c.EntityB = typ, a, b
+	if sk.seenEndOn(&c) {
+		// What the workplane sees of a direction along its normal is a
+		// point, which is neither parallel nor square to anything.
+		c.Workplane = core.FreeIn3D
+	}
 	return c, nil
+}
+
+// seenEndOn reports whether constraint c, taken in a workplane, is between
+// two directions one of which runs along the workplane's normal, as an
+// upright edge of a part does in the plane it stands on.
+func (sk *Sketch) seenEndOn(c *core.Constraint) bool {
+	w := sk.Entity(c.Workplane)
+	if w == nil {
+		return false
+	}
+	endOn := false
+	_ = catchPanic(func() {
+		n := w.NormalEntity(sk).NormalN(sk)
+		for _, h := range []core.HEntity{c.EntityA, c.EntityB} {
+			v := sk.MustEntity(h).VectorGetNum(sk)
+			endOn = endOn || v.Cross(n).Magnitude() <= core.LengthEps*v.Magnitude()
+		}
+	})
+	return endOn
 }
 
 // MidpointConstraint makes the constraint that puts the middle of the

@@ -1,6 +1,7 @@
 package sketch_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/script/api"
@@ -137,6 +138,11 @@ func TestCylindricalMate(t *testing.T) {
 			c := first(t, a, "circle", anyEntity)
 			return d.Assembly.Cylindrical(c, first(t, b, "circle", anyEntity)), c.Center().Pos()
 		}, 3, 1, 1, "axis", "cylindrical"},
+		// A flat edge for a hole's axis: the part turns a quarter turn.
+		{"square to the axis", func(t *testing.T, d *api.Doc, a, b api.Group) ([]api.Constraint, api.Vec) {
+			l := first(t, a, "line", anyEntity)
+			return d.Assembly.Cylindrical(l, first(t, b, "circle", anyEntity)), l.Start().Pos()
+		}, 2, 1, 1, "axis", "cylindrical"},
 	})
 	jointsRefused(t, map[string]func(d *api.Doc, a, b api.Group){
 		"faces": func(d *api.Doc, a, b api.Group) {
@@ -150,12 +156,32 @@ func TestCylindricalMate(t *testing.T) {
 		"in a workplane": func(d *api.Doc, a, b api.Group) {
 			d.Assembly.Cylindrical(first(t, a, "line", anyEntity), first(t, b, "line", anyEntity))
 		},
-		// A flat edge for a hole's axis: the part would have to turn
-		// a quarter turn, from where the solve can't make them parallel.
-		"square to the axis": func(d *api.Doc, a, b api.Group) {
-			d.Assembly.Cylindrical(first(t, a, "line", anyEntity), first(t, b, "circle", anyEntity))
-		},
 	})
+}
+
+// A cylindrical mate of axes that stand square, on a plate held from
+// turning, is refused, and leaves the document as it was.
+func TestCylindricalMateHeldSquare(t *testing.T) {
+	t.Parallel()
+	d, a, b := matePart(t)
+	d.Sketch.Anywhere3D()
+	d.Constrain.SameOrientation(first(t, b, "normal", anyEntity), first(t, a, "normal", anyEntity))
+	d.Edit.Regen()
+	if !b.Solved() || b.Dof() != 3 {
+		t.Fatalf("held from turning: solved %v with %d DOF, want 3", b.Solved(), b.Dof())
+	}
+	before := saved(t, d)
+	func() {
+		defer func() {
+			if err, ok := recover().(error); !ok || !strings.Contains(err.Error(), "can't be made parallel") {
+				t.Errorf("made, or refused with %v", err)
+			}
+		}()
+		d.Assembly.Cylindrical(first(t, a, "line", anyEntity), first(t, b, "circle", anyEntity))
+	}()
+	if string(saved(t, d)) != string(before) {
+		t.Error("the refused mate changed the document")
+	}
 }
 
 // A planar mate lays the second plate's bottom on the first's top: it

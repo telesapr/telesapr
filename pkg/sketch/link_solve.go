@@ -1,0 +1,156 @@
+package sketch
+
+import (
+	"math"
+	"slices"
+
+	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/geom"
+)
+
+// A linked part is placed by a move, in mm, and a turn, a quaternion,
+// whose components are numbers near 1. Newton's step is the least change
+// of these that would do if the equations were linear, and to it a
+// hundredth of either is as much: so it brings a part to a mate mostly by
+// turning it, by the more the further off the mate is, where the turn is
+// far from linear, and does not converge. One distance of 7 mm to a
+// corner of a part 50 mm off is not found, nor a point put on a point a
+// metre away. And no step at all turns a part to what it stands square to
+// when the two are to be parallel, nor away from what it lies along when
+// they are to be square: to first order nothing does.
+//
+// So a part whose solve fails is solved for once more, with its turns
+// weighed against its moves so that it turns only where it must, and
+// from where the directions it is held by are at the angles asked for. A
+// solve that finds its solution is left as it was.
+
+// turnScale is what a turn counts as in that solve: a change of 1 in a
+// quaternion's component as a move of 1/turnScale mm, a metre.
+const turnScale = 1e-3
+
+// solveLinksAgain solves the block of groups hgs for params once more by
+// solve, after a solve that failed, when parts are placed in it, and leaves
+// it as that solve did where this one fails too. A drag's solve is not
+// repeated: the next is at the next move of the mouse.
+func (sk *Sketch) solveLinksAgain(hgs []core.HGroup, params []core.HParam, solve func() core.SolveResult) {
+	if sk.pulling || len(sk.hooks().DraggedParams()) > 0 {
+		return
+	}
+	if !slices.ContainsFunc(hgs, func(hg core.HGroup) bool { return sk.Group(hg).Type == GroupLinked }) {
+		return
+	}
+	found := sk.paramValues(params)
+	sk.turnToAngles(hgs)
+	sk.stiffTurns = true
+	how := solve()
+	sk.stiffTurns = false
+	if !solvedOkay(how) {
+		sk.setParamValues(params, found)
+		solve()
+	}
+}
+
+// turnScales are the scales of the turns of the parts among hgs, for
+// solver.System.Scale.
+func (sk *Sketch) turnScales(hgs []core.HGroup) map[core.HParam]float64 {
+	scales := make(map[core.HParam]float64)
+	for _, hg := range hgs {
+		if sk.Group(hg).Type != GroupLinked {
+			continue
+		}
+		for i := 3; i < 7; i++ {
+			scales[hg.Param(i)] = turnScale
+		}
+	}
+	return scales
+}
+
+// turnToAngles turns each part of hgs of which a parallel, perpendicular
+// or angle constraint in 3d holds a direction, about that direction's own
+// middle, the least that puts it at the angle asked for; a parallel
+// either way round.
+func (sk *Sketch) turnToAngles(hgs []core.HGroup) {
+	for i := range sk.Constraints {
+		c := &sk.Constraints[i]
+		if c.Reference || c.Limit != core.LimitNone || !core.IsFreeIn3D(c.Workplane) || !sk.solvedIn(hgs, c) {
+			continue
+		}
+		switch c.Type {
+		case core.ConstraintParallel, core.ConstraintPerpendicular, core.ConstraintAngle:
+			_ = catchPanic(func() { sk.turnToAngle(c, hgs) })
+		}
+	}
+}
+
+// turnToAngle is turnToAngles for constraint c.
+func (sk *Sketch) turnToAngle(c *core.Constraint, hgs []core.HGroup) {
+	a, b := sk.MustEntity(c.EntityA), sk.MustEntity(c.EntityB)
+	if a.Group == b.Group {
+		return
+	}
+	placed := func(e *core.Entity) bool {
+		return slices.Contains(hgs, e.Group) && sk.Group(e.Group).Type == GroupLinked
+	}
+	part, other := a, b
+	if !placed(a) {
+		part, other = b, a
+	}
+	if !placed(part) {
+		return
+	}
+	u, v := part.VectorGetNum(sk), other.VectorGetNum(sk)
+	across := u.Cross(v)
+	at := math.Atan2(across.Magnitude(), u.Dot(v))
+	want := math.Pi / 2
+	switch c.Type {
+	case core.ConstraintParallel:
+		want = 0
+		if at > math.Pi/2 {
+			want = math.Pi
+		}
+	case core.ConstraintAngle:
+		want = c.ValA * math.Pi / 180
+		if c.Other {
+			want = math.Pi - want
+		}
+	}
+	if math.Abs(at-want) > core.LengthEps {
+		if across.Magnitude() <= core.LengthEps*u.Magnitude()*v.Magnitude() {
+			// Along one line, they open about any axis across it.
+			across = u.NormalDir(0)
+		}
+		r := geom.QuaternionFromAxisAngle(across.WithMagnitude(1), at-want)
+		sk.turnPart(linkParams(part.Group), part.VectorGetRefPoint(sk), r)
+	}
+	if c.Type == core.ConstraintParallel {
+		// The first is so many times the second (core.VectorsParallel3d).
+		va, vb := a.VectorGetNum(sk), b.VectorGetNum(sk)
+		sk.MustParam(c.ValP).Val = va.Dot(vb) / vb.Dot(vb)
+	}
+}
+
+// linkParams are the params that place the part of link group hg: its
+// move and its turn.
+func linkParams(hg core.HGroup) []core.HParam {
+	ps := make([]core.HParam, 7)
+	for i := range ps {
+		ps[i] = hg.Param(i)
+	}
+	return ps
+}
+
+// turnPart turns the part placed by params, a move and a turn, by r about
+// the point at.
+func (sk *Sketch) turnPart(params []core.HParam, at geom.Vector, r geom.Quaternion) {
+	var t geom.Vector
+	var q geom.Quaternion
+	vals := []*float64{&t.X, &t.Y, &t.Z, &q.W, &q.X, &q.Y, &q.Z}
+	for k, v := range vals {
+		*v = sk.MustParam(params[k]).Val
+	}
+	t = at.Plus(r.Rotate(t.Minus(at)))
+	q = r.Times(q)
+	for k, v := range vals {
+		sk.MustParam(params[k]).Val = *v
+	}
+}

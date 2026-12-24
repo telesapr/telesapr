@@ -31,6 +31,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - On Windows, the fonts a user installed for themselves are listed for text, and not only those installed for all users.
 - File > Import takes SolveSpace models that development builds of 2021 and early 2022 saved with a sketch on a point and a normal. They were refused with "entity 00000000 not found". The sketch keeps its direction, and a message says that it no longer follows the normal, which the file doesn't name.
 - An angle can be edited from a steep one to any other. From 75° up, in a triangle on a base, the edit failed or turned the sketch half round, and after a failure smaller edits failed too. An edit that fails, or that turns a corner or an angle over, is now made again in shorter steps from where the sketch is. The same goes for a dimension that a parameter gives ([Large edits and drags](doc/guide/constraints.md)).
+- Constrain > Parallel between an edge of a linked part and an upright edge, with the plane they stand on active, holds the part. It held nothing and was called redundant, and Perpendicular failed. Both are made in 3D there. A drawing that has such a parallel already is told why it holds nothing.
+- One mate brings a linked part to it from where it is. A distance to a part 50 mm away, a point put on a point a metre away, or edges at right angles that were to be parallel, were "at odds", though nothing held the part.
 
 ## [0.7.6] - 2026-12-24
 

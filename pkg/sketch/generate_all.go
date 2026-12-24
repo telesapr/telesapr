@@ -670,6 +670,9 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 		}
 		sys.Dragged[h] = true
 	}
+	if sk.stiffTurns {
+		sys.Scale = sk.turnScales(hgs)
+	}
 
 	var constraints []*core.Constraint
 	for ci := range sk.Constraints {
@@ -916,6 +919,9 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 			solveWhole()
 		}
 		note = f.note()
+	}
+	if !solvedOkay(how) {
+		sk.solveLinksAgain(hgs, params, solveWhole)
 	}
 	implied := how == core.SolveRedundantOkay && !sg.AllowRedundant && sk.impliedByMates(hgs, sg.Dependent, remove)
 	for _, hg := range hgs {
