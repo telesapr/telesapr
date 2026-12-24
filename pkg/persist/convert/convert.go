@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
 	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/persist/slvs"
@@ -281,6 +282,10 @@ func convertOne(it Item, o Options) (data []byte, warnings []string, err error) 
 			g.LinkFile = strings.TrimSuffix(g.LinkFile, filepath.Ext(g.LinkFile)) + "." + tlspr.Extension
 		}
 	}
+	for _, name := range mendPointNormals(sk) {
+		warnings = append(warnings, fmt.Sprintf("%s: the workplane of %s was drawn square to a normal that the file "+
+			"doesn't name; it keeps its direction, and doesn't follow that normal any more", it.Src, name))
+	}
 	if _, err := link.RebaseLinks(sk, it.Src, it.Dst); err != nil {
 		return nil, warnings, err
 	}
@@ -318,6 +323,25 @@ func convertOne(it Item, o Options) (data []byte, warnings []string, err error) 
 	// lengths are in, and an imported model has none typed yet.
 	sk.Units = o.Units
 	return tlspr.Encode(sk, tlspr.Options{}), warnings, nil
+}
+
+// mendPointNormals turns workplanes on a point and a normal that name no
+// normal into workplanes on the point alone, in the direction the file
+// holds as numbers, and returns their groups' names. Development builds
+// of SolveSpace of June 2021 to February 2022 saved such.
+func mendPointNormals(sk *sketch.Sketch) (names []string) {
+	for i := range sk.Groups {
+		g := &sk.Groups[i]
+		if g.Type != sketch.GroupDrawingWorkplane || g.Subtype != sketch.GroupWorkplaneByPointNormal || g.Predef.EntityB.V != 0 {
+			continue
+		}
+		g.Subtype = sketch.GroupWorkplaneByPointOrtho
+		if g.Predef.Q == (geom.Quaternion{}) {
+			g.Predef.Q = geom.QuaternionIdentity
+		}
+		names = append(names, sk.GroupName(g.H))
+	}
+	return names
 }
 
 // File converts root and what it links to dst without asking anything:

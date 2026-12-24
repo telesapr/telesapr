@@ -22,6 +22,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Analyze > Show Underconstrained Points marks a point that is joined to another, or level with it, when it can move. Such points looked held.
 - Analyze > Measure Perimeter gives the length in the drawing's unit, with as many decimals as dimensions have. It gave 124.99 mm as "0.12 m".
 - On Windows, the fonts a user installed for themselves are listed for text, and not only those installed for all users.
+- File > Import takes SolveSpace models that development builds of 2021 and early 2022 saved with a sketch on a point and a normal. They were refused with "entity 00000000 not found". The sketch keeps its direction, and a message says that it no longer follows the normal, which the file doesn't name.
 
 ## [0.7.6] - 2026-12-24
 

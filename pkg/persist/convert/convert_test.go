@@ -2,12 +2,14 @@ package convert_test
 
 import (
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/persist/convert"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
 	"github.com/telesapr/telesapr/pkg/sketch"
@@ -273,6 +275,46 @@ func TestConvertDamaged(t *testing.T) {
 	for _, w := range want {
 		if !strings.Contains(got, w) {
 			t.Errorf("warnings %q lack %q", r.Warnings, w)
+		}
+	}
+}
+
+// TestPointNormalWithoutNormal: a workplane on a point and a normal whose
+// normal the file doesn't name, as development builds of SolveSpace once
+// saved it, keeps the direction the file holds as numbers, or that of
+// the XY plane where it holds none, and the import says so.
+func TestPointNormalWithoutNormal(t *testing.T) {
+	t.Parallel()
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "testdata", "request", "circle", "free_in_3d.slvs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const q = "Group.predef.q.w=1.00000000000000000000\n"
+	for turned, want := range map[string]geom.Quaternion{
+		"Group.predef.q.w=0.70710678118654757274\nGroup.predef.q.vx=0.70710678118654757274\n": {W: math.Sqrt2 / 2, X: math.Sqrt2 / 2},
+		"": geom.QuaternionIdentity,
+	} {
+		text := strings.Replace(string(data), "Group.subtype=6000\n", "Group.subtype=6002\n", 1)
+		text = strings.Replace(text, q, turned, 1)
+		src := filepath.Join(t.TempDir(), "old.slvs")
+		if err := os.WriteFile(src, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		dst := strings.TrimSuffix(src, "slvs") + "tlspr"
+		_, res, err := convert.File(src, dst, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], "keeps its direction") {
+			t.Errorf("warnings %q, want one about the workplane", res.Warnings)
+		}
+		doc, err := tlspr.LoadFile(dst)
+		if err != nil {
+			t.Fatal(err)
+		}
+		g := &doc.Sketch.Groups[1]
+		if g.Subtype != sketch.GroupWorkplaneByPointOrtho || g.Predef.Q != want {
+			t.Errorf("subtype %v, turned %v, want %v", g.Subtype, g.Predef.Q, want)
 		}
 	}
 }
