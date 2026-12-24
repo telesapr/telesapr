@@ -76,7 +76,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 3 12 0 21
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
-pending 1 157 "click one corner of rectangle" 0 0 0 0
+pending 1 158 "click one corner of rectangle" 0 0 0 0
 hover 0 0 0
 selection 0
 active 2 80020000

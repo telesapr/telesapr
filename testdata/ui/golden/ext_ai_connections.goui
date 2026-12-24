@@ -11,6 +11,7 @@
     &Image (.png)... ind=0 en=1 act=0
     2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
     2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d Se&lection (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=0 act=0
     3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
     Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
     Sur&faces (.step)... ind=0 en=1 act=0
@@ -870,6 +871,7 @@ row 173
     &Image (.png)... ind=0 en=1 act=0
     2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
     2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d Se&lection (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=0 act=0
     3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
     Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
     Sur&faces (.step)... ind=0 en=1 act=0
@@ -1099,6 +1101,7 @@ Sc&ript ind=0 en=1 act=0
     &Image (.png)... ind=0 en=1 act=0
     2d &View (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
     2d &Section (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=1 act=0
+    2d Se&lection (.pdf, .eps, .svg, .dxf, .plt, .ngc)... ind=0 en=0 act=0
     3d &Wireframe (.step, .dxf)... ind=0 en=1 act=0
     Triangle &Mesh (.stl, .3mf, .glb, .obj, .html, .js, .wrl)... ind=0 en=1 act=0
     Sur&faces (.step)... ind=0 en=1 act=0

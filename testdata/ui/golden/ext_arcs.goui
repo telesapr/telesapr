@@ -1,4 +1,4 @@
-pending 1 279 "click start of arc" 0 0 0 0
+pending 1 280 "click start of arc" 0 0 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
@@ -6,7 +6,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 3 12 0 21
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
-pending 6 279 "click end of arc" 4 40003 0 0
+pending 6 280 "click end of arc" 4 40003 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
@@ -14,7 +14,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 4 17 0 27
 editor 0 "" 0 ""
 tw 0 unsaved 1 cursor 0 tooltip ""
-pending 12 279 "click a point for the arc to pass through" 4 40003 0 0
+pending 12 280 "click a point for the arc to pass through" 4 40003 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
@@ -22,7 +22,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 4 17 0 27
 editor 0 "" 0 ""
 tw 0 unsaved 1 cursor 0 tooltip ""
-pending 1 280 "click center of arc" 0 0 0 0
+pending 1 281 "click center of arc" 0 0 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
@@ -30,7 +30,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 4 17 0 27
 editor 0 "" 0 ""
 tw 0 unsaved 1 cursor 0 tooltip ""
-pending 13 280 "click start of arc" 5 50002 0 0
+pending 13 281 "click start of arc" 5 50002 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
@@ -38,7 +38,7 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 5 22 0 33
 editor 0 "" 0 ""
 tw 0 unsaved 1 cursor 0 tooltip ""
-pending 14 280 "click end of arc (goes the way the mouse does)" 5 50003 0 0
+pending 14 281 "click end of arc (goes the way the mouse does)" 5 50003 0 0
 hover 0 0 0
 selection 0
 active 2 80020000
