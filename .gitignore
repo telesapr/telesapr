@@ -1,7 +1,6 @@
 .gocache
 .golangci-lint
 
-solvespace
 bin
 coverage.out
 # go-winres writes these for the Windows build (scripts/dist-windows.sh)
