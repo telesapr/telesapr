@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
 	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/persist/slvs"
 	"github.com/telesapr/telesapr/pkg/persist/tlspr"
@@ -248,7 +249,7 @@ func Run(p *Plan, o Options) (*Result, error) {
 		data, warns, err := convertOne(it, o)
 		r.Warnings = append(r.Warnings, warns...)
 		if err == nil {
-			err = os.WriteFile(it.Dst, data, 0o644)
+			err = atomicfile.Write(it.Dst, data, 0o644)
 		}
 		if err != nil {
 			if errors.Is(err, ErrCancelled) || it.Root {

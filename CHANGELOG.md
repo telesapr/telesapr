@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Fixed
+
+- A save that fails, as on a full disk, leaves the file it was to replace as it was. The file was emptied first, so what did not fit was lost, and the cut file opened with groups missing.
+
 ## [0.7.6] - 2026-12-24
 
 ### Added

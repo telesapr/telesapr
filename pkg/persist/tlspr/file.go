@@ -8,6 +8,7 @@ import (
 	"runtime/trace"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
 	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
@@ -165,7 +166,7 @@ func loadLinked(path string, sk *sketch.Sketch, m *srf.SMesh, sh *srf.SShell, re
 // SaveFile regenerates nothing: it writes a sketch the caller has just
 // regenerated to path, with its links rebased from the file the sketch
 // was in (from, or "" for a new sketch) to path. When the write fails
-// the links are put back.
+// the links are put back, and the file at path stays as it was.
 func SaveFile(sk *sketch.Sketch, from, path string, o Options) error {
 	if IsPacked(path) {
 		return Pack(sk, from, path, o)
@@ -173,7 +174,7 @@ func SaveFile(sk *sketch.Sketch, from, path string, o Options) error {
 	if bad, err := link.RebaseLinks(sk, from, path); err != nil {
 		return &LinkError{Link: bad, Err: err}
 	}
-	if err := os.WriteFile(path, Encode(sk, o), 0o644); err != nil {
+	if err := atomicfile.Write(path, Encode(sk, o), 0o644); err != nil {
 		// Put the links back relative to where the sketch still is.
 		_, _ = link.RebaseLinks(sk, path, from)
 		return err

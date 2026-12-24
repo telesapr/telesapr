@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
 	"github.com/telesapr/telesapr/pkg/persist/link"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
@@ -201,7 +202,7 @@ func Pack(sk *sketch.Sketch, from, out string, o Options) error {
 	if err := zw.Close(); err != nil {
 		return err
 	}
-	return os.WriteFile(out, b.Bytes(), 0o644)
+	return atomicfile.Write(out, b.Bytes(), 0o644)
 }
 
 // The bounds on a packed model as it is read, so that a small file

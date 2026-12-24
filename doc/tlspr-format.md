@@ -9,6 +9,11 @@ The reader and writer are `pkg/persist/tlspr`. The syntax layer (`lex.go`, `pars
 knows nothing about sketches. The model layer (`encode.go`, `decode.go`) maps the syntax tree to
 `sketch.Sketch`.
 
+A save writes the whole file beside the one it replaces and renames it over it
+(`pkg/internal/atomicfile`), so a save that fails leaves the file that was there. Nothing in the
+file marks its end: one cut short by something else, a copy that broke off say, opens as far as it
+goes when it is cut between two statements.
+
 ## Example
 
 Two datum points ten millimetres apart, as TeleSAPR saves them
