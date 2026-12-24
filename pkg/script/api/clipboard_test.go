@@ -53,6 +53,24 @@ func TestCopyPaste(t *testing.T) {
 	failsWith(t, "in a workplane", func() { d.Edit.Copy(sides...) })
 }
 
+// A difference between two lengths grows with a scaled paste, as a
+// length does, and stays the difference it is in a mirrored one.
+func TestPasteScalesDifference(t *testing.T) {
+	t.Parallel()
+	for _, scale := range []float64{2, -2} {
+		d := New()
+		d.Features.SketchIn(d.Workplane("XY"), "")
+		a, b := d.Sketch.Line(V(0, 0, 0), V(30, 0, 0)), d.Sketch.Line(V(0, 10, 0), V(20, 10, 0))
+		d.Constrain.Difference(a, b, 10)
+		d.Edit.Copy(a, b)
+		pasted := d.Edit.Paste(V(0, 50, 0), 0, scale)
+		d.Edit.Regen()
+		if len(pasted) != 2 || !d.Active().Solved() || !near(pasted[0].Length(), 60) || !near(pasted[1].Length(), 40) {
+			t.Errorf("30 and 20 pasted at %g: lengths %g and %g, want 60 and 40", scale, pasted[0].Length(), pasted[1].Length())
+		}
+	}
+}
+
 // Pasting by what is no finite number is refused, and draws nothing.
 func TestPasteRefusesInfinite(t *testing.T) {
 	t.Parallel()
