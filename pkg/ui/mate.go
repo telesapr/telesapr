@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"math"
+
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/thread"
@@ -8,9 +10,9 @@ import (
 
 // MenuMate makes a mate of the selection (roadmap 16.9): the
 // constraints api.Doc.Concentric, Flush, Hinge, Screw, Ball,
-// Cylindrical, Planar, Slot, HingeDriven or ConcentricDriven make, as
-// one step of undo, in the active group; a
-// driven mate's parameter, angle or travel, is changed in the table.
+// Cylindrical, Planar, Slot, Gear, Rack, HingeDriven or ConcentricDriven
+// make, as one step of undo, in the active group; a driven mate's
+// parameter, angle or travel, is changed in the table.
 // Concentric and Flush take datums on a solid selected as their
 // workplanes or, through a link, their normals, as the datums screen's
 // [mate] does. A screw's lead is the
@@ -24,6 +26,7 @@ func (ss *Application) MenuMate(id Command) {
 	gw.GroupSelection()
 	gs := &gw.gs
 	var what, need string
+	of := "the first of the part that stays, the second of the part the active group places"
 	var run func(d *api.Doc, a, b api.Entity)
 	var picked []uint32
 	switch id {
@@ -85,6 +88,21 @@ func (ss *Application) MenuMate(id Command) {
 		picked = gw.pickedForMate(func(e *core.Entity) bool {
 			return e.Type == core.EntityLineSegment || e.IsPoint() || isRound(e)
 		})
+	case cmdMateGear:
+		what, need = "gear", "two circles or arcs, each on the axis its part turns about"
+		of = "one of each part; their sizes give the ratio, as two pitch circles do"
+		run = func(d *api.Doc, a, b api.Entity) {
+			// The ratio of the circles, by their diameters: a gear's pitch
+			// circle is as its teeth.
+			dia := func(e api.Entity) float64 { return math.Round(2*e.Radius()*1e6) / 1e6 }
+			d.Assembly.Gear(a, b, dia(a), dia(b))
+		}
+		picked = gw.pickedForMate(isRound)
+	case cmdMateRack:
+		what, need = "rack", "a circle or arc and a line segment"
+		of = "the circle on the pinion's axis, its size giving the travel, the line on the rack along the way it goes"
+		run = func(d *api.Doc, a, b api.Entity) { d.Assembly.Rack(a, b, 0) }
+		picked = gw.pickedForMate(func(e *core.Entity) bool { return isRound(e) || e.Type == core.EntityLineSegment })
 	case cmdMateHingeDriven:
 		what, need = "driven hinge", "two line segments, or two circles or arcs (a pin and its hole)"
 		run = func(d *api.Doc, a, b api.Entity) { d.Assembly.HingeDriven(a, b) }
@@ -103,8 +121,7 @@ func (ss *Application) MenuMate(id Command) {
 		}
 	}
 	if len(picked) != 2 {
-		ss.Error("Bad selection for a %s mate. Select %s: the first of the part that stays, "+
-			"the second of the part the active group places.", what, need)
+		ss.Error("Bad selection for a %s mate. Select %s: %s.", what, need, of)
 		return
 	}
 	ss.makeMate(what, func(d *api.Doc) { run(d, d.Entity(picked[0]), d.Entity(picked[1])) })

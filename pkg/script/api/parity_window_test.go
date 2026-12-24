@@ -375,6 +375,8 @@ var windowActions = map[string]string{
 	"ScreenSetTtfFont":                "Entity.SetFont",
 	"ScreenConstraintToggleReference": "Constraint.SetReference",
 	"ScreenConstraintShowAsRadius":    "Constraint.SetShowAsRadius",
+	"ScreenConstraintReverseMesh":     "Constraint.SetOther",
+	"ScreenConstraintEditMesh":        "Constraint.SetExpr",
 
 	// Parameters and configurations.
 	"ScreenShowParameters":        "- navigation",
@@ -942,7 +944,7 @@ Type            -q
 Group           -q
 Value           -q
 Set             ctx:Edit Value...; ScreenStepDimGo; menu:Analyze/Step Dimension...
-SetExpr         ctx:Edit Value...
+SetExpr         ctx:Edit Value...; ScreenConstraintEditMesh
 Expr            -q
 Style           -q
 SetStyle        ScreenAssignSelectionToStyle; ctx:Assign to Style
@@ -951,7 +953,7 @@ SetName         ctx:Edit Value...
 Reference       -q
 SetReference    ScreenConstraintToggleReference; ctx:Toggle Reference Dimension; menu:Constrain/Toggle Reference Dim
 Other           -q
-SetOther        ctx:Other Supplementary Angle; menu:Constrain/Other Supplementary Angle
+SetOther        ScreenConstraintReverseMesh; ctx:Other Supplementary Angle; menu:Constrain/Other Supplementary Angle
 SetShowAsRadius ScreenConstraintShowAsRadius
 LabelOffset     -q
 SetLabelOffset  dragConstraint

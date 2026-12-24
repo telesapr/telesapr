@@ -407,6 +407,9 @@ func (dr *planDrag) take(dx []float64, res, reach float64) bool {
 		if dr.close(trial) && turnedAtMost(was, dr.r.pl, 1.25*dragMaxTurn) {
 			if b, _ := dr.aim(); magnitude(b) < res {
 				copy(dr.x, trial)
+				// No part turned by more than a step may: the turns of its
+				// gears are counted as it goes, for a pull round and round.
+				dr.r.countTurns()
 				return true
 			}
 		}

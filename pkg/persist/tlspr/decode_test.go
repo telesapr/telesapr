@@ -73,6 +73,7 @@ func fullDocument() *Document {
 	c.PtA, c.PtB = core.HEntity{V: 0x40001}, core.HEntity{V: 0x40002}
 	c.EntityA, c.EntityB, c.EntityC, c.EntityD = core.HEntity{V: 1}, core.HEntity{V: 2}, core.HEntity{V: 3}, core.HEntity{V: 4}
 	c.Other, c.Other2, c.Reference, c.Comment = true, true, true, "why"
+	c.PhaseA, c.PhaseB = 12.25, -7.5
 	c.Disp.Offset, c.Disp.Style = geom.Vector{X: 1, Y: -2, Z: 3}, core.HStyle{V: 0x101}
 	sk.Constraints = []core.Constraint{c}
 	sk.Datums = []sketch.Datum{{Name: "top", Entity: core.HEntity{V: 0x8003002c}}, {Name: "axis_1", Entity: core.HEntity{V: 0x40000}}}

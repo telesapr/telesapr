@@ -34,9 +34,22 @@ func (sk *Sketch) AddConstraintRemember(c *core.Constraint, rememberForUndo bool
 		sk.UndoRemember()
 	}
 
+	// A constraint copied from another held nothing yet. A turn is where
+	// it is measured to be, not at a value it is to be turned to, so that
+	// the way there is counted (mechanism_mesh.go).
+	c.Held, c.HasHeld = 0, false
+	if c.Type == core.ConstraintAxisAngle && c.Limit == core.LimitNone {
+		c.HasHeld = catchPanic(func() { c.Held = c.AxisAngleNum(sk) }) == nil
+	}
 	c.H = sk.AddConstraint(*c)
 	GenerateConstraint(sk.Constraint(c.H), &sk.Params)
 	sk.Constraint(c.H).SeedParam(sk)
+	if nc := sk.Constraint(c.H); nc.IsMesh() {
+		// Meshed where the parts are, from no turn: a param left by a
+		// constraint of the same handle, deleted, may still be there.
+		nc.SetMeshTurn(sk, 0)
+		nc.Mesh(sk)
+	}
 	sk.noteJoin(c)
 
 	sk.MarkGroupDirty(c.Group, false)
@@ -125,6 +138,11 @@ func (sk *Sketch) addsRank(c *core.Constraint, rank int) bool {
 	c.Reference = true
 	_, without := sk.TestRankForGroup(hg)
 	c.Reference = false
+	if c.IsMesh() {
+		// The mate's own unknown is found by one of its two equations,
+		// whatever the parts do.
+		without++
+	}
 	return rank > without
 }
 

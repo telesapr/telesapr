@@ -1,6 +1,7 @@
 # F9 Mechanisms: the plan (2026-11-05)
 
-Refreshed 2026-12-13: a mate that moves neither part is refused ("A hinge on unflagged stacked
+Refreshed 2026-12-25: gear and rack mates, and how their whole turns are counted ("Gears and racks,
+built 2026-12-25"). Refreshed 2026-12-13: a mate that moves neither part is refused ("A hinge on unflagged stacked
 parts"). Refreshed 2026-12-01: any group that can be solved before the parts or after them may stand
 between the parts of a mechanism: a sketch that reads a part, a mate made in a sketch, a solid,
 an unflagged link ("Groups between parts" under "Design"). Earlier the same day: a sketch that
@@ -817,6 +818,40 @@ turn, searched by its axis angle, lands within 2e-11 at its front edge, so half 
 fell back; a drag takes 1e-10 (`dragTol`). The halving to a bound (`pullDrive.room`) can leave a
 drive a hair past it, where `room` gives the whole step, so the lid turned on past 110°; a drag's
 `room` gives none to a drive past its bound that would go further.
+
+## Gears and racks, built 2026-12-25
+
+`ConstraintGear` and `ConstraintRack` (`pkg/core/constraint_gear.go`), made by `Sketch.AddGearMate` and
+`AddRackMate` (`pkg/sketch/gear_mate.go`).
+
+*Whole turns.* Where the parts stand doesn't say how far they turned: at 1 to 3 the first back where it
+was leaves the second three places to be. So the first's turn is an unknown of the constraint, in radians
+and past a whole turn, saved as any param is. Two equations hold it, the first part's angle and the
+second's, and together they take one freedom. The angle equations see a turn only up to whole ones, so a
+solve that begins too far off lands a turn out, and an axis-angle drive set from 0 to 1080 leaves the
+drive's own part where it is. The block is therefore taken from the values its dimensions were last
+held at (`Constraint.Held`, noted at each solve) to those they have now in steps, before its own solve
+(`Sketch.followMesh`, `mechanism_mesh.go`): no driven angle more than 30° a step, no part of a gear more
+than a quarter turn, halved till so. On fixed axes the turns go in proportion to the drive; once two steps say
+so, the parts are put at the end's turns and the rest is one step, checked on landing and gone back to
+small steps if it misses. A pair driven 1080° or 36000°, or a train of 1 to 10 twice driven 1080°
+at either end, takes three steps. A drive that fails on the way leaves the parts at the last step that
+held.
+
+*The line of centres.* The angles are measured from the line between the centres, not from the ground, so a
+planet on a moving arm and a pinion rolling on a fixed rack need no carrier named. Two parts on one shaft
+have no such line and are refused.
+
+*The plan.* `mateGear` and `mateRack` are residuals of the plan (`mechanism_mates.go`), the count beside
+them carried through a drag's steps. They are left out of the least squares that settles a part's move: the
+line of centres turns with the move, and a rack shared its miss with the pinion's hinge, so a pinion on a
+sliding carriage took 1.4 to 2.8 s for a turn's search that never closed; with the turn searched by the
+other mates alone where they hold it (`bodyRun.heldTurn`), 0.05 to 0.4 s.
+
+*Tried and dropped.* An axis-angle constraint a gear with the ratio in its expression, as the screw mate
+has: it needs a drive to name, so a gear with no driven hinge can't be dragged, and it can't be driven
+from its other end. Halving a failed step and then trying twice as much again: every other step failed,
+4606 steps for the train above; a step after a cut keeps its length.
 
 ## The examples (2026-11-06)
 

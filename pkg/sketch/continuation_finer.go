@@ -172,7 +172,7 @@ func (sk *Sketch) unmetDims(hgs []core.HGroup, m *motion) []dimPath {
 	for i := range sk.Constraints {
 		c := &sk.Constraints[i]
 		if c.Reference || c.Limit != core.LimitNone || !c.HasLabel() ||
-			c.Type == core.ConstraintComment || c.Type == core.ConstraintAxisAngle || !sk.solvedIn(hgs, c) {
+			c.Type == core.ConstraintComment || c.Type == core.ConstraintAxisAngle || c.IsMesh() || !sk.solvedIn(hgs, c) {
 			continue
 		}
 		d := dimPath{c: c.H, to: c.ValA}

@@ -322,6 +322,8 @@ var constraintTypeNames = map[core.ConstraintType]string{
 	core.ConstraintCurveCurveTangent: "ConstraintCurveCurveTangent",
 	core.ConstraintEqualRadius:       "ConstraintEqualRadius",
 	core.ConstraintAxisAngle:         "ConstraintAxisAngle",
+	core.ConstraintGear:              "ConstraintGear",
+	core.ConstraintRack:              "ConstraintRack",
 	core.ConstraintWhereDragged:      "ConstraintWhereDragged",
 	core.ConstraintArcArcLenRatio:    "ConstraintArcArcLenRatio",
 	core.ConstraintArcLineLenRatio:   "ConstraintArcLineLenRatio",

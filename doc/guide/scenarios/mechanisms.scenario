@@ -171,3 +171,20 @@ move 450 140 L ctrl
 move 455 160 L ctrl
 shot mechanisms-13-turned gw
 up L 455 160
+# Two gears' pitch circles, one three times the other: picked and made a
+# gear mate, and the drive set to 60.
+answer no
+file $testdata/ui/mechanism/gears.tlspr
+menu File|Open...
+key f
+cursor on
+click-entity 8004001d
+click-entity 8005001d
+shot mechanisms-14-gear-circles gw
+menu Assembly|Mate Gear
+key esc
+menu Edit|Parameters...
+click-tw [edit]
+edit 60
+cursor off
+shot mechanisms-15-geared both

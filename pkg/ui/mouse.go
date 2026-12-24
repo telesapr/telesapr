@@ -1377,7 +1377,8 @@ func (gw *graphicsWindow) EditConstraint(constraint core.HConstraint) {
 		// Try showing value with default number of digits after decimal
 		// first.
 		switch c.Type {
-		case core.ConstraintLengthRatio, core.ConstraintArcArcLenRatio, core.ConstraintArcLineLenRatio:
+		case core.ConstraintLengthRatio, core.ConstraintArcArcLenRatio, core.ConstraintArcLineLenRatio,
+			core.ConstraintGear:
 			editValue = fmt.Sprintf("%.3f", value)
 		case core.ConstraintAngle:
 			editValue = ss.DegreeToString(value)

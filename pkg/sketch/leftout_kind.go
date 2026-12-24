@@ -128,6 +128,10 @@ func constraintRoles(t core.ConstraintType) [4]mendRole {
 		r = [4]mendRole{mendVector, mendVector, mendVector, mendVector}
 	case core.ConstraintAxisAngle:
 		r[0] = mendAxis
+	case core.ConstraintGear:
+		r[0], r[1] = mendCircle, mendCircle
+	case core.ConstraintRack:
+		r[0], r[1] = mendCircle, mendLine
 	case core.ConstraintArcLineTangent:
 		r[0], r[1] = mendCircle, mendLine
 	case core.ConstraintCubicLineTangent:

@@ -40,7 +40,7 @@ func (c *Constraint) HasLabel() bool {
 		ConstraintLengthRatio, ConstraintArcArcLenRatio,
 		ConstraintArcLineLenRatio, ConstraintLengthDifference,
 		ConstraintArcArcDifference, ConstraintArcLineDifference,
-		ConstraintAngle, ConstraintAxisAngle, ConstraintComment:
+		ConstraintAngle, ConstraintAxisAngle, ConstraintGear, ConstraintRack, ConstraintComment:
 		return true
 	}
 	return false
@@ -140,6 +140,11 @@ func (c *Constraint) ModifyToSatisfy(sk EntitySketch) {
 	switch c.Type {
 	case ConstraintAxisAngle:
 		c.ValA = c.AxisAngleNum(sk)
+
+	case ConstraintGear, ConstraintRack:
+		// The ratio is no measure of where the parts are: they are
+		// meshed as they stand.
+		c.Mesh(sk)
 
 	case ConstraintAngle:
 		a := mustEntity(sk, c.EntityA).VectorGetNum(sk)
@@ -256,6 +261,10 @@ func (c *Constraint) GenerateEquations(sk EntitySketch, l *[]Equation, forRefere
 
 	case ConstraintAxisAngle:
 		c.axisAngleEquations(sk, l)
+		return
+
+	case ConstraintGear, ConstraintRack:
+		c.meshEquations(sk, l)
 		return
 
 	case ConstraintPtLineDistance:
@@ -1073,7 +1082,7 @@ func (c *Constraint) IsProjectible() bool {
 		ConstraintPtInPlane, ConstraintPtOnFace, ConstraintEqualLineArcLen, ConstraintDiameter,
 		ConstraintPtOnCircle, ConstraintSameOrientation, ConstraintCubicLineTangent,
 		ConstraintCurveCurveTangent, ConstraintArcLineTangent, ConstraintEqualRadius,
-		ConstraintAxisAngle:
+		ConstraintAxisAngle, ConstraintGear, ConstraintRack:
 		return false
 	}
 	panic("core: impossible constraint type")

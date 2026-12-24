@@ -166,7 +166,11 @@ func (r *planRun) settleMove(b int, q geom.Quaternion) (g []float64, free []geom
 	br := &r.bodies[b]
 	tb := br.anchorWorld.Minus(q.Rotate(br.anchorLocal))
 	r.pl[b] = place{tb, q}
-	g0 := r.bodyResidual(b, nil)
+	// A gear's line of centres turns as the part moves, so that what it
+	// misses by isn't affine in the move, and a rack would share what it
+	// misses by with the pinion's hinge, and pull it off its axis. Both
+	// are left to the turn's search and the loop's.
+	g0 := r.unmeshedResidual(b)
 	var cols [3][]float64
 	for k := range 3 {
 		var e geom.Vector
@@ -179,7 +183,7 @@ func (r *planRun) settleMove(b int, q geom.Quaternion) (g []float64, free []geom
 			e.Z = 1
 		}
 		r.pl[b].t = tb.Plus(e)
-		cols[k] = r.bodyResidual(b, nil)
+		cols[k] = r.unmeshedResidual(b)
 		for i := range cols[k] {
 			cols[k][i] -= g0[i]
 		}
@@ -219,6 +223,17 @@ func (r *planRun) bodyResidual(b int, out []float64) []float64 {
 	return out
 }
 
+// unmeshedResidual is what the mates placing body b miss by, its gear and
+// rack mates left out.
+func (r *planRun) unmeshedResidual(b int) (out []float64) {
+	for _, mi := range r.plan.placing[b] {
+		if m := &r.mates[mi]; !m.isMesh() {
+			out = m.residual(r.pl, out)
+		}
+	}
+	return out
+}
+
 // placeBody places body b, after the bodies before it, with the loop
 // search's unknowns vars: its free turn and its slides, from where
 // the plan puts it. The first placement of a run (structure) finds
@@ -254,11 +269,20 @@ func (r *planRun) placeBody(b int, vars []float64, structure bool) {
 		g, free = r.settleMove(b, q)
 		return g
 	}
+	// A turn its other mates hold is searched by those alone: with a gear
+	// or a rack mate in, each miss would be shared between them, where the
+	// other part has yet to come to where the mate has it, as a pinion
+	// driven on a carriage that slides. The loop's search closes the mate.
+	unmeshed := func(th float64) []float64 {
+		at(th)
+		return r.unmeshedResidual(b)
+	}
 	th := 0.0
 	if turns {
 		if structure {
 			br.turnVar = -1
-			br.solvedTurn = differs(at(0), at(2), turnFreeTol)
+			br.heldTurn = differs(unmeshed(0), unmeshed(2), turnFreeTol)
+			br.solvedTurn = br.heldTurn || differs(at(0), at(2), turnFreeTol)
 			if !br.solvedTurn {
 				br.turnVar = r.nv
 				r.isTurn = append(r.isTurn, true)
@@ -267,7 +291,11 @@ func (r *planRun) placeBody(b int, vars []float64, structure bool) {
 		}
 		switch {
 		case br.solvedTurn:
-			th = r.searchTurn(at, br.theta, structure)
+			search := at
+			if br.heldTurn {
+				search = unmeshed
+			}
+			th = r.searchTurn(search, br.theta, structure)
 			br.theta = th
 		case br.turnVar >= 0:
 			th = varAt(vars, br.turnVar)

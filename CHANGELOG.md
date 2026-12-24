@@ -22,6 +22,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Sketch > Tangent Arc at Point rounds every selected corner in one step, with one radius for all, and `Sketch.TangentArcs` does in a script.
 - Page Up and Page Down, or View > Previous Group and Next Group, make the group before or after the active one active.
 - A point can be put on a cubic spline, open or closed, with Constrain > On Point / Curve / Plane, by clicking on the curve while drawing, and with `Constrain.On` in a script. It slides along the curve and stops at its ends.
+- Gear and rack mates for parts that move in a mechanism. Assembly > Mate Gear ties the turns of two parts by a ratio, for gears, a gear in a ring or pulleys on a belt, and Mate Rack ties a pinion's turn to a rack's travel. Whole turns are counted, however far the drive goes at once ([Gears and racks](doc/guide/mechanisms.md#gears-and-racks)). In a script, `Assembly.Gear` and `Assembly.Rack`.
 - A drawing that was never saved is autosaved too, every few minutes, in the program's own folder. If TeleSAPR or the computer goes down, the next start offers to open it.
 
 ### Fixed

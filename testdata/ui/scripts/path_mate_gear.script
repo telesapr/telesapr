@@ -1,0 +1,13 @@
+# The rims of gears.tlspr's two discs picked with the mouse and made a
+# gear mate, and the small rim and the rack's edge a rack mate; the same
+# as path_mate_gear.go makes (TestPathEquivalence/mate_gear).
+file $testdata/ui/mechanism/gears.tlspr
+menu File|Open...
+key f
+click-entity 8004001d
+click-entity 8005001d
+menu Assembly|Mate Gear
+key esc
+click-entity 8004001d
+click-entity 8006002e
+menu Assembly|Mate Rack

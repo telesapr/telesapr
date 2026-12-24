@@ -77,7 +77,9 @@ type bodyRun struct {
 	// solvedTurn is a turn its own mates hold, searched at each
 	// placement from theta, where the last left it; turnVar the loop's
 	// unknown for a free turn, or -1.
+	// heldTurn is one held with no gear or rack mate's help.
 	solvedTurn bool
+	heldTurn   bool
 	theta      float64
 	turnVar    int
 	// ballVar is the first of the three unknowns of the turn of a part
@@ -352,6 +354,12 @@ func (sk *Sketch) writeRun(r *planRun, hgs []core.HGroup) {
 		sk.recalculateGroupEntities(hg)
 	}
 	sk.settleMateParams(hgs)
+	r.countTurns()
+	for i := range r.mates {
+		if m := &r.mates[i]; m.c != nil {
+			m.c.SetMeshTurn(sk, m.count)
+		}
+	}
 }
 
 // settleMateParams gives the params of the points on lines and the

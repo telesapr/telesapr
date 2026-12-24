@@ -83,7 +83,7 @@ reordered still work.
 | [Clearance and walls](clearance.md) | Gaps between parts and walls thinner than a limit, before printing or machining | `clearance` |
 | [STEP links](step-links.md) | A STEP file, or an STL or OBJ mesh, linked as a reference or as a solid | `step` |
 | [Assemblies](bill-of-materials.md) | Links relinked, or given a configuration and parameter values; mates, a screw among them; the parts counted, with their masses, to a CSV file; interfering parts; STEP with its structure | `partsizes`, `mates`, `screw`, `bom` |
-| [Mechanisms](mechanisms.md) (experimental) | Linked parts that move together: a lid on its hinge pulled open in the window, an engine's crank and piston driven round through a motion study | `lid`, `engine` |
+| [Mechanisms](mechanisms.md) (experimental) | Linked parts that move together: a lid on its hinge pulled open in the window, an engine's crank and piston driven round through a motion study; gears and racks | `lid`, `engine`, `gears` |
 | [Drawings](drawings.md) | A sheet of the standard views, sections and details with a title block, to PDF and DXF | `drawing` |
 | [Export and import](export-import.md) | Every export, mesh quality presets and strict meshes, sections, DXF import, the command line | `meshquality`, `dxfsection`, `gltf` |
 | [Scripts](scripts.md) | The console's keys; forms that ask for a script's values; packages of your own in a script library folder; a model written as a script | `form`, `library`, `exportscript`, `describe` |

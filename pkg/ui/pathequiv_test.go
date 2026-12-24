@@ -730,6 +730,20 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the screw's parameters: %+v", ui.Parameters)
 		}
 	},
+	// A gear mate of two picked rims and a rack mate of a rim and an edge,
+	// and the same made by a script: the ratio is the rims', the travel the
+	// small one's length round.
+	"mate_gear": func(t *testing.T, ui, _ *sketch.Sketch) {
+		var texts []string
+		for i := range ui.Constraints {
+			if c := &ui.Constraints[i]; c.IsMesh() {
+				texts = append(texts, sketch.ConstraintText(c))
+			}
+		}
+		if !slices.Equal(texts, []string{"20/60", "pi*20"}) {
+			t.Errorf("the mates: %q", texts)
+		}
+	},
 	// A ball mate of two picked circles' centres, and the same made by a
 	// script: the second plate turns every way about the centre.
 	"mate_ball": func(t *testing.T, ui, _ *sketch.Sketch) {

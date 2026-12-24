@@ -182,6 +182,8 @@ var MenuCalls = map[string]string{
 	"Assembly/Mate Cylindrical":        "Assembly.Cylindrical",
 	"Assembly/Mate Planar":             "Assembly.Planar",
 	"Assembly/Mate Slot":               "Assembly.Slot",
+	"Assembly/Mate Gear":               "Assembly.Gear",
+	"Assembly/Mate Rack":               "Assembly.Rack",
 	"Assembly/Mate Hinge, Driven":      "Assembly.HingeDriven",
 	"Assembly/Mate Concentric, Driven": "Assembly.ConcentricDriven",
 

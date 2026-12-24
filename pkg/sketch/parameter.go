@@ -578,6 +578,9 @@ func (sk *Sketch) evaluate() []core.HGroup {
 		} else {
 			v, err = eval(c.Expr)
 		}
+		if err == nil {
+			err = checkMeshValue(c, v)
+		}
 		if err != nil {
 			sk.ExprErrors = append(sk.ExprErrors, ExprError{
 				Group: c.Group, Constraint: c.H, Field: "value", Expr: c.Expr, Err: err.Error()})
@@ -840,7 +843,7 @@ func signedValue(t core.ConstraintType) bool {
 func IsLengthValue(t core.ConstraintType) bool {
 	switch t {
 	case core.ConstraintAngle, core.ConstraintLengthRatio, core.ConstraintArcArcLenRatio,
-		core.ConstraintArcLineLenRatio, core.ConstraintAxisAngle:
+		core.ConstraintArcLineLenRatio, core.ConstraintAxisAngle, core.ConstraintGear:
 		return false
 	}
 	return true
@@ -899,6 +902,9 @@ func (sk *Sketch) SetConstraintText(hc core.HConstraint, text string) error {
 		if IsLengthValue(c.Type) {
 			v *= sk.Units.MmPer()
 		}
+		if err := checkMeshValue(c, v); err != nil {
+			return err
+		}
 		SetConstraintValue(c, v)
 	} else {
 		stored := text
@@ -935,6 +941,9 @@ func (sk *Sketch) EditConstraintValue(hc core.HConstraint, v float64) error {
 	}
 	if !c.HasLabel() {
 		return fmt.Errorf("%s has no value", c.DescriptionString())
+	}
+	if err := checkMeshValue(c, v); err != nil {
+		return err
 	}
 	from := c.ValA
 	SetConstraintValue(c, v)

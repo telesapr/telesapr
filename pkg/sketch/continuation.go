@@ -51,7 +51,7 @@ type pointMove struct {
 // from from, for the next solve of its group. A dimension changed twice
 // before that solve is followed from its first value.
 func (sk *Sketch) noteEdit(c *core.Constraint, from float64) {
-	if c.ValA == from || c.Type == core.ConstraintAxisAngle ||
+	if c.ValA == from || c.Type == core.ConstraintAxisAngle || c.IsMesh() ||
 		slices.ContainsFunc(sk.edits, func(e dimEdit) bool { return e.c == c.H }) {
 		return
 	}

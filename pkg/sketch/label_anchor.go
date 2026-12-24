@@ -33,6 +33,12 @@ func (sk *Sketch) labelAnchor(v *View, c *core.Constraint, text string) (geom.Ve
 		return ref.Minus(n.ScaledBy(n.Dot(ref) - n.Dot(center))), true
 	case core.ConstraintAngle:
 		return sk.angleLabelAnchor(v, c, text)
+	case core.ConstraintGear, core.ConstraintRack:
+		a, b, ok := sk.MeshLabelEnds(c)
+		if !ok {
+			return geom.Vector{}, false
+		}
+		return a.Plus(b).ScaledBy(0.5).Plus(c.Disp.Offset), true
 	case core.ConstraintComment:
 		if c.PtA.V == 0 {
 			return c.Disp.Offset, true
@@ -149,6 +155,22 @@ func (sk *Sketch) labelEnds(c *core.Constraint) (a, b geom.Vector, ok bool) {
 	return a, b, true
 }
 
+// MeshLabelEnds is the line a gear or a rack mate is drawn along: from
+// the one centre to the other, or from the pinion's to the point of the
+// rack's line nearest it; ok is false where a part of it is gone.
+func (sk *Sketch) MeshLabelEnds(c *core.Constraint) (a, b geom.Vector, ok bool) {
+	ea, eb := sk.Entity(c.EntityA), sk.Entity(c.EntityB)
+	if ea == nil || eb == nil {
+		return a, b, false
+	}
+	a = sk.MustEntity(ea.Point[0]).PointGetNum(sk)
+	b = sk.MustEntity(eb.Point[0]).PointGetNum(sk)
+	if c.Type == core.ConstraintRack {
+		b = a.ClosestPointOnLine(b, eb.VectorGetNum(sk))
+	}
+	return a, b, true
+}
+
 // segmentEnds is line segment l's ends, projected into workplane wp.
 func (sk *Sketch) segmentEnds(l, wp core.HEntity) (a, b geom.Vector, ok bool) {
 	e := sk.Entity(l)
@@ -194,7 +216,11 @@ func (sk *Sketch) labelShiftDir(c *core.Constraint, v *View) geom.Vector {
 			return up
 		}
 	default:
-		a, b, ok := sk.labelEnds(c)
+		ends := sk.labelEnds
+		if c.IsMesh() {
+			ends = sk.MeshLabelEnds
+		}
+		a, b, ok := ends(c)
 		if !ok {
 			return up
 		}

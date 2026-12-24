@@ -1,0 +1,41 @@
+# Gear and rack mates (F9 Mechanisms): with nothing fitting selected each
+# says what to select. The rims of two discs on a plate, the small one
+# turned by the parameter angle, make a gear mate, its ratio the rims';
+# the small rim and the rack's inner edge make a rack mate, its travel
+# the rim's length round. Each mate's screen, opened from the group's
+# list of constraints, says the ratio or the travel, and which way the
+# second part goes; [edit] opens the editor on the label in the drawing,
+# which takes a ratio of teeth as typed.
+file $testdata/ui/mechanism/gears.tlspr
+menu File|Open...
+key f
+answer ok
+menu Assembly|Mate Gear
+answer ok
+menu Assembly|Mate Rack
+click-entity 8004001d
+click-entity 8005001d
+menu Assembly|Mate Gear
+key esc
+click-entity 8004001d
+click-entity 8006002e
+menu Assembly|Mate Rack
+key esc
+click-tw g006-rack
+tw
+click-tw c010-gear
+tw
+click-tw [edit]
+edit 20/80
+click-tw c010-gear
+tw
+click-tw both turn the same way (in a ring, on a belt)
+tw
+key esc
+click-tw c011-rack
+click-tw reversed
+click-tw [edit]
+edit 60
+click-tw c011-rack
+tw
+key esc

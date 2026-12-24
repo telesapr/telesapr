@@ -199,6 +199,7 @@ for:
 | Item | Size |
 |---|---|
 | A 3D sketch as a member | not planned |
+| A gear mate of two parts on one shaft (`MeshRunsOut` refuses it): the turns counted from a third part, the carrier, picked with them | S |
 | A sketch between parts that both reads a part and holds one (split it: mates lent, the rest after) | S |
 
 ### F8 TeleSAPR in a browser

@@ -13,6 +13,8 @@ that opens up to 110°; [`examples/scripts/engine`](../../examples/scripts/engin
 engine's crank, connecting rod and piston turned round by the crank;
 [`examples/scripts/joints`](../../examples/scripts/joints/joints.go), plates joined by a ball,
 a cylindrical, a planar and a slot joint;
+[`examples/scripts/gears`](../../examples/scripts/gears/gears.go), a pinion that drives a wheel
+and a rack;
 [`examples/scripts/flaps`](../../examples/scripts/flaps/flaps.go), a box with two flaps that one
 motion study opens together; [`examples/scripts/fourbar`](../../examples/scripts/fourbar/fourbar.go),
 a four-bar linkage assembled from four bars that lie on top of each other.
@@ -109,8 +111,10 @@ A joint is the mates that hold two parts together:
   turns about its normal. It is Mate Flush under the joint's name.
 - **A pin in a groove**: Mate Slot, with a line segment and a point, or a circle or arc for its
   centre, in either order. The point slides along the line and the part turns every way about it.
+- **Two gears, or two pulleys on a belt**: Mate Gear, and **a rack and its pinion**: Mate Rack. They
+  tie the motions of two parts that other mates hold ([gears and racks](#gears-and-racks)).
 
-Ball, Cylindrical and Slot are made in 3D: choose Sketch > Anywhere In 3d first.
+Ball, Cylindrical, Slot, Gear and Rack are made in 3D: choose Sketch > Anywhere In 3d first.
 
 To join two plates by a ball joint:
 
@@ -142,6 +146,7 @@ a few ways.
 | Mate Planar, Mate Flush | in-plane and parallel | faces parallel, a point of one in the other | 1 turn, 2 slides |
 | Mate Hinge | in-line twice | the starts together, the second's end on the first's line | 1 turn |
 | Mate Screw | in-line and helical | concentric, with the turn tied to the travel | 1 turn, which screws |
+| Mate Gear, Mate Rack | none: each part has its own axis | one constraint, the turns or the turn and the travel tied | what it had, less one way for the two together |
 
 Two mates on one part add up: Mate Concentric and Mate Flush on a pin leave it 1 turn, a hinge.
 The part's **freedom** row says what is left (below).
@@ -150,6 +155,56 @@ Where the parts lie stacked at different heights, as an engine's do, make a slid
 line in the XY workplane (Sketch > In Workplane). In the workplane the point only has to lie
 on the line as seen from above; in 3D it would have to reach the line's height, which a part
 at another height can't.
+
+## Gears and racks
+
+Mate Gear ties the turn of one part about its axis to the turn of another about its own, by a
+ratio. Mate Rack ties the turn of a pinion to the travel of a rack. Each part keeps its place by
+its own mates: hinge each gear first (Mate Concentric and Mate Flush, or a hinge), and let the rack
+slide along a line. Set both parts to `moves in a mechanism`. One of the two may be a part that stays
+still instead: a planet gear rolls round a sun or in a ring gear, a pinion along a rack.
+
+To make a small gear turn one three times its size:
+
+1. Choose Sketch > Anywhere In 3d. Click a circle of each gear on its axis: the rims here, or the
+   pitch circles if you drew them.
+
+   ![The rims of two gears selected](images/mechanisms-14-gear-circles.png)
+
+2. Choose Assembly > Mate Gear. The gears stay where they are and are tied from there on. The ratio is
+   that of the two circles, here `20/60`: the second gear makes 20/60 of a turn for one of the first.
+3. If the circles are not the pitch circles, double-click the mate's label in the drawing and type the
+   teeth of the first over the teeth of the second, as `18/54`. A parameter will do too.
+4. Turn the drive, or drag either gear. With `angle` at 60, the large gear is at 20 the other way.
+
+   ![The small gear driven to 60 degrees, the large one turned by 20](images/mechanisms-15-geared.png)
+
+For a rack, select a circle on the pinion's axis and a line of the rack along the way it goes, and
+choose Assembly > Mate Rack. The rack travels the length of the circle in a turn, `pi*20` for one of
+20 mm across. Edit it on the label: `pi*` and the pitch diameter, or the mm a turn.
+
+Click a mate in the list of constraints for its screen:
+
+- **both turn the same way** is for a gear inside a ring gear, or two pulleys on a belt. Gears that
+  mesh from outside turn opposite ways, which is what you get at first.
+- **reversed** has a rack go the other way. At first it goes as a pinion rolls along the side of the
+  line it is on.
+- **reference** takes the two out of mesh, like a clutch: each part turns alone. Taken off again, they
+  mesh where they are then.
+
+The mates count whole turns. Set `angle` to 1080 in one go, or run there by a motion study: at 1 to 3 the
+second gear goes round once, and does not stay where it was. Turned back to 0, both are where they
+began. The count is saved in the file. A ratio changed later counts from where the gears were when the
+mate was made: the second gear moves to where the new ratio puts it.
+
+What they do not do:
+
+- They do not check that the teeth mesh, or that there are teeth. Turn one gear so that its teeth meet
+  the other's gaps before you make the mate.
+- They do not check, or set, the distance between the centres. Gears too near or too far apart turn all the
+  same.
+- Two parts on one shaft are refused, as a clock's hands are: a turn is counted from the line between the
+  two centres. Drive each by its own hinge, with an expression in place of the second's number: `angle/12`.
 
 ## Closing a loop
 
@@ -395,6 +450,19 @@ doc.Assembly.Slot(groove, pinEnd)                  // a line and a point, either
 [`examples/scripts/joints`](../../examples/scripts/joints/joints.go) makes each of the four and
 prints what it leaves the part.
 
+Gears and racks take circles on the parts' axes, and a line of the rack:
+
+```go
+mesh := doc.Assembly.Gear(pinionPitch, wheelPitch, 12, 36) // the wheel makes 12/36 of a turn for one
+must(mesh.SetExpr("z1/z2"))                               // the ratio by parameters
+belt := doc.Assembly.Gear(motorPulley, fanPulley, 40, 90)  // any two numbers, as two diameters
+belt.SetOther(true)                                        // the same way, on a belt or in a ring
+doc.Assembly.Rack(pinionPitch, rackEdge, 0)                // 0: the pitch circle's length a turn
+```
+
+[`examples/scripts/gears`](../../examples/scripts/gears/gears.go) drives a wheel and a rack by one
+pinion, and checks where they are after one turn and after three.
+
 | Field | What it holds |
 |---|---|
 | `Turns`, `Slides` | how many ways the part turns and slides |
@@ -407,6 +475,7 @@ prints what it leaves the part.
 
 ## Not yet
 
+- A gear mate of two parts on one shaft, through a layshaft or a planet carrier that is not drawn.
 - A motion study's glTF animation needs an assembly of linked parts only, each read as a solid.
 - A 3D sketch can't be part of a mechanism. A sketch between moving parts that refers to one
   and also holds one (a hinge made in it) ends the mechanism: put the hinge in a sketch of its

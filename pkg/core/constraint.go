@@ -54,7 +54,13 @@ const (
 	// axis at PtA along normal EntityA turned ValA degrees from the
 	// normal's u, about its n: a part's turn about an axis, signed and
 	// of any size (constraint_axis_angle.go).
-	ConstraintAxisAngle         ConstraintType = 131
+	ConstraintAxisAngle ConstraintType = 131
+	// ConstraintGear ties the turn of circle EntityB's part to circle
+	// EntityA's by the ratio ValA, and ConstraintRack the travel of the
+	// part of line EntityB to the turn of circle EntityA's by ValA mm a
+	// turn, whole turns counted (constraint_gear.go).
+	ConstraintGear              ConstraintType = 132
+	ConstraintRack              ConstraintType = 133
 	ConstraintWhereDragged      ConstraintType = 200
 	ConstraintArcArcLenRatio    ConstraintType = 210
 	ConstraintArcLineLenRatio   ConstraintType = 211
@@ -137,6 +143,10 @@ func (t ConstraintType) String() string {
 		return "EqualRadius"
 	case ConstraintAxisAngle:
 		return "AxisAngle"
+	case ConstraintGear:
+		return "Gear"
+	case ConstraintRack:
+		return "Rack"
 	case ConstraintWhereDragged:
 		return "WhereDragged"
 	case ConstraintArcArcLenRatio:
@@ -183,6 +193,11 @@ type ConstraintBase struct {
 	Reference bool
 	Comment   string
 
+	// PhaseA and PhaseB are where the parts of a gear or a rack mate
+	// stand at no turn, in degrees, or mm for a rack's travel
+	// (constraint_gear.go); 0 for anything else.
+	PhaseA, PhaseB float64
+
 	// Limit makes a dimension a bound, its value the least (LimitMin)
 	// or the most (LimitMax) the dimension may be, instead of what it
 	// is; LimitNone for a dimension.
@@ -192,6 +207,13 @@ type ConstraintBase struct {
 	// BoundFree: worked out afresh at each solve, and neither saved
 	// nor compared.
 	Bound int
+
+	// Held is the value the dimension had when its mechanism last
+	// solved, where HasHeld says it did: how far a drive has come since
+	// (Sketch.followMesh). It is neither saved nor compared, and goes
+	// back with the params at undo.
+	Held    float64
+	HasHeld bool
 }
 
 func (c *ConstraintBase) Equals(other *ConstraintBase) bool {
@@ -252,6 +274,8 @@ var constraintNames = map[ConstraintType]string{
 	ConstraintArcArcDifference:  "arc-arc-len-difference",
 	ConstraintArcLineDifference: "arc-line-len-difference",
 	ConstraintAxisAngle:         "axis-angle",
+	ConstraintGear:              "gear",
+	ConstraintRack:              "rack",
 	ConstraintSymmetric:         "symmetric",
 	ConstraintSymmetricHoriz:    "symmetric-h",
 	ConstraintSymmetricVert:     "symmetric-v",

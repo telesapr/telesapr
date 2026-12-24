@@ -1025,6 +1025,10 @@ func (d *decoder) constraint(n *Node) (core.Constraint, bool) {
 			c.Other2 = d.flag(f)
 		case "reference":
 			c.Reference = d.flag(f)
+		case "phase-a":
+			c.PhaseA = d.realField(f)
+		case "phase-b":
+			c.PhaseB = d.realField(f)
 		case "limit":
 			enumField(d, limits, f, &c.Limit)
 		case "comment":

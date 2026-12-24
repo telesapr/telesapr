@@ -191,6 +191,8 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Mate Cylindrical |  | `Assembly.Cylindrical` |
 | Mate Planar |  | `Assembly.Planar` |
 | Mate Slot |  | `Assembly.Slot` |
+| Mate Gear |  | `Assembly.Gear` |
+| Mate Rack |  | `Assembly.Rack` |
 | Mate Hinge, Driven |  | `Assembly.HingeDriven` |
 | Mate Concentric, Driven |  | `Assembly.ConcentricDriven` |
 | Show Interfering Parts | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | `Assembly.Interferences`, `Assembly.InterferencesContext` |

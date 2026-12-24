@@ -256,6 +256,8 @@ var menuTable = []menuEntry{
 	{1, "Mate C&ylindrical", cmdMateCylindrical, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
 	{1, "Mate &Planar", cmdMatePlanar, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
 	{1, "Mate Sl&ot", cmdMateSlot, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
+	{1, "Mate &Gear", cmdMateGear, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
+	{1, "Mate Rac&k", cmdMateRack, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
 	{1, "Mate Hinge, &Driven", cmdMateHingeDriven, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
 	{1, "Mate Concentric, D&riven", cmdMateConcentricDriven, 0, kn, func(ss *Application, c Command) { ss.MenuMate(c) }},
 	{1, "", cmdNone, 0, kn, nil},

@@ -4,6 +4,7 @@ package ui
 // the endpoints of the lines, diameter of the circle, etc..
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
@@ -93,6 +94,24 @@ func (tw *textWindow) ScreenConstraintShowAsRadius(link int, v uint32) {
 	_ = ss.SK.SetConstraintShowAsRadius(c.H, !c.Other)
 
 	ss.ScheduleShowTW()
+}
+
+// ScreenConstraintReverseMesh turns about which way the second part of a
+// gear or a rack mate goes.
+func (tw *textWindow) ScreenConstraintReverseMesh(link int, v uint32) {
+	ss := tw.ss
+	c := ss.SK.Constraint(core.HConstraint{V: v})
+
+	ss.UndoRemember()
+	_ = ss.SK.SetMeshReversed(c.H, !c.Other)
+
+	ss.ScheduleShowTW()
+}
+
+// ScreenConstraintEditMesh edits the ratio of a gear mate, or how far a
+// rack goes in a turn, on its label in the drawing.
+func (tw *textWindow) ScreenConstraintEditMesh(link int, v uint32) {
+	tw.ss.GW.EditConstraint(core.HConstraint{V: v})
 }
 
 // projectInto projects p into workplane wrkpl.
@@ -736,6 +755,9 @@ func (d *describer) describeConstraint() {
 			tw.Printf(false, "  %Fd%f%D%Ll%s  use radius",
 				lf(tw.ScreenConstraintShowAsRadius), gs.constraint[0].V, checkMark(c.Other))
 		}
+		if c.IsMesh() {
+			d.describeMesh(c)
+		}
 	default:
 		tw.Printf(false, "%FtCONSTRAINT%E  %s", desc)
 	}
@@ -778,5 +800,30 @@ func (d *describer) describeConstraint() {
 				parity(a), e.H.V, lf(tw.ScreenSelectEntity), lf(tw.ScreenHoverEntity),
 				ss.entityDescription(e))
 		}
+	}
+}
+
+// describeMesh describes a gear or a rack mate: its ratio, or its travel
+// in a turn, with a link to edit it, and which way the second part goes.
+func (d *describer) describeMesh(c *core.Constraint) {
+	tw := d.tw
+	value := d.mm(c.ValA)
+	what, way := "travel a turn", "reversed"
+	if c.Type == core.ConstraintGear {
+		value = fmt.Sprintf("%.4f", c.ValA)
+		what, way = "turns of the second for one of the first", "both turn the same way (in a ring, on a belt)"
+	}
+	if text := sketch.ConstraintText(c); text != "" {
+		value += " = " + text
+	}
+	edit := ""
+	if !c.Reference {
+		edit = "[edit]"
+	}
+	tw.Printf(true, "  %s", what)
+	tw.Printf(false, "    %Fd%s%E %Fl%Ll%D%f%s%E", value, c.H.V, lf(tw.ScreenConstraintEditMesh), edit)
+	tw.Printf(false, "  %Fd%f%D%Ll%s  %s", lf(tw.ScreenConstraintReverseMesh), c.H.V, checkMark(c.Other), way)
+	if c.Reference {
+		tw.Printf(true, "  out of mesh: each part turns alone")
 	}
 }

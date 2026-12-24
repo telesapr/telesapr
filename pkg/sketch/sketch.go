@@ -240,6 +240,9 @@ type Sketch struct {
 	// change of its drive in steps, and FollowDriveSteps the steps kept
 	// (mechanism_follow.go). NoFollow turns that off too.
 	FollowedDrives, FollowDriveSteps int
+	// FollowMeshSteps counts the steps mechanisms with gear or rack mates
+	// were followed in to count their turns (mechanism_mesh.go).
+	FollowMeshSteps int
 	// solvedKeys names, by its first group, the constraints of each
 	// mechanism at its last solve that solved every member, and
 	// homotopy is what writeEqSystem takes off a mechanism's equations

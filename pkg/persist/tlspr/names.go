@@ -185,6 +185,8 @@ var constraintTypes = newEnum("constraint type", map[core.ConstraintType]string{
 	core.ConstraintArcArcDifference:  "arc-arc-len-difference",
 	core.ConstraintArcLineDifference: "arc-line-len-difference",
 	core.ConstraintAxisAngle:         "axis-angle",
+	core.ConstraintGear:              "gear",
+	core.ConstraintRack:              "rack",
 	core.ConstraintComment:           "comment",
 })
 

@@ -201,8 +201,8 @@ func (c Constraint) SetReference(reference bool) {
 }
 
 // Other is whether an angle measures the supplementary angle, an
-// equal-angle constraint pairs the other angles, or a diameter is shown
-// as a radius.
+// equal-angle constraint pairs the other angles, a diameter is shown
+// as a radius, or a gear or rack mate goes the other way.
 func (c Constraint) Other() (other bool) {
 	c.d.read(func(sk *sketch.Sketch) { other = c.get(sk).Other })
 	return other
@@ -211,8 +211,11 @@ func (c Constraint) Other() (other bool) {
 // SetOther makes an angle measure the supplementary angle, the other
 // one of the two its lines make, or not; for an equal-angle
 // constraint it pairs the other angles; a diameter is shown as a
-// radius, as the text window's "show as radius" does (SetShowAsRadius).
-// Constrain > Other Supplementary Angle toggles it.
+// radius, as the text window's "show as radius" does (SetShowAsRadius);
+// a gear mate's parts turn the same way, as a gear inside a ring or two
+// pulleys on a belt do, and a rack goes the other way, the parts counted
+// on from where they are, as the text window's "same way" and "reversed"
+// do. Constrain > Other Supplementary Angle toggles an angle's.
 func (c Constraint) SetOther(other bool) {
 	c.d.change(func(sk *sketch.Sketch) {
 		constraint := c.get(sk)
@@ -226,8 +229,12 @@ func (c Constraint) SetOther(other bool) {
 			if err := sk.SetConstraintShowAsRadius(c.H, other); err != nil {
 				fail("%v", err)
 			}
+		case core.ConstraintGear, core.ConstraintRack:
+			if err := sk.SetMeshReversed(c.H, other); err != nil {
+				fail("%v", err)
+			}
 		default:
-			fail("%s isn't an angle or a diameter", constraint.DescriptionString())
+			fail("%s isn't an angle, a diameter, or a gear or rack mate", constraint.DescriptionString())
 		}
 		sk.MarkGroupDirty(constraint.Group, false)
 	})

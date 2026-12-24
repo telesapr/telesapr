@@ -146,6 +146,10 @@ func labelText(c *core.Constraint) string {
 		s = fmt.Sprintf("%.1f°", c.ValA)
 	case core.ConstraintLengthRatio, core.ConstraintArcArcLenRatio, core.ConstraintArcLineLenRatio:
 		s = fmt.Sprintf("%.3f:1", c.ValA)
+	case core.ConstraintGear:
+		s = fmt.Sprintf("gear %.3f:1", c.ValA)
+	case core.ConstraintRack:
+		s = fmt.Sprintf("rack %.2f a turn", c.ValA)
 	case core.ConstraintComment:
 		return c.Comment
 	case core.ConstraintDiameter:

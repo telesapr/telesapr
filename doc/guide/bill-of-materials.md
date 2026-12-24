@@ -325,9 +325,12 @@ the part it links). Then choose from the Assembly menu:
 | Mate Cylindrical | two line segments, circles, arcs or datum axes | makes the axes parallel and puts a point of one on the other | turn about the axis and slide along it |
 | Mate Planar | two faces | as Flush | slide and turn on the face |
 | Mate Slot | a line segment and a point, or a circle or arc for its centre | puts the point on the line | slide along the line, turn every way |
+| Mate Gear | two circles or arcs, one of each part | ties the turns by a ratio, whole turns counted | turn, and the other with it |
+| Mate Rack | a circle or arc of the pinion, a line of the rack | ties the rack's travel to the pinion's turn | turn or slide, and the other with it |
 
-Mate Ball, Cylindrical and Slot are made in 3d. [Mechanisms](mechanisms.md#joints) says what each
-mate is made of.
+Mate Ball, Cylindrical, Slot, Gear and Rack are made in 3d. [Mechanisms](mechanisms.md#joints) says
+what each mate is made of. Mate Gear and Mate Rack are for parts that move in a mechanism
+([gears and racks](mechanisms.md#gears-and-racks)).
 
 Each mate makes ordinary constraints, in one step of undo. They are listed, edited and deleted
 like any other. A constraint that would repeat what is already there is left out.

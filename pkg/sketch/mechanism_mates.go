@@ -19,7 +19,9 @@ import (
 // along directions, Flush a parallel and a point on a face, a driven
 // hinge adds an axis angle, a driven concentric or a screw a distance
 // along the axis; a slide held in a workplane, as the engine's piston,
-// is a point on a line and a parallel seen in it. Any other constraint
+// is a point on a line and a parallel seen in it, and a gear or a rack
+// mate a line of centres at an angle in each part's frame, whole turns
+// counted (mechanism_mesh.go). Any other constraint
 // in the mechanism leaves the mechanism to the solve alone.
 
 // mateKind is what a mate holds.
@@ -39,6 +41,10 @@ const (
 	mateAlong
 	// mateAxisAngle holds a point at an angle about an axis.
 	mateAxisAngle
+	// mateGear holds the turns of two parts about their axes in a ratio.
+	mateGear
+	// mateRack holds a part's turn and another's travel in a ratio.
+	mateRack
 	// mateFlatCoincident puts two points on each other, seen in a
 	// workplane.
 	mateFlatCoincident
@@ -56,7 +62,8 @@ type planMate struct {
 	kind mateKind
 	c    core.HConstraint
 	// pts are its points; for an axis angle the axis's point, then the
-	// point turned.
+	// point turned; for a gear the two centres, for a rack the pinion's
+	// and the start of the rack's line.
 	pts []core.HEntity
 	// vecs are its directions: a line, a normal or a face; for a point
 	// on a line or a plane, the line or the plane (a face or a
@@ -189,6 +196,17 @@ func (sk *Sketch) mateOf(hgs []core.HGroup, c *core.Constraint) (m planMate, ok 
 	case core.ConstraintAxisAngle:
 		m.kind = mateAxisAngle
 		m.pts, m.vecs = []core.HEntity{c.PtA, c.PtB}, []core.HEntity{c.EntityA}
+	case core.ConstraintGear, core.ConstraintRack:
+		a, b := sk.Entity(c.EntityA), sk.Entity(c.EntityB)
+		if a == nil || b == nil || !a.IsCircle() {
+			return m, false
+		}
+		m.kind = mateGear
+		m.pts, m.vecs = []core.HEntity{a.Point[0], b.Point[0]}, []core.HEntity{a.Normal, b.Normal}
+		if c.Type == core.ConstraintRack {
+			m.kind = mateRack
+			m.vecs[1] = b.H
+		}
 	default:
 		return m, false
 	}
@@ -275,6 +293,11 @@ type liveMate struct {
 	o    feat
 	d    []feat
 	u, v feat
+	// u2 and v2 are a gear mate's second frame, u and v its first or the
+	// pinion's; c is the mate itself, whose turns count is (countTurns).
+	u2, v2 feat
+	c      *core.Constraint
+	count  float64
 	// wu and wv are a workplane's directions, for a mate seen in it.
 	wu, wv geom.Vector
 	// val is a distance's value; ca and sa an axis angle's cosine and
@@ -283,9 +306,10 @@ type liveMate struct {
 }
 
 // residual appends to out what mate m misses by with the bodies at pl:
-// zero where it holds. Each is a length, or the sine of an angle; and
-// each is affine in a body's move while its turn is held, which the
-// placement of its move (settleMove) counts on.
+// zero where it holds. Each is a length, or the sine of an angle, or
+// for a gear the angle; and
+// each but a gear's is affine in a body's move while its turn is held,
+// which the placement of its move (settleMove) counts on.
 func (m *liveMate) residual(pl []place, out []float64) []float64 {
 	flat := func(v geom.Vector) (float64, float64) { return v.Dot(m.wu), v.Dot(m.wv) }
 	switch m.kind {
@@ -321,8 +345,46 @@ func (m *liveMate) residual(pl []place, out []float64) []float64 {
 	case mateAxisAngle:
 		across := m.v.dir(pl).ScaledBy(m.ca).Minus(m.u.dir(pl).ScaledBy(m.sa))
 		return append(out, m.p[1].point(pl).Minus(m.p[0].point(pl)).Dot(across))
+	case mateGear, mateRack:
+		turn, second := m.turnAt(pl)
+		_, want := m.c.MeshWants(turn)
+		if m.kind == mateRack {
+			return append(out, second-want)
+		}
+		// Any whole turn of the second part looks the same.
+		return append(out, math.Remainder(second-want, 2*math.Pi))
 	}
 	panic("unknown mate kind")
+}
+
+// isMesh reports whether the mate is a gear or a rack mate.
+func (m *liveMate) isMesh() bool { return m.kind == mateGear || m.kind == mateRack }
+
+// turnAt is, of a gear or a rack mate with the bodies at pl, the first
+// part's turn, of those a whole turn apart the one nearest count, and
+// where the second is, as core.Constraint.MeshAt has it.
+func (m *liveMate) turnAt(pl []place) (turn, second float64) {
+	line := m.p[1].point(pl).Minus(m.p[0].point(pl))
+	if m.kind == mateRack {
+		dir := m.d[0].dir(pl)
+		second = -line.Dot(dir)
+		line = dir
+	} else {
+		second = math.Atan2(line.Dot(m.v2.dir(pl)), line.Dot(m.u2.dir(pl)))
+	}
+	a := math.Atan2(line.Dot(m.v.dir(pl)), line.Dot(m.u.dir(pl)))
+	at, _ := m.c.MeshWants(m.count)
+	return m.count + math.Remainder(a-at, 2*math.Pi), second
+}
+
+// countTurns has the run's gear and rack mates count their turns from
+// where the bodies are now, a step on from where they last did.
+func (r *planRun) countTurns() {
+	for i := range r.mates {
+		if m := &r.mates[i]; m.isMesh() {
+			m.count, _ = m.turnAt(r.pl)
+		}
+	}
 }
 
 // setValue gives live mate m the value constraint c has now: a
@@ -374,6 +436,16 @@ func (sk *Sketch) liveMateOf(m *planMate, start []place) liveMate {
 		_, u, v := c.AxisFrameNum(sk)
 		b := m.vecBody[0]
 		lm.u, lm.v = toDir(b, u), toDir(b, v)
+	case mateGear, mateRack:
+		lm.c, lm.count = c, c.MeshTurn(sk)
+		n := sk.MustEntity(m.vecs[0])
+		lm.u, lm.v = toDir(m.vecBody[0], n.NormalU(sk)), toDir(m.vecBody[0], n.NormalV(sk))
+		n2 := sk.MustEntity(m.vecs[1])
+		if m.kind == mateRack {
+			lm.d = []feat{toDir(m.vecBody[1], n2.VectorGetNum(sk).WithMagnitude(1))}
+			break
+		}
+		lm.u2, lm.v2 = toDir(m.vecBody[1], n2.NormalU(sk)), toDir(m.vecBody[1], n2.NormalV(sk))
 	default:
 		for i, h := range m.vecs {
 			lm.d = append(lm.d, toDir(m.vecBody[i], sk.MustEntity(h).VectorGetNum(sk)))

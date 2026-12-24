@@ -511,12 +511,24 @@ The constraint type names are those the text window shows:
 `cubic-line-tangent`, `curve-curve-tangent`, `eq-radius`, `lock-where-dragged`,
 `arc-arc-length-ratio`, `arc-line-length-ratio`, `arc-arc-len-difference`,
 `arc-line-len-difference`, `comment`, `pt-on-segment` (added within version 2 on 2026-10-10),
-`axis-angle` (added within version 2 on 2026-10-22), `pt-on-cubic` (added within version 2 on
-2026-12-25).
+`axis-angle` (added within version 2 on 2026-10-22), `pt-on-cubic`, `gear`, `rack` (added within
+version 2 on 2026-12-25).
 
 `axis-angle` holds a turn about an axis, as a screw mate does: the axis through `pt-a` along the
 normal `entity-a`, and `pt-b` on the half-plane through it at `value` degrees from the normal's u
 towards its v. Angles a whole turn apart are different values.
+
+`gear` ties the turns of two parts, `rack` a turn to a travel. `entity-a` is a circle or an arc on the
+first part's axis, or the pinion's; `entity-b` a circle or an arc of the second, or a line segment of the
+rack along its travel. `value` is how many turns the second makes for one of the first, or the travel in
+a turn. `param` is the first part's turn since the mate was made, in radians, and goes on past a whole
+turn. `phase-a` is the angle in degrees, from the normal's u towards its v, of the line from the first
+centre to the second (for a rack, of the rack's line) as the first circle has it at turn 0; `phase-b`
+that in the second circle, or how far the pinion's centre is along the rack's line from its start. The
+second part is at `phase-b` and the turn times `value` from there. `other2` says how the two lie, the
+normals of gears facing opposite ways or a pinion on the other side of its rack, and `other` turns the way
+about (a gear in a ring, a rack reversed): a gear's angle goes down with neither or both set, a rack's
+travel with one of them.
 
 A dimension with `limit min` or `limit max` (added within version 2 on 2026-10-10) is a bound: its
 `value` is the least or the most what it measures may be. `pt-on-segment` keeps `pt-a` on the

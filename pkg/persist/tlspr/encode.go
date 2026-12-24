@@ -637,6 +637,8 @@ func encodeConstraint(c *core.Constraint, mmPer float64) *Node {
 	n.flag("other", c.Other)
 	n.flag("other2", c.Other2)
 	n.flag("reference", c.Reference)
+	n.real("phase-a", c.PhaseA)
+	n.real("phase-b", c.PhaseB)
 	if c.Limit != core.LimitNone {
 		n.add(field("limit", Word(enumName(limits, c.Limit))))
 	}

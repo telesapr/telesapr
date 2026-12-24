@@ -860,7 +860,18 @@ func (sk *Sketch) SolveGroupAndReport(hg core.HGroup, groupParams []core.HParam,
 // mechanism. A mechanism's plan places its parts first
 // (mechanism_plan.go), and stands for the solve where it may.
 func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFree bool) {
-	if !andFindFree && sk.placedByPull(hgs) || sk.solveByPlan(hgs) {
+	defer sk.noteHeld(hgs)
+	if !andFindFree && sk.placedByPull(hgs) {
+		return
+	}
+	dofCheckOk := true
+	for _, hg := range hgs {
+		dofCheckOk = dofCheckOk && sk.Group(hg).DofCheckOk
+	}
+	// The turns of gears are counted first, so that whichever solve
+	// follows starts with every whole turn in (mechanism_mesh.go).
+	meshBack := sk.followMesh(hgs, params, dofCheckOk)
+	if sk.solveByPlan(hgs) {
 		return
 	}
 	defer sk.notePlanSolved(hgs)
@@ -871,10 +882,6 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	var dof int
 	var remove []core.HConstraint
 	var sg *solver.Group
-	dofCheckOk := true
-	for _, hg := range hgs {
-		dofCheckOk = dofCheckOk && sk.Group(hg).DofCheckOk
-	}
 	solve := func() {
 		diagnostic = nil
 		var sys *solver.System
@@ -922,6 +929,11 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	}
 	if !solvedOkay(how) {
 		sk.solveLinksAgain(hgs, params, solveWhole)
+	}
+	if meshBack != nil && !solvedOkay(how) {
+		// The parts stay where the drive last took them, so that brought
+		// back it finds them there, no turn lost.
+		meshBack()
 	}
 	implied := how == core.SolveRedundantOkay && !sg.AllowRedundant && sk.impliedByMates(hgs, sg.Dependent, remove)
 	for _, hg := range hgs {

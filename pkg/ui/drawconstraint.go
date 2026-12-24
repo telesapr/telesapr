@@ -32,6 +32,10 @@ func (ss *Application) constraintLabel(c *core.Constraint) string {
 		result = ss.DegreeToString(c.ValA) + "°"
 	case core.ConstraintLengthRatio, core.ConstraintArcArcLenRatio, core.ConstraintArcLineLenRatio:
 		result = fmt.Sprintf("%.3f:1", c.ValA)
+	case core.ConstraintGear:
+		result = fmt.Sprintf("gear %.3f:1", c.ValA)
+	case core.ConstraintRack:
+		result = "rack " + ss.MmToStringSI(c.ValA, 0) + " a turn"
 	case core.ConstraintComment:
 		result = c.Comment
 	case core.ConstraintDiameter:
@@ -726,6 +730,10 @@ func (d *constraintDrawer) layout() {
 		d.layoutAxisAngle()
 		return
 
+	case core.ConstraintGear, core.ConstraintRack:
+		d.layoutMesh()
+		return
+
 	case core.ConstraintPerpendicular:
 		d.layoutPerpendicular()
 		return
@@ -1094,6 +1102,21 @@ func (d *constraintDrawer) layoutAxisAngle() {
 	d.doStippledLine(d.hcs, foot, zero)
 	d.doStippledLine(d.hcs, foot, p)
 	ref := zero.Plus(p).ScaledBy(0.5).Plus(c.Disp.Offset)
+	d.addRef(ref)
+	d.doLabel(d.hcs, ref, d.labelPos, d.gr, d.gu)
+}
+
+// layoutMesh lays out a core.ConstraintGear or core.ConstraintRack
+// constraint: a stippled line between the two centres, or from the
+// pinion's to the rack's line, and the label on it.
+func (d *constraintDrawer) layoutMesh() {
+	c := d.c
+	a, b, ok := d.gw.sk().MeshLabelEnds(c)
+	if !ok {
+		return
+	}
+	d.doStippledLine(d.hcs, a, b)
+	ref := a.Plus(b).ScaledBy(0.5).Plus(c.Disp.Offset)
 	d.addRef(ref)
 	d.doLabel(d.hcs, ref, d.labelPos, d.gr, d.gu)
 }
