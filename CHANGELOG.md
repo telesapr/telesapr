@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-24
+
 ### Added
 
 - Two more ways to draw an arc: Sketch > Arc Through Three Points (Shift+C) and Sketch > Arc From Center, which goes round the way the mouse does ([Arcs](doc/guide/drawing.md)). In a script, `Sketch.ArcThrough`, and `Sketch.ArcFrom` for an arc that goes on from a line.
