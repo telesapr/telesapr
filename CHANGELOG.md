@@ -12,6 +12,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Fixed
 
 - A save that fails, as on a full disk, leaves the file it was to replace as it was. The file was emptied first, so what did not fit was lost, and the cut file opened with groups missing.
+- STEP export of a solid united from parts of different colours that meet flush, such as two boxes side by side, no longer ends in an error, and writes them as the one solid they are. Interfering Parts and Clearance take such a part as one piece too.
 
 ## [0.7.6] - 2026-12-24
 

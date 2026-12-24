@@ -1532,8 +1532,15 @@ func (s *SSurface) MakeSectionEdgesInto(shell *SShell, sel *SEdgeList, sbl *SBez
 					sf := ft.Minus(st)
 					m := sf.Magnitude() / 3
 
-					stan := s.ExactSurfaceTangentAt(st, srfA, srfB, sf)
-					ftan := s.ExactSurfaceTangentAt(ft, srfA, srfB, sf)
+					var stan, ftan geom.Vector
+					if srfA != nil && srfB != nil {
+						stan = s.ExactSurfaceTangentAt(st, srfA, srfB, sf)
+						ftan = s.ExactSurfaceTangentAt(ft, srfA, srfB, sf)
+					} else {
+						// A face it was made between is gone, as the one two
+						// solids of different colours are united across.
+						stan, ftan = sc.tangentAlong(sp, sf), sc.tangentAlong(fpt, sf)
+					}
 
 					sb := SBezierFrom4(st,
 						st.Plus(stan.WithMagnitude(m)),
@@ -1572,6 +1579,33 @@ func (s *SSurface) MakeSectionEdgesInto(shell *SShell, sel *SEdgeList, sbl *SBez
 			s.makeTrimEdgesInto(sel, false, sc, stb, nil)
 		}
 	}
+}
+
+// tangentAlong is the curve's direction at its point k, pointing along
+// dir, as its points tell it: that of the parabola through the point and
+// the two nearest it.
+func (sc *SCurve) tangentAlong(k int, dir geom.Vector) geom.Vector {
+	n := len(sc.Points)
+	i := min(max(k-1, 0), max(n-3, 0))
+	if n < 3 {
+		return dir
+	}
+	a, b, c := sc.Points[i].P, sc.Points[i+1].P, sc.Points[i+2].P
+	ab, bc := b.Minus(a), c.Minus(b)
+	la, lb := ab.Magnitude(), bc.Magnitude()
+	if la < geom.LengthEps || lb < geom.LengthEps {
+		return dir
+	}
+	// The slopes of the chords, and how fast they change along it.
+	sa, sb := ab.ScaledBy(1/la), bc.ScaledBy(1/lb)
+	turn := sb.Minus(sa).ScaledBy(1 / (la + lb))
+	at := [3]float64{-la, 0, lb}[k-i]
+	mid := sa.Plus(turn.ScaledBy(la))
+	t := mid.Plus(turn.ScaledBy(2 * at))
+	if t.Dot(dir) < 0 {
+		t = t.ScaledBy(-1)
+	}
+	return t
 }
 
 // snapSectionEnds moves the ends of sb, a trim's piece of its exact
