@@ -306,12 +306,33 @@ row 163     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 165 
+row 165     turntable navigation keeps Y upright, not Z
+ 0-1 64 64 0
+ 2-47 64 64 108 0 1 0
+ 48-99 64 64 0
+row 167     the wheel zooms about the middle of the window
+ 0-1 64 64 0
+ 2-50 64 64 108 0 1 0
+ 51-99 64 64 0
+row 169     keep the drawing tool after a shape, until Esc
+ 0-1 64 64 0
+ 2-50 64 64 108 0 1 0
+ 51-99 64 64 0
+row 171 
  0-99 64 64 0
-row 167 (renderer)
-row 169 (renderer)
-row 171 (renderer)
-row 173 
+row 173  size of all labels (in % of their style's)
+ 0-42 74 64 0
+ 43-99 64 64 0
+row 175    100 [change]
+ 0-6 64 61 0
+ 7-14 6c 61 108 0 1 0
+ 15-99 64 61 0
+row 177 
+ 0-99 64 64 0
+row 179 (renderer)
+row 181 (renderer)
+row 183 (renderer)
+row 185 
  0-99 64 64 0
 row 0  home › preferences   in plane: g002-sketch-in-plane
  0-0 64 64 0
@@ -621,10 +642,31 @@ row 163     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 165 
+row 165     turntable navigation keeps Y upright, not Z
+ 0-1 64 64 0
+ 2-47 64 64 108 0 1 0
+ 48-99 64 64 0
+row 167     the wheel zooms about the middle of the window
+ 0-1 64 64 0
+ 2-50 64 64 108 0 1 0
+ 51-99 64 64 0
+row 169     keep the drawing tool after a shape, until Esc
+ 0-1 64 64 0
+ 2-50 64 64 108 0 1 0
+ 51-99 64 64 0
+row 171 
  0-99 64 64 0
-row 167 (renderer)
-row 169 (renderer)
-row 171 (renderer)
-row 173 
+row 173  size of all labels (in % of their style's)
+ 0-42 74 64 0
+ 43-99 64 64 0
+row 175    100 [change]
+ 0-6 64 61 0
+ 7-14 6c 61 108 0 1 0
+ 15-99 64 61 0
+row 177 
+ 0-99 64 64 0
+row 179 (renderer)
+row 181 (renderer)
+row 183 (renderer)
+row 185 
  0-99 64 64 0
