@@ -497,24 +497,33 @@ func TestGoroutinePanicOther(t *testing.T) {
 func TestGoroutinePanicAfterScript(t *testing.T) {
 	t.Parallel()
 	for name, start := range map[string]string{
-		"go":                       "go func() { time.Sleep(50 * time.Millisecond); panic(\"late\") }()",
-		"a go of it":               "go func() { time.Sleep(50 * time.Millisecond); go func() { panic(\"late\") }() }()",
-		"one called":               "func later() { go func() { panic(\"late\") }() }\ngo func() { time.Sleep(50 * time.Millisecond); later() }()",
-		"its timer":                "go func() { time.Sleep(50 * time.Millisecond); time.AfterFunc(time.Millisecond, func() { panic(\"late\") }) }()",
-		"a Go's":                   "var wg sync.WaitGroup\nwg.Go(func() { time.Sleep(50 * time.Millisecond); go func() { panic(\"late\") }() })",
-		"a go's, with an argument": "func work(n int) { time.Sleep(50 * time.Millisecond); go func() { panic(\"late\") }() }\ngo work(1)",
-		"a WaitGroup's method":     "var group sync.WaitGroup\nstart := group.Go\nstart(func() { time.Sleep(50 * time.Millisecond); go func() { panic(\"late\") }(); time.Sleep(50 * time.Millisecond) })",
-		"AfterFunc":                "time.AfterFunc(50*time.Millisecond, func() { panic(\"late\") })",
+		"go":                       "go func() { <-gate; panic(\"late\") }()",
+		"a go of it":               "go func() { <-gate; go func() { panic(\"late\") }() }()",
+		"one called":               "func later() { go func() { panic(\"late\") }() }\ngo func() { <-gate; later() }()",
+		"its timer":                "go func() { <-gate; time.AfterFunc(time.Millisecond, func() { panic(\"late\") }) }()",
+		"a Go's":                   "var wg sync.WaitGroup\nwg.Go(func() { <-gate; go func() { panic(\"late\") }() })",
+		"a go's, with an argument": "func work(n int) { <-gate; go func() { panic(\"late\") }() }\ngo work(1)",
+		"a WaitGroup's method":     "var group sync.WaitGroup\nstart := group.Go\nstart(func() { <-gate; go func() { panic(\"late\") }(); time.Sleep(20 * time.Millisecond) })",
+		"AfterFunc":                "timer := time.AfterFunc(time.Hour, func() { panic(\"late\") })",
 	} {
+		// The second script lets it go on, so that the first is over however
+		// slow the machine is.
+		release := "close(gate)"
+		if name == "AfterFunc" {
+			release = "timer.Reset(time.Millisecond)"
+		}
 		var out lockedBuffer
 		e, err := New(Options{Host: newHost(), Stdout: &out, Stderr: &out})
 		if err != nil {
 			t.Fatal(err)
 		}
+		if _, err := e.Run(t.Context(), "gate", "gate := make(chan bool)"); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := e.Run(t.Context(), "first", start); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		if _, err := e.Run(t.Context(), "second", "for i := 0; i < 200; i++ { time.Sleep(time.Millisecond) }\nkept := 5"); err != nil {
+		if _, err := e.Run(t.Context(), "second", release+"\nfor i := 0; i < 200; i++ { time.Sleep(time.Millisecond) }\nkept := 5"); err != nil {
 			t.Errorf("%s: the script that ran when an earlier one's goroutine panicked failed: %v", name, err)
 		}
 		if got := out.String(); strings.Count(got, "panic: late") != 1 {
