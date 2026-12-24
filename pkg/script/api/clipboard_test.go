@@ -1,6 +1,9 @@
 package api
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // A rectangle copied and pasted moved, and turned, lands where asked
 // with its constraints; each paste is one undo step.
@@ -48,4 +51,31 @@ func TestCopyPaste(t *testing.T) {
 	failsWith(t, "scale of 0", func() { d.Edit.Paste(V(0, 0, 0), 0, 0) })
 	d.Sketch.Anywhere3D()
 	failsWith(t, "in a workplane", func() { d.Edit.Copy(sides...) })
+}
+
+// Pasting by what is no finite number is refused, and draws nothing.
+func TestPasteRefusesInfinite(t *testing.T) {
+	t.Parallel()
+	d := New()
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	d.Edit.Copy(d.Sketch.Line(V(0, 0, 0), V(10, 0, 0)))
+	n := len(d.Active().Entities())
+	inf := math.Inf(1)
+	for name, paste := range map[string]func(){
+		"move":  func() { d.Edit.Paste(V(inf, 0, 0), 0, 1) },
+		"angle": func() { d.Edit.Paste(V(5, 0, 0), inf, 1) },
+		"scale": func() { d.Edit.Paste(V(5, 0, 0), 0, math.NaN()) },
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s: an infinite one was taken", name)
+				}
+			}()
+			paste()
+		}()
+	}
+	if got := len(d.Active().Entities()); got != n {
+		t.Errorf("%d entities after the refusals, %d before", got, n)
+	}
 }

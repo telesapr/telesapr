@@ -334,8 +334,15 @@ func FromRevolutionOf(sb *SBezier, pt, axis geom.Vector, thetas, thetaf, dists, 
 	return s
 }
 
-// WrapSymmetric brings v into (-n/2, n/2] by whole periods of n.
+// WrapSymmetric brings v into (-n/2, n/2] by whole periods of n; what is
+// infinite has no place there, and comes back as NaN.
 func WrapSymmetric(v, n float64) float64 {
+	if math.Abs(v) > 16*n {
+		// Taken away one at a time, the periods would never end for a
+		// number that one is lost in. Nearer ones keep the last bits that
+		// the subtractions give, which goldens record.
+		v = math.Remainder(v, n)
+	}
 	for v > n/2 {
 		v -= n
 	}

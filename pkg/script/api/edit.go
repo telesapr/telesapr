@@ -40,6 +40,11 @@ func (m EditMenu) Paste(move Vec, angle, scale float64) (pasted []Entity) {
 		if len(sk.Clipboard.Requests) == 0 {
 			fail("the clipboard is empty; Copy first")
 		}
+		for _, v := range []float64{angle, scale, move.X, move.Y, move.Z} {
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				fail("can't paste by %v: the move, the angle and the scale must be finite numbers", v)
+			}
+		}
 		if scale == 0 {
 			fail("a scale of 0 would paste everything onto one point")
 		}

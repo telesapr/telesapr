@@ -350,9 +350,14 @@ func (tw *textWindow) EditControlDoneForStyles(str string) bool {
 		ss.SK.StyleGet(tw.edit.style).ZIndex = z
 
 	case editStyleTextAngle:
+		angle := atof(str)
+		if isUnreasonable(angle) {
+			ss.Error("Can't turn text by '%s' degrees: it is too large.", str)
+			break
+		}
 		ss.UndoRemember()
 		s := ss.SK.StyleGet(tw.edit.style)
-		s.TextAngle = srf.WrapSymmetric(atof(str), 360)
+		s.TextAngle = srf.WrapSymmetric(angle, 360)
 
 	case editBackgroundColor, editStyleFillColor, editStyleColor:
 		if x, y, z, ok := scanVector3(str); ok {

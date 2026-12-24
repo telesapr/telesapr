@@ -93,10 +93,13 @@ func (tw *textWindow) EditControlDoneForPaste(s string) bool {
 		if e == nil {
 			break
 		}
-		v := int(ss.evalExpr(e))
-		if v > 0 {
-			tw.shown.paste.times = v
-		} else {
+		v := ss.evalExpr(e)
+		switch {
+		case isUnreasonable(v):
+			ss.Error("Can't paste '%s' copies: it is too large, or not a number.", s)
+		case v >= 1:
+			tw.shown.paste.times = int(v)
+		default:
 			ss.Error("Number of copies to paste must be at least one.")
 		}
 
@@ -105,7 +108,12 @@ func (tw *textWindow) EditControlDoneForPaste(s string) bool {
 		if e == nil {
 			break
 		}
-		tw.shown.paste.theta = srf.WrapSymmetric(ss.evalExpr(e)*math.Pi/180, 2*math.Pi)
+		v := ss.evalExpr(e)
+		if isUnreasonable(v) {
+			ss.Error("Can't turn by '%s' degrees: it is too large, or not a number.", s)
+			break
+		}
+		tw.shown.paste.theta = srf.WrapSymmetric(v*math.Pi/180, 2*math.Pi)
 
 	case editPasteScale:
 		e := ss.exprFromString(s)
@@ -114,13 +122,16 @@ func (tw *textWindow) EditControlDoneForPaste(s string) bool {
 			break
 		}
 		v := ss.evalExpr(e)
-		if math.Abs(v) > 1e-6 {
+		switch {
+		case isUnreasonable(v):
+			ss.Error("Can't scale by '%s': it is too large, or not a number.", s)
+		case math.Abs(v) > 1e-6:
 			if tw.shown.paste.scale < 0 {
 				tw.shown.paste.scale = -v
 			} else {
 				tw.shown.paste.scale = v
 			}
-		} else {
+		default:
 			ss.Error("Scale cannot be zero.")
 		}
 
