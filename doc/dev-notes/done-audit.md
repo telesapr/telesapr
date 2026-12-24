@@ -108,6 +108,7 @@ Where things are:
 | Move a group; move it to the end with what only it needs | `ext_move_group`, `ext_move_group_end` | `path_move_group` | `history` | `ext_move_group.goui`, `ext_move_group_end.goui` | n/a: no solid of its own | n/a: renumbers, then the usual regeneration | `ext_move_group`, `ext_move_group_end`, `TestMoveGroup` (api) | `TestEveryFieldRoundTrips` |
 | Insert a group after the active one | `ext_insert_group` | `path_insert_group` | n/a | `ext_insert_group.goui` | n/a: no solid of its own | n/a | `TestInsertGroup` | `TestInsertGroup` |
 | Page Up and Page Down through the groups | `menu_states` | `TestPageKeysGoThroughGroups`; a script calls `Doc.Activate` | n/a | n/a | n/a: no solid of its own | n/a | n/a: no step | n/a: saves no new field |
+| A group lit up from its name | the group lists' goldens | n/a: the hover only | n/a | n/a | n/a: no solid of its own | n/a | `TestHoverGroupLightsItUp` | n/a: saves no new field |
 | Suppress whole | `ext_suppress_all` | `path_suppress_all` | `history`, `step` | `ext_suppress_all.goui` | n/a: no solid of its own | n/a: skips work | `TestSuppressAllUndo`, `ext_suppress_all` | `TestEveryFieldRoundTrips` |
 | Broken references | `ext_broken_references` | `path_delete_group` | `history` | `ext_broken_references.goui` | n/a: no solid of its own | n/a: a report from pruning | `ext_broken_references` | n/a: a report, not saved |
 

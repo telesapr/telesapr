@@ -274,13 +274,17 @@ type Selection struct {
 	// parts or the name on its link group's screen is hovered. Only the
 	// hover has it: nothing selects a part, and IsEmpty leaves it out,
 	// so a click in the view never acts on it.
-	Part       core.HGroup
+	Part core.HGroup
+	// Group is a group whose lines and curves are lit up, as its name
+	// in the list of groups or on its screen is hovered; like Part, of
+	// the hover alone.
+	Group      core.HGroup
 	Emphasized bool
 }
 
 // Equals compares what is selected.
 func (s *Selection) Equals(b *Selection) bool {
-	return s.Entity == b.Entity && s.Constraint == b.Constraint && s.Edge == b.Edge && s.Face == b.Face && s.Solid == b.Solid && s.Part == b.Part
+	return s.Entity == b.Entity && s.Constraint == b.Constraint && s.Edge == b.Edge && s.Face == b.Face && s.Solid == b.Solid && s.Part == b.Part && s.Group == b.Group
 }
 
 // IsEmpty reports whether nothing is selected.
@@ -293,7 +297,7 @@ func (s *Selection) Clear() {
 	s.Entity, s.Constraint = core.HEntity{}, core.HConstraint{}
 	s.Edge = topo.Name{}
 	s.Face, s.Solid, s.At = 0, core.HGroup{}, nil
-	s.Part = core.HGroup{}
+	s.Part, s.Group = core.HGroup{}, core.HGroup{}
 	s.Emphasized = false
 }
 

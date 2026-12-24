@@ -323,7 +323,7 @@ func (tw *textWindow) ShowListOfGroups() {
 			"%Ft%s%Fb%D%f%Ll%s%E " +
 			"%Fb%s%D%f%Ll%s%E  " +
 			"%Fp%D%f%s%Ll%s%E " +
-			"%Fp%Ll%D%f%s%E%s"
+			"%Fp%Ll%D%f%h%s%E%s"
 		args := []any{
 			// Alternate between light and dark backgrounds, for
 			// readability
@@ -343,7 +343,7 @@ func (tw *textWindow) ShowListOfGroups() {
 			errText,
 			// Link to a screen that gives more details on the group
 			fgName,
-			g.H.V, lf(tw.ScreenSelectGroup), s,
+			g.H.V, lf(tw.ScreenSelectGroup), lf(tw.ScreenHoverGroup), s,
 			suffix,
 		}
 		// Arrows that move the group earlier and later.
@@ -1074,12 +1074,9 @@ func (tw *textWindow) ShowGroupInfo() {
 		return
 	}
 	actions, args := tw.groupActions(g)
-	// A linked part's name lights the part up while hovered, as its
-	// row in the list of parts does.
-	name, nameArgs := "%s", []any{groupDescription(g)}
-	if g.Type == sketch.GroupLinked {
-		name, nameArgs = "%Ll%D%h%s%E", []any{g.H.V, lf(tw.ScreenHoverPart), groupDescription(g)}
-	}
+	// The name lights the group up while hovered, as its row in the list
+	// of groups does.
+	name, nameArgs := "%Ll%D%h%s%E", []any{g.H.V, lf(tw.ScreenHoverGroup), groupDescription(g)}
 	tw.Printf(true, "%FtGROUP  %E"+name+" [%Fl%Ll%D%frename%E/%Fl%Ll%D%fdel%E] "+actions,
 		append(append(nameArgs,
 			g.H.V, lf(tw.ScreenChangeGroupName),

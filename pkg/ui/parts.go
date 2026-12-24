@@ -95,6 +95,19 @@ func (tw *textWindow) ScreenHoverPart(link int, v uint32) {
 	gw.hover.Part = core.HGroup{V: v}
 }
 
+// ScreenHoverGroup lights group v up in the view: a linked part whole, as
+// its row in the list of parts does, and any other by its lines and
+// curves.
+func (tw *textWindow) ScreenHoverGroup(link int, v uint32) {
+	if g := tw.ss.SK.Group(core.HGroup{V: v}); g != nil && g.Type == sketch.GroupLinked {
+		tw.ScreenHoverPart(link, v)
+		return
+	}
+	gw := tw.ss.GW
+	gw.hover.Clear()
+	gw.hover.Group = core.HGroup{V: v}
+}
+
 // partActions is the links of part p's row, as a format for Printf and
 // its arguments; isolated is that p is the one part shown, and several
 // that there are other parts to hide.

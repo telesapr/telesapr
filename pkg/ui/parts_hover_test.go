@@ -5,6 +5,7 @@ import (
 	"math"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -159,5 +160,68 @@ func TestHoverPartLightsItUp(t *testing.T) {
 	}
 	if r.ss.SK.Undo.Cnt != undo {
 		t.Errorf("hovering made %d steps of undo", r.ss.SK.Undo.Cnt-undo)
+	}
+}
+
+// TestHoverGroupLightsItUp hovers a group's name in the list of groups
+// and on its screen: its own lines are drawn hovered, and a group after
+// the active one, whose lines are out of the model, lights nothing.
+func TestHoverGroupLightsItUp(t *testing.T) {
+	t.Parallel()
+	r := newUIScriptRunner(t)
+	doc := api.NewDoc(r.ss.ScriptHost())
+	doc.Active().SetName("base")
+	doc.Sketch.Rect(api.V(0, 0, 0), api.V(20, 10, 0))
+	doc.Sketch.Point(api.V(30, 0, 0))
+	first := doc.Active()
+	box := doc.Features.Extrude(5, "box")
+	doc.Features.SketchIn(doc.Workplane("XY"), "later")
+	doc.Sketch.Line(api.V(0, 40, 0), api.V(9, 40, 0))
+	later := doc.Active()
+	doc.Activate(box)
+	r.settle()
+	gw := r.ss.GW
+
+	lit := func() (curves, points int) {
+		var b strings.Builder
+		canvas := newRecordingCanvas(&b)
+		canvas.camera = gw.Camera()
+		gw.drawSelection(&gw.hover, true, canvas)
+		for l := range strings.Lines(b.String()) {
+			switch word, _, _ := strings.Cut(l, " "); word {
+			case "point":
+				points++
+			default:
+				curves++
+			}
+		}
+		return curves, points
+	}
+	undo := r.ss.SK.Undo.Cnt
+	r.run("click-tw home")
+	for _, tc := range []struct {
+		row    string
+		group  api.Group
+		points int
+		none   bool
+	}{{row: "base", group: first, points: 1}, {row: "box", group: box}, {row: "later", group: later, none: true}} {
+		r.run("move-tw " + tc.group.String())
+		if gw.hover.Group != tc.group.H {
+			t.Fatalf("hovering %s's row hovers group %v", tc.row, gw.hover.Group)
+		}
+		curves, points := lit()
+		if points != tc.points || tc.none != (curves == 0) {
+			t.Errorf("%s hovered lights %d lines and %d points, want %d points", tc.row, curves, points, tc.points)
+		}
+		if !gw.hover.IsEmpty() {
+			t.Errorf("%s hovered counts as an item to click", tc.row)
+		}
+	}
+	r.run("twmove 1 1")
+	if curves, points := lit(); curves+points != 0 || gw.hover.Group.V != 0 {
+		t.Errorf("off the name, %d lines and %d points are lit", curves, points)
+	}
+	if r.ss.SK.Undo.Cnt != undo {
+		t.Error("hovering made a step of undo")
 	}
 }

@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"slices"
+
 	"math"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -30,6 +32,9 @@ func (gw *graphicsWindow) drawSelection(s *Selection, isHovered bool, canvas ren
 		if s.Emphasized {
 			refs = append(refs, gw.entityReferencePoints(e)...)
 		}
+	}
+	if s.Group.V != 0 {
+		gw.drawGroupLit(s.Group, how, canvas)
 	}
 	if s.Edge.A != 0 {
 		gw.drawSolidEdge(s.Edge, s.Solid, isHovered, canvas)
@@ -68,6 +73,33 @@ func (gw *graphicsWindow) drawSelection(s *Selection, isHovered bool, canvas ren
 			canvas.DrawLine(topLeft, p, hcsEmphasis)
 		}
 	}
+}
+
+// drawGroupLit draws the entities of group hg that show as lines or
+// points of its own: not its faces, normals and helper points. A group
+// after the active one is out of the model, and lights nothing.
+func (gw *graphicsWindow) drawGroupLit(hg core.HGroup, how entityDrawAs, canvas render.Canvas) {
+	sk := gw.sk()
+	active := slices.Index(sk.GroupOrder, gw.activeGroupH())
+	if at := slices.Index(sk.GroupOrder, hg); at < 0 || at > active {
+		return
+	}
+	for i := range sk.Entities {
+		e := &sk.Entities[i]
+		if e.Group != hg || e.IsFace() || e.IsNormal() || e.IsPoint() && !gw.isDatumPoint(e) {
+			continue
+		}
+		gw.drawEntity(e, how, canvas)
+	}
+}
+
+// isDatumPoint reports whether point e is one drawn by itself.
+func (gw *graphicsWindow) isDatumPoint(e *core.Entity) bool {
+	if !e.H.IsFromRequest() {
+		return false
+	}
+	r := gw.sk().Request(e.H.Request())
+	return r != nil && r.Type == sketch.RequestDatumPoint
 }
 
 // ClearSelection selects nothing.

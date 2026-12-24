@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- Holding the mouse over a group's name, in the list of groups or on its screen, lights up the group's lines and curves in the drawing. A linked part lights up whole, as in the list of parts.
 - Sketch > Tangent Arc at Point rounds every selected corner in one step, with one radius for all, and `Sketch.TangentArcs` does in a script.
 - Page Up and Page Down, or View > Previous Group and Next Group, make the group before or after the active one active.
 - A point can be put on a cubic spline, open or closed, with Constrain > On Point / Curve / Plane, by clicking on the curve while drawing, and with `Constrain.On` in a script. It slides along the curve and stops at its ends.

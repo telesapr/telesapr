@@ -68,8 +68,8 @@ The home screen lists the groups in the order they are made:
   over those left out of the model.
 - **shown**: the box hides or shows the group. A "-" marks a group after the active one.
 - **dof**: how the group solved (the table below). Click the value to see more.
-- **group-name**: click it to open the group's screen. The arrows move the group earlier or
-  later in the history.
+- **group-name**: click it to open the group's screen. Hold the mouse over it, and the group's lines
+  light up in the drawing. The arrows move the group earlier or later in the history.
 
 The **dof** column says:
 
