@@ -112,7 +112,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Text in TrueType Font | <kbd>T</kbd> | `Sketch.Text` |
 | Image |  | `Sketch.Image` |
 | Toggle Construction | <kbd>G</kbd> | `Entity.SetConstruction`, `Request.SetConstruction` |
-| Tangent Arc at Point | <kbd>Shift</kbd>+<kbd>A</kbd> | `Sketch.TangentArc` |
+| Tangent Arc at Point | <kbd>Shift</kbd>+<kbd>A</kbd> | `Sketch.TangentArc`, `Sketch.TangentArcs` |
 | Split Curves at Intersection | <kbd>I</kbd> | `Sketch.Split` |
 
 ## Constrain

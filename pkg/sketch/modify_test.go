@@ -443,3 +443,57 @@ func TestArcCentreCarriesArc(t *testing.T) {
 		check(t, sk, "the shared centre", a.Entity(1), pos(sk, b.Entity(1)))
 	})
 }
+
+// Several corners rounded at once are one step, with one dimension for
+// the radius that the others are equal to; a corner that can't be
+// rounded leaves the sketch as it was.
+func TestTangentArcsAtOnce(t *testing.T) {
+	t.Parallel()
+	for _, modify := range []bool{true, false} {
+		sk := emptySketch(t)
+		s := rectangle(sk, 30, 20)
+		sk.GenerateAllTyped(sketch.GenerateAll)
+		dof, undo := sk.Group(sk.ActiveGroup()).Solved.Dof, sk.Undo.Cnt
+		var points []core.HEntity
+		for _, side := range s {
+			points = append(points, side.Entity(1), side.Entity(2))
+		}
+		settings := sketch.TangentArcSettings{Manual: true, Radius: 4, Modify: modify, HoldRadius: true}
+		if err := sk.MakeTangentArcs(points, settings); err != nil {
+			t.Fatal(err)
+		}
+		sk.GenerateAllTyped(sketch.GenerateAll)
+		g := sk.Group(sk.ActiveGroup())
+		if n := sk.Undo.Cnt - undo; n != 1 || g.Solved.How != core.SolveOkay || g.Solved.Dof != dof {
+			t.Errorf("modify %v: %d undo steps, solve %v, %d DOF; want 1, okay, %d", modify, n, g.Solved.How, g.Solved.Dof, dof)
+		}
+		if w, h := boundsOf(sk); math.Abs(w-30) > 1e-6 || math.Abs(h-20) > 1e-6 {
+			t.Errorf("modify %v: the rectangle is %g x %g", modify, w, h)
+		}
+		arcs := drawnArcs(sk)
+		if len(arcs) != 4 {
+			t.Errorf("modify %v: %d arcs, want 4", modify, len(arcs))
+		}
+		for _, a := range arcs {
+			if r := a.CircleGetRadiusNum(sk); math.Abs(r-4) > 1e-6 {
+				t.Errorf("modify %v: an arc's radius is %g, want 4", modify, r)
+			}
+		}
+		sk.UndoUndo()
+		if n := len(drawnArcs(sk)); n != 0 {
+			t.Errorf("modify %v: %d arcs after undo", modify, n)
+		}
+
+		// A radius of 12 fits one corner of the rectangle's 20 mm
+		// side, and not the next beside it.
+		settings.Radius = 12
+		before := len(sk.Requests)
+		undo = sk.Undo.Cnt
+		if err := sk.MakeTangentArcs(points, settings); err == nil {
+			t.Errorf("modify %v: rounded with a radius too large for two corners of a side", modify)
+		}
+		if len(sk.Requests) != before || sk.Undo.Cnt != undo || len(drawnArcs(sk)) != 0 {
+			t.Errorf("modify %v: a refused rounding changed the sketch", modify)
+		}
+	}
+}

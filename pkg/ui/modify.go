@@ -1,6 +1,10 @@
 package ui
 
-import "github.com/telesapr/telesapr/pkg/sketch"
+import (
+	"slices"
+
+	"github.com/telesapr/telesapr/pkg/sketch"
+)
 
 // selectionForEngine is the selection as the engine takes it.
 func (gw *graphicsWindow) selectionForEngine() []sketch.Selection {
@@ -20,17 +24,17 @@ func (ss *Application) afterEngineEdit(undoBefore int) {
 	ss.UndoEnableMenus()
 }
 
-// MakeTangentArc rounds the selected corner.
+// MakeTangentArc rounds the selected corners.
 func (gw *graphicsWindow) MakeTangentArc() {
 	ss := gw.ss
 	if !gw.LockedInWorkplane() {
 		ss.Error("Must be sketching in workplane to create tangent arc.")
 		return
 	}
-	hpt := gw.gs.point[0]
+	points := slices.Clone(gw.gs.point[:gw.gs.points])
 	gw.ClearSelection()
 	undo := ss.SK.Undo.Write
-	err := ss.SK.MakeTangentArc(hpt, sketch.TangentArcSettings{
+	err := ss.SK.MakeTangentArcs(points, sketch.TangentArcSettings{
 		Manual: ss.TangentArcManual,
 		Radius: ss.TangentArcRadius,
 		Modify: ss.TangentArcModify,

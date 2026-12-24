@@ -1134,12 +1134,12 @@ func (gw *graphicsWindow) startTangentArc() {
 
 	gw.GroupSelection()
 	switch {
-	case gw.gs.n == 1 && gw.gs.points == 1:
+	case gw.gs.n > 0 && gw.gs.points == gw.gs.n:
 		gw.MakeTangentArc()
 	case gw.gs.n != 0:
-		ss.Error("Bad selection for tangent arc at point. Select a " +
-			"single point, or select nothing to set up arc " +
-			"parameters.")
+		ss.Error("Bad selection for tangent arc at point. Select " +
+			"the point of each corner to round, or select nothing to " +
+			"set up arc parameters.")
 	default:
 		ss.TW.GoToScreen(screenTangentArc)
 		gw.ForceTextWindowShown()

@@ -427,13 +427,25 @@ func (m SketchMenu) ImageFrame(path string, at Vec, height, width float64) Entit
 // length a constraint holds. What is constrained to the corner stays on
 // it. The radius changes with the sketch until Constrain.Radius holds it.
 func (m SketchMenu) TangentArc(point Entity, radius float64, trim bool) {
+	m.TangentArcs([]Entity{point}, radius, trim)
+}
+
+// TangentArcs rounds the corners at several points in one step, as
+// TangentArc does one: all of them, or none where one can't be rounded.
+func (m SketchMenu) TangentArcs(points []Entity, radius float64, trim bool) {
 	d := m.d
 	if radius < 0 {
 		fail("a tangent arc can't have the radius %g", radius)
 	}
+	if len(points) == 0 {
+		fail("no corners to round")
+	}
 	d.edit(func(sk *sketch.Sketch) error {
-		h := point.must(sk, "a point", isPoint)
-		return sk.MakeTangentArc(h, sketch.TangentArcSettings{Manual: radius > 0, Radius: radius, Modify: trim})
+		hs := make([]core.HEntity, len(points))
+		for i, p := range points {
+			hs[i] = p.must(sk, "a point", isPoint)
+		}
+		return sk.MakeTangentArcs(hs, sketch.TangentArcSettings{Manual: radius > 0, Radius: radius, Modify: trim})
 	})
 }
 

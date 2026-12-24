@@ -12,8 +12,8 @@
 //
 // Sketch.ArcFrom draws an arc on from the end of a line, tangent to it;
 // Sketch.ArcThrough one from a point to another through a third;
-// Sketch.TangentArc rounds a corner, whose dimensions stay on it; and
-// Entity.BendTo pulls an arc's curve to a point, as dragging it does. The
+// Sketch.TangentArcs rounds two corners, whose dimensions stay on them;
+// and Entity.BendTo pulls an arc's curve to a point, as dragging it does. The
 // script checks the arcs' radii and the plate's size, prints them, and
 // saves arcs.tlspr, unless given "-".
 package main
@@ -66,9 +66,7 @@ func main() {
 	doc.Constrain.Length(sides[0], 50)
 	doc.Constrain.Length(sides[1], 30)
 	left, right := math.Inf(1), math.Inf(-1)
-	for _, i := range []int{0, 2} {
-		doc.Sketch.TangentArc(sides[i].End(), 6, true)
-	}
+	doc.Sketch.TangentArcs([]api.Entity{sides[0].End(), sides[2].End()}, 6, true)
 	for _, s := range sides {
 		for _, p := range s.Points() {
 			left, right = min(left, p.Pos().X), max(right, p.Pos().X)

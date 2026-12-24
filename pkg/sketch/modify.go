@@ -2,6 +2,7 @@ package sketch
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 
@@ -210,12 +211,64 @@ func (sk *Sketch) constrainPointIfCoincident(hpt core.HEntity) {
 // MakeTangentArc rounds the corner at point hpt, where two
 // non-construction line segments or arcs join, with a tangent arc.
 func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) error {
+	return sk.MakeTangentArcs([]core.HEntity{hpt}, settings)
+}
+
+// MakeTangentArcs rounds the corners at the points given, as
+// MakeTangentArc does each, in one step: all of them or, where one can't
+// be rounded, none. Points at one corner, as the ends of its two lines
+// are, round it once. A radius to hold is a dimension on the first arc,
+// which the others are equal to.
+func (sk *Sketch) MakeTangentArcs(points []core.HEntity, settings TangentArcSettings) error {
 	if !sk.LockedInWorkplane() {
 		return errors.New("must be sketching in workplane to create tangent arc")
 	}
+	// The rounding of one corner may change the points of another, but
+	// not where it is.
+	var corners []geom.Vector
+	for _, hpt := range points {
+		p := sk.MustEntity(hpt).PointGetNum(sk)
+		if !slices.ContainsFunc(corners, p.Equals) {
+			corners = append(corners, p)
+		}
+	}
+	sk.PushFromCurrentOnto(&sk.Undo)
+	var arcs []core.HEntity
+	for i, p := range corners {
+		arc, err := sk.roundSketchCorner(p, settings)
+		if err != nil {
+			if i == 0 {
+				sk.UndoDropNewest(1)
+				return err
+			}
+			sk.PopOntoCurrentFrom(&sk.Undo)
+			return fmt.Errorf("no corner is rounded, for the one at (%.4g, %.4g, %.4g): %w", p.X, p.Y, p.Z, err)
+		}
+		arcs = append(arcs, arc)
+	}
+	sk.UndoClearStack(&sk.Redo)
+	sk.revision.Change++
 
-	// The point corresponding to the vertex to be rounded.
-	pshared := sk.MustEntity(hpt).PointGetNum(sk)
+	if !settings.Manual || !settings.HoldRadius {
+		return nil
+	}
+	for i, arc := range arcs {
+		c := core.Constraint{Type: core.ConstraintDiameter, Group: sk.ActiveGroup(), Workplane: sk.ActiveWorkplane(),
+			EntityA: arc, ValA: 2 * settings.Radius, Other: true}
+		if i > 0 {
+			c.Type, c.EntityA, c.EntityB, c.ValA, c.Other = core.ConstraintEqualRadius, arcs[0], arc, 0, false
+		} else {
+			sk.ClearNewLabel(&c)
+		}
+		sk.AddConstraintRemember(&c, false)
+		sk.SettleConstraint(c.H)
+	}
+	return nil
+}
+
+// roundSketchCorner rounds the corner at pshared for MakeTangentArcs, and
+// returns the arc. It changes nothing where it fails.
+func (sk *Sketch) roundSketchCorner(pshared geom.Vector, settings TangentArcSettings) (arc core.HEntity, err error) {
 
 	// First, find two requests (that are not construction, and that are
 	// in our group and workplane) that generate entities that have an
@@ -256,7 +309,7 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 		}
 	}
 	if c != 2 {
-		return errors.New("to create a tangent arc, select a point where two " +
+		return arc, errors.New("to create a tangent arc, select a point where two " +
 			"non-construction lines or circles in this group and " +
 			"workplane join")
 	}
@@ -334,7 +387,7 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 		t[0] < 0.01 || t[1] < 0.01 ||
 		t[0] > 0.99 || t[1] > 0.99 ||
 		isReasonable(t[0]) || isReasonable(t[1]) {
-		return errors.New("couldn't round this corner. Try a smaller radius, or try " +
+		return arc, errors.New("couldn't round this corner. Try a smaller radius, or try " +
 			"creating the desired geometry by hand with tangency " +
 			"constraints")
 	}
@@ -350,8 +403,6 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 		a, b = 2, 1
 		center = center.Plus(v0inter.Cross(wn).WithMagnitude(r))
 	}
-
-	sk.UndoRemember()
 
 	// Trim the original entities, or make them construction and trim
 	// copies, according to user preference; but one whose length a
@@ -388,14 +439,7 @@ func (sk *Sketch) MakeTangentArc(hpt core.HEntity, settings TangentArcSettings) 
 			c.SeedParam(sk)
 		}
 	}
-	if settings.Manual && settings.HoldRadius {
-		c := core.Constraint{Type: core.ConstraintDiameter, Group: sk.ActiveGroup(), Workplane: sk.ActiveWorkplane(),
-			EntityA: hearc, ValA: 2 * r, Other: true}
-		sk.ClearNewLabel(&c)
-		sk.AddConstraintRemember(&c, false)
-		sk.SettleConstraint(c.H)
-	}
-	return nil
+	return hearc, nil
 }
 
 // lengthConstrained reports whether a constraint holds the length of

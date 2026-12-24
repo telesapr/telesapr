@@ -74,7 +74,9 @@ Esc cancels the arc. A right click finishes it as it is shown, once it has two e
 ## Rounding a corner
 
 Select the point where two lines or arcs meet and choose **Sketch > Tangent Arc at Point**
-(Shift+A). With nothing selected, the same command shows its settings:
+(Shift+A). Select several such points to round their corners in one step, with one radius for all.
+If one of them can't be rounded, none is. With nothing selected, the same command shows its
+settings:
 
 - **choose radius automatically**, or type a radius.
 - **dimension the radius** holds the radius you typed with a dimension. Without it, the radius
@@ -126,7 +128,8 @@ arch.BendTo(V(20, 50, 0))                                                // as d
 doc.Constrain.Radius(bend, 12)
 ```
 
-`Sketch.TangentArc(point, radius, trim)` rounds a corner; add `Constrain.Radius` to hold the
+`Sketch.TangentArc(point, radius, trim)` rounds a corner, and `Sketch.TangentArcs(points, radius,
+trim)` several in one step; add `Constrain.Radius` to hold the
 radius.
 
 `Constrain.On(point, curve)` puts a point on a line, a circle, an arc or a spline.

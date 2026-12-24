@@ -110,7 +110,7 @@ var MenuCalls = map[string]string{
 	"Sketch/Text in TrueType Font":        "Sketch.Text",
 	"Sketch/Image":                        "Sketch.Image",
 	"Sketch/Toggle Construction":          "Entity.SetConstruction Request.SetConstruction",
-	"Sketch/Tangent Arc at Point":         "Sketch.TangentArc",
+	"Sketch/Tangent Arc at Point":         "Sketch.TangentArc Sketch.TangentArcs",
 	"Sketch/Split Curves at Intersection": "Sketch.Split",
 
 	"Constrain/Distance / Diameter":       "Constrain.Distance Constrain.ProjectedDistance Constrain.Length Constrain.Diameter Constrain.Radius",
