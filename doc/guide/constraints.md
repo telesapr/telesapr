@@ -112,6 +112,10 @@ A text's screen changes its string, its font and its kerning. The text keeps its
 direction, height and constraints. In a script: `Entity.SetText`, `Entity.SetFont` (a name
 from `Sketch.Fonts()`, or "" for the built-in font) and `Entity.SetKerning`.
 
+Letters of one text that overlap, as a script font's do, or a close pair such as "fb" in some
+fonts, are drawn with one outline around them, so the text can be extruded and cut. Two texts that
+overlap are still two outlines that cross.
+
 ## Large edits and drags
 
 A sketch can meet its constraints in more than one shape. A triangle given its three sides can

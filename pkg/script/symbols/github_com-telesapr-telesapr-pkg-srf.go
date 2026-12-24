@@ -124,6 +124,7 @@ var _github_com_telesapr_telesapr_pkg_srf_symbols = [...]symtab.Sym{
 	{Name: "SweepEnd", V: srf.SweepEnd},
 	{Name: "Tol", V: srf.Tol},
 	{Name: "TransformedLoopSet", V: srf.TransformedLoopSet},
+	{Name: "UniteOutlines", V: srf.UniteOutlines},
 	{Name: "WrapMaxSpan", V: symtab.Lit{Text: "6.1086523819801535192329176897101444970500516098960390963401700354314092752040906079178971340097037356909023271338989577850238281269025710480025250374068598446817285742109493451579282918828539550304412841796875", Kind: token.FLOAT}},
 	{Name: "WrapSymmetric", V: srf.WrapSymmetric},
 

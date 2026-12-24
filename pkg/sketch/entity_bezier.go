@@ -124,7 +124,9 @@ func GenerateEntityBeziers(e *core.Entity, beziers *srf.SBezierList, rt EntityBe
 		u := v.Cross(n).WithMagnitude(v.Magnitude())
 
 		// `ExtraPoints` is storing kerning boolean
-		rt.FontList().PlotString(e.Font, e.Str, srf.OutlineInto{List: beziers}, e.ExtraPoints != 0, botLeft, u, v)
+		var text srf.SBezierList
+		rt.FontList().PlotString(e.Font, e.Str, srf.OutlineInto{List: &text}, e.ExtraPoints != 0, botLeft, u, v)
+		beziers.Curves = append(beziers.Curves, srf.UniteOutlines(text.Curves, botLeft, u, v)...)
 	}
 
 	// Record our style for all of the Beziers that we just created.
