@@ -194,6 +194,8 @@ Asse&mbly ind=0 en=1 act=0
   Mate C&ylindrical ind=0 en=1 act=0
   Mate &Planar ind=0 en=1 act=0
   Mate Sl&ot ind=0 en=1 act=0
+  Mate &Gear ind=0 en=1 act=0
+  Mate Rac&k ind=0 en=1 act=0
   Mate Hinge, &Driven ind=0 en=1 act=0
   Mate Concentric, D&riven ind=0 en=1 act=0
   ---
@@ -433,6 +435,8 @@ Asse&mbly ind=0 en=1 act=0
   Mate C&ylindrical ind=0 en=1 act=0
   Mate &Planar ind=0 en=1 act=0
   Mate Sl&ot ind=0 en=1 act=0
+  Mate &Gear ind=0 en=1 act=0
+  Mate Rac&k ind=0 en=1 act=0
   Mate Hinge, &Driven ind=0 en=1 act=0
   Mate Concentric, D&riven ind=0 en=1 act=0
   ---
