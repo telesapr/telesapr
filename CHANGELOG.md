@@ -45,6 +45,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Analyze > Ray-Cast Check and `group.Analyze().RayCheck()` take a revolve by a negative angle for the solid it is. They took it for nothing, and called a right solid wrong.
 - A box, or another flat side, that cuts a turned part close beside its axis is cut right at every chord tolerance. At some the Boolean failed, and at the next one up or down it didn't.
 - Two rounded sides of a block that meet at a corner, cut one after the other, are made. The second cut failed.
+- Skewed cylinders that start in one plane and cross are cut, joined and intersected right. Their Booleans failed.
 
 ## [0.7.6] - 2026-12-24
 

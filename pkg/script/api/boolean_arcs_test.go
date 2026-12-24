@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/internal/sweep"
+	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // Booleans of ordinary drawn shapes, arcs in the profiles most of them,
@@ -97,4 +98,45 @@ func TestFilletedCornersShareVertex(t *testing.T) {
 	g := d.Features.Extrude(20, "")
 	g.SetCombine(Difference)
 	soundAtChords(t, d, g, 0.018, 1, 0.5, 0.2, 0.1, 0.05)
+}
+
+// skewedCylinder extrudes a circle in the plane z = 0 along top, its
+// centre's way from the one end to the other.
+func skewedCylinder(d *Doc, center Vec, radius float64, top Vec) Group {
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	d.Sketch.Circle(center, radius)
+	g := d.Features.Extrude(top.Z, "")
+	g.AsExtrude().SetSkewed(true)
+	for i, v := range []float64{top.X, top.Y, top.Z} {
+		g.Param(i).Set(v / 2)
+	}
+	return g
+}
+
+// TestSkewedCylindersFromOnePlane cuts one leaning cylinder with another
+// that stands on the same plane. Their outlines there cross, and each
+// lies in the other's end face's plane all along, which was taken for the
+// solids touching where the outlines cross: the curves where the sides
+// meet, which start there, lost their seeds.
+func TestSkewedCylindersFromOnePlane(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name    string
+		combine sketch.CombineAs
+		rel     float64
+	}{
+		{"union", Union, 0.018},
+		{"difference", Difference, 0.018},
+		// The part they share is a third of either, and curved all round.
+		{"intersection", Intersection, 0.04},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			d := New()
+			skewedCylinder(d, V(-29, 21, 0), 39, V(-40, -49, 87))
+			g := skewedCylinder(d, V(-69, -28, 0), 39, V(89, 35.5, 89))
+			g.SetCombine(c.combine)
+			soundAtChords(t, d, g, c.rel, 1, 0.5, 0.2, 0.1, 0.05)
+		})
+	}
 }

@@ -26,6 +26,12 @@ import (
 // a little way along: past it the two cross.
 const grazingTouch = 0.05
 
+// lyingAlong is the most the cosine between a curve and the normal of a
+// surface may be at both ends of a chord for the curve to lie in the
+// surface there. One that touches turns off it along a chord by far
+// more: a chord is as long as the tolerance lets the curve bend.
+const lyingAlong = 1e-6
+
 // exactTouch is the point where the exact curve c touches srf tangent,
 // found from p, where c's chord from a to b crosses srf at a grazing
 // angle: on c between a and b, where c's tangent lies in srf and c lies
@@ -56,6 +62,15 @@ func exactTouch(c *SCurve, srf *SSurface, p, a, b geom.Vector) (geom.Vector, boo
 	lo, hi := math.Min(ta, tb), math.Max(ta, tb)
 	gt, _, _ := g(t)
 	if !(math.Abs(gt) < grazingTouch) {
+		return geom.Vector{}, false
+	}
+	// A curve lying in srf, as the outline of a base in the plane the
+	// other's base stands on, runs along it everywhere and touches it
+	// nowhere: every crossing of the other's outline was taken for a
+	// touch, and the curves of the sides that start there were lost.
+	ga, _, _ := g(ta)
+	gb, _, _ := g(tb)
+	if math.Abs(ga) < lyingAlong && math.Abs(gb) < lyingAlong {
 		return geom.Vector{}, false
 	}
 	const h = 1e-7

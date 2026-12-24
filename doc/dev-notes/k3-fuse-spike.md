@@ -1904,4 +1904,10 @@ wherever there was at most one crossing; `TestFilletPastConeSide` and `TestShell
 vertices of an edge that itself runs along the other face, which is then the curve they meet in; those begin
 none. What stays out is a curve from an ordinary crossing to a vertex: with those seeds too, a
 ridged roller notched along its valleys (issue 738 of SolveSpace's tracker) closes at 1, 0.2 and 0.05 %, but
-at 0.5 and 0.1 % half its ridges are lost and nothing says so, where the Boolean is refused now.
+at 0.5 and 0.1 % some of its ridges are lost and nothing says so, where the Boolean is refused now.
+
+**Outlines crossing in one plane.** Two leaning cylinders that stand on one plane start the curves their sides meet
+in where their outlines cross. Each outline lies in the plane of the other's base, so where they cross both are
+at right angles to its normal, and `exactTouch` took that for the solids touching there; `dropGrazingSeeds`
+then took all four seeds away. A curve at right angles to the surface's normal at both ends of the chord lies
+in the surface (`lyingAlong`) and touches it nowhere.
