@@ -271,6 +271,7 @@ func (s *SSurface) allPointsIntersecting(a, b geom.Vector, l *[]SInter,
 		} else {
 			s.AllPointsIntersectingUntrimmed(a, b, &cnt, &level, &inters, asSegment, s)
 		}
+		s.coneHits(a, b, &inters)
 	}
 
 	// Remove duplicate intersection points

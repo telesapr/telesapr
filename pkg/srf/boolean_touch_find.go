@@ -36,10 +36,12 @@ const lyingAlong = 1e-6
 // found from p, where c's chord from a to b crosses srf at a grazing
 // angle: on c between a and b, where c's tangent lies in srf and c lies
 // within LengthEps of it. It reports false where there is none: c is
-// not exact or a line, crosses srf there, or the root runs off the
-// segment or off the patch.
+// not exact, or a line and srf no cone, crosses srf there, or the root
+// runs off the segment or off the patch.
 func exactTouch(c *SCurve, srf *SSurface, p, a, b geom.Vector) (geom.Vector, bool) {
-	if !c.IsExact || c.Exact.Degree < 2 {
+	// A line touches a cone at a point as a circle does a flat: a head's top
+	// edge the bevel turned off its corners.
+	if !c.IsExact || c.Exact.Degree < 2 && !isConePatch(srf) {
 		return geom.Vector{}, false
 	}
 	ex := &c.Exact
@@ -98,6 +100,12 @@ func exactTouch(c *SCurve, srf *SSurface, p, a, b geom.Vector) (geom.Vector, boo
 		}
 	}
 	return geom.Vector{}, false
+}
+
+// isConePatch tells whether s lies on a cone.
+func isConePatch(s *SSurface) bool {
+	f, ok := RoundFaceOf(s)
+	return ok && f.IsCone()
 }
 
 // touchAt is q, the root exactTouch converged on at t, if it lies on

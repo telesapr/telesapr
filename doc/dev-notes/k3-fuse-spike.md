@@ -2435,3 +2435,12 @@ Left, all as before: with the cylinder's centre 0.1 mm inside the round's, a rad
 by 0.02 to 0.05 mm at radii of 7.62 to 7.65: its mesh crosses at 2 %, that of 7.62 at 1 % and that of 7.61 at 0.5 %,
 and only Check Solid says it. A radius of 7.5, flush with the flats, leaves walls of
 no thickness and is rightly not sound.
+
+**One hit of two on a flat cone** (`coneHits`). The ray cast cuts a patch into pieces and takes one that is flat
+within a fifth of the tolerance for one hit at most. A bevel 0.02 mm deep is such a piece whole, and gave the head's top
+edge one of the two points it crosses the cone at. For a cone both roots of the line are now worked out and those
+the pieces missed are added. A line that comes no further into the cone than LengthEps touches it and gets none.
+
+**A line that touches a cone** (`exactTouch`). A bevel's circle wider than the flats by less than LengthEps touches
+them, and was split there as one exactly as wide is. The head's top edge, a line, touches the cone at the same point
+and was not split: only curves were asked, since a line touches no plane. A line is now asked against a cone.
