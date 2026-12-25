@@ -255,3 +255,55 @@ func TestPerpendicularOfAlignedLinesMatchesScript(t *testing.T) {
 		t.Error("done again it is not what it was")
 	}
 }
+
+// Horizontal on two lines drawn upright turns them in the window as in a
+// script, their lengths kept, in one step of undo.
+func TestHorizontalOfUprightLinesMatchesScript(t *testing.T) {
+	t.Parallel()
+	build := func(doc *api.Doc) []api.Entity {
+		return []api.Entity{doc.Sketch.Line(api.V(0, 0, 0), api.V(0, 20, 0)), doc.Sketch.Line(api.V(9, 0, 0), api.V(9.2, 15, 0))}
+	}
+	file := func(ss *Application) string { return string(tlspr.Encode(ss.SK, tlspr.Options{})) }
+
+	win, _ := newTestApp(t)
+	es := build(api.NewDoc(win.ScriptHost()))
+	win.GW.ClearSelection()
+	for _, e := range es {
+		win.GW.MakeSelectedEntity(e.H)
+	}
+	lengths := []float64{es[0].Length(), es[1].Length()}
+	before := file(win)
+	win.MenuConstrain(cmdHorizontal)
+	win.SK.GenerateAll()
+
+	scr, _ := newTestApp(t)
+	sdoc := api.NewDoc(scr.ScriptHost())
+	ses := build(sdoc)
+	sdoc.Batch(func() {
+		sdoc.Constrain.Horizontal(ses[0])
+		sdoc.Constrain.Horizontal(ses[1])
+	})
+	sdoc.Edit.Regen()
+	made := file(win)
+	if want := file(scr); made != want {
+		t.Errorf("the window and the script save different files, at %s", golden.FirstDifference([]byte(want), []byte(made)))
+	}
+	level := func(what string, es []api.Entity) {
+		for i, e := range es {
+			if v := e.End().Pos().Minus(e.Start().Pos()); math.Abs(v.Y) > 1e-9 || math.Abs(v.Magnitude()-lengths[i]) > 1e-6 {
+				t.Errorf("%s: line %d runs %v; want it level and %g long", what, i, v, lengths[i])
+			}
+		}
+	}
+	if !sdoc.Active().Solved() {
+		t.Error("the script's sketch is not solved")
+	}
+	level("the script", ses)
+	level("the window", es)
+	win.SK.UndoUndo()
+	if file(win) != before {
+		t.Error("one step back is not the lines alone")
+	}
+	win.SK.UndoRedo()
+	level("done again", es)
+}

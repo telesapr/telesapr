@@ -51,6 +51,10 @@ const (
 type turning struct {
 	as     core.Constraint
 	at, to float64
+	// line is set for a horizontal or a vertical, which has no second
+	// direction: the line to turn, whose angle is from the workplane's u
+	// axis (turn_axis.go).
+	line core.HEntity
 	// past is how many times what is left to turn Newton's first step
 	// would turn them by.
 	past float64
@@ -58,10 +62,11 @@ type turning struct {
 
 // noteTurn remembers constraint c, just made or given another value or
 // bound, for the next solve of its group, where it is one on the angle
-// between two directions.
+// between two directions, or of a line to an axis.
 func (sk *Sketch) noteTurn(c *core.Constraint) {
 	switch c.Type {
-	case core.ConstraintAngle, core.ConstraintPerpendicular, core.ConstraintParallel, core.ConstraintEqualAngle:
+	case core.ConstraintAngle, core.ConstraintPerpendicular, core.ConstraintParallel, core.ConstraintEqualAngle,
+		core.ConstraintHorizontal, core.ConstraintVertical:
 		if !c.Reference && !slices.Contains(sk.toTurn, c.H) {
 			sk.toTurn = append(sk.toTurn, c.H)
 		}
@@ -90,6 +95,9 @@ func (sk *Sketch) takeTurns(hgs []core.HGroup) (hcs []core.HConstraint) {
 func (sk *Sketch) turningOf(c *core.Constraint) (t turning, ok bool) {
 	if c == nil || c.Reference {
 		return t, false
+	}
+	if c.Type == core.ConstraintHorizontal || c.Type == core.ConstraintVertical {
+		return sk.turningToAxis(c)
 	}
 	t.as = *c
 	t.as.Type, t.as.Limit = core.ConstraintAngle, core.LimitNone
@@ -218,14 +226,24 @@ func (sk *Sketch) turnLines(cs []*core.Constraint, hgs []core.HGroup, params []c
 	for _, c := range cs {
 		c.Reference = true
 	}
-	for _, c := range cs {
+	done := func(c *core.Constraint) {
 		c.Reference = false
-		if t, ok := sk.turningOf(c); !ok || !sk.turnTo(c, t, hgs, params) {
-			c.Reference = true
-			continue
-		}
 		turned = true
 		sk.edits = slices.DeleteFunc(sk.edits, func(e dimEdit) bool { return e.c == c.H })
+	}
+	for _, c := range sk.turnToAxes(cs, hgs, params) {
+		done(c)
+	}
+	for _, c := range cs {
+		if c.Type == core.ConstraintHorizontal || c.Type == core.ConstraintVertical {
+			continue
+		}
+		c.Reference = false
+		if t, ok := sk.turningOf(c); ok && sk.turnTo(c, t, hgs, params) {
+			done(c)
+			continue
+		}
+		c.Reference = true
 	}
 	for _, c := range cs {
 		c.Reference = false
@@ -240,6 +258,9 @@ func (sk *Sketch) turnLines(cs []*core.Constraint, hgs []core.HGroup, params []c
 // equal angle whose other two are free to turn to them, as the solve has
 // them do.
 func (sk *Sketch) turnsFirst(c *core.Constraint, t turning, hgs []core.HGroup, params []core.HParam) bool {
+	if t.line != core.NoEntity {
+		return true
+	}
 	if math.Sin(t.at) >= standstillSine || c.Type != core.ConstraintAngle || c.Limit != core.LimitNone {
 		for _, h := range []core.HEntity{t.as.EntityA, t.as.EntityB} {
 			if sk.isPlacedIn(hgs, sk.MustEntity(h)) {
@@ -279,7 +300,7 @@ func (sk *Sketch) turnTo(c *core.Constraint, t turning, hgs []core.HGroup, param
 	was, start := *c, slices.Clone(sk.Params)
 	*c = t.as
 	sk.lockedAt = sk.lockPlaces(hgs)
-	sk.heldLengths = sk.lengthsOf(&t.as, hgs, params)
+	sk.heldLengths = sk.lengthsOf([]core.HEntity{t.as.EntityA, t.as.EntityB}, hgs, params)
 	turned := sk.turnInSteps(c, t, hgs, params)
 	if !turned && len(sk.heldLengths) > 0 {
 		sk.heldLengths = nil
@@ -352,15 +373,15 @@ type lengthHeld struct {
 	length float64
 }
 
-// lengthsOf are the lengths of those lines angle c is between that the
-// block of groups hgs, solved for params, draws: a linked part's hold of
-// themselves.
-func (sk *Sketch) lengthsOf(c *core.Constraint, hgs []core.HGroup, params []core.HParam) (held []lengthHeld) {
+// lengthsOf are the lengths of those of the directions hs that are lines
+// the block of groups hgs, solved for params, draws: a linked part's hold
+// of themselves.
+func (sk *Sketch) lengthsOf(hs []core.HEntity, hgs []core.HGroup, params []core.HParam) (held []lengthHeld) {
 	unknown := make(map[core.HParam]bool, len(params))
 	for _, h := range params {
 		unknown[h] = true
 	}
-	for _, h := range []core.HEntity{c.EntityA, c.EntityB} {
+	for _, h := range hs {
 		e := sk.MustEntity(h)
 		if e.Type != core.EntityLineSegment || !slices.Contains(hgs, e.Group) ||
 			!pointUnknown(sk.Entity(e.Point[0]), unknown) && !pointUnknown(sk.Entity(e.Point[1]), unknown) {
@@ -376,7 +397,8 @@ func (sk *Sketch) lengthsOf(c *core.Constraint, hgs []core.HGroup, params []core
 // of the top two bits set.
 const lengthEquation = 0xc0000000
 
-// holdLengths appends to eqs those that hold heldLengths.
+// holdLengths appends to eqs those that hold heldLengths, and those that
+// hold the lines being turned to an axis at the angles of the step.
 func (sk *Sketch) holdLengths(eqs *[]core.Equation) {
 	for i, h := range sk.heldLengths {
 		e := sk.MustEntity(h.line)
@@ -384,5 +406,8 @@ func (sk *Sketch) holdLengths(eqs *[]core.Equation) {
 			H:    core.HEquation{V: lengthEquation + uint32(i)},
 			Expr: core.DistanceExpr(sk, e.Workplane, e.Point[0], e.Point[1]).Minus(core.NewConstant(h.length)),
 		})
+	}
+	for i := range sk.aims {
+		*eqs = append(*eqs, sk.aims[i].equation(sk, core.HEquation{V: aimEquation + uint32(i)}))
 	}
 }

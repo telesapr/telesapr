@@ -4,7 +4,8 @@ Refreshed 2026-12-25: an edit that fails or turns over is followed again in step
 ("Edits that failed with following", after item 2), a linked part held by one constraint solves
 ("A free part and one constraint", after that), and an angle made where its gradient is zero is no
 longer taken for redundant ("Where a gradient is zero", after that); the same day, lines near such a
-place are turned to what is asked of them before the solve ("Lines turned before the solve", there).
+place are turned to what is asked of them before the solve ("Lines turned before the solve", there),
+and a line made horizontal or vertical from near the other axis ("Lines turned to an axis", after that).
 Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
 stands"). Refreshed 2026-11-09: the work this note suggested is finished. Items 1 and 2 are built, as the
 two paragraphs below describe, and item 3 will not be done ("The work, and what came of it", at
@@ -176,6 +177,30 @@ more. A perpendicular at odds in a chain of 300 lines of given lengths takes 0.6
   They are left alone.
 
 Left as they are (ROADMAP, "Constraint leftovers"): lines further off, which solve with other lengths.
+
+**Lines turned to an axis** (2026-12-25, `pkg/sketch/turn_axis.go`). Horizontal is a.v − b.v = 0, linear:
+no gradient is zero, and the least change moves both ends straight to the height midway. A line θ off
+upright keeps sin θ of its length: 20 long, 0 from 0°, 0.35 from 1°, 5.2 from 15°, 10 from 30°, all solved. A
+rectangle on its end, its sides made level and upright, went to a point. So a line within 15° of the
+wrong axis is turned first, by the same steps, with an equation of no constraint holding it at each
+step's angle to the workplane's u axis; that equation is linear too, so nothing has to be opened.
+
+- It goes the way it leans. Right on the wrong axis (1e-12 of its length) it turns counter-clockwise,
+  whichever end is its first. Turning to a given end of the axis instead would send two opposite sides
+  of a rectangle opposite ways round.
+- A line that closes an outline takes the outline round, whole, about its middle, if the figure is
+  free (`figureOf`) and the solve then moves nothing. Turned alone, the sides of a 10 by 6 rectangle one
+  after the other left it 5 by 1.
+- Otherwise the lines noted for one solve turn together, the rest of the sketch following, or each alone
+  where they can't together.
+- From 15° on nothing is different: 8640 sketches (free, joined, locked, dimensioned, in a chain; four
+  planes; every 0.7° to 90°) save the same to the byte. At 15° a line jumps from its whole length to a
+  quarter of it. A lower limit leaves more lines shrunk to little, a higher one turns those that lean
+  clearly to their own axis.
+- Two points no line joins are left to the solve, though they meet the same way: they have no length to
+  keep, and lining points up is to move them straight. Two points that are the ends of a line are taken
+  as the line.
+- Horizontal and Vertical on one line still leave it no length: nothing else meets both.
 
 A check of what the research on geometric constraint solving offers this program: what the
 field has settled, what it calls open, and which of it maps onto a weakness of `pkg/solver` or

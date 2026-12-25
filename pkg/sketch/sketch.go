@@ -220,9 +220,11 @@ type Sketch struct {
 	awaiting map[core.HConstraint]bool
 	// lockedAt is where the locks hold their points while directions are
 	// opened and turned, or nil for where the points are, and heldLengths
-	// the lengths the turned lines are held at meanwhile.
+	// the lengths the turned lines are held at meanwhile, and aims the
+	// angles of those being turned to an axis.
 	lockedAt    map[core.HEquation]float64
 	heldLengths []lengthHeld
+	aims        []aim
 	// stiffTurns has writeEqSystem weigh the turns of linked parts against
 	// their moves (link_solve.go).
 	stiffTurns bool

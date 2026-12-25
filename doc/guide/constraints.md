@@ -71,6 +71,10 @@ open to it. Left at 0° or 180° it only measures, as a reference dimension. To 
 one direction, make them parallel. Perpendicular, or a minimum angle, turns such lines at once. They
 keep their lengths, unless another constraint changes them.
 
+Horizontal turns a line that you drew upright, or nearly, the way it leans, and the line keeps its
+length. Vertical does the same with a level one. A closed outline turns with its side, if nothing
+holds it. A line more than 15° off keeps its place from side to side, and gets shorter.
+
 ## Distance along a direction
 
 Distance / Diameter with two points and a line segment or a normal measures the distance along
