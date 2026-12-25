@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 )
@@ -52,8 +53,42 @@ func DecodeClipboard(data []byte) (Clipboard, error) {
 				return Clipboard{}, errors.New("a copied constraint is on something that was not copied")
 			}
 		}
+		if err := c.checkNeeded(k); err != nil {
+			return Clipboard{}, err
+		}
 	}
 	return c, nil
+}
+
+// checkNeeded refuses a constraint whose equations take for granted what
+// it is on, and which is on something else; the others make do with what
+// they are given. A copied selection has none, but the text may be from
+// anywhere.
+func (c *Clipboard) checkNeeded(k *core.Constraint) error {
+	switch k.Type {
+	case core.ConstraintPtOnLine, core.ConstraintPtOnSegment, core.ConstraintPtOnCubic:
+		if k.PtA == core.NoEntity {
+			return fmt.Errorf("a copied constraint of kind %d has no point", k.Type)
+		}
+	case core.ConstraintGear, core.ConstraintRack:
+	default:
+		return nil
+	}
+	for i, role := range constraintRoles(k.Type) {
+		he := [...]core.HEntity{k.EntityA, k.EntityB, k.EntityC, k.EntityD}[i]
+		at := slices.IndexFunc(c.Requests, func(r ClipboardRequest) bool { return r.OldEnt == he })
+		if role == mendAny {
+			continue
+		}
+		if at >= 0 {
+			typ, _, _, _, _ := getRequestInfo(c.Requests[at].Type, 0)
+			if role.fits(&core.Entity{Type: typ}) {
+				continue
+			}
+		}
+		return fmt.Errorf("a copied constraint of kind %d is not on %s", k.Type, role)
+	}
+	return nil
 }
 
 // copyStyles puts on the clipboard the styles of the user's own that what

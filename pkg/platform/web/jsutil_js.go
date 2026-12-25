@@ -23,6 +23,22 @@ func jsonString(v any) string {
 // stay as they were.
 type localStore struct{ s js.Value }
 
+// pageStore is the page's localStorage, or a store that is not kept
+// where the browser refuses the page one. It throws then, which only a
+// call, and not js.Value.Get, gives back as a panic to recover from.
+func pageStore() (s store) {
+	defer func() {
+		if recover() != nil {
+			s = memStore{}
+		}
+	}()
+	ls := js.Global().Get("Reflect").Call("get", js.Global(), "localStorage")
+	if ls.IsNull() || ls.IsUndefined() {
+		return memStore{}
+	}
+	return localStore{ls}
+}
+
 func (l localStore) get(key string) (string, bool) {
 	v := l.s.Call("getItem", key)
 	if v.IsNull() || v.IsUndefined() {

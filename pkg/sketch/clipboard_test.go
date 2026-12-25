@@ -79,3 +79,45 @@ func TestCopyPasteDelete(t *testing.T) {
 		t.Errorf("a pruned horizontal constraint isn't worth a message, got %q", msg)
 	}
 }
+
+// TestDecodeClipboardRefuses: text that is a clipboard but for a
+// constraint on something it can't be on is refused, whatever wrote it.
+func TestDecodeClipboardRefuses(t *testing.T) {
+	t.Parallel()
+	line, circle, point, none := core.HEntity{V: 0x40000}, core.HEntity{V: 0x50000}, core.HEntity{V: 0x40001}, core.NoEntity
+	for _, tc := range []struct {
+		typ     core.ConstraintType
+		pt      core.HEntity
+		a, b    core.HEntity
+		refused bool
+	}{
+		{core.ConstraintPtOnLine, point, line, none, false},
+		{core.ConstraintPtOnLine, none, line, none, true},
+		{core.ConstraintPtOnLine, point, none, none, true},
+		{core.ConstraintPtOnSegment, point, line, none, false},
+		{core.ConstraintPtOnSegment, point, circle, none, true},
+		{core.ConstraintPtOnCubic, point, line, none, true},
+		{core.ConstraintGear, none, circle, circle, false},
+		{core.ConstraintGear, none, circle, none, true},
+		{core.ConstraintRack, none, circle, line, false},
+		{core.ConstraintRack, none, line, circle, true},
+		{core.ConstraintHorizontal, none, line, none, false},
+		{core.ConstraintHorizontal, none, core.HEntity{V: 7}, none, true},
+	} {
+		cb := sketch.Clipboard{
+			Requests: []sketch.ClipboardRequest{
+				{Type: sketch.RequestLineSegment, OldEnt: line},
+				{Type: sketch.RequestCircle, OldEnt: circle},
+			},
+			Constraints: []core.Constraint{{Type: tc.typ, PtA: tc.pt, EntityA: tc.a, EntityB: tc.b}},
+		}
+		cb.Requests[0].OldPointEnt[0] = point
+		data, err := cb.Encode()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := sketch.DecodeClipboard(data); (err != nil) != tc.refused {
+			t.Errorf("%v on %v, %v and %v: %v, refused should be %v", tc.typ, tc.pt, tc.a, tc.b, err, tc.refused)
+		}
+	}
+}

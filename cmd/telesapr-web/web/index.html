@@ -93,6 +93,7 @@ globalThis.telesaprReady = async () => {
 		const go = new Go();
 		// Home is where the files of a user are, and what Go's os
 		// package finds the settings and the script history under.
+		go.argv = ["telesapr-web", ...(params.get("model") ? [params.get("model")] : [])];
 		go.env = { HOME: "/home/user", TERM: "xterm" };
 		say("Loading the program...");
 		const wasm = await WebAssembly.instantiateStreaming(await fetchWithProgress(params.get("wasm") || "telesapr-web.wasm"), go.importObject);

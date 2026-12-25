@@ -22,7 +22,7 @@ func (gw *graphicsWindow) commandUnavailable(cmd Command) string {
 		}
 	case cmdPaste, cmdPasteTransform:
 		ss.takeClipboard()
-		if ss.SK.Clipboard.IsEmpty() {
+		if ss.SK.Clipboard.IsEmpty() && !ss.hasTextClipboard() {
 			return "the clipboard is empty"
 		}
 	case cmdStopTracing:

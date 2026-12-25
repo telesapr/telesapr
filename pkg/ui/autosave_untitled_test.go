@@ -151,3 +151,21 @@ func TestAutosaveUntitledFails(t *testing.T) {
 		t.Errorf("%d messages, want 1", len(p.DialogsShown))
 	}
 }
+
+// TestStoreRefused: what a browser would not store is named, the autosave
+// by what it is and not by the program's name for it.
+func TestStoreRefused(t *testing.T) {
+	t.Parallel()
+	ss, p := untitledApp(t, "/home/user/.config/telesapr/autosave", 0)
+	for path, want := range map[string]string{
+		"/home/user/.config/telesapr/autosave/untitled-1-0.tlspr~": "did not store the autosave of this drawing (full).",
+		"/home/user/a.tlspr": "did not store '/home/user/a.tlspr' (full).",
+	} {
+		p.DialogsShown = nil
+		p.DialogResponses = []platform.Response{platform.ResponseOK}
+		ss.StoreRefused(path, "full")
+		if len(p.DialogsShown) != 1 || !strings.Contains(p.DialogsShown[0].Message, want) {
+			t.Errorf("%s: %d messages, want one with %q", path, len(p.DialogsShown), want)
+		}
+	}
+}

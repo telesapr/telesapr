@@ -121,7 +121,8 @@ program in a few ways:
 - **Files** are kept in the browser's storage, on that computer only. Clearing the site's data
   removes them. A save dialog also offers the file as a download. Ctrl+S writes to the storage
   only. Saving under the name of a stored file asks before replacing it. The **Files** button
-  lists, downloads and deletes what is stored.
+  lists, downloads and deletes what is stored. Unsaved work is backed up there too
+  ([Autosave](interface.md#autosave)), also when you close the tab, and offered at the next start.
 - **A large model holds the page** while it regenerates: the window takes no clicks or keys
   until it is done. After a moment a box says how long it has taken, with a bar for how far it
   has got.

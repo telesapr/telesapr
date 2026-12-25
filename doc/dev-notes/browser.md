@@ -1,6 +1,6 @@
 # Running in the browser
 
-Refreshed 2026-12-14: the module's size measured again ("Size"). Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
+Refreshed 2026-12-25: autosave of a drawing without a file, files shared by tabs, and copy and paste between them. Refreshed 2026-12-14: the module's size measured again ("Size"). Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
 and plan (2026-10-21 to 10-29); the old text is `git show c4e18d1a:doc/dev-notes/browser-wasm-spike.md`.
 
 The editor builds for `GOOS=js GOARCH=wasm` (`cmd/telesapr-web`, landed 7907a288) on its own
@@ -36,10 +36,18 @@ software there with the same results.
   off). Without GPU access WebGL runs in the browser's software rasteriser and is slow.
 - Files: `memfs.js` is the file system Go's `os` sees (Go's js port calls `globalThis.fs` in the
   shape of node's callback API), so loading, links, exports and autosave need no browser code.
-  What is under `/home/` is kept in IndexedDB. Open takes a file (`<input type=file>` or a drop)
+  What is under `/home/` is kept in IndexedDB. Each tab has the files in a memory of its own; what
+  one stores it tells the others over a `BroadcastChannel`, with the time it was written. Open takes a file (`<input type=file>` or a drop)
   into `/home/user`; a save dialog writes there and offers the file as a download; Ctrl+S writes
   `/home/user` only. The **Files** button lists, downloads and deletes what is stored.
-- Settings are in `localStorage`. Fonts: the embedded ones, plus any in
+- Autosave is `pkg/ui`'s own (`Application.AutosaveDir`, `pkg/internal/leftover`), in
+  `/home/user/.config/telesapr/autosave`. Whether the tab that made one still runs is told by the
+  browser's locks (`navigator.locks`, `leftover/lock_js.go`, `hold` and `claim` in `memfs.js`), which
+  go with the tab however it ends, as `flock` does with a process.
+- Copy and paste between tabs is the desktop's: `Application.ClipboardFile`, a file that the
+  `BroadcastChannel` brings to the other tabs. Another browser, or a private window, gets it as text
+  on the system's clipboard (`platform.TextClipboard`, `clipboard_js.go`), below.
+- Settings are in `localStorage`, or in memory where the browser refuses it (`pageStore`). Fonts: the embedded ones, plus any in
   `/home/user/.local/share/fonts`; `platform.SystemFontFiles` finds no system folders and returns
   none.
 - WOFF2 fonts are left out (`pkg/ttf/woff2_nobrotli_js.go`): the Brotli decoder imports
@@ -108,6 +116,32 @@ software there with the same results.
   their mnemonics (`keyMenu`, `web.js`).
 - A save to a name already stored asks first (`runSave`, `filedialog_js.go`); Exit offers Start
   Again, a reload: the program can't run twice in one page.
+- A tab that is closed or loaded again can't ask whether to save, so `beforeunload` autosaves
+  (`OnLeave`, 2026-12-25). The event queue runs as soon as the page's event posts to it, so all of
+  the autosave is done before the browser goes on, as long as nothing in it waits: `waitFrame`
+  doesn't while leaving, and `leftover`'s `hold` doesn't wait for the lock, whose name is new. The
+  IndexedDB transaction is committed by hand, since an open one is lost with the page.
+- What the browser refuses to store is told once (`onRefused`, `Application.StoreRefused`) and tried
+  again with every later write, each file in a transaction of its own, so that one that is too large
+  doesn't keep the others out. Tried in headless Chrome with the quota overridden, and with site
+  data blocked, where the program did not start before (`localStorage` throws).
+- A file is claimed by its lock and then read again from the store: a tab that closed told nobody
+  what it wrote last. The lock is given back only once the removal is stored. A page not served over
+  https (or from localhost) has no locks: a drawing without a file is not autosaved there, and a
+  message says so.
+- The system's clipboard is second to the file (2026-12-25): reading it takes a permission the
+  browser asks about, which two tabs need not. The paste key needs none: `onKey` leaves Ctrl+V to
+  the browser, whose `paste` event brings the text, and hands Go the key with it, or without after
+  200 ms. The menu's Paste reads the clipboard if the user has allowed it before
+  (`navigator.permissions`; Firefox has no such answer), or asks when there is nothing else to paste,
+  so Paste isn't greyed out in the browser. So the two differ in one case: something copied in another
+  browser after something in this one, which Ctrl+V pastes, and the menu only once reading is allowed, in Firefox never.
+  Text that `sketch.DecodeClipboard` doesn't take is left alone. It is checked for constraints whose
+  equations would fail on what they are on, as anything can be on a clipboard; found with some 5000
+  clipboards changed at random. Tried in headless Chrome: tab to tab by menu and key, and text from
+  another Chrome, put on the clipboard by the test since each headless one has its own, by key with
+  reading denied and by menu with it allowed. The question itself can't be answered headless. In
+  headless Firefox 162: autosave after a reload and a closed tab, and copy and paste between tabs.
 - WebGL from the start, not later: in the spike the software renderer drew 1280×800 at 6 to 18 fps
   in wasm, under the 15 fps gate.
 - No threads in the browser: wasm threads need SharedArrayBuffer and cross-origin isolation, and
@@ -213,6 +247,8 @@ headless platform, timed under node) was removed on 2026-11-03; it is in `git sh
   on 2026-11-05 as needing a local `telesapr-cli` that can as well drive the window. A site other
   than the page's is asked about in a dialog, which a headless browser can't answer, so only the
   page's own site was tried end to end.
+- `memfs.js` is tested in node as several tabs, on stand-ins for the browser's store, locks and
+  channel (`TestMemfs`, `cmd/telesapr-web`), and the rest by hand.
 - `testdata/ui/scripts` are not run against this platform (they use the headless platform's
   recorded dialogs). CI neither builds nor tests the js/wasm target, so a
   change can break it unseen; `make wasm` is the check.

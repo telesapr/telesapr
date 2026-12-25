@@ -281,14 +281,9 @@ func TestButtons(t *testing.T) {
 	}
 }
 
-type mapStore map[string]string
-
-func (m mapStore) get(k string) (string, bool) { v, ok := m[k]; return v, ok }
-func (m mapStore) set(k, v string)             { m[k] = v }
-
 func TestSettings(t *testing.T) {
 	t.Parallel()
-	m := mapStore{}
+	m := memStore{}
 	s := kvSettings{m}
 	if s.Has("A") || s.ThawInt("A", 7) != 7 || s.ThawFloat("A", 1.5) != 1.5 || s.ThawString("A", "d") != "d" {
 		t.Error("defaults")

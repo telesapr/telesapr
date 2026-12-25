@@ -144,6 +144,9 @@ type Application struct {
 	// clipboardSeen the file as this window last wrote or read it.
 	ClipboardFile string
 	clipboardSeen fileStamp
+	// clipboardText is what this window last put on the system's clipboard
+	// or took from it, where the platform has it (platform.TextClipboard).
+	clipboardText string
 	// linkCheckTimer looks every few seconds for linked files changed on
 	// disk; linksChangedShown is what it last found (link_fresh.go).
 	linkCheckTimer    platform.Timer

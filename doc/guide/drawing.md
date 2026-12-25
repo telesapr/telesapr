@@ -113,6 +113,12 @@ over if you like.
 What you copy in one TeleSAPR window you can paste in another, on the same computer. A window pastes
 what was copied last, in whichever window that was.
 
+In the browser version, all its tabs in one browser are such windows. Another browser gets what you
+copied through the system's clipboard, as text, with Ctrl+V. Edit > Paste reads that clipboard only
+where nothing was copied in this browser, and the browser may ask you to allow it; Chrome and Edge
+read it always once you have. A page not served over https has no system clipboard. Text copied from another
+program is never pasted.
+
 ## Dragging arcs
 
 - Drag the **curve** to change the radius, as for a circle. The center stays where it is. An end

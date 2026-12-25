@@ -7,12 +7,15 @@ import (
 	"time"
 
 	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
+	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // Each window is a program of its own, with the drawing's clipboard in it.
 // What one copies it also writes to a file (Application.ClipboardFile),
-// and the others take it from there when they are asked to paste.
+// and the others take it from there when they are asked to paste. In a
+// browser, whose tabs share such a file but other browsers don't, it also
+// goes through the system's clipboard, as text.
 
 // fileStamp tells one state of a file from another.
 type fileStamp struct {
@@ -36,6 +39,10 @@ func (ss *Application) shareClipboard() {
 		return
 	}
 	data, err := ss.SK.Clipboard.Encode()
+	if err == nil && ss.hasTextClipboard() {
+		ss.clipboardText = string(data)
+		ss.Platform.(platform.TextClipboard).WriteClipboard(ss.clipboardText)
+	}
 	if err == nil {
 		err = os.MkdirAll(filepath.Dir(ss.ClipboardFile), 0o700)
 	}
@@ -68,5 +75,33 @@ func (ss *Application) takeClipboard() {
 		log.Printf("cannot take what another window copied: %v", err)
 		return
 	}
+	ss.SK.Clipboard = cb
+}
+
+// hasTextClipboard reports whether the platform has the system's
+// clipboard. What is on it is known only once it is read.
+func (ss *Application) hasTextClipboard() bool {
+	_, ok := ss.Platform.(platform.TextClipboard)
+	return ok
+}
+
+// takeTextClipboard takes what another window put on the system's
+// clipboard, if that is what is on it: text from elsewhere is left alone.
+// The user may be asked to allow it only when there is nothing else to
+// paste.
+func (ss *Application) takeTextClipboard() {
+	tc, ok := ss.Platform.(platform.TextClipboard)
+	if !ok {
+		return
+	}
+	text := tc.ReadClipboard(ss.SK.Clipboard.IsEmpty())
+	if text == "" || text == ss.clipboardText {
+		return
+	}
+	cb, err := sketch.DecodeClipboard([]byte(text))
+	if err != nil {
+		return
+	}
+	ss.clipboardText = text
 	ss.SK.Clipboard = cb
 }

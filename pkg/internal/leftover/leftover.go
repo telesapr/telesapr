@@ -10,7 +10,9 @@
 package leftover
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,6 +21,9 @@ import (
 )
 
 const lockExt = ".lock"
+
+// errHeld is what hold gives for a lock another program has.
+var errHeld = errors.New("the lock is held")
 
 // Slot is a place for the autosave of one drawing, held by this program.
 type Slot struct {
@@ -30,7 +35,8 @@ type Slot struct {
 	// When is when the drawing was last written; zero before.
 	When time.Time
 
-	lock *os.File
+	name string    // of the lock's file
+	lock io.Closer // what holds it
 }
 
 // New makes a slot in dir, which it makes too, for a drawing whose file
@@ -50,16 +56,22 @@ func New(dir, ext string) (*Slot, error) {
 		if err != nil {
 			return nil, err
 		}
-		if !hold(f) {
+		lock, err := hold(f)
+		if errors.Is(err, errHeld) {
 			_ = f.Close()
 			continue
 		}
-		if _, err := f.WriteString(wd); err != nil {
-			_ = f.Close()
+		if err == nil {
+			_, err = f.WriteString(wd)
+		} else {
+			lock = f
+		}
+		if err != nil {
+			_ = lock.Close()
 			_ = os.Remove(base + lockExt)
 			return nil, err
 		}
-		return &Slot{Model: base + "." + ext, Dir: wd, lock: f}, nil
+		return &Slot{Model: base + "." + ext, Dir: wd, name: base + lockExt, lock: lock}, nil
 	}
 }
 
@@ -77,11 +89,11 @@ func Find(dir, ext string) []*Slot {
 		if !isLock {
 			continue
 		}
-		f := claim(base + lockExt)
-		if f == nil {
+		lock := claim(base + lockExt)
+		if lock == nil {
 			continue
 		}
-		s := &Slot{Model: base + "." + ext, lock: f}
+		s := &Slot{Model: base + "." + ext, name: base + lockExt, lock: lock}
 		if fi, err := os.Stat(s.Model); err == nil {
 			s.When = fi.ModTime()
 		} else {
@@ -105,8 +117,7 @@ func (s *Slot) LetGo() {
 
 // Remove deletes the drawing and gives up its place.
 func (s *Slot) Remove() {
-	name := s.lock.Name()
 	_ = os.Remove(s.Model)
 	_ = s.lock.Close()
-	_ = os.Remove(name)
+	_ = os.Remove(s.name)
 }

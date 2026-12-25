@@ -12,7 +12,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Added
 
 - Edit > Line Up Dimensions puts the selected distances on one line, at the distance of the first. From a script: `Constrain.LineUp`.
-- What is copied in one window can be pasted in another, with its constraints, dimensions and line styles.
+- What is copied in one window can be pasted in another, with its constraints, dimensions and line styles. In the browser version too, in another tab or, with Ctrl+V, in another browser.
 - A loft can run to a point: a pyramid over a square, a cone over any closed outline. Draw a point alone in a sketch of its own and choose Features > Loft To Selected Profile; from a script, `Features.Loft`.
 - Settings on the configuration screen: turntable navigation about Y, the wheel zooming about the middle of the window, a drawing tool that stays after a shape until Esc, and one size for all labels.
 - Features > Hole drills the solid at every point of a sketch: plain, counterbored or countersunk, through or to a depth. Type a screw such as M6 for its ISO 273 clearance hole, or `M6 tap` for the hole of its tap, or set the sizes by hand. Scripts have `Features.Hole`, `Features.HoleFor` and `Group.AsHole`.
@@ -27,9 +27,11 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A point can be put on a cubic spline, open or closed, with Constrain > On Point / Curve / Plane, by clicking on the curve while drawing, and with `Constrain.On` in a script. It slides along the curve and stops at its ends.
 - Gear and rack mates for parts that move in a mechanism. Assembly > Mate Gear ties the turns of two parts by a ratio, for gears, a gear in a ring or pulleys on a belt, and Mate Rack ties a pinion's turn to a rack's travel. Whole turns are counted, however far the drive goes at once ([Gears and racks](doc/guide/mechanisms.md#gears-and-racks)). In a script, `Assembly.Gear` and `Assembly.Rack`.
 - A drawing that was never saved is autosaved too, every few minutes, in the program's own folder. If TeleSAPR or the computer goes down, the next start offers to open it.
+- The browser version autosaves a drawing that was never saved too, and any unsaved drawing as its tab is closed or reloaded, and offers it at the next start. It says so when the browser refuses to store a file, and starts where the browser gives the page no storage at all.
 
 ### Fixed
 
+- In the browser version, a file that one tab saves is seen by the other open tabs at once. A tab that read an older copy of it could write that copy back over it.
 - A union, difference or intersection that can't be made at the chord tolerance set is tried at half and a quarter of it, for any two solids and not only threads. A cylinder crossing a bore at under a degree, and shapes whose edges meet within the tolerance, are made where they were refused.
 - Two turned shapes that run into each other in a loop inside one face of each are united at a coarse chord tolerance too. The loop was missed, and the solid was the two standing in each other, which only Check Solid told.
 - Analyze > Ray-Cast Check casts its rays on all processors and passes over the turns of a thread or helix a ray can't meet. An M3 bolt takes seconds where it took over a minute.

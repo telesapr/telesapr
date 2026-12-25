@@ -275,8 +275,11 @@ program's own. The next time you start TeleSAPR without naming a file, it asks w
 - **Later** leaves it, and asks again at the next start.
 
 Saving the drawing, or answering Don't Save, removes the backup. "autosave interval (in minutes)"
-on the configuration screen changes how often it is written. The browser version backs up only
-drawings that have a file.
+on the configuration screen changes how often it is written.
+
+The browser version does the same, and also writes the backup when you close or reload the tab. The
+backup of a tab that is still open is not offered in another. If the browser has no room for it, or
+gives the page no storage, a message says so.
 
 These pictures are made by [`scenarios/interface.scenario`](scenarios/interface.scenario), which
 replays the same clicks on the program (`scripts/regen-doc-images.sh`).

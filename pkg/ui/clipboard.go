@@ -45,6 +45,13 @@ func (gw *graphicsWindow) MenuClipboard(id Command) {
 	switch id {
 	case cmdPaste:
 		ss.takeClipboard()
+		if ss.hasTextClipboard() {
+			ss.takeTextClipboard()
+			if sk.Clipboard.IsEmpty() {
+				ss.Error("Clipboard is empty; nothing to paste.")
+				break
+			}
+		}
 		ss.UndoRemember()
 		trans := gw.view.ProjRight.ScaledBy(80 / gw.view.Scale).Plus(gw.view.ProjUp.ScaledBy(40 / gw.view.Scale))
 		gw.ClearSelection()
@@ -52,6 +59,7 @@ func (gw *graphicsWindow) MenuClipboard(id Command) {
 
 	case cmdPasteTransform:
 		ss.takeClipboard()
+		ss.takeTextClipboard()
 		if len(sk.Clipboard.Requests) == 0 {
 			ss.Error("Clipboard is empty; nothing to paste.")
 			break

@@ -12,6 +12,17 @@ type store interface {
 	set(key, value string)
 }
 
+// memStore is a store for a page that is given none: it lasts as long as
+// the page does.
+type memStore map[string]string
+
+func (m memStore) get(key string) (string, bool) {
+	v, ok := m[key]
+	return v, ok
+}
+
+func (m memStore) set(key, value string) { m[key] = value }
+
 // kvSettings is a core.Settings on a store, one string for each value.
 // A value that is not of the type asked for is the default, as in the
 // other backends' settings.

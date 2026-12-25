@@ -1,16 +1,18 @@
-//go:build !unix
+//go:build !unix && !js
 
 package leftover
 
-import "os"
+import (
+	"io"
+	"os"
+)
 
 // hold has nothing to do: on Windows a file that is open can't be
-// renamed, which claim tries. A browser has no such thing, and the page
-// keeps no drawings here.
-func hold(*os.File) bool { return true }
+// renamed, which claim tries.
+func hold(f *os.File) (io.Closer, error) { return f, nil }
 
 // claim opens a lock no running program has open, or gives nil.
-func claim(name string) *os.File {
+func claim(name string) io.Closer {
 	if os.Rename(name, name) != nil {
 		return nil
 	}

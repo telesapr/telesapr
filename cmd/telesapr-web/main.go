@@ -20,11 +20,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"syscall/js"
 	"time"
 
+	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/platform/web"
 	"github.com/telesapr/telesapr/pkg/render"
 	"github.com/telesapr/telesapr/pkg/render/webgl"
@@ -55,12 +57,23 @@ func main() {
 	// answering until it is done, and nothing is gained.
 	ss.BackgroundShells = false
 	ss.ScriptHistory = script.DefaultHistory()
+	ss.AutosaveDir = platform.DefaultAutosaveDir()
+	ss.ClipboardFile = platform.DefaultClipboardFile()
 	ss.Init()
 
 	p.OnDropFiles = func(paths []string) { dropped(ss, paths) }
+	// A page has no time to ask whether to save, as the desktop's window
+	// does when it is closed, so what is unsaved is autosaved.
+	p.OnLeave = ss.Autosave
+	p.OnStoreRefused = ss.StoreRefused
 	exportToJS(p, ss)
 	if ready := js.Global().Get("telesaprReady"); ready.Type() == js.TypeFunction {
 		ready.Invoke()
+	}
+	// The page names the model it is to open, if any, which it does once
+	// the event loop runs.
+	if len(os.Args) < 2 {
+		ss.OfferLeftoverDrawing()
 	}
 	p.Run()
 }

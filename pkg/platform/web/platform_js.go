@@ -32,6 +32,14 @@ type Platform struct {
 	// OnDropFiles, if set, is called on the event loop with the paths,
 	// in the in-memory file system, of files dropped on the page.
 	OnDropFiles func(paths []string)
+	// OnLeave, if set, is called on the event loop as the page is about
+	// to go: the tab is closed or loaded again. What it doesn't do before
+	// it first waits is lost, so waitFrame doesn't wait in it.
+	OnLeave func()
+	// OnStoreRefused, if set, is called on the event loop when the
+	// browser would not store a file, with its path and the browser's
+	// reason: once, until what it refused is stored.
+	OnStoreRefused func(path, reason string)
 
 	q        *eventQueue
 	w        js.Value // the object web.js returns
@@ -42,6 +50,11 @@ type Platform struct {
 	// modal counts the dialogs and popup menus running: while one does,
 	// the windows get no mouse and keyboard events.
 	modal int
+	// leaving is set while OnLeave runs.
+	leaving bool
+	// pasted is the text the browser gave with the paste key that is
+	// being handled, nil with any other key.
+	pasted *string
 
 	mainWin *Window
 	bar     *MenuBar
@@ -96,10 +109,12 @@ func New() (*Platform, error) {
 	w := js.Global().Get("Function").New(pageScript).Invoke()
 	p := &Platform{q: newEventQueue(), w: w, done: make(chan struct{})}
 	p.q.after = p.endBusy
-	p.settings = kvSettings{s: localStore{js.Global().Get("localStorage")}}
+	p.settings = kvSettings{s: pageStore()}
 	w.Call("init")
 	w.Call("onKey", p.fn(p.keyEvent))
 	w.Set("onDropFiles", p.fn(p.dropFiles))
+	w.Set("onLeave", p.fn(p.leave))
+	js.Global().Get("memfs").Set("onRefused", p.fn(p.storeRefused))
 	return p, nil
 }
 
@@ -155,6 +170,9 @@ func (p *Platform) Yield() {
 // waitFrame waits for the page to draw a frame: the goroutine that waits
 // leaves the page's only thread to the browser.
 func (p *Platform) waitFrame() {
+	if p.leaving {
+		return
+	}
 	frame := make(chan struct{})
 	var f js.Func
 	f = js.FuncOf(func(js.Value, []js.Value) any {
@@ -315,6 +333,32 @@ func (p *Platform) dropFiles(args []js.Value) any {
 	return nil
 }
 
+// leave is called as the page is about to go. The browser waits for it,
+// and so for what the loop, which it wakes, does before it first waits.
+func (p *Platform) leave([]js.Value) any {
+	p.q.post(func() {
+		if p.OnLeave == nil {
+			return
+		}
+		p.leaving = true
+		defer func() { p.leaving = false }()
+		p.OnLeave()
+	})
+	return nil
+}
+
+// storeRefused is called by the in-memory file system when the browser
+// would not store a file.
+func (p *Platform) storeRefused(args []js.Value) any {
+	path, reason := args[0].String(), args[1].String()
+	p.q.post(func() {
+		if p.OnStoreRefused != nil {
+			p.OnStoreRefused(path, reason)
+		}
+	})
+	return nil
+}
+
 // keyEvent is the page's key listener: it queues the key for the window
 // in focus and says whether the browser is to leave the key alone.
 func (p *Platform) keyEvent(args []js.Value) any {
@@ -324,10 +368,17 @@ func (p *Platform) keyEvent(args []js.Value) any {
 	if len(cands) == 0 {
 		return false
 	}
+	var pasted *string
+	if len(args) > 7 && args[7].Type() == js.TypeString {
+		text := args[7].String()
+		pasted = &text
+	}
 	p.q.post(func() {
 		if p.modal > 0 {
 			return
 		}
+		p.pasted = pasted
+		defer func() { p.pasted = nil }()
 		w := p.focused
 		if w == nil {
 			w = p.mainWin

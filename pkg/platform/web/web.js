@@ -92,6 +92,8 @@ function init() {
 		e.preventDefault();
 		if (W.onDropFiles) putFiles([...e.dataTransfer.files]).then((paths) => W.onDropFiles(JSON.stringify(paths)));
 	});
+	// What Go writes as the page goes is stored at once.
+	addEventListener("beforeunload", () => { if (W.onLeave) W.onLeave(); memfs.flush(); });
 }
 
 function updateSide() {
@@ -855,7 +857,8 @@ function showFiles() {
 	const list = h("div", "t-files");
 	const fill = () => {
 		list.replaceChildren();
-		const names = memfs.list("/home/").sort();
+		// Not the locks of the autosaves, which are the program's own.
+		const names = memfs.list("/home/").filter((p) => !p.endsWith(".lock")).sort();
 		if (!names.length) list.append(h("div", "t-hint", "No files yet. Save a model, or open one."));
 		for (const p of names) {
 			const row = h("div", "t-file");
@@ -987,8 +990,24 @@ const consoleMethods = {
 
 // onKey sends the keys that are not typed into a box to Go. cb(type, key,
 // code, shift, ctrl, alt, meta) returns whether the browser is kept from
-// acting on the key.
+// acting on the key. The paste key is left to the browser, which then
+// gives the page what is on the clipboard without asking the user, in a
+// paste event; Go gets the key with that text after it, or without where
+// no such event comes.
 function onKey(cb) {
+	let paste = null; // the paste key waiting for its text
+	const pasted = (text) => {
+		if (!paste) return;
+		const { e, timer } = paste;
+		paste = null;
+		clearTimeout(timer);
+		if (!modalDepth && !busyEl) cb(0, e.key, e.code, e.shiftKey, e.ctrlKey, e.altKey, e.metaKey, text);
+	};
+	doc.addEventListener("paste", (e) => {
+		if (!paste) return;
+		e.preventDefault();
+		pasted(e.clipboardData ? e.clipboardData.getData("text/plain") : null);
+	});
 	const handler = (type) => (e) => {
 		if (e.isComposing) return;
 		const t = e.target;
@@ -996,10 +1015,34 @@ function onKey(cb) {
 		if (modalDepth) return;
 		if (busyEl) { e.preventDefault(); return; }
 		if (type === 0 && keyMenu(e)) { e.preventDefault(); return; }
+		if (type === 0 && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "v") {
+			pasted(null); // of the key before, held down
+			paste = { e, timer: setTimeout(() => pasted(null), 200) };
+			return;
+		}
 		if (cb(type, e.key, e.code, e.shiftKey, e.ctrlKey, e.altKey, e.metaKey)) e.preventDefault();
 	};
 	doc.addEventListener("keydown", handler(0));
 	doc.addEventListener("keyup", handler(1));
+}
+
+// ----------------------------------------------------------- clipboard
+
+// writeClipboard puts text on the system's clipboard where the browser
+// has one for pages (over https) and lets this one.
+function writeClipboard(text) {
+	if (navigator.clipboard) navigator.clipboard.writeText(text).catch((e) => console.warn("clipboard:", e));
+}
+// readClipboard calls cb with the text on the system's clipboard, or ""
+// where the browser doesn't give it. Unless ask is set it is read only
+// if the user has allowed that before, so that no question comes up.
+async function readClipboard(ask, cb) {
+	let text = "";
+	try {
+		const may = ask || (await navigator.permissions.query({ name: "clipboard-read" })).state === "granted";
+		if (may) text = await navigator.clipboard.readText();
+	} catch { /* refused, or a browser without either */ }
+	cb(text);
 }
 
 // ---------------------------------------------------------------- busy
@@ -1050,7 +1093,7 @@ function nextFrame(cb) {
 }
 
 const W = {
-	init, mnemonic, onKey, download, toast, busy, busyStop, idle, nextFrame,
+	init, mnemonic, onKey, download, toast, busy, busyStop, idle, nextFrame, writeClipboard, readClipboard,
 	createWindow: makeWindow,
 	menu: () => menuObject(false),
 	menuBar: barObject,
@@ -1074,5 +1117,6 @@ const W = {
 	modalDepth: () => modalDepth,
 	openMenus: () => path.length,
 	onDropFiles: null,
+	onLeave: null,
 };
 return W;

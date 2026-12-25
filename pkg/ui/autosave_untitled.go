@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 
 	"github.com/telesapr/telesapr/pkg/internal/atomicfile"
 	"github.com/telesapr/telesapr/pkg/internal/leftover"
@@ -38,6 +39,18 @@ func (ss *Application) removeUntitledAutosave() {
 		ss.untitled.Remove()
 		ss.untitled = nil
 	}
+}
+
+// StoreRefused says that the browser the program runs in would not store
+// the file at path, for the reason it gave.
+func (ss *Application) StoreRefused(path, reason string) {
+	what := "'" + path + "'"
+	if ss.AutosaveDir != "" && strings.HasPrefix(path, ss.AutosaveDir) {
+		what = "the autosave of this drawing"
+	}
+	ss.Error("The browser did not store %s (%s).\n\nWhat isn't stored is lost when this tab is closed. "+
+		"File > Save As also offers the drawing as a download, and the Files button deletes what is "+
+		"stored and no longer needed, to make room.", what, reason)
 }
 
 // OfferLeftoverDrawing offers what was autosaved of drawings that were
