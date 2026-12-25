@@ -124,8 +124,7 @@ func shellFilletedCase(t *testing.T, sh *srf.SShell, h float64, how string, r, t
 // from under the thickness to well over it. None may come out unsound or
 // thin. Where the bottom is rounded wider than the uprights a refusal is
 // right: the corner's patch comes nearer the inside's than the
-// thickness. Of the rest three are, the L rounded at every edge by
-// little more than the thickness, or just that.
+// thickness. Of the rest none is.
 func TestShellFilletedSweep(t *testing.T) {
 	t.Parallel()
 	tol := srf.Tol(0.03, 1000)
@@ -153,7 +152,7 @@ func TestShellFilletedSweep(t *testing.T) {
 			sweep.Floats("r", 0.5, 1, 1.7, 2, 3, 4, 5.5),
 			sweep.Floats("thick", 0.5, 1, 2, 3),
 		},
-		MaxFailRate: 0.003,
+		MaxFailRate: 0,
 		Sample:      40,
 	}.Run(func(p sweep.Point) error {
 		shape, how := p.String("shape"), p.String("how")

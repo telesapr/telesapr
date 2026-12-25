@@ -87,6 +87,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Check Solid no longer takes the two edges of a sliver under a hundredth of its length deep, as where a disc stands 0.005 mm out of a block's side, for one edge with four faces.
 - Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
 - A hole whose side comes nearer to a flat face than a tenth of the chord tolerance, or out through it by as little, is cut as drawn. It was moved to touch the face, which left a wall of no thickness that only Check Solid told of. A round part sunk as little into a plate is joined to it, where it only touched it.
+- An L-shaped solid with every edge rounded by about the shell's thickness can be shelled. The Boolean that takes the inside away failed.
 - A flat face with a hole close beside its rim is no longer covered over a part of the hole, as it was at some sizes.
 - A hole along a rod or a tube, 0.0001 mm or more from its side, has a mesh that doesn't cross itself. At walls of 0.0005 mm and thinner it often did.
 - Check Solid no longer says that an edge crosses a very thin triangle that it passes beyond the triangle's point.
