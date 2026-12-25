@@ -58,6 +58,9 @@ type screwSize struct {
 	// capD and capK are the largest diameter of a socket head cap screw's
 	// head, knurled, and its height; 0 for a size that has none.
 	capD, capK float64
+	// bore is the counterbore's diameter for that head by DIN 974-1's first
+	// row, screws without washers; 0 where it is not confirmed.
+	bore float64
 	// sinkD is the diameter a countersunk socket screw's head would have
 	// were its edge sharp, which the countersink takes; 0 for none.
 	sinkD float64
@@ -65,31 +68,35 @@ type screwSize struct {
 
 // screwSizes are the clearance holes of ISO 273:1979 (read in IS 1821:1987,
 // which reprints it), the heads of ISO 4762 (DIN 912) and those of ISO
-// 10642, in millimetres.
+// 10642, in millimetres, and the counterbores of DIN 974-1:2008. The
+// standard itself was not at hand: they are of tables that quote it, two
+// that agree from M3 to M20 and one or two for the sizes above. For M2 and
+// M2.5 the one that has them differs from the others at M3, so those are
+// left out.
 var screwSizes = []screwSize{
 	{d: 1.6, fine: 1.7, medium: 1.8, coarse: 2, capD: 3.14, capK: 1.6},
 	{d: 1.8, fine: 2, medium: 2.1, coarse: 2.2},
 	{d: 2, fine: 2.2, medium: 2.4, coarse: 2.6, capD: 3.98, capK: 2},
 	{d: 2.5, fine: 2.7, medium: 2.9, coarse: 3.1, capD: 4.68, capK: 2.5},
-	{d: 3, fine: 3.2, medium: 3.4, coarse: 3.6, capD: 5.68, capK: 3, sinkD: 6.72},
+	{d: 3, fine: 3.2, medium: 3.4, coarse: 3.6, capD: 5.68, capK: 3, bore: 6.5, sinkD: 6.72},
 	{d: 3.5, fine: 3.7, medium: 3.9, coarse: 4.2},
-	{d: 4, fine: 4.3, medium: 4.5, coarse: 4.8, capD: 7.22, capK: 4, sinkD: 8.96},
-	{d: 5, fine: 5.3, medium: 5.5, coarse: 5.8, capD: 8.72, capK: 5, sinkD: 11.2},
-	{d: 6, fine: 6.4, medium: 6.6, coarse: 7, capD: 10.22, capK: 6, sinkD: 13.44},
+	{d: 4, fine: 4.3, medium: 4.5, coarse: 4.8, capD: 7.22, capK: 4, bore: 8, sinkD: 8.96},
+	{d: 5, fine: 5.3, medium: 5.5, coarse: 5.8, capD: 8.72, capK: 5, bore: 10, sinkD: 11.2},
+	{d: 6, fine: 6.4, medium: 6.6, coarse: 7, capD: 10.22, capK: 6, bore: 11, sinkD: 13.44},
 	{d: 7, fine: 7.4, medium: 7.6, coarse: 8},
-	{d: 8, fine: 8.4, medium: 9, coarse: 10, capD: 13.27, capK: 8, sinkD: 17.92},
-	{d: 10, fine: 10.5, medium: 11, coarse: 12, capD: 16.27, capK: 10, sinkD: 22.4},
-	{d: 12, fine: 13, medium: 13.5, coarse: 14.5, capD: 18.27, capK: 12, sinkD: 26.88},
-	{d: 14, fine: 15, medium: 15.5, coarse: 16.5, capD: 21.33, capK: 14, sinkD: 30.8},
-	{d: 16, fine: 17, medium: 17.5, coarse: 18.5, capD: 24.33, capK: 16, sinkD: 33.6},
+	{d: 8, fine: 8.4, medium: 9, coarse: 10, capD: 13.27, capK: 8, bore: 15, sinkD: 17.92},
+	{d: 10, fine: 10.5, medium: 11, coarse: 12, capD: 16.27, capK: 10, bore: 18, sinkD: 22.4},
+	{d: 12, fine: 13, medium: 13.5, coarse: 14.5, capD: 18.27, capK: 12, bore: 20, sinkD: 26.88},
+	{d: 14, fine: 15, medium: 15.5, coarse: 16.5, capD: 21.33, capK: 14, bore: 24, sinkD: 30.8},
+	{d: 16, fine: 17, medium: 17.5, coarse: 18.5, capD: 24.33, capK: 16, bore: 26, sinkD: 33.6},
 	{d: 18, fine: 19, medium: 20, coarse: 21},
-	{d: 20, fine: 21, medium: 22, coarse: 24, capD: 30.33, capK: 20, sinkD: 40.32},
+	{d: 20, fine: 21, medium: 22, coarse: 24, capD: 30.33, capK: 20, bore: 33, sinkD: 40.32},
 	{d: 22, fine: 23, medium: 24, coarse: 26},
-	{d: 24, fine: 25, medium: 26, coarse: 28, capD: 36.39, capK: 24},
+	{d: 24, fine: 25, medium: 26, coarse: 28, capD: 36.39, capK: 24, bore: 40},
 	{d: 27, fine: 28, medium: 30, coarse: 32},
-	{d: 30, fine: 31, medium: 33, coarse: 35, capD: 45.39, capK: 30},
+	{d: 30, fine: 31, medium: 33, coarse: 35, capD: 45.39, capK: 30, bore: 50},
 	{d: 33, fine: 34, medium: 36, coarse: 38},
-	{d: 36, fine: 37, medium: 39, coarse: 42, capD: 54.46, capK: 36},
+	{d: 36, fine: 37, medium: 39, coarse: 42, capD: 54.46, capK: 36, bore: 58},
 }
 
 // screwOf is the entry of a metric thread's diameter.
@@ -130,9 +137,11 @@ func HoleDiameter(s Spec, fit HoleFit) (float64, error) {
 }
 
 // Counterbore is the bore that takes the head of a socket head cap screw
-// (ISO 4762) of thread s flush. The head is given the room round it that
-// the hole gives the shank, and the bore is the next half millimetre up;
-// a tapped hole's is as a medium one's.
+// (ISO 4762) of thread s flush: that of DIN 974-1, or wider where the hole
+// gives the shank more room than that gives the head, as a coarse one can.
+// The head then has as much, and the bore is the next half millimetre up,
+// as it is where no counterbore is listed. A tapped hole's is as a medium
+// one's.
 func Counterbore(s Spec, fit HoleFit) (diameter, depth float64, err error) {
 	m, err := screwOf(s)
 	if err != nil {
@@ -148,7 +157,7 @@ func Counterbore(s Spec, fit HoleFit) (diameter, depth float64, err error) {
 	if err != nil {
 		return 0, 0, err
 	}
-	return math.Ceil(2*(m.capD+hole-m.d)-1e-9) / 2, m.capK, nil
+	return max(m.bore, math.Ceil(2*(m.capD+hole-m.d)-1e-9)/2), m.capK, nil
 }
 
 // Countersink is the diameter of the 90° countersink that takes the head

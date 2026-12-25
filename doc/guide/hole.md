@@ -55,13 +55,15 @@ For a thread you can see, put a [screw thread](threads.md) in the hole.
 | Size | From |
 |---|---|
 | Fine, medium and coarse holes, M1.6 to M36 | ISO 273 |
-| A counterbore's depth, and its diameter with the head's clearance | the head of a socket head cap screw, ISO 4762 |
+| A counterbore's diameter | DIN 974-1, for a screw without a washer, M3 to M36 |
+| A counterbore's depth | the head of a socket head cap screw, ISO 4762 |
 | A countersink's diameter, at 90° | the head of a countersunk socket screw, ISO 10642, M3 to M20 |
 | `tap` | the thread's diameter less its pitch; for pipe, trapezoidal and buttress threads, the nut's smallest diameter |
 
-A counterbore is as deep as the head is high, which leaves the head level with the face. Its
-diameter gives the head as much room as the hole gives the screw, rounded up to half a
-millimetre. Add to either where your shop has a rule of its own. Inch threads have a `tap` hole
+A counterbore is as deep as the head is high, which leaves the head level with the face. In a
+coarse hole the screw has more play, and the counterbore may be up to 2.5 mm wider than the
+standard's, so that the head has as much. Below M3 it is the head's diameter and that play, rounded up to half
+a millimetre. Add to either where your shop has a rule of its own. Inch threads have a `tap` hole
 only: type the diameter of a clearance hole.
 
 ## From a script

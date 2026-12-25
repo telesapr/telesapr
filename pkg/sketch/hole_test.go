@@ -150,7 +150,7 @@ func TestHoleForScrew(t *testing.T) {
 		t.Fatalf("head %s %g %g", kind, dia, deep)
 	}
 	h.SetSize("M8", "fine")
-	if _, dia, deep := h.Head(); h.Diameter() != 8.4 || dia != 14 || deep != 8 {
+	if _, dia, deep := h.Head(); h.Diameter() != 8.4 || dia != 15 || deep != 8 {
 		t.Fatalf("for M8: %g, head %g %g", h.Diameter(), dia, deep)
 	}
 	h.SetCountersink(0, 0)
