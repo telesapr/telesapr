@@ -127,18 +127,18 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
 - **Touches no exact curve gives:** two tubes touching tangent, found only where a feature says so
   (`SShell.Touch`; a sweep only where its own path's pieces cross exactly). A face pinched to a
   sliver beside an exact touch meshes open (the chamfer at 0.500 beside a ledge).
-- **A cutter crossing a bore at under about a degree (2026-12-08):** a cylinder across a bore
+- **A cutter crossing a bore at a fraction of a degree (2026-12-08):** a cylinder across a bore
   whose circle crosses the bore's at less than the tolerance over the smaller diameter, in
-  radians (1° for a bore of 3 at 0.1 mm, 0.5° at 0.05, 2° for a cutter of 1.5 at 0.1), is
-  refused: the sides of the line where they meet are told by chords a tolerance long, which turn
-  off the faces by more than that (`TestCutterNearlyTangentRefused`). From 1.25° the sweep's
-  are made (`TestCutterBesideEdgeSweep`, all 140). Telling the sides by the tangent made more,
-  but turned refusals of a lens thinner than the tolerance into meshes that cross; not kept.
-- **A cutter's side within a hundredth of the tolerance outside a bore's, not crossing it**
-  (found 2026-12-08): a cylinder wider than the bore, its top 0.0002 to 0.001 mm over the
-  bore's at 0.02 to 0.1, left its trims open with no refusal; since 2026-12-14 the Boolean says it
-  failed (`trimsOpen`), 34 of 90 such cuts (`TestCutterBesideEdgeSweep` keeps its tops a tenth of
-  the tolerance off).
+  radians (1° for a bore of 3 at 0.1 mm), fails at that tolerance: the sides of the line where they
+  meet are told by chords a tolerance long, which turn off the faces by more than that. Since
+  2026-12-25 it is made again at half the tolerance and a quarter (`retryOpen`), and so is a cutter whose
+  top is up to a tenth of the tolerance over the bore's: of 864 such cuts 172 were refused and 16 are,
+  at under a four-hundredth of the tolerance (`TestCutterNearlyTangentSweep`,
+  `TestCutterNearlyTangentRefused`). Telling the sides by the tangent made more, but turned refusals of a
+  lens thinner than the tolerance into meshes that cross; not kept.
+- **A cutter nearly touching two faces at once** (found 2026-12-25): a cylinder of radius 4 in a bore of
+  3 through a rod of 5, its top within 0.01 mm of the bore's and so its foot within that of the rod's
+  side: 53 of 72 such cuts have right trims and a mesh that crosses itself, and only Check Solid says it.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,

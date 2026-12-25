@@ -30,6 +30,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- A union, difference or intersection that can't be made at the chord tolerance set is tried at half and a quarter of it, for any two solids and not only threads. A cylinder crossing a bore at under a degree, and shapes whose edges meet within the tolerance, are made where they were refused.
 - Two turned shapes that run into each other in a loop inside one face of each are united at a coarse chord tolerance too. The loop was missed, and the solid was the two standing in each other, which only Check Solid told.
 - Check Solid says why a solid that is as drawn is not sound: assembled parts that run into or lie on one another, and a solid that touches itself at a point, as one lathed from a triangle about its own tip. It gave a number of self-intersecting edges only.
 - With the turntable navigation, the view tilts by the same amount for the same move of the mouse from every side. Seen along the X axis it tilted by a third less than along Y.

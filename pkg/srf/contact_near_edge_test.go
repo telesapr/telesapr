@@ -175,25 +175,48 @@ func TestCutterCrossingBoreGrazing(t *testing.T) {
 	}
 }
 
-// TestCutterNearlyTangentRefused cuts the bored rod with cylinders whose
-// circles cross the bore's at under a degree, at 0.1 mm: each Boolean
-// says it failed, rather than making a solid that is wrong. The sides of
-// the line where the cutter meets the bore are told by chords a
-// tolerance long across it on each face, which turn off the face by its
-// curvature, a step of 0.1 mm on a radius of 3 by about 1°: crossed at
-// less, both sides read as one, and the line is dropped from both faces'
-// outlines. Telling them by the tangent instead was tried and not kept
-// (doc/dev-notes/k3-fuse-spike.md, "A cutter crossing a bore at a
-// grazing angle").
+// TestCutterNearlyTangentSweep cuts the bored rod with cylinders whose
+// circles cross the bore's at under a degree, or whose tops lie over the
+// bore's by a two-hundredth to a tenth of the tolerance. At the tolerance
+// asked for most of these Booleans fail: the sides of the line where the
+// cutter meets the bore are told by chords a tolerance long across it on
+// each face, which turn off the face by its curvature, a step of 0.1 mm on
+// a radius of 3 by about 1°. Crossed at less, both sides read as one, and
+// the line is dropped from both faces' outlines. Made again at half the
+// tolerance or a quarter (retryOpen) the chords tell them. Telling them by
+// the tangent instead was tried and not kept (doc/dev-notes/k3-fuse-spike.md,
+// "A cutter crossing a bore at a grazing angle").
+func TestCutterNearlyTangentSweep(t *testing.T) {
+	t.Parallel()
+	grid := sweep.Grid{
+		Axes: []sweep.Axis{
+			sweep.Floats("r", 0.8, 1.5, 2.5, 2.8, 3.2, 3.5, 4.5),
+			sweep.Floats("d", -0.01, -0.005, -0.001, -0.0005, 0.0005, 0.001, 0.005),
+			sweep.Floats("chord", 0.1, 0.05, 0.02),
+			sweep.Floats("turn", 0, 35),
+		},
+		MaxFailRate: 0,
+		Sample:      40,
+		Parallel:    true,
+	}
+	grid.Run(func(p sweep.Point) error {
+		return cutBesideBore(p.Float("r"), p.Float("d"), p.Float("turn"), Tol(p.Float("chord"), 20))
+	}).Require(t)
+}
+
+// TestCutterNearlyTangentRefused cuts the bored rod with a cylinder whose
+// circle crosses the bore's at so small an angle, a third of a degree at a
+// tolerance of 0.1 mm, that a quarter of the tolerance doesn't tell the
+// sides of their line either: the Boolean says it failed, rather than
+// making a solid that is wrong.
 func TestCutterNearlyTangentRefused(t *testing.T) {
 	t.Parallel()
-	for _, c := range []struct{ r, d float64 }{{3.2, -0.005}, {3.5, -0.001}} {
-		if a := crossesBoreAt(c.r, c.d); a >= 1 {
-			t.Fatalf("r %g, top %g: crosses at %.2f°, not under 1°", c.r, c.d, a)
-		}
-		if err := cutBesideBore(c.r, c.d, 0, Tol(0.1, 20)); !errors.Is(err, errRefused) {
-			t.Errorf("r %g, top %g: %v, want the Boolean refused", c.r, c.d, err)
-		}
+	const r, d = 3.1, -0.0005
+	if a := crossesBoreAt(r, d); a >= 1 {
+		t.Fatalf("r %g, top %g: crosses at %.2f°, not under 1°", r, d, a)
+	}
+	if err := cutBesideBore(r, d, 0, Tol(0.1, 20)); !errors.Is(err, errRefused) {
+		t.Errorf("r %g, top %g: %v, want the Boolean refused", r, d, err)
 	}
 }
 

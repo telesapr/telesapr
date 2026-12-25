@@ -1,7 +1,8 @@
 # K3 spike: fuse first (2026-11-04)
 
 Refreshed 2026-12-25 (solvespace-left): a loop inside a patch of each solid is marched round at a
-coarse chord tolerance too (`marchLoop`). See "A loop lost at a coarse tolerance" at the end.
+coarse chord tolerance too (`marchLoop`), and any Boolean that fails is made again at a finer one
+(`retryOpen`). See the last two sections.
 
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
@@ -1610,7 +1611,8 @@ found the two sides alike but the tangent plane told them apart, made all 378. B
 2.8 poking 0.0002 to 0.001 mm out of the bore's top, a lens thinner than the tolerance, went
 from refused to made with meshes that cross (the two faces nearer than their chords' sag): a
 refusal turned into a wrong solid, so it was taken out. Those crossings stay refused:
-`TestCutterNearlyTangentRefused` keeps two (0.83°, 0.56° at 0.1).
+`TestCutterNearlyTangentRefused` kept two (0.83°, 0.56° at 0.1). Both are made since 2026-12-25, at a
+finer tolerance ("Every failed Boolean is made again finer", at the end).
 
 **Found, not fixed.** A cutter wider than the bore with its top a hair over the bore's (0.0002 to
 0.001 mm at 0.02 to 0.1), meeting no crossing at all, gives an open or self-crossing mesh with no
@@ -1962,3 +1964,22 @@ the patch.
 `TestLoopFoundAtCoarseTolerance` has six pairs of lathed drops, all lost before. Of 1500 drawn at
 random with a chord tolerance of 2 to 4% of their size about 90 are refused or cross, before and
 after; the loops now found are then refused in some, where they were lost with nothing said.
+
+## Every failed Boolean is made again finer (2026-12-25)
+
+`retryFiner`, half the chord tolerance and then a quarter, was for threads and for round faces nearer
+than the tolerance. Several of SolveSpace's models fail at one tolerance and are sound at another: the
+M3 bolt of issue 330 below 1%, the grip of issue 1281 at 0.1 and 0.2%, the trim across a lathe's seam at
+0.05%. Now `retryOpen` lets any two solids' Boolean that failed, or is open, try it, the operands
+being sound.
+
+- Those three are sound at 1, 0.5, 0.2, 0.1 and 0.05%. No golden moved: nothing that was made is
+  made again.
+- Of 864 cuts of the bored rod by a cylinder within 0.02 mm of the bore's top, 172 were refused and 16
+  are; every one of the others is sound and has its volume as drawn. None went from refused to wrong,
+  which is what kept telling the sides by the tangent out.
+- The result keeps the finer tolerance (`SShell.finer`), so the groups after it are followed at that too.
+- It costs only where the Boolean failed: up to three times that Boolean. The M12 bolt of issue 330,
+  still refused then, went from 4 to 12 s at 0.5%.
+- It mends what the tolerance causes. A vertex 0.00002 mm off an edge (issue 1608) is as far off at
+  a quarter of it.

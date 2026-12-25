@@ -43,39 +43,26 @@ func (s *SShell) trimsOpen() bool {
 
 // retryOpen looks at s, the Boolean of a and b, where no faces of the two
 // were found nearer than the chord tolerance (snapBetween, which knows
-// round ones): threads can be. An M9x0.75 screw and its nut are clear by
-// less than a tenth of a millimetre, and at a tolerance of 0.125 the chords
-// of one's crest pass through the other's flank. Cut there, the faces'
-// outlines closed all the same, whole flanks kept on one side and their
-// neighbours dropped: a solid that isn't closed, of a Boolean that did
-// not fail. So two threads' Boolean that is open, or failed, is made
-// again at half the chord tolerance and at a quarter (retryFiner). Where
-// neither is sound, and for any other two solids, an open one fails:
-// nothing in regeneration meshes the solid to tell. Where a or b was
-// unsound itself, as an assembly whose parts stand in each other, s is
-// left as it is, the fault not being this Boolean's.
+// round ones). They can be all the same: an M9x0.75 screw and its nut are
+// clear by less than a tenth of a millimetre, and at a tolerance of 0.125
+// the chords of one's crest pass through the other's flank. Cut there, the
+// faces' outlines closed, whole flanks kept on one side and their
+// neighbours dropped: a solid that isn't closed, of a Boolean that did not
+// fail. Two solids that cross at a grazing angle, or whose edges meet
+// within the tolerance, fail outright. So a Boolean that is open, or
+// failed, is made again at half the chord tolerance and at a quarter
+// (retryFiner). Where neither is sound, it fails: nothing in regeneration
+// meshes the solid to tell. Where a or b was unsound itself, as an
+// assembly whose parts stand in each other, s is left as it is, the fault
+// not being this Boolean's.
 func (s *SShell) retryOpen(a, b *SShell, op SurfaceCombineAs) {
-	threads := a.hasHelices() && b.hasHelices()
-	if s.BooleanFailed && !threads || !s.BooleanFailed && (!s.trimsOpen() || !s.meshUnsound()) {
+	if !s.BooleanFailed && (!s.trimsOpen() || !s.meshUnsound()) {
 		return
 	}
 	if a.meshUnsound() || b.meshUnsound() {
 		return
 	}
-	if !threads || !s.retryFiner(a, b, s.Tol.ChordTolMm(), op) {
+	if !s.retryFiner(a, b, s.Tol.ChordTolMm(), op) {
 		s.BooleanFailed = true
 	}
-}
-
-// hasHelices reports whether some face of s is a helix's, as a thread's
-// flanks are.
-func (s *SShell) hasHelices() bool {
-	for i := range s.Surface {
-		if s.Surface[i].DegN == helixRiseDegree {
-			if _, ok := fitHelical(&s.Surface[i]); ok {
-				return true
-			}
-		}
-	}
-	return false
 }

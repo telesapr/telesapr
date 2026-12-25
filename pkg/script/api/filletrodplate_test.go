@@ -139,6 +139,8 @@ func rodPlateRoundedNote(r float64, flat bool) (vol float64, msg, notice string)
 // clipper. Since 2026-11-05 each is made at the nearest size the kernel
 // can cut that moves its surface by no more than the chord tolerance
 // (nearSize): all 91, sound, within the volume of the size asked for.
+// Since 2026-12-25 a Boolean that fails is made again at a finer tolerance,
+// and of the 31 from 2 to 2.003 all but six are made at the size asked for.
 // Of the 31 sizes from 2 to 2.003 the ordinary run takes 7 spread over
 // the band, a fifth of those under the race detector (sweep.Pick);
 // make test-sweeps all of them.
@@ -179,12 +181,12 @@ func TestFilletRodJustPastSidesNote(t *testing.T) {
 	if testing.Short() {
 		t.Skip("two fillets round a rod through a plate; tens of seconds")
 	}
-	_, msg, notice := rodPlateRoundedNote(2.001, false)
+	_, msg, notice := rodPlateRoundedNote(2.0005, false)
 	if msg != "" {
 		t.Fatalf("not made: %s", msg)
 	}
-	if !strings.HasPrefix(notice, "made at radius ") || !strings.Contains(notice, "the nearest the kernel can cut to 2.001 mm") {
-		t.Errorf("notice %q, want the radius made and 2.001 asked for", notice)
+	if !strings.HasPrefix(notice, "made at radius ") || !strings.Contains(notice, "the nearest the kernel can cut to 2.0005 mm") {
+		t.Errorf("notice %q, want the radius made and 2.0005 asked for", notice)
 	}
 }
 
