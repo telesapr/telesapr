@@ -2038,7 +2038,8 @@ came with it:
 - The points between two crossings of one face were thinned to the straight line between them, on which lies the other
   face's edge as well. `keepLens` keeps one point well off that line.
 - That point is the curve's own furthest one where the curve's points all lie less than half as far off: with
-  one a fifth as far, two of the 540 discs of `TestDiscThroughBlockSides` read as four faces on one edge.
+  one a fifth as far, two of the then 540 discs of `TestDiscThroughBlockSides` read as four faces on one edge
+  (a fault of Check's topology, since mended: "Near misses").
 
 Heads bevelled at 16 radii from 0.96 to 1.15 of half the flats, turned three ways, at six tolerances: 81 of 288
 failed, 17 do. Discs from 0.999 to 1.04 of a block's half width: 90 of 576, now 44, most of them 0.0001 wider
@@ -2452,3 +2453,21 @@ used it up. A seed behind the start is now passed over, if the curve between the
 last was learnt from SolveSpace's model of issue 738, sound before: without it every tolerance refused it. There a
 curve shorter than the tolerance has its end behind a march that set out the wrong way, on both patches all
 along, and ending there is right.
+
+**Two edges taken for one** (`ownEdge`, `offLine`, `pkg/topo`). Two trims between the same two vertices are one edge
+where they lie within a hundredth of its length of each other. A disc 0.0005 mm wider than a block, turned so that no
+seam lies in the lens and united inside its height, has a lens whose circle and whose line across the side are two edges
+within that: Check counted one edge with four faces in a solid that was right. They are two where each curve trims two
+faces there and the exact curves part by more than LengthEps. And a vertex within 10 LengthEps of a line cut it, the
+seam at the top of a lens 0.000005 mm deep among them; a straight edge now asks for LengthEps. Only a straight one:
+asked of all exact curves, two helices that touch along their turns lost vertices that were their own
+(`TestOracleMirroredLoopsUnited`).
+
+**Lenses of about LengthEps: left as they are.** A disc or a bevel's circle past the face by 0.000001 to 0.0000075 mm
+(1.0000002 to 1.0000015 of 5 mm), or short of it by 0.000001 mm, is refused at many tolerances or all: 135 of 1404
+discs and 60 of 234 heads, where 305 and 136 were. 22 of the discs have an open or crossing mesh, as before. (62 more
+are differences of discs within LengthEps of the block's width, which leave walls of no thickness.) Closer than LengthEps the
+two are taken to touch, which is right to a millionth of a millimetre. Just past it no test of a point against a face, which allows LengthEps, tells the lens's sides apart. Taking such a lens for a
+touch would be right in volume too, but every curve and trim of the two solids would have to agree on it, which one
+test at one point can't see to: with `crossesNear` asking for one LengthEps, not two, one of a lens's two lines was
+told by the tangent planes and the other not, and discs of 1.0000002 that had been made were refused.

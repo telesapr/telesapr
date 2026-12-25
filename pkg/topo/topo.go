@@ -176,12 +176,14 @@ type edgeKey struct{ a, b int }
 
 // edgeFor is the edge between vertices a and b along pts (from a to
 // b), made if no edge between them lies along the same points: two
-// edges can join the same two vertices, as the halves of a circle do.
-func (t *Topology) edgeFor(edges map[edgeKey][]int, a, b int, pts []geom.Vector, curve core.HSCurve) int {
+// edges can join the same two vertices, as the halves of a circle do. uses
+// says how many trims run along each stretch of a curve (ownEdge).
+func (t *Topology) edgeFor(edges map[edgeKey][]int, a, b int, pts []geom.Vector, curve core.HSCurve, uses map[curveRun]int) int {
 	k := edgeKey{min(a, b), max(a, b)}
 	mid := midpoint(pts)
 	for _, e := range edges[k] {
-		if distanceToPolyline(mid, t.Edges[e].Points) <= edgeTol(pts) {
+		if distanceToPolyline(mid, t.Edges[e].Points) <= edgeTol(pts) &&
+			!t.ownEdge(curveRun{curve, k}, curveRun{t.Edges[e].Curve, k}, uses) {
 			return e
 		}
 	}
@@ -288,11 +290,20 @@ func Build(sh *srf.SShell) (*Topology, error) {
 	for range sh.Surface {
 		ces = append(ces, nil)
 	}
-	for _, pc := range pieces {
-		for _, sub := range cuts(pc.pts) {
+	runs := make([][][]geom.Vector, len(pieces))
+	uses := map[curveRun]int{}
+	for i, pc := range pieces {
+		runs[i] = cuts(pc.pts, pc.curve)
+		for _, sub := range runs[i] {
+			a, b := t.vertexAt(sub[0], index), t.vertexAt(sub[len(sub)-1], index)
+			uses[curveRun{pc.curve, edgeKey{min(a, b), max(a, b)}}]++
+		}
+	}
+	for i, pc := range pieces {
+		for _, sub := range runs[i] {
 			a := t.vertexAt(sub[0], index)
 			b := t.vertexAt(sub[len(sub)-1], index)
-			e := t.edgeFor(edges, a, b, sub, pc.curve)
+			e := t.edgeFor(edges, a, b, sub, pc.curve, uses)
 			ce := len(t.CoEdges)
 			t.CoEdges = append(t.CoEdges, CoEdge{Edge: e, Loop: -1, Reversed: t.Edges[e].V[0] != a,
 				Surface: sh.Surface[pc.surf].H, Trim: pc.trim, Curve: pc.curve})
@@ -339,7 +350,7 @@ func eachPaced(sh *srf.SShell, n int, fn func(i int)) {
 
 // vertexCuts is a function that splits a polyline at the vertices that
 // lie inside it, giving the pieces from end to end.
-func (t *Topology) vertexCuts() func(pts []geom.Vector) [][]geom.Vector {
+func (t *Topology) vertexCuts() func(pts []geom.Vector, curve core.HSCurve) [][]geom.Vector {
 	// The vertices by cell, to find those near a polyline.
 	const cell = 1.0
 	key := func(p geom.Vector) vertexKey {
@@ -351,7 +362,7 @@ func (t *Topology) vertexCuts() func(pts []geom.Vector) [][]geom.Vector {
 		cells[k] = append(cells[k], v)
 	}
 	const tol = 10 * vertexEps
-	return func(pts []geom.Vector) [][]geom.Vector {
+	return func(pts []geom.Vector, curve core.HSCurve) [][]geom.Vector {
 		type cut struct {
 			seg int
 			at  float64
@@ -384,7 +395,7 @@ func (t *Topology) vertexCuts() func(pts []geom.Vector) [][]geom.Vector {
 					}
 					u = 1
 				}
-				if p.Minus(a.Plus(ab.ScaledBy(u))).Magnitude() > tol {
+				if p.Minus(a.Plus(ab.ScaledBy(u))).Magnitude() > tol || t.offLine(p, curve) {
 					return
 				}
 				seen[v] = true

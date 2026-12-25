@@ -105,18 +105,22 @@ func TestBevelledHexHead(t *testing.T) {
 // wider than it, inside its height or through it: the disc's circles pass
 // out through each side and in again, and thinned to the chord between
 // the two crossings lay on the line where the side cuts the disc's end.
+// Wider by 0.0001 or 0.001 the disc stands out of the side in a lens 0.0005
+// or 0.005 mm deep. The sides of its curves were told alike at 1 and 2 %, and
+// Check took the circle and the line across the lens for one edge of four
+// faces.
 func TestDiscThroughBlockSides(t *testing.T) {
 	t.Parallel()
 	ops := map[string]sketch.CombineAs{"union": Union, "difference": Difference, "intersection": Intersection}
 	sweep.Grid{
 		Axes: []sweep.Axis{
-			sweep.Floats("wide", 1.003, 1.006, 1.01, 1.02, 1.04),
+			sweep.Floats("wide", 1.000003, 1.00001, 1.0001, 1.0003, 1.001, 1.003, 1.006, 1.01, 1.02, 1.04),
 			sweep.Floats("start", 45, 65, 80),
 			sweep.Strings("op", "union", "difference", "intersection"),
 			sweep.Bools("through"),
 			sweep.Floats("chord", 2, 1, 0.5, 0.2, 0.1, 0.05),
 		},
-		Sample:   80,
+		Sample:   120,
 		Parallel: true,
 	}.Run(func(p sweep.Point) error {
 		const half, high = 5.0, 4.0
@@ -145,6 +149,8 @@ func TestDiscThroughBlockSides(t *testing.T) {
 		case "difference":
 			want = block - shared
 		}
-		return soundNear(g, want, (0.0005+0.018*p.Float("chord"))*disc)
+		// Chords that sag by a tolerance c take two thirds of c off the rim: for
+		// one of 1 % of the 10 mm across, 2.7 % of the disc.
+		return soundNear(g, want, (0.0005+0.027*p.Float("chord"))*disc)
 	}).Require(t)
 }
