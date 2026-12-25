@@ -295,7 +295,9 @@ const clearHeight = 3 * geom.LengthEps
 // a rod of 4 through a plate 12 wide, a fillet of 2.001 stands 2.5e-7
 // above the top there, under LengthEps, and the cut along the side's
 // plane can't tell the fillet from the top; it dropped the top (refused
-// from 2.0002 to 2.0028 at a chord setting of 0.003, 2026-11-04). The
+// from 2.0002 to 2.0028 at a chord setting of 0.003, 2026-11-04; made
+// at the size asked for since the curve the two planes meet in is split
+// at the foot, 2026-12-25, and this left for what else fails there). The
 // sizes tried, nearest first: the one at which the foot reaches the
 // side exactly (the top pinched to a point there), and those at which
 // the arc stands clearHeight or more above the top at the side. A

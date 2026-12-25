@@ -61,7 +61,7 @@ fillet gained.
 |---|---|---|
 | Sharp sweep corner next to a cubic (`pkg/sketch/sweep_cubic_corner*.go`) | Made by Booleans for most; refused by name where no order joins: twisted bars and diamonds at ±150° with the cubic bent 90° against the line, bars 4×2 at −150° with the cubic bent back (the cubic crosses back over the line within the profile's reach, nowhere to twist); a rounded circle at 150° whose tube passes through the start cap's rim; loops whose foot line is too short for its two mitres | Tried and failed: holding the twist where the path comes back alone, holds of four mitre reaches, twisting up to the corner, slowing the twist at the runs' ends, mitring to the mitre plane, runs carried past the corner |
 | Corner beside an arc whose pieces' outer sides never meet past it (the arc turning against a corner of 150° or more) | refused, names the corner radius (`errCornerFillOpen`) | No finite joint closes it; only a corner radius makes a solid |
-| A sweep whose path comes back within the profile's reach of itself (`pkg/sketch/sweep_cross*.go`) | made in stretches joined by a Boolean where they can be cut clear; otherwise `ErrSweepCrossesItself` | Refused still: fitted skins that meet and fail to unite, a twisted ring whose joins stay open, a rigid run beside a corner at an arc (`topo.ErrSpanRigid`), stretches that can't be cut clear. Fitted skins lying on or crossing each other are K3's |
+| A sweep whose path comes back within the profile's reach of itself (`pkg/sketch/sweep_cross*.go`) | made in stretches joined by a Boolean where they can be cut clear; otherwise `ErrSweepCrossesItself` | Refused still: fitted skins that meet and fail to unite, a rigid run beside a corner at an arc (`topo.ErrSpanRigid`), stretches that can't be cut clear. Fitted skins lying on or crossing each other are K3's |
 | A twisted sweep with nowhere to twist (a twist arriving turned at a joint it no longer fits, arcs a joint takes whole) | refused (`ErrPathCornerTwisted`), naming the corner radius | A corner radius |
 | Shell: a revolve's curved face opened where the solid comes back within an eighth of the thickness outside it | refused by name | Drafted corners stop short of the corner (`shelldraft_corner.go`); exact walls to it would need each section stepped and lofted |
 | Shells of lofted solids | refused | Patch offsets (22.1) size faces whose offsets don't cross themselves; the general shell is E12, parked |
@@ -144,14 +144,15 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   roots but the flanks cross (a nut at a phase no screw mate gives).
 - **Shapes of SolveSpace's tests and tracker still refused (2026-12-25)**, each with "the Boolean failed" and
   not a wrong solid. Those now made are in `TestBoxPastTurnedBend` and the tests after it.
-  - A cutter whose end stands 0.00002 mm off the edge its side cuts in a cylinder (issue 1608, 8 naked edges at every
-    tolerance): vertices nearer than any curve can keep apart, and further than `LengthEps`.
-  - Rounds drawn 0.0004 mm off tangent to the lines they join, or as near another round (issue 1281): one
-    model of the two is made at 1, 0.5 and 0.05% and refused from 0.25 to 0.08%, the other refused at all.
-  - Two rounds tangent to one plane that meet where both leave it, the cutter's side flush with the solid's: a
-    curve that starts where the two are tangent. Found by a sweep of bars with rounded corners and rounded cutters
-    (2026-12-25), 42 of 450 refused; the dozen looked at are open round such a corner. Marching from the other
-    seeds first made none more.
+  - A prism two of whose corners lie on a cylinder it cuts (issue 1281, the second model) is made, and leaves a
+    sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so
+    ("Euler characteristic").
+  - A cylinder in a slot that breaks out of the slot's side by 0.02 mm (`TestCutterRimBesideSlotRim` drawn with a
+    radius of 7.52, not 7.6): refused from 1 to 0.15%, or at all. By 0.05 to 0.1 mm, some still at 0.7% and coarser.
+  - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 546 of 550 more. Two of those
+    are refused, one has a loop that does not close, which only Check says, and one is wrong without a word at 0.1% and
+    0.05%: a bar 40 by 20 by 30 with rounded corners, 28 wide at the top, intersected by a cutter whose side stands 0.001 mm
+    inside the bar's, loses up to 0.26 mm of a corner beside where the two rounds meet. Only Ray-Cast Check tells.
 - **Curves a hair past a face (2026-12-25):** a bevel's circle 0.00001 of its radius wider than a hexagonal head
   is refused at 0.5% and coarser, 0.0001 at 2%, and one so wide that the bevel is 0.02 mm deep at 0.5% and
   coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is

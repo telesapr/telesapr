@@ -91,9 +91,9 @@ that would not be a closed solid: the message says "the rounded solid would not 
 make it a little smaller or larger.
 
 Sometimes a size very close to the one asked for is made instead, as when a fillet's foot just
-misses a side by a hair. The group is then marked "(note)" in the list of groups, and its screen
-says the size it was made at, as "made at radius 2 mm, the nearest the kernel can cut to
-2.001 mm". The size made is within the chord tolerance of the one asked for.
+touches the edge of another face. The group is then marked "(note)" in the list of groups, and its screen
+says the size it was made at, as "made at radius 2.006 mm, the nearest the kernel can cut to
+2 mm". The size made is within the chord tolerance of the one asked for.
 
 ## From a script
 

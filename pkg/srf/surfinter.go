@@ -72,6 +72,9 @@ func (s *SSurface) addExactIntersectionPiece(piece *alongCut, srfB *SSurface, ag
 		sc.Points = makePwlSCurvePoints(sb, s.Tol, 0)
 		// and split the line where it intersects our existing surfaces
 		split = sc.copySplitAgainst(agnstA, agnstB, s, srfB, into.shell.touchFound, nil)
+		// A line along a cylinder is as long as the cylinder, and of all
+		// its points only these may lie on the other face.
+		split.splitAtEdges(into.shell.edgeVerts, s, srfB)
 	}
 
 	// Test if the curve lies entirely outside one of the
@@ -796,7 +799,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		}
 	} else if len(spl.Points) == 1 {
 		// The curve from the one crossing ends somewhere.
-		for _, sp := range append(onward, ends...) {
+		for _, sp := range slices.Concat(onward, ends) {
 			if !spl.ContainsPoint(sp.P) {
 				spl.Points = append(spl.Points, sp)
 			}
@@ -813,6 +816,27 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	if found := s.foundSinks(b, into.shell.touchFound, sinks); len(found) > 0 {
 		spl.Points = dropGrazingSeeds(spl.Points, found, chords, s.Tol.ChordTolMm())
 		sinks = append(sinks, found...)
+	}
+
+	add := func(pts []SCurvePt) {
+		// A curve that ends at a seed where srfA's edge meets srfB's
+		// trim splits that trim there.
+		for _, end := range []geom.Vector{pts[0].P, pts[len(pts)-1].P} {
+			if slices.ContainsFunc(atTrims, func(m geom.Vector) bool { return m.Equals(end) }) {
+				into.meet(end)
+			}
+		}
+		// And now we split and insert the curve
+		marched = append(marched, pts)
+		sc := SCurve{SurfA: s.H, SurfB: b.H, Source: CurveSourceIntersection, Points: pts}
+		split := sc.copySplitAgainst(agnstA, agnstB, s, b, into.shell.touchFound, nil)
+		for _, piece := range s.marchedAlongEdges(b, split, into) {
+			into.add(piece)
+		}
+	}
+	if pts, ok := s.loneMarch(b, spl.Points, sinks, agnstA, agnstB); ok {
+		add(pts)
+		spl.Points = nil
 	}
 
 	// The seeds a march went on from, each once.
@@ -909,19 +933,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 			passed = append(passed, start)
 		}
 
-		// A curve that ends at a seed where srfA's edge meets srfB's
-		// trim splits that trim there.
-		for _, end := range []geom.Vector{sc.Points[0].P, sc.Points[len(sc.Points)-1].P} {
-			if slices.ContainsFunc(atTrims, func(m geom.Vector) bool { return m.Equals(end) }) {
-				into.meet(end)
-			}
-		}
-		// And now we split and insert the curve
-		marched = append(marched, sc.Points)
-		split := sc.copySplitAgainst(agnstA, agnstB, s, b, into.shell.touchFound, nil)
-		for _, piece := range s.marchedAlongEdges(b, split, into) {
-			into.add(piece)
-		}
+		add(sc.Points)
 	}
 
 	s.intersectClosedLoops(b, agnstA, agnstB, into, marched)

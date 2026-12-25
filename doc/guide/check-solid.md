@@ -52,8 +52,8 @@ naked ones.
 
 ### Faces made to meet
 
-Round faces closer to the solid's than the chord tolerance, such as a pin drawn 0.03 mm over a
-bore's size at a tolerance of 0.1 mm, are closer than the mesh can show. Where their Boolean
+Round faces closer to the solid's than the chord tolerance, such as a ball drawn 0.03 mm under its
+seat's size at a tolerance of 0.1 mm, are closer than the mesh can show. Where their Boolean
 fails as drawn, the round faces are moved onto the solid's, and the group says so in a note on
 its screen and "(note)" in the list of groups: "round faces 0.03 mm off the solid's, under the
 chord tolerance, were made to meet them". Within a tenth of the chord tolerance they are moved

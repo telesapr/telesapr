@@ -124,7 +124,7 @@ func (s *SSurface) isPlane() bool {
 // Returns true on success (which is essentially always; failures
 // fall back to SURF_OUTSIDE).
 func (s *SShell) ClassifyEdge(indir, outdir *Class, ea, eb, p, edgeNIn, edgeNOut, surfN geom.Vector) bool {
-	return s.classifyEdgeOn(nil, indir, outdir, ea, eb, p, edgeNIn, edgeNOut, surfN)
+	return s.classifyEdgeOn(nil, trimCurves{}, indir, outdir, ea, eb, p, edgeNIn, edgeNOut, surfN)
 }
 
 // coincidesWith reports whether the point of srf a step f from p, where
@@ -142,10 +142,15 @@ func coincidesWith(own, srf *SSurface, p, f geom.Vector) bool {
 	return own.PointAt(ouv.U, ouv.V).Minus(q).Magnitude() < tol
 }
 
+// trimCurves is where the curves the operands' trims name are found while
+// a Boolean is made: into is the shell it is made into, which holds them
+// split, and sha and shb the operands, which hold their surfaces.
+type trimCurves struct{ into, sha, shb *SShell }
+
 // classifyEdgeOn is ClassifyEdge for an edge of own, the surface being
 // classified, if known: a curved face of the other shell lying on own
 // is then coincident with it, not inside or outside.
-func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, edgeNIn, edgeNOut, surfN geom.Vector) bool {
+func (s *SShell) classifyEdgeOn(own *SSurface, tc trimCurves, indir, outdir *Class, ea, eb, p, edgeNIn, edgeNOut, surfN geom.Vector) bool {
 	// 1. Edge-on-edge check.
 	edgeInters := 0
 	var interSurfN [2]geom.Vector
@@ -470,6 +475,13 @@ func (s *SShell) classifyEdgeOn(own *SSurface, indir, outdir *Class, ea, eb, p, 
 		c := BspUvOutside
 		if srf.Bsp != nil {
 			c = srf.Bsp.ClassifyPoint(puv, geom.Point2d{}, srf)
+			// The BSP is of chords. Where p lies between srf's round
+			// outline and its chord, as a cutter's edge lying on a slot's
+			// side does where it crosses the side's rim at a shallow
+			// angle, the curve tells which side p is on.
+			if side := srf.sideByTrimCurve(srf.Bsp, &srf.curvedEdges, tc.into, tc.sha, tc.shb, p); side != 0 {
+				c = side
+			}
 		}
 		if c == BspUvOutside {
 			continue

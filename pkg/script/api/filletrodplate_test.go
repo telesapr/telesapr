@@ -139,8 +139,8 @@ func rodPlateRoundedNote(r float64, flat bool) (vol float64, msg, notice string)
 // clipper. Since 2026-11-05 each is made at the nearest size the kernel
 // can cut that moves its surface by no more than the chord tolerance
 // (nearSize): all 91, sound, within the volume of the size asked for.
-// Since 2026-12-25 a Boolean that fails is made again at a finer tolerance,
-// and of the 31 from 2 to 2.003 all but six are made at the size asked for.
+// Since 2026-12-25 they are made at the size asked for
+// (TestFilletRodJustPastSidesAsAsked).
 // Of the 31 sizes from 2 to 2.003 the ordinary run takes 7 spread over
 // the band, a fifth of those under the race detector (sweep.Pick);
 // make test-sweeps all of them.
@@ -173,20 +173,58 @@ func TestFilletRodJustPastSides(t *testing.T) {
 	}
 }
 
-// A fillet just past the sides that the kernel can't cut at the size
-// asked for says on the group what size it was made at; one it can cut
-// says nothing (TestFilletRodThroughPlate's of 2.5).
-func TestFilletRodJustPastSidesNote(t *testing.T) {
+// A fillet just past the sides was made at 2 where 2.001 was asked for,
+// until 2026-12-25: the line in which the side's plane meets the plate's
+// top ran on past the fillet's foot, nearly tangent to the plane there
+// (srf's splitAtEdges). It is made as asked, and the group says nothing.
+func TestFilletRodJustPastSidesAsAsked(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
 		t.Skip("two fillets round a rod through a plate; tens of seconds")
 	}
-	_, msg, notice := rodPlateRoundedNote(2.0005, false)
-	if msg != "" {
-		t.Fatalf("not made: %s", msg)
+	for _, r := range []float64{2.0006, 2.001} {
+		vol, msg, notice := rodPlateRoundedNote(r, false)
+		if msg != "" || notice != "" {
+			t.Errorf("%g: problem %q, notice %q", r, msg, notice)
+			continue
+		}
+		// The mesh takes the same share off each: a fillet of 2 in place
+		// of 2.001 is 0.025 mm³ short.
+		at2, _, _ := rodPlateRoundedNote(2, false)
+		grown := ringPastSides(r, false, false) - ringPastSides(2, false, false)
+		if d := vol - at2 - grown; math.Abs(d) > 0.2*grown {
+			t.Errorf("%g: %.5f more than at 2, want %.5f", r, vol-at2, grown)
+		}
 	}
-	if !strings.HasPrefix(notice, "made at radius ") || !strings.Contains(notice, "the nearest the kernel can cut to 2.0005 mm") {
-		t.Errorf("notice %q, want the radius made and 2.0005 asked for", notice)
+}
+
+// A fillet that the kernel can't cut at the size asked for says on the
+// group what size it was made at: a pocket through a trough's concave
+// top, its wall 2 high where the top is lowest, rounded 2, so that the
+// foot touches the pocket's floor there (topo's footAtEdgeSize).
+func TestFilletNoteSaysSize(t *testing.T) {
+	t.Parallel()
+	d := New()
+	d.Edit.SetChordTolerance(0.01)
+	h := 40 - math.Sqrt(20*20-15*15)
+	d.Features.Sketch3D("beside")
+	d.Features.SketchIn(d.Sketch.NewWorkplane(V(0, -10, 0), V(0, 0, 1), V(1, 0, 0)), "")
+	d.Sketch.Line(V(-15, -10, h), V(-15, -10, 0))
+	d.Sketch.Line(V(-15, -10, 0), V(15, -10, 0))
+	d.Sketch.Line(V(15, -10, 0), V(15, -10, h))
+	d.Sketch.Arc(V(0, -10, 40), V(15, -10, h), V(-15, -10, h))
+	d.Features.Extrude(20, "block")
+	d.Features.Sketch3D("over")
+	d.Features.SketchIn(d.Sketch.NewWorkplane(V(0, 0, 18), V(1, 0, 0), V(0, 1, 0)), "")
+	d.Sketch.Rect(V(-8, -3, 18), V(8, 3, 18))
+	pocket := d.Features.Extrude(12, "pocket")
+	pocket.SetCombine(Difference)
+	g := d.Features.FilletSolid([]SolidEdge{pocket.Solid().EdgeAt(V(0, 3, 20))}, 2, "")
+	if p := g.Problem(); p != "" {
+		t.Fatalf("not made: %s", p)
+	}
+	if n := g.Note(); !strings.HasPrefix(n, "made at radius ") || !strings.Contains(n, "the nearest the kernel can cut to 2 mm") {
+		t.Errorf("notice %q, want the radius made and 2 asked for", n)
 	}
 }
 

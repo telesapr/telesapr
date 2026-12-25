@@ -15,6 +15,9 @@ point ("A seam beside a touch"). All at the end.
 Refreshed 2026-12-25 (solvespace-left): a curve from an ordinary crossing to a vertex is marched, and a
 curved edge is split where a straight one runs through it ("A ridged roller, notched").
 
+Refreshed 2026-12-25 (ssleft-rounds): vertices and edges nearer each other than any chord keeps apart.
+See "Nearer than a chord keeps apart" at the end.
+
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
 
@@ -1474,7 +1477,7 @@ failed before, 8 with the side fix alone, 20 with the march fix alone, none with
 it at under 2.5° is nearly tangent, not beside an edge, and is left out: at 1.8° it fails.
 
 Two existing tests moved, for the better: a pin 0.03 mm over a bore at 0.1 (`TestBetweenFusedSaysHowFar`)
-and a pin 0.6 of the tolerance over a plate's bore (`TestPinOverBoreFused`) are now united as
+and a pin 0.6 of the tolerance over a plate's bore (`TestPinOverBore`) are now united as
 drawn, sound and of the drawn volume, rather than failing as drawn and being fused; the first
 test fuses a pin 0.03 mm under instead. No golden moved.
 
@@ -2151,3 +2154,82 @@ lost a face, and `copySplitAgainst` refined a split on it. It leaves such a poin
 **Result.** The model is sound at the eight tolerances from 2 to 0.05 %, 6,792 mm³ at the finest against 6,799 by integral. Of 72 rollers
 redrawn with three ridges and five notches, 57 failed, 23 with the seeds alone, and now none, with the volume by integral
 (`TestNotchedRollerSweep`). No golden moved.
+
+## Nearer than a chord keeps apart (ssleft-rounds, 2026-12-25)
+
+Faults the comparison with SolveSpace's tracker left, all where two vertices or edges lie nearer than any chord
+tolerance tells apart and further than `LengthEps`, where two points are one. No tolerance was widened for any.
+The tests are in `pkg/script/api/boolean_rounds_test.go`, shapes redrawn to have the fault, over a few sizes
+and tolerances and against the ray cast or the integral.
+
+**A line's end moved to a vertex near by.** Issue 1608 cuts a cylinder of radius 5 by a profile across it whose
+ends stand 2e-6 mm inside the round. The line the end plane meets the cylinder in ends 2.2e-5 mm from the
+cutter's corner, and `fuseVertices` makes the two one, rightly. The line's chord then leans, and its middle is
+1.1e-6 mm off the cylinder, just past `LengthEps`: `classifyEdgeOn` no longer saw it on the cylinder, cast a
+ray, and took both its sides as inside. `edgeNormalsWithinSurface` moves the middle of a curved edge's
+chord onto the curve before it asks, and does so for a line too now, when it is off it. Eight open edges at every
+tolerance; sound from 1 to 0.02 %, 561.35 mm³ at 0.1 % where the ray cast gives 562.70, no ray off.
+
+**An edge between a rim and the rim's chord.** The first model of issue 1281 turns a cylinder of radius 7.5 in a
+slot in a bar with a round end of radius 7. The cylinder's rims lie on the slot's sides and cross their rims at
+about 5°. Beside the crossing, the middle of a chord of the cylinder's rim lay between the side's rim and
+its chord. The side's BSP is of chords and said outside, so the edge was taken as off the slot's side, and
+kept or dropped wrongly. `sideByTrimCurve` answers by the curve for a point within a chord's sag, and was asked for
+the faces' own trims; `classifyEdgeOn` asks it for the other shell's too now (`trimCurves` carries the shells the
+curves are in). Refused from 0.25 to 0.08 %; sound at twelve tolerances from 1 to 0.02 %. At 1 and 0.5 %
+the volume rises by 12.95 mm³, to 5557.36 and 5513.50: the old solid was closed, and had lost the crescents of the
+round end outside the cylinder. The ray cast gives 5521.22, no ray off.
+
+One existing test moved, for the better: a pin 0.105 to 0.3 of the tolerance over a plate's bore is united as drawn
+(`TestPinOverBore`), nearer the drawn volume than when it was moved to fill the bore, no ray off. A ball under its seat's
+size is still moved, and is what the group's note is tested with (`TestBallUnderSeatFused`).
+
+**A line that ends where the next face is nearly tangent.** The second model of issue 1281 has a cutter whose flat side
+goes over into rounds 1.8e-5 radians off tangent. The plane of the side meets a cylinder in a line as long
+as the cylinder, which is split where it crosses into the rounds; at that angle no crossing was found. None of
+its points then lay on the side, and `addExactIntersectionPiece` dropped it as a line off the face. The side's own edge
+has the vertex: it crosses the cylinder squarely there. `splitAtEdges` puts it into the curve before that question.
+Drawn apart from the model the fault is every such cut from 1e-7 to 3e-4 radians off, one way, at every
+tolerance.
+
+It does so only where the curve leaves its face for one within 1e-3 of tangent to it (`grazingCross`). The first
+trial took every vertex of the faces' edges that lies on a curve, and two boxes with faces in one plane
+(`boolean_coplanar_union`) failed, with four solids' goldens changed: a curve along an edge got points the edge hasn't.
+
+A fillet whose foot runs just past a side is cut back by the side's plane, nearly tangent to it at the foot, and had the
+same fault. The fillets of 2.0002 to 2.003 round a rod through a plate, made at 2 before (`nearSize`), are made as asked,
+3.0e-5 under the integral as those of 2 and 2.1 are (`TestFilletRodJustPastSidesAsAsked`). The group's note about a
+size near by is tested on a trough's pocket now, whose fillet of 2 is made at 2.006 (`TestFilletNoteSaysSize`).
+
+**A chord two curves share.** The model's next cut is a prism with two corners on a cylinder of radius 23.5, its side
+a chord of the circle with 0.085 mm between. Where the rim has no point between the corners, side and rim
+have one chord with the same two ends, and nothing in the polygons tells the two edges apart: each was classified as the
+other, and a face with both in its outline had the chord twice. `partTwins` gives the one that bulges its own middle
+point, four times at most. `TestChordBesideItsArc` makes the Boolean once, at the tolerance asked for:
+`retryFiner` had hidden the fault in simple shapes by making them finer. The part a disc and such a prism share was
+2.6 % short at 1 and 0.5 %, and the difference lost the sliver between rim and side at 0.5 % and coarser, as
+if it were nothing; it has it at every tolerance now.
+
+With both the model closes at every tolerance from 1 to 0.02 %, 215,271.5 mm³ at 0.1 % where the ray cast gives 215,289.2, no
+ray of 1728 off there or at 0.5 %. Check still calls it unsound, and rightly: the sliver touches the rest along the
+prism's corners with no thickness, so the shell is no manifold (Euler characteristic -22, its mesh's -20). At 1
+and 0.5 % two triangles also cross beside that touch.
+
+A disc and a prism turned 0.4 radians, united at exactly 1 %, are told "4 faces meet along" the shared chord by
+`pkg/topo`, and were before; at the other tolerances tried they are sound.
+
+**Two rounds tangent to one plane.** A bar's rounded corner and the round of a cutter flush with the bar's side are both
+tangent to the side, and touch where the lines they leave it along cross. Their curve runs from an ordinary crossing
+to that point. An edge that lies in the plane only touches the other round, so nothing found the point, and one
+seed starts no march. `cornerTouches` finds where an edge of each cross and the faces are tangent, and
+`loneMarch` marches from the one seed to it, or, where the curve's other end is a vertex known as a touch, from that. A
+march that doesn't reach the point is dropped. Of the sweep's 450 bars 42 were refused and 3 are; by
+the ray cast none is off by more than 0.02 mm.
+
+**Any vertex on both faces as the other end.** It makes those three, whose curves end at a corner of the cutter's end face. Alone it
+made the roller of issue 738 come out short of faces at some tolerances; with the curves split where edges cross them it is taken
+("A ridged roller, notched", above). All 450 are made, and 546 of 550 more; the four are in the ROADMAP and are older than this.
+
+**With the march along a line of touch.** `cornerTouches` finds points all along the circle where a shoulder's round runs smoothly into a
+cone, and `loneMarch` marched along it: one of the 360 shoulders of `TestRoundRunningIntoConeSweep` was refused at
+0.02 %. A lone march must cross too (`marchCrosses`), as any other.

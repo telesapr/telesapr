@@ -69,6 +69,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Two flats or pockets cut into a cone, a barrel or another tapering turned part to the same depth, one after the other and overlapping, are made. The second cut failed at nearly every chord tolerance.
 - Notches cut along a ridged roller to the depth of its valleys are made. The cut failed at every chord tolerance.
 - A turned shoulder whose round runs smoothly into the cone or cylinder it is cut from is made at every chord tolerance, and so are the two joined or intersected. At one tolerance or another, about one in nine failed.
+- A cut whose end stands a hair inside a round side of the solid, as one drawn as deep as the round is there, is made. It failed at every chord tolerance.
+- A round cut in a slot, whose rim crosses the rim of the slot's side at a few degrees, is made at every chord tolerance from 0.5% down. It failed at some, and at others the thin crescent between the two rims was lost without a word.
+- A cut with a flat side that runs into a round a hair off tangent, as a solved sketch can leave them, is made in a round solid. It failed at every chord tolerance.
+- A fillet whose foot runs past a side by a hair is made at the radius asked for. It was made at one a little smaller or larger, with a note on the group.
+- A prism with two corners on the side of a cylinder is cut from it, joined to it and intersected with it at the chord tolerance set. The Boolean failed there and was made again at a finer one, or left as failed.
+- A bar with a rounded corner is cut by, joined to and intersected with a shape that is flush with its side and has a round of its own there. It failed where the two rounds leave the side at one point.
 
 ## [0.7.6] - 2026-12-24
 

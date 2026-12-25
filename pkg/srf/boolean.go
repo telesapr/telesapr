@@ -81,6 +81,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	s.meets = append(s.meets, s.touchFound...)
 	s.splitAtMeets(a, b)
 	s.splitWhereEdgesCross(a, b)
+	s.edgeVerts = edgeVerts{s.edgeVertices(a), s.edgeVertices(b)}
 	end()
 
 	// Generate the intersection curves for each surface in A against all
@@ -88,6 +89,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	end = stage("intersection curves")
 	a.MakeIntersectionCurvesAgainst(b, s)
 	s.splitAtMeets(a, b)
+	s.edgeVerts = edgeVerts{}
 	end()
 
 	for i := range s.Curve {
@@ -118,6 +120,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	s.fuseVertices(a, b)
 	s.paced()
 	s.refineGrazingMeets(a, b)
+	s.partTwins()
 	s.paced()
 
 	// And clean up the piecewise linear things we made as a calculation aid

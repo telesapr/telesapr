@@ -273,10 +273,19 @@ func (s *SSurface) edgeNormalsWithinSurface(auv, buv geom.Point2d, shell, sha, s
 	// point-on-face tests will fail, since the point won't actually lie
 	// on the other face.
 	if sc := shell.FindCurve(core.HSCurve{V: uint32(auxA)}); sc != nil {
-		if sc.IsExact && sc.Exact.Degree != 1 {
+		switch {
+		case sc.IsExact && sc.Exact.Degree != 1:
 			t, _ := sc.Exact.ClosestPointTo(pt, false)
 			pt = sc.Exact.PointAt(t)
-		} else if !sc.IsExact {
+		case sc.IsExact:
+			// A line's chord is the line, but for ends fuseVertices moved
+			// to a vertex near by: 2e-5 mm there took the middle of one
+			// a micron off the cylinder the line lies on, past LengthEps,
+			// and the edge on the face was cast as one inside it.
+			if q := pt.ClosestPointOnLine(sc.Exact.Start(), sc.Exact.Finish().Minus(sc.Exact.Start())); q.Minus(pt).Magnitude() > snapPlaneFloor {
+				pt = q
+			}
+		default:
 			trimmedA := sc.SurfaceA(sha, shb)
 			trimmedB := sc.SurfaceB(sha, shb)
 			if trimmedA != nil && trimmedB != nil {
@@ -328,10 +337,10 @@ func (s *SSurface) edgeNormalsWithinSurface(auv, buv geom.Point2d, shell, sha, s
 //
 // Result: returns true if classification succeeded and writes
 // shell classification into *indir and *outdir.
-func (s *SShell) classifyEdge(own *SSurface, indir, outdir *SShellClass,
+func (s *SShell) classifyEdge(own *SSurface, tc trimCurves, indir, outdir *SShellClass,
 	ea, eb, p, edgeNIn, edgeNOut, surfN geom.Vector) {
 	var inDir, outDir Class
-	if !s.classifyEdgeOn(own, &inDir, &outDir, ea, eb, p, edgeNIn, edgeNOut, surfN) {
+	if !s.classifyEdgeOn(own, tc, &inDir, &outDir, ea, eb, p, edgeNIn, edgeNOut, surfN) {
 		return
 	}
 	*indir = shellClassFromClass(inDir)
@@ -343,9 +352,9 @@ func (s *SShell) classifyEdge(own *SSurface, indir, outdir *SShellClass,
 // own is of the first operand if opA: own's side of it outside s, or
 // as the Boolean takes a region lying on a face of s, and the other
 // side not.
-func (s *SShell) keptAsEdge(own *SSurface, t SurfaceCombineAs, opA bool, a, b geom.Point2d, p, edgeNIn, edgeNOut, surfN geom.Vector) bool {
+func (s *SShell) keptAsEdge(own *SSurface, tc trimCurves, t SurfaceCombineAs, opA bool, a, b geom.Point2d, p, edgeNIn, edgeNOut, surfN geom.Vector) bool {
 	in, out := ShellOutside, ShellOutside
-	s.classifyEdge(own, &in, &out, own.PointAtUv(a), own.PointAtUv(b), p, edgeNIn, edgeNOut, surfN)
+	s.classifyEdge(own, tc, &in, &out, own.PointAtUv(a), own.PointAtUv(b), p, edgeNIn, edgeNOut, surfN)
 	return keepEdge(t, opA, in, out, ShellInside, ShellOutside)
 }
 
@@ -597,7 +606,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		var surfN, pt, enin, enout geom.Vector
 		pt, enin, enout = ret.edgeNormalsWithinSurface(auv, buv, into, sha, shb, se.AuxA, &surfN)
 		indirShell, outdirShell := ShellOutside, ShellOutside
-		agnst.classifyEdge(ret, &indirShell, &outdirShell,
+		agnst.classifyEdge(ret, trimCurves{into, sha, shb}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
 		keep := keepEdge(t, opA,
@@ -635,7 +644,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			}
 		}
 		if cThis == BspUvEdgeParallel && !final.hasSame(chain) && ret.offChord(auv, buv, pt) &&
-			agnst.keptAsEdge(ret, t, opA, auv, buv, pt, enin, enout, surfN) {
+			agnst.keptAsEdge(ret, trimCurves{into, sha, shb}, t, opA, auv, buv, pt, enin, enout, surfN) {
 			// The curve runs along the patch's edge, which was dropped as
 			// inside the other shell: the other shell's patch crosses the
 			// edge and dips into this patch beside it by less than the
@@ -677,7 +686,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			continue
 		}
 		tagByClassifiedEdge(cThis, &indirOrig, &outdirOrig)
-		agnst.classifyEdge(ret, &indirShell, &outdirShell,
+		agnst.classifyEdge(ret, trimCurves{into, sha, shb}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
 		keep := keepEdge(t, opA,

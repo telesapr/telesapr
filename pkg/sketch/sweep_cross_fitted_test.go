@@ -183,9 +183,10 @@ func loopCubic(d *api.Doc) []api.Entity {
 // measure is at hand). Where the spans don't join it is refused, naming
 // it, with no solid (2026-11-04): a round profile held to a direction,
 // whose fitted skins cross where the legs overlap, fail to unite at this
-// tolerance (at the default one they do); a square held, its sides on
-// both legs in one plane, fitted skins lying on each other; and a
-// twisted ring, the join of its spans left open.
+// tolerance (at the default one they do); and a square held, its sides on
+// both legs in one plane, fitted skins lying on each other. A twisted ring
+// was refused too, the join of its spans left open; since 2026-12-25 it
+// is joined at a finer tolerance (srf's retryOpen).
 func TestSweepCrossesItselfFittedOrClosed(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -220,7 +221,7 @@ func TestSweepCrossesItselfFittedOrClosed(t *testing.T) {
 		{"hairpin, square, held", hairpinParts(20, 3.5, false), square, 0, true,
 			func(s api.SweepGroup) { s.SetSweepUp(api.V(0, 1, 0)) }, false},
 		{"ring, square, twisted", hairpinParts(20, 3.5, true), square, 0, true,
-			func(s api.SweepGroup) { s.SetTwist(360) }, false},
+			func(s api.SweepGroup) { s.SetTwist(360) }, true},
 	} {
 		// Under the race detector, minutes a case, one fitted sweep made
 		// in spans and joined stands for the rest: the spans are made and
@@ -266,6 +267,12 @@ func TestSweepCrossesItselfFittedOrClosed(t *testing.T) {
 				if math.Abs(r.Volume-want) > 2e-3*want {
 					t.Errorf("volume %.3f, want %.3f", r.Volume, want)
 				}
+			}
+			// The square turned along the path and marked on cells of 0.1
+			// and 0.05, half of those on the surface counted: 2202.5 and
+			// 2211.6, so 2220.7 for cells of none.
+			if c.name == "ring, square, twisted" && math.Abs(r.Volume-2220.7) > 3 {
+				t.Errorf("volume %.3f, want 2220.7", r.Volume)
 			}
 			if !d.Edit.Undo() || len(d.Groups()) != groups {
 				t.Errorf("undo left %d groups, want %d", len(d.Groups()), groups)
