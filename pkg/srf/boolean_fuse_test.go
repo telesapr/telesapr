@@ -28,3 +28,43 @@ func TestFuseVerticesChained(t *testing.T) {
 		}
 	}
 }
+
+// TestSnapToPlanesKeepsRound moves a cutter whose side stands a hair off a
+// block's onto it: what is moved is the side's points, by as much as it is
+// off. A chord's end on the round the side runs into, 0.1 mm off the side at a coarse tolerance,
+// was taken onto the block with it, and the round's end face and the side
+// overlapped there.
+func TestSnapToPlanesKeepsRound(t *testing.T) {
+	t.Parallel()
+	tol := Tol(0.6, 20)
+	const off = 0.001
+	line := func(x0, y0, x1, y1 float64) SBezier {
+		return SBezierFrom2(geom.Vector{X: x0, Y: y0}, geom.Vector{X: x1, Y: y1})
+	}
+	outline := func(curves ...SBezier) *SBezierList { return &SBezierList{Curves: curves} }
+	a := extrudedCurves(outline(line(0, 0, 20, 0), line(20, 0, 20, 10), line(20, 10, 0, 10), line(0, 10, 0, 0)),
+		geom.Vector{}, geom.Vector{Z: 10}, tol)
+	for _, r := range []float64{1, 2, 4} {
+		// A side at y = off, and a round from it at x = 10 up to a wall.
+		round := SBezierFrom3(geom.Vector{X: 10, Y: off}, geom.Vector{X: 10 + r, Y: off}, geom.Vector{X: 10 + r, Y: off + r})
+		round.Weight[1] = 0.7071067811865476
+		b := extrudedCurves(outline(line(-5, off, 10, off), round, line(10+r, off+r, 10+r, 20), line(10+r, 20, -5, 20), line(-5, 20, -5, off)),
+			geom.Vector{Z: 2}, geom.Vector{Z: 12}, tol)
+		moved := snapToPlanes(a, b)
+		if moved == b {
+			t.Fatalf("round %g: nothing moved", r)
+		}
+		for i := range b.Curve {
+			for k, p := range b.Curve[i].Points {
+				q := moved.Curve[i].Points[k].P
+				want := p.P
+				if want.Y < off+1e-9 {
+					want.Y = 0
+				}
+				if !q.EqualsTol(want, 1e-9) {
+					t.Errorf("round %g: the point %v went to %v", r, p.P, q)
+				}
+			}
+		}
+	}
+}

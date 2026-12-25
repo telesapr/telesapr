@@ -211,8 +211,9 @@ golden that fails on devel without them (below).
 2. **Fuse planes first** (`pkg/srf/boolean_snap.go`, `snapToPlanes`, called first in
    `MakeFromBoolean`): where a planar patch of the second operand is parallel to one of the
    first's, their boxes overlap, and it lies more than 1e-9 and less than a tenth of the chord
-   tolerance off it, every point of the second operand within twice that of the first's plane
-   (patch control points, curves' control and pwl points, trims' ends) moves onto the plane. The
+   tolerance off it, every point of the second operand on that patch's plane (patch control points,
+   curves' control and pwl points, trims' ends) moves onto the first's. Until 2026-12-25 it was every
+   point within twice the distance ("Rounded bars a hair off flush"). The
    second operand is copied first; nothing moves if no plane is near. The first operand never
    moves, so the model before a feature keeps its geometry.
 
@@ -2486,3 +2487,10 @@ Volumes are checked against an integral of the two outlines over the bar's width
 **Three vertices in a row.** The loop that does not close. `fuseVertices` left a vertex alone where a fixed one was within `LengthEps`. Of
 three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
 topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).
+
+**Found by the second sweep.** *Points beside a plane that is moved.* `snapToPlanes` moved every point within
+twice a tenth of the chord tolerance of the plane, with the reason that turned points are a little off. At 1 % that took a point of the
+round's own arc, 0.09 mm off, down onto the plane with the side, and the faces there folded over. Only points on the plane that moves,
+within `splitEndTol`, go with it now.
+
+The counts, each seed at one chord tolerance:

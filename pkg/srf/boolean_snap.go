@@ -2,6 +2,7 @@ package srf
 
 import (
 	"math"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/geom"
 )
@@ -23,9 +24,9 @@ const snapPlaneFloor = 1e-9
 // patch of b parallel to one of a's, their boxes overlapping, and off it
 // by more than snapPlaneFloor and less than a tenth of the chord
 // tolerance, is moved onto a's plane, and with it every point of b
-// (patch control points, curves' control and pwl points, trims' ends)
-// within twice that of the plane, up to three planes in turn (a corner
-// near a top and a side). It returns b if nothing moved, or a moved
+// on its own plane (patch control points, curves' control and pwl points,
+// trims' ends), up to three planes in turn (a corner near a top and a
+// side). It returns b if nothing moved, or a moved
 // copy; a never moves, so the model before a feature keeps its
 // geometry. A block standing a hair off another's top, or sunk a hair
 // into it, then stands on it: the Boolean meets coincident faces, which
@@ -62,7 +63,8 @@ func snapToPlanes(a, b *SShell) *SShell {
 	// moved onto these alone, and all of a plane of b that lies along one
 	// moves with it, so that it stays a plane.
 	bPlanes := planesOf(b)
-	var planes []plane
+	type along struct{ a, b plane }
+	var planes []along
 	for _, pa := range planesOf(a) {
 		for _, pb := range bPlanes {
 			if pa.pmax.BoundingBoxesDisjoint(pa.pmax, pa.pmin, pb.pmax, pb.pmin) {
@@ -76,8 +78,7 @@ func snapToPlanes(a, b *SShell) *SShell {
 				off = -pb.d - pa.d
 			}
 			if d := math.Abs(off); d > snapPlaneFloor && d < delta {
-				planes = append(planes, pa)
-				break
+				planes = append(planes, along{pa, pb})
 			}
 		}
 	}
@@ -86,14 +87,25 @@ func snapToPlanes(a, b *SShell) *SShell {
 	}
 	changed := false
 	snap := func(p geom.Vector) geom.Vector {
+		// The planes of b that p is a point of, each point a little off by
+		// rounding, the turn of a turned solid among it. One near them and
+		// not on them stays: of a round that leaves the plane, the points
+		// beside it were moved down onto it too, by up to twice delta, and
+		// the faces there folded over.
+		// Of two of a's as near to one of b's, its points all take the first.
+		var buf [3]plane
+		on := buf[:0]
+		for _, pl := range planes {
+			if math.Abs(pl.b.n.Dot(p)-pl.b.d) < splitEndTol &&
+				!slices.ContainsFunc(on, func(o plane) bool { return o.n.Cross(pl.a.n).Magnitude() < snapPlaneFloor }) {
+				on = append(on, pl.a)
+			}
+		}
 		for range 3 {
 			moved := false
-			for _, pl := range planes {
-				// Twice delta: the plane of b was matched within delta, and
-				// all of its points must follow it, each a little off by
-				// rounding, the turn of a turned solid among it.
+			for _, pl := range on {
 				off := pl.n.Dot(p) - pl.d
-				if d := math.Abs(off); d > snapPlaneFloor && d < 2*delta {
+				if math.Abs(off) > snapPlaneFloor {
 					p = p.Minus(pl.n.ScaledBy(off))
 					moved, changed = true, true
 				}
