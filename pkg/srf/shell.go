@@ -45,6 +45,10 @@ type SCurve struct {
 	// marched along an operand's edge, the curve whose points this one
 	// took (followThinned); zero for none.
 	follows core.HSCurve
+
+	// pastChord tells that the last Boolean the curve was split for found
+	// a crossing none of its chords shows (crossingsPastChord).
+	pastChord bool
 }
 
 // CurveSource tracks the provenance of a curve (used by
@@ -100,7 +104,8 @@ type SShell struct {
 	// edgeVerts are the operands' edges' own vertices while the curves
 	// where the operands meet are made into s (splitAtEdges).
 	edgeVerts edgeVerts
-	// grazes is set by a Boolean made into the shell where two faces cross
+	// grazes is set by a Boolean made into the shell where an edge crosses
+	// a face that its chords don't (crossingsPastChord), or two faces cross
 	// so flat that only their tangent planes tell their sides
 	// (tangentSides): the faces lie so near each other there that their
 	// meshes may cross where the trims are right.

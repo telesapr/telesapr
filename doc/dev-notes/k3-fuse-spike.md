@@ -2418,3 +2418,20 @@ tolerance got meshes that cross. It holds now because the Boolean remembers that
 `retryOpen` looks at the mesh of such a one: it is made again at half the tolerance and a quarter, and refused if
 the mesh crosses still. Of the 864 bored rods 30 were refused and 2 are, a cylinder of 3.1 whose top is 0.0001 mm
 over the bore's at 0.1 mm; the 51 unsound ones are those of a radius of 4, which nearly touches two faces.
+
+**A crossing past the chord** (`crossingsPastChord`). A cylinder of 7.52 in a bar 15 high stands out of the
+bar's flat sides by 0.02 mm, and goes back in through the round beside the flat, a tenth of a millimetre past where
+flat and round meet. Its rim's chord there lies below the rim by its sag: it crossed the flat's plane, and the
+round's cylinder only off the round's face. The rim was split on the flat and not on the round, where the marched
+curve of cylinder and round ends, and the outline stayed open. For each chord of an exact curve whose ends lie on
+different sides of a face near it, the crossing is now found on the curve itself, and taken if it lies on the
+trimmed face. The face is asked strictly: a crossing within the tolerance of its edge, but past it, split the
+rim off the patch. The faces beside such a crossing are nearer than their chords sag, so the mesh is looked at here too
+(`grazes`). SolveSpace's model of issue 738 changes its volume at 0.5 % by it, from 6744.05 to 6744.08 (6791.51 at
+0.05 %): a point more on its curves.
+
+Left, all as before: with the cylinder's centre 0.1 mm inside the round's, a radius of 7.501 to 7.507 is refused at
+2 %, and 0.42 mm inside, one of 7.65 at 2 and 1 %. 0.6 mm inside, the cylinder stands out of the bar's *end* too,
+by 0.02 to 0.05 mm at radii of 7.62 to 7.65: its mesh crosses at 2 %, that of 7.62 at 1 % and that of 7.61 at 0.5 %,
+and only Check Solid says it. A radius of 7.5, flush with the flats, leaves walls of
+no thickness and is rightly not sound.

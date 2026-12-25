@@ -159,6 +159,12 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
     sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so and where.
   - A cylinder in a slot that breaks out of the slot's side by 0.02 mm (`TestCutterRimBesideSlotRim` drawn with a
     radius of 7.52, not 7.6): refused from 1 to 0.15%, or at all. By 0.05 to 0.1 mm, some still at 0.7% and coarser.
+    sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so
+    ("Euler characteristic").
+  - A cylinder in a slot that breaks out of the bar's side (`TestCutterBreaksOutOfSlotSide`): refused still by 0.001 to
+    0.007 mm at 2%, its centre 0.1 mm inside the round's, and by 0.15 mm at 1 and 2%, 0.42 mm inside. One that breaks out
+    of the bar's rounded end by 0.01 to 0.05 mm can have a mesh that crosses itself, at 2% and here and there down to
+    0.5%: only Check Solid says it.
   - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 546 of 550 more. Two of those
     are refused, one has a loop that does not close, which only Check says, and one is wrong without a word at 0.1% and
     0.05%: a bar 40 by 20 by 30 with rounded corners, 28 wide at the top, intersected by a cutter whose side stands 0.001 mm

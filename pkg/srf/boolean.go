@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"runtime/trace"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -92,7 +93,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	a.MakeIntersectionCurvesAgainst(b, s)
 	s.splitAtMeets(a, b)
 	s.edgeVerts = edgeVerts{}
-	s.grazes = false
+	s.grazes = slices.ContainsFunc(s.Curve, func(c SCurve) bool { return c.pastChord })
 	end()
 
 	for i := range s.Curve {

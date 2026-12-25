@@ -327,7 +327,7 @@ func (c *SCurve) MakeCopySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurfa
 // finds is not nil.
 func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, found []geom.Vector, finds *[]geom.Vector) SCurve {
 	ret := *c
-	ret.Points = nil
+	ret.Points, ret.pastChord = nil, false
 
 	// First find any vertex that lies on our curve.
 	var vertpts []geom.Vector
@@ -542,6 +542,10 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 				continue
 			}
 		}
+		n := len(il)
+		il = c.crossingsPastChord(il, agnstA, srfA, srfB, prev.P, p.P)
+		il = c.crossingsPastChord(il, agnstB, srfA, srfB, prev.P, p.P)
+		ret.pastChord = ret.pastChord || len(il) > n
 		// The surfaces the segment lies in, as the next patch of a flat
 		// face does across a seam, are crossed nowhere AllPointsIntersecting
 		// can see; the segment is split where it crosses their trims.

@@ -80,21 +80,67 @@ func TestCutterRimBesideSlotRim(t *testing.T) {
 			t.Run(fmt.Sprintf("in %g radius %g", in, r), func(t *testing.T) {
 				t.Parallel()
 				d := New()
-				d.Features.SketchIn(d.Workplane("YZ"), "")
-				d.Sketch.Polyline(false, V(0, 23, 7.5), V(0, 0, 7.5), V(0, 0, -7.5), V(0, 23, -7.5))
-				d.Sketch.Arc(V(0, 23, -0.5), V(0, 23, -7.5), V(0, 30, -0.5))
-				d.Sketch.Line(V(0, 30, -0.5), V(0, 30, 0.5))
-				d.Sketch.Arc(V(0, 23, 0.5), V(0, 30, 0.5), V(0, 23, 7.5))
-				d.Features.Extrude(12, "").SetTwoSided(true)
-				d.Features.SketchIn(d.Workplane("YZ"), "")
-				d.Sketch.Circle(V(0, 23-in, 0), r)
-				g := d.Features.Extrude(3.4, "")
-				g.SetTwoSided(true)
-				g.SetCombine(Difference)
+				g := slottedBar(d, in, r)
 				soundAtChords(t, d, g, 0.018, 0.5, 0.25, 0.15, 0.1, 0.08, 0.05)
 			})
 		}
 	}
+}
+
+// TestCutterBreaksOutOfSlotSide is the bar of TestCutterRimBesideSlotRim
+// with a cylinder that stands out of the bar's flat sides by 0.007 to
+// 0.08 mm. It goes back into the bar through the round beside the flat, a
+// little past where the two meet, and its rim's chord there passed below
+// both: the rim was split on the flat's plane and not on the round, and the
+// Boolean failed (crossingsPastChord). At 0.02 mm none was made from 1 to
+// 0.15%.
+func TestCutterBreaksOutOfSlotSide(t *testing.T) {
+	t.Parallel()
+	sweep.Grid{
+		Axes: []sweep.Axis{
+			sweep.Floats("in", 0.2, 0.35, 0.4, 0.45, 0.8, 1.5),
+			sweep.Floats("radius", 7.507, 7.51, 7.52, 7.525, 7.53, 7.55, 7.58),
+			sweep.Floats("chord", 2, 1, 0.7, 0.5, 0.25, 0.15, 0.1, 0.05),
+		},
+		Sample:   60,
+		Parallel: true,
+	}.Run(func(p sweep.Point) error {
+		in, r, chord := p.Float("in"), p.Float("radius"), p.Float("chord")
+		d := New()
+		d.Edit.SetChordTolerance(chord)
+		g := slottedBar(d, in, r)
+		// The bar's section is 15 high, flat to 23 and rounded to 30, and
+		// the slot is 3.4 of its 12.
+		const n = 20000
+		var bar, cut float64
+		for i := range n {
+			z := -7.5 + 15*(float64(i)+0.5)/n
+			dz := max(0, math.Abs(z)-0.5)
+			end := 23 + math.Sqrt(49-dz*dz)
+			bar += end * 15 / n
+			half := math.Sqrt(r*r - z*z)
+			cut += (min(end, 23-in+half) - (23 - in - half)) * 15 / n
+		}
+		want := 12*bar - 3.4*cut
+		return soundNear(g, want, (0.0002+0.018*chord)*want)
+	}).Require(t)
+}
+
+// slottedBar draws the bar, rounded at one end, and cuts the slot across it
+// with a cylinder of radius r, in short of the round's centre.
+func slottedBar(d *Doc, in, r float64) Group {
+	d.Features.SketchIn(d.Workplane("YZ"), "")
+	d.Sketch.Polyline(false, V(0, 23, 7.5), V(0, 0, 7.5), V(0, 0, -7.5), V(0, 23, -7.5))
+	d.Sketch.Arc(V(0, 23, -0.5), V(0, 23, -7.5), V(0, 30, -0.5))
+	d.Sketch.Line(V(0, 30, -0.5), V(0, 30, 0.5))
+	d.Sketch.Arc(V(0, 23, 0.5), V(0, 30, 0.5), V(0, 23, 7.5))
+	d.Features.Extrude(12, "").SetTwoSided(true)
+	d.Features.SketchIn(d.Workplane("YZ"), "")
+	d.Sketch.Circle(V(0, 23-in, 0), r)
+	g := d.Features.Extrude(3.4, "")
+	g.SetTwoSided(true)
+	g.SetCombine(Difference)
+	return g
 }
 
 // TestCutterRoundOffTangent cuts a cylinder across with a cutter whose

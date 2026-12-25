@@ -50,7 +50,7 @@ func (s *SShell) trimsOpen() bool {
 // neighbours dropped: a solid that isn't closed, of a Boolean that did not
 // fail. Two solids that cross at a grazing angle, or whose edges meet
 // within the tolerance, fail outright. And where two faces lie so near each
-// other that only their tangent planes tell where they
+// other that only their tangent planes or their exact curves tell where they
 // cross (grazes), the trims are right and the meshes on them may cross. So a
 // Boolean that is open, or failed, or grazes and has such a mesh, is made
 // again at half the chord tolerance and at a quarter (retryFiner). Where neither is sound, it fails: nothing in regeneration
