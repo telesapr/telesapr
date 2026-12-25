@@ -31,6 +31,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- Check Solid says that a solid touches itself along a line, and where, and marks every such line. A sliver left hanging by its two corners on a cylinder's side was reported as "the shell's Euler characteristic is 0, its mesh's -1", with nothing marked.
 - In the browser version, a file that one tab saves is seen by the other open tabs at once. A tab that read an older copy of it could write that copy back over it.
 - A union, difference or intersection that can't be made at the chord tolerance set is tried at half and a quarter of it, for any two solids and not only threads. A cylinder crossing a bore at under a degree, and shapes whose edges meet within the tolerance, are made where they were refused.
 - Two turned shapes that run into each other in a loop inside one face of each are united at a coarse chord tolerance too. The loop was missed, and the solid was the two standing in each other, which only Check Solid told.

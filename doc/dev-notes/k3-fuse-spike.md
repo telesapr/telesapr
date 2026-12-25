@@ -2215,10 +2215,10 @@ if it were nothing; it has it at every tolerance now.
 
 With both the model closes at every tolerance from 1 to 0.02 %, 215,271.5 mm³ at 0.1 % where the ray cast gives 215,289.2, no
 ray of 1728 off there or at 0.5 %. Check still calls it unsound, and rightly: the sliver touches the rest along the
-prism's corners with no thickness, so the shell is no manifold (Euler characteristic -22, its mesh's -20). At 1
+prism's corners with no thickness, so the shell is no manifold (Euler characteristic -22, its mesh's -20; Check names the two lines, `topo.MeshTouches`). At 1
 and 0.5 % two triangles also cross beside that touch.
 
-A disc and a prism turned 0.4 radians, united at exactly 1 %, are told "4 faces meet along" the shared chord by
+A disc and a prism turned 0.4 radians, united at exactly 1 %, are told that four faces meet along the shared chord by
 `pkg/topo`, and were before; at the other tolerances tried they are sound.
 
 **Two rounds tangent to one plane.** A bar's rounded corner and the round of a cutter flush with the bar's side are both

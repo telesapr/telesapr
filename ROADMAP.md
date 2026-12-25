@@ -146,8 +146,7 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
 - **Shapes of SolveSpace's tests and tracker still refused (2026-12-25)**, each with "the Boolean failed" and
   not a wrong solid. Those now made are in `TestBoxPastTurnedBend` and the tests after it.
   - A prism two of whose corners lie on a cylinder it cuts (issue 1281, the second model) is made, and leaves a
-    sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so
-    ("Euler characteristic").
+    sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so and where.
   - A cylinder in a slot that breaks out of the slot's side by 0.02 mm (`TestCutterRimBesideSlotRim` drawn with a
     radius of 7.52, not 7.6): refused from 1 to 0.15%, or at all. By 0.05 to 0.1 mm, some still at 0.7% and coarser.
   - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 546 of 550 more. Two of those

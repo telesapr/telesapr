@@ -9,6 +9,7 @@ package check
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -145,11 +146,8 @@ func Solid(shell *srf.SShell, mesh *srf.SMesh) Report {
 		if len(tp.Sheets) > 0 {
 			r.Faces = len(tp.Sheets)
 		}
-		if r.NakedEdges == 0 && len(r.Topology) == 0 {
-			if me := topo.MeshEuler(mesh); me != r.Euler {
-				r.Topology = append(r.Topology, topo.Problem{
-					Msg: fmt.Sprintf("the shell's Euler characteristic is %d, its mesh's %d", r.Euler, me), Edge: -1})
-			}
+		if r.NakedEdges == 0 {
+			r.addTouches(tp, mesh)
 		}
 		r.TopologyProblems = len(r.Topology)
 		for _, p := range r.Topology {
@@ -163,6 +161,49 @@ func Solid(shell *srf.SShell, mesh *srf.SMesh) Report {
 		}
 	}
 	return r
+}
+
+// addTouches adds to the topology's problems what only the closed mesh
+// tells of. Its Euler characteristic isn't the shell's where the solid
+// touches itself along a line that one of its faces passes over whole:
+// the shell has no edge of four faces there. The lines are added, to be
+// marked too, and the two numbers where there are none. Where the shell
+// has such an edge the characteristics aren't comparable, and the mesh is
+// asked for the lines beside it.
+func (r *Report) addTouches(tp *topo.Topology, mesh *srf.SMesh) {
+	var known []srf.SEdge
+	for _, p := range r.Topology {
+		if p.Edge < 0 || len(tp.Edges[p.Edge].CoEdges) < 4 {
+			return
+		}
+		pts := tp.Edges[p.Edge].Points
+		for k := 1; k < len(pts); k++ {
+			known = append(known, srf.SEdge{A: pts[k-1], B: pts[k]})
+		}
+	}
+	me := topo.MeshEuler(mesh)
+	if len(r.Topology) == 0 && me == r.Euler {
+		return
+	}
+	n := len(r.Topology)
+	for _, line := range topo.MeshTouches(mesh) {
+		a, b := line[0], line[len(line)-1]
+		if slices.ContainsFunc(known, func(e srf.SEdge) bool {
+			mid := line[0].Plus(line[1]).ScaledBy(0.5)
+			return mid.OnLineSegment(e.A, e.B, geom.LengthEps)
+		}) {
+			continue
+		}
+		for k := 1; k < len(line); k++ {
+			r.TopologyEdges.AddEdge(line[k-1], line[k], 0, 0, 0)
+		}
+		r.Topology = append(r.Topology, topo.Problem{
+			Msg: "the solid touches itself along a line, " + topo.FromTo(a, b), At: a, Edge: -1})
+	}
+	if len(r.Topology) == n && n == 0 {
+		r.Topology = append(r.Topology, topo.Problem{
+			Msg: fmt.Sprintf("the shell's Euler characteristic is %d, its mesh's %d", r.Euler, me), Edge: -1})
+	}
 }
 
 // Group checks the solid a group's regeneration left, which is the
@@ -238,7 +279,7 @@ func (r Report) Faults() []string {
 		out = append(out, "the Boolean failed")
 	}
 	if r.TopologyProblems > 0 {
-		out = append(out, fmt.Sprintf("%d topology problems, the first: %s", r.TopologyProblems, r.Topology[0].Msg))
+		out = append(out, r.TopologyText())
 	}
 	if r.Touches {
 		out = append(out, r.TouchText())
@@ -247,6 +288,15 @@ func (r Report) Faults() []string {
 		out = append(out, r.OverlapText())
 	}
 	return out
+}
+
+// TopologyText says what is wrong with the topology of a solid that has
+// TopologyProblems: how many there are, and the first.
+func (r Report) TopologyText() string {
+	if r.TopologyProblems == 1 {
+		return "a problem with its topology: " + r.Topology[0].Msg
+	}
+	return fmt.Sprintf("%d problems with its topology, the first: %s", r.TopologyProblems, r.Topology[0].Msg)
 }
 
 // Notes are what Summary says of a solid besides its faults: that its

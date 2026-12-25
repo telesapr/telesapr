@@ -414,8 +414,7 @@ func (ss *Application) CheckSolid() {
 			b.WriteString("    the Boolean failed; see the group's page\n")
 		}
 		if r.TopologyProblems > 0 {
-			fmt.Fprintf(&b, "    %d problems with its topology, the first: %s\n",
-				r.TopologyProblems, r.Topology[0].Msg)
+			b.WriteString("    " + r.TopologyText() + "\n")
 		}
 		if r.Touches {
 			b.WriteString("    " + r.TouchText() + "\n")

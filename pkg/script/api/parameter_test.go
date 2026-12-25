@@ -474,12 +474,56 @@ func TestCheckTouchingHoles(t *testing.T) {
 		t.Fatalf("%s", r.String())
 	}
 	p := r.Topology[0]
-	if !strings.Contains(p.Msg, "4 faces meet along it, from (10, 10, 0) to (10, 10, 5)") &&
-		!strings.Contains(p.Msg, "4 faces meet along it, from (10, 10, 5) to (10, 10, 0)") {
+	if !strings.Contains(p.Msg, "from (10, 10, 0) to (10, 10, 5) mm, where 4 faces meet") &&
+		!strings.Contains(p.Msg, "from (10, 10, 5) to (10, 10, 0) mm, where 4 faces meet") {
 		t.Errorf("problem %q", p.Msg)
 	}
 	if len(r.TopologyEdges.Edges) != 1 {
 		t.Errorf("%d edges marked", len(r.TopologyEdges.Edges))
+	}
+}
+
+// A prism cut from a disc with two of its corners on the rim leaves a
+// sliver between its side and the rim that hangs on the rest by the lines
+// through the corners. Where the disc's side passes over a corner whole
+// its shell has two faces at the line, as everywhere, and only the mesh
+// tells; the first corner of some lies on a seam of the side, where the
+// shell has an edge of four faces. Check says that the solid touches
+// itself, and where, and marks both lines.
+func TestCheckSliverOnTwoLines(t *testing.T) {
+	t.Parallel()
+	for _, from := range []float64{0, 0.3} {
+		for _, turn := range []float64{0.25, 0.6, 1.2} {
+			d := New()
+			const in, r, tall = 12, 23.5, 10
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			d.Sketch.Circle(V(0, 0, 0), r)
+			d.Features.Extrude(tall, "")
+			d.Features.SketchIn(d.Workplane("XY"), "")
+			at := func(r, a float64) Vec { return V(r*math.Cos(from+a), r*math.Sin(from+a), 0) }
+			d.Sketch.Polyline(true, at(in, 0), at(r, 0), at(r, turn))
+			g := d.Features.Extrude(15, "")
+			g.SetCombine(Difference)
+			c := g.Analyze().Check()
+			if c.NakedEdges+c.SelfIntersecting > 0 || c.BooleanFailed || c.TopologyProblems != 2 {
+				t.Errorf("from %g turn %g: %s %q", from, turn, c.String(), c.Faults())
+				continue
+			}
+			if text := c.Faults()[0]; !strings.HasPrefix(text,
+				"2 problems with its topology, the first: the solid touches itself along ") {
+				t.Errorf("from %g turn %g: says %q", from, turn, text)
+			}
+			long := 0.0
+			for _, e := range c.TopologyEdges.Edges {
+				long += e.B.Minus(e.A).Magnitude()
+				if off := math.Hypot(e.A.X, e.A.Y) - r; math.Abs(off) > 1e-6 {
+					t.Errorf("from %g turn %g: a marked edge %g off the rim", from, turn, off)
+				}
+			}
+			if !near(long, 2*tall) {
+				t.Errorf("from %g turn %g: %g mm marked, want %d", from, turn, long, 2*tall)
+			}
+		}
 	}
 }
 

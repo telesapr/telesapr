@@ -2,6 +2,7 @@ package topo
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/srf"
@@ -32,17 +33,15 @@ func (t *Topology) Validate() []Problem {
 			if a.Reversed == b.Reversed {
 				out = append(out, Problem{fmt.Sprintf("edge %d is run the same way by both its faces", i), at, i})
 			}
-		case 0, 1:
+		case 0, 1, 3:
 			out = append(out, Problem{fmt.Sprintf("edge %d is used by %d co-edges, not 2", i, len(e.CoEdges)), at, i})
 		default:
 			// Where two parts of a solid touch along a line, as two holes
 			// at a common corner do, or two blocks edge to edge: a
 			// non-manifold edge, which no feature can work on (roadmap
 			// 14.3).
-			b := t.Vertices[e.V[1]].P
-			out = append(out, Problem{fmt.Sprintf("edge %d is used by %d co-edges, not 2: %d faces meet along "+
-				"it, from (%.4g, %.4g, %.4g) to (%.4g, %.4g, %.4g), where two parts of the solid touch",
-				i, len(e.CoEdges), len(e.CoEdges), at.X, at.Y, at.Z, b.X, b.Y, b.Z), at, i})
+			out = append(out, Problem{fmt.Sprintf("the solid touches itself along edge %d, %s, where %d faces meet, not 2",
+				i, FromTo(at, t.Vertices[e.V[1]].P), len(e.CoEdges)), at, i})
 		}
 	}
 	for i := range t.Loops {
@@ -61,6 +60,11 @@ func (t *Topology) Validate() []Problem {
 		}
 	}
 	return out
+}
+
+// FromTo names a line by its ends, for a message.
+func FromTo(a, b geom.Vector) string {
+	return fmt.Sprintf("from (%.4g, %.4g, %.4g) to (%.4g, %.4g, %.4g) mm", a.X, a.Y, a.Z, b.X, b.Y, b.Z)
 }
 
 // Euler is V - E + F - H, the Euler characteristic of the solid by the
@@ -137,4 +141,63 @@ func MeshEuler(m *srf.SMesh) int {
 		}
 	}
 	return len(t.Vertices) - len(edges) + len(m.Triangles)
+}
+
+// MeshTouches lists the lines a closed triangle mesh touches itself
+// along, as a prism cut from a cylinder with two of its corners on the
+// side leaves a sliver that hangs on the rest by the lines through them:
+// four triangles or more meet in the edges there. Each line is the
+// points it runs through, the mesh's edges of one line joined where only
+// two of them meet. Such a solid is as drawn and no manifold; where a
+// face passes over the line whole its shell has no edge there of more
+// than two faces, and only its mesh shows it.
+func MeshTouches(m *srf.SMesh) [][]geom.Vector {
+	t := &Topology{}
+	index := map[vertexKey][]int{}
+	uses := map[edgeKey]int{}
+	var order []edgeKey
+	for _, tr := range m.Triangles {
+		v := [3]int{t.vertexAt(tr.A, index), t.vertexAt(tr.B, index), t.vertexAt(tr.C, index)}
+		for k := range 3 {
+			a, b := v[k], v[(k+1)%3]
+			key := edgeKey{min(a, b), max(a, b)}
+			if a == b {
+				continue
+			}
+			if uses[key]++; uses[key] == 3 {
+				order = append(order, key)
+			}
+		}
+	}
+	at := map[int][]edgeKey{}
+	for _, k := range order {
+		at[k.a] = append(at[k.a], k)
+		at[k.b] = append(at[k.b], k)
+	}
+	// From an end of a line first, so that a line is followed whole, then
+	// round what closes on itself.
+	var out [][]geom.Vector
+	done := map[edgeKey]bool{}
+	for _, ends := range []bool{true, false} {
+		for _, k := range order {
+			for _, from := range [2]int{k.a, k.b} {
+				if done[k] || ends && len(at[from]) == 2 {
+					continue
+				}
+				line := []geom.Vector{t.Vertices[from].P}
+				for v, e := from, k; ; {
+					done[e] = true
+					v = e.a + e.b - v
+					line = append(line, t.Vertices[v].P)
+					next := slices.IndexFunc(at[v], func(o edgeKey) bool { return !done[o] })
+					if len(at[v]) != 2 || next < 0 {
+						break
+					}
+					e = at[v][next]
+				}
+				out = append(out, line)
+			}
+		}
+	}
+	return out
 }

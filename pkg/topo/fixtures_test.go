@@ -181,7 +181,7 @@ func checkSoundAndEuler(t *testing.T, c *fixtureCounts, f string, sk *sketch.Ske
 	if (err != nil || len(probs) > 0 || got != want) && !nonManifold[f] {
 		t.Errorf("%s g%x: err %v, %d problems, Euler %d, the mesh's %d", f, g.H.V, err, len(probs), got, want)
 	}
-	if nonManifold[f] && (len(probs) != 1 || !strings.Contains(probs[0].Msg, "4 co-edges")) {
+	if nonManifold[f] && (len(probs) != 1 || !strings.Contains(probs[0].Msg, "where 4 faces meet")) {
 		t.Errorf("%s g%x: %v", f, g.H.V, probs)
 	}
 	if err != nil || len(probs) > 0 || got != want {
