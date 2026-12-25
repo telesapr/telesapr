@@ -288,3 +288,249 @@ func TestLeaningCutAcrossRoundedCorner(t *testing.T) {
 		})
 	}
 }
+
+// roundUnderCone cuts a shoulder round a cone, 40 mm wide at its foot and
+// leaning in by lean: from its top down to height, where a round of radius
+// runs smoothly into its side, all the way round or for turn degrees.
+func roundUnderCone(d *Doc, lean, radius, height, turn float64) Group {
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	axis := d.Sketch.Line(V(0, 0, 0), V(0, 60, 0))
+	d.Sketch.Line(V(0, 60, 0), V(60*lean-40, 60, 0))
+	d.Sketch.Line(V(60*lean-40, 60, 0), V(-40, 0, 0))
+	d.Sketch.Line(V(-40, 0, 0), V(0, 0, 0))
+	d.Features.Lathe(axis, "")
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	end := V(height*lean-40, height, 0)
+	center := end.Plus(V(1, -lean, 0).WithMagnitude(radius))
+	top := center.Plus(V(0, radius, 0))
+	d.Sketch.Arc(center, top, end)
+	d.Sketch.Line(top, V(top.X, 70, 0))
+	d.Sketch.Line(V(top.X, 70, 0), V(-60, 70, 0))
+	d.Sketch.Line(V(-60, 70, 0), V(-60, height, 0))
+	d.Sketch.Line(V(-60, height, 0), end)
+	if turn == 360 {
+		return d.Features.Lathe(axis, "")
+	}
+	g := d.Features.Revolve(axis, turn, "")
+	g.SetTwoSided(true)
+	return g
+}
+
+// TestRoundRunningIntoConeSweep cuts, joins and intersects a cone with a
+// turned shoulder whose round runs smoothly into the cone's side: the two
+// touch along the circle that is the shoulder's edge. The search for loops
+// marched along that circle, a few microns to either side of it, and found
+// closed loops there, or a second curve from one end of it to the other; at
+// one chord tolerance or another one in nine of these Booleans failed.
+func TestRoundRunningIntoConeSweep(t *testing.T) {
+	t.Parallel()
+	ops := map[string]sketch.CombineAs{"difference": Difference, "union": Union, "intersection": Intersection}
+	grid := sweep.Grid{
+		Axes: []sweep.Axis{
+			sweep.Floats("lean", 0, 0.05, 0.13, 0.31, 0.55),
+			sweep.Floats("radius", 1.5, 4, 7, 10.3),
+			sweep.Floats("height", 13, 27.5),
+			sweep.Floats("turn", 84, 150, 360),
+			sweep.Strings("op", "difference", "union", "intersection"),
+		},
+		MaxFailRate: 0,
+		Sample:      40,
+		Parallel:    true,
+	}
+	grid.Run(func(p sweep.Point) error {
+		d := New()
+		lean, radius, height, turn := p.Float("lean"), p.Float("radius"), p.Float("height"), p.Float("turn")
+		g := roundUnderCone(d, lean, radius, height, turn)
+		g.SetCombine(ops[p.String("op")])
+		want, cone := roundUnderConeVolume(lean, radius, height, turn, p.String("op"))
+		for _, chord := range []float64{1, 0.5, 0.2, 0.1, 0.05, 0.03, 0.02} {
+			d.Edit.SetChordTolerance(chord)
+			r := g.Analyze().Check()
+			if !r.Sound() || r.Triangles == 0 {
+				return fmt.Errorf("at %g%%: %s", chord, r.Summary())
+			}
+			if math.Abs(r.Volume-want) > (2e-4+0.045*chord)*max(want, cone) {
+				return fmt.Errorf("at %g%%: volume %g, want %g", chord, r.Volume, want)
+			}
+		}
+		return nil
+	}).Require(t)
+}
+
+// TestRoundRunningIntoCylinder is the sweep's hardest corner, a small round
+// that runs into a cylinder all the way round. The point half way along a
+// chord of the line they touch along fell short of the round's end, on one of
+// the two alone, or on a seam, where the two are parallel but for rounding;
+// either was taken for a crossing at some chord tolerances.
+func TestRoundRunningIntoCylinder(t *testing.T) {
+	t.Parallel()
+	for _, height := range []float64{13, 27.5} {
+		d := New()
+		g := roundUnderCone(d, 0, 1.5, height, 360)
+		g.SetCombine(Difference)
+		want, cone := roundUnderConeVolume(0, 1.5, height, 360, "difference")
+		for _, chord := range []float64{1.2, 1, 0.9, 0.8, 0.7, 0.5, 0.4, 0.3, 0.1} {
+			d.Edit.SetChordTolerance(chord)
+			if r := g.Analyze().Check(); !r.Sound() || math.Abs(r.Volume-want) > (2e-4+0.045*chord)*cone {
+				t.Errorf("height %g at %g%%: volume %g, want %g: %s", height, chord, r.Volume, want, r.Summary())
+			}
+		}
+	}
+}
+
+// roundUnderConeVolume is the volume of roundUnderCone's solid, combined by
+// op, and the cone's, added up from thin discs and rings.
+func roundUnderConeVolume(lean, radius, height, turn float64, op string) (volume, coneVolume float64) {
+	center := V(40-height*lean, height, 0).Plus(V(-1, -lean, 0).WithMagnitude(radius))
+	const n = 20000
+	var cone, cutter, both float64
+	for i := range n {
+		y := 70 * (float64(i) + 0.5) / n
+		outer := 0.0
+		if y < 60 {
+			outer = 40 - y*lean
+		}
+		cone += outer * outer
+		if y < height {
+			continue
+		}
+		inner := center.X
+		if h := y - center.Y; h < radius {
+			inner += math.Sqrt(radius*radius - h*h)
+		}
+		cutter += 3600 - inner*inner
+		both += max(0, outer*outer-inner*inner)
+	}
+	ring := math.Pi * 70 / n
+	cone, cutter, both = cone*ring, cutter*ring*turn/360, both*ring*turn/360
+	switch op {
+	case "union":
+		return cone + cutter - both, cone
+	case "intersection":
+		return both, cone
+	}
+	return cone - both, cone
+}
+
+// TestShoulderAcrossCutCone cuts such a shoulder, 84° wide, from a cone
+// with two slanting cuts, one a turned copy of the other (SolveSpace's
+// test/group/boolean_trim_across_seam): the circle where the round runs
+// into the cone was cut three ways by a loop of three points along it at
+// 0.05%.
+func TestShoulderAcrossCutCone(t *testing.T) {
+	t.Parallel()
+	d := New()
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	const top, foot, half = 28.738220214843743, 41.14000854492188, 72.14518909791795
+	d.Sketch.Polyline(true, V(-top, half, 0), V(-foot, -half, 0), V(0, -half, 0), V(0, half, 0))
+	axis := d.Sketch.Line(V(0, -half, 0), V(0, half, 0))
+	axis.SetConstruction(true)
+	d.Features.Lathe(axis, "")
+	const step = -21.84499952806862
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	d.Sketch.Polyline(true, V(-12.910837138042654, 81.48426200471627, 0), V(-19.822729492187488, step, 0),
+		V(-56.50819736753482, step, 0), V(-56.50819736753482, 81.48426200471627, 0))
+	cut := d.Features.Extrude(104.0100905746873, "")
+	cut.SetTwoSided(true)
+	cut.SetCombine(Difference)
+	d.Features.Rotate(2, d.Origin(), d.Workplane("ZX").Normal(), 90, "")
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	d.Sketch.Arc(V(-29.303853666578384, -30.031272248502187, 0), V(-29.303853666578384, step, 0), V(-37.46005510348872, -29.33024502088792, 0))
+	d.Sketch.Line(V(-29.303853666578384, step, 0), V(-29.303853666578384, -13.060583427991212, 0))
+	d.Sketch.Line(V(-29.303853666578384, -13.060583427991212, 0), V(-45.57351525947509, -13.060583427991212, 0))
+	d.Sketch.Line(V(-45.57351525947509, -13.060583427991212, 0), V(-45.57351525947509, -29.33024502088792, 0))
+	d.Sketch.Line(V(-45.57351525947509, -29.33024502088792, 0), V(-37.46005510348872, -29.33024502088792, 0))
+	g := d.Features.Revolve(axis, 84.3757, "")
+	g.SetTwoSided(true)
+	g.SetCombine(Difference)
+	soundAtChords(t, d, g, 0.018, 0.2, 0.05, 0.045, 0.02)
+}
+
+// TestCutsToOneDepthSweep mills two flats at right angles into a turned
+// part, a cone or a barrel, to one depth, so that the floor of the second is
+// flush with the floor of the first: both meet the part's side in one curve
+// where they overlap. The second floor's was marched afresh and had other
+// chords than the first's, and nearly every such cut was open. Where a
+// wall stands past the middle, the curve ends where the first wall ends its
+// floor, or on the seam of the part where the wall runs through its axis,
+// and wasn't made for want of that end. The volume is checked against the
+// sections'.
+func TestCutsToOneDepthSweep(t *testing.T) {
+	t.Parallel()
+	const foot, height, floor = 41.0, 100.0, 35.0
+	grid := sweep.Grid{
+		Axes: []sweep.Axis{
+			sweep.Strings("part", "cone", "barrel"),
+			sweep.Floats("top", 28, 12),
+			sweep.Floats("first", 20, 7, 0, -9),
+			sweep.Floats("second", 20, 13, 0, -5),
+			sweep.Strings("order", "in turn", "copied"),
+		},
+		MaxFailRate: 0,
+		Sample:      32,
+		Parallel:    true,
+	}
+	grid.Run(func(p sweep.Point) error {
+		top, first, second := p.Float("top"), p.Float("first"), p.Float("second")
+		// The barrel's side is an arc through both rims, about a point in
+		// the plane of the lower.
+		half := (foot*foot - top*top - height*height) / (2 * (foot - top))
+		reach := foot - half
+		radius := func(y float64) float64 { return foot + (top-foot)*y/height }
+		d := New()
+		d.Features.SketchIn(d.Workplane("XY"), "")
+		axis := d.Sketch.Line(V(0, 0, 0), V(0, height, 0))
+		d.Sketch.Line(V(0, height, 0), V(-top, height, 0))
+		if p.String("part") == "barrel" {
+			d.Sketch.Arc(V(-half, 0, 0), V(-top, height, 0), V(-foot, 0, 0))
+			radius = func(y float64) float64 { return half + math.Sqrt(reach*reach-y*y) }
+		} else {
+			d.Sketch.Line(V(-top, height, 0), V(-foot, 0, 0))
+		}
+		d.Sketch.Line(V(-foot, 0, 0), V(0, 0, 0))
+		d.Features.Lathe(axis, "")
+		cut := func(plane string, at func(across, up float64) Vec, wall float64) Group {
+			d.Features.SketchIn(d.Workplane(plane), "")
+			d.Sketch.Polyline(true, at(-wall, height+9), at(-wall, floor), at(-56, floor), at(-56, height+9))
+			g := d.Features.Extrude(104, "")
+			g.SetTwoSided(true)
+			g.SetCombine(Difference)
+			return g
+		}
+		cut("XY", func(across, up float64) Vec { return V(across, up, 0) }, first)
+		var g Group
+		if p.String("order") == "copied" {
+			g = d.Features.Rotate(2, d.Origin(), d.Workplane("ZX").Normal(), 90, "")
+			second = first
+		} else {
+			g = cut("YZ", func(across, up float64) Vec { return V(0, up, across) }, second)
+		}
+		var want float64
+		const n = 400
+		for i := range n {
+			r := radius(height * (float64(i) + 0.5) / n)
+			if height*(float64(i)+0.5)/n < floor {
+				want += math.Pi * r * r
+				continue
+			}
+			for k := range n {
+				x := r * (2*(float64(k)+0.5)/n - 1)
+				if z := math.Sqrt(r*r - x*x); x > -first {
+					want += max(0, z-max(-z, -second)) * 2 * r / n
+				}
+			}
+		}
+		want *= height / n
+		for _, chord := range []float64{1, 0.5, 0.2, 0.1, 0.05} {
+			d.Edit.SetChordTolerance(chord)
+			r := g.Analyze().Check()
+			if !r.Sound() || r.Triangles == 0 {
+				return fmt.Errorf("at %g%%: %s", chord, r.Summary())
+			}
+			if math.Abs(r.Volume-want) > (0.003+0.13*chord)*want {
+				return fmt.Errorf("at %g%%: volume %g, want %g", chord, r.Volume, want)
+			}
+		}
+		return nil
+	}).Require(t)
+}

@@ -153,3 +153,75 @@ func TestBooleanEqualCylindersCrossing(t *testing.T) {
 		t.Errorf("%d tee differences at 45° refused, want at most %d", crossing, teeDiffCrossing)
 	}
 }
+
+// TestEqualCylindersSeamBesideTouch crosses two cylinders of one radius with
+// the seams of one, or of both, a little off the points where they touch
+// tangent: the seam and the two ellipses cut a face off between them, down to
+// a thousandth of a millimetre wide, whose sides couldn't be told and whose
+// mesh was lost, and the Boolean failed for any seam 0.001 to 0.03 mm off. Turned
+// about its axis a cylinder is the same one, and the seam runs through
+// the point (turnToTouches). SolveSpace's test boolean_near_tangent_cylinders
+// is the difference with a seam 0.0085 mm off.
+func TestEqualCylindersSeamBesideTouch(t *testing.T) {
+	t.Parallel()
+	const r = 46.263647659631296
+	degs, offs := []float64{90, 60, 45}, []float64{1e-6, 1e-3, 0.0085, 0.03, 0.1, 0.4}
+	if testing.Short() {
+		degs, offs = degs[:2], []float64{1e-3, 0.0085}
+	}
+	for _, deg := range degs {
+		for _, off := range offs {
+			for _, seams := range [][2]float64{{0, 1}, {1, 0}, {1, 1}, {1, -0.6}} {
+				t.Run(fmt.Sprintf("%g_%g_%v", deg, off, seams), func(t *testing.T) {
+					t.Parallel()
+					c := teeCase{deg: deg, phaseA: off * seams[0] / r, phaseB: off * seams[1] / r, r: r, l: 200}
+					for _, chord := range []float64{0.46, 0.09} {
+						tol := Tol(chord, 20)
+						a, b := c.shells(tol)
+						va, vb, inter := meshVolume(a), meshVolume(b), c.inter()
+						for op, want := range map[SurfaceCombineAs]float64{
+							SurfaceUnion: va + vb - inter, SurfaceDiff: va - inter, SurfaceInter: inter,
+						} {
+							out := SShell{Tol: tol}
+							out.MakeFromBoolean(a, b, op)
+							got, sound := soundVolume(&out)
+							if out.BooleanFailed || !sound {
+								t.Errorf("chord %g, %v: %v", chord, op, errUnsound(out.BooleanFailed))
+							} else if math.Abs(got-want) > 6*chord*inter/r {
+								t.Errorf("chord %g, %v: volume %.6g, want %.6g", chord, op, got, want)
+							}
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestTurnToTouches: a cylinder is turned only where its side is whole. One
+// with a hole through its side, or with a flat milled along it, is another
+// solid when turned.
+func TestTurnToTouches(t *testing.T) {
+	t.Parallel()
+	tol := Tol(0.1, 20)
+	c := teeCase{deg: 90, phaseB: 0.001, r: 20, l: 60}
+	a, b := c.shells(tol)
+	if ta, tb := turnToTouches(a, b); ta != a || tb == b {
+		t.Errorf("turned a %v, b %v; want b alone, whose seam is off the point", ta != a, tb != b)
+	} else if got, want := meshVolume(tb), meshVolume(b); math.Abs(got-want) > 1e-9*want {
+		t.Errorf("turned, the volume is %g, was %g", got, want)
+	}
+	for _, cutter := range []*SShell{
+		teeCylinder(geom.Vector{X: 40}, geom.Vector{Z: 1}, 5, 60, 0.4, tol),
+		extrudedBox(geom.Vector{X: -70, Y: -30, Z: 15}, geom.Vector{X: 70, Y: 30, Z: 30}, tol),
+	} {
+		cut := &SShell{Tol: tol}
+		cut.MakeFromBoolean(b, cutter, SurfaceDiff)
+		if cut.BooleanFailed {
+			t.Fatal("the cut failed")
+		}
+		if _, tb := turnToTouches(a, cut); tb != cut {
+			t.Error("a cylinder that isn't whole was turned")
+		}
+	}
+}

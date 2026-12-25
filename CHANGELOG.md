@@ -59,6 +59,9 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A cut with a rounded edge that crosses a rounded corner of the solid near where the corner begins is made. It failed when the cut started in the solid's flat side.
 - The corners of a bolt's head or a nut can be turned off with a cone whose circle is just as wide as the flats are apart, or a few hundredths wider. The cut failed, at coarse chord tolerances or at all of them. So did joining, cutting or intersecting a block with a disc a little wider than it.
 - A head standing on the end of a thread that turns both ways from its sketch is joined to it at every chord tolerance. It failed at coarse ones.
+- Two cylinders of one diameter that cross are joined, cut and intersected whichever way their circles were drawn. The Boolean failed when a circle began a few tenths of a millimetre, or less, beside the point where the two touch.
+- Two flats or pockets cut into a cone, a barrel or another tapering turned part to the same depth, one after the other and overlapping, are made. The second cut failed at nearly every chord tolerance.
+- A turned shoulder whose round runs smoothly into the cone or cylinder it is cut from is made at every chord tolerance, and so are the two joined or intersected. At one tolerance or another, about one in nine failed.
 
 ## [0.7.6] - 2026-12-24
 

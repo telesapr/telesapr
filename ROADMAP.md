@@ -148,11 +148,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   roots but the flanks cross (a nut at a phase no screw mate gives).
 - **Shapes of SolveSpace's tests and tracker still refused (2026-12-25)**, each with "the Boolean failed" and
   not a wrong solid. Those now made are in `TestBoxPastTurnedBend` and the tests after it.
-  - Two equal cylinders crossing, one turned 0.01° about its axis (`boolean_near_tangent_cylinders`): its
-    seams pass 0.0085 mm from where the two touch. With the seams cut where the ellipses end, and the
-    sides told by the distance to the other's axis, the shell closes and its volume is right
-    (237,322 mm³ at 0.1%, closed form 237,268), but beside the touch the two meshes cross at chord tolerances from 0.5%
-    down. Not kept: only 1% was made. Wants a mesh whose chords there are finer than the gap.
   - A ridged roller notched along its valleys (issue 738): its curves run from a crossing to a vertex.
     With the vertices as seeds it is right at 1, 0.2 and 0.05%, but loses some of its ridges at 0.5 and 0.1%
     without saying so; not kept.
@@ -169,6 +164,14 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is
   mostly refused at 1 and 2%; one 0.0001 or 0.001 wider and turned, united inside the block's height, has the right
   volume and a closed mesh, but Check takes its lens, 0.0005 or 0.005 mm deep, for one edge of four faces.
+- **Two equal cylinders crossing, a seam beside the point where they touch (2026-12-25):** made where the cylinder's
+  side is whole (`turnToTouches`, `TestEqualCylindersSeamBesideTouch`, SolveSpace's `boolean_near_tangent_cylinders`).
+  One with a hole or a flat in its side, or lathed, whose flat ends are quarters, can't be turned about its axis, and is refused
+  where its seam passes 0.001 mm to a few tenths of a millimetre beside the point. So are a few tees' differences at 45°, as ever.
+- **Two cuts to one depth in a tapering part, where the second one's wall ends on a corner (2026-12-25):** those of
+  `TestCutsToOneDepthSweep` are made; refused still are a leaning wall whose foot stands on the part's seam, and a
+  wall that comes within the chord tolerance of the first cut's corner on the rim. So is a turned shoulder whose wall
+  comes out of the cone's top 0.027 mm inside its rim, at most tolerances from 0.05% up.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

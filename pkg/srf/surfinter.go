@@ -643,8 +643,8 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 	// ending there splits that trim (SShell.meets).
 	var atTrims []geom.Vector
 	// The vertices of either's trims that lie on the other surface: a
-	// chord's hits are taken between its ends.
-	var ends []SPoint
+	// chord's hits are taken between its ends (vertexSeeds).
+	var ends, onward []SPoint
 	// The chord of the edge each seed came from, by the seed's point.
 	chords := map[geom.Vector][2]geom.Vector{}
 	for a := range 2 {
@@ -677,7 +677,8 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		var el SEdgeList
 		srfA.MakeEdgesInto(shA, &el, false, nil)
 
-		ends = append(ends, vertexSeeds(shA, srfA, srfB, el.Edges)...)
+		crossing, along := vertexSeeds(shA, srfA, srfB, el.Edges)
+		ends, onward = append(ends, crossing...), append(onward, along...)
 		for k := range el.Edges {
 			into.shell.checkStop()
 			se := &el.Edges[k]
@@ -793,6 +794,13 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 				spl.Points = append(spl.Points, sp)
 			}
 		}
+	} else if len(spl.Points) == 1 {
+		// The curve from the one crossing ends somewhere.
+		for _, sp := range onward {
+			if !spl.ContainsPoint(sp.P) {
+				spl.Points = append(spl.Points, sp)
+			}
+		}
 	}
 
 	// Where the operands are known to touch tangent, every branch ends,
@@ -854,6 +862,10 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 			// start a curve of its own.
 			continue
 		}
+		if !s.marchCrosses(b, sc.Points) {
+			// The march followed a line the two touch along.
+			continue
+		}
 		// The seeds are the curves' ends, two to a curve; one left over
 		// is an end whose curve the march took only part of.
 		left := 0
@@ -907,7 +919,9 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		// And now we split and insert the curve
 		marched = append(marched, sc.Points)
 		split := sc.copySplitAgainst(agnstA, agnstB, s, b, into.shell.touchFound, nil)
-		into.add(split)
+		for _, piece := range s.marchedAlongEdges(b, split, into) {
+			into.add(piece)
+		}
 	}
 
 	s.intersectClosedLoops(b, agnstA, agnstB, into, marched)
@@ -917,17 +931,29 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 // shA, that lie on srfB within its trim, where the edge crosses srfB.
 // Where an edge that ends there runs along srfB, that edge is the curve
 // the two faces meet in, and the vertex begins no other.
-func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) []SPoint {
+//
+// onward are those a curve may end at that has another crossing: where the
+// outline goes straight on through the vertex, which is a crossing like any
+// other but for being at the ends of two chords; and where an edge that runs
+// along srfB ends and the curve goes on past it into srfA, as the floor of a
+// cut as deep as an earlier one does past the earlier one's wall.
+func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) (crossing, onward []SPoint) {
 	if srfB.Bsp == nil {
-		return nil
+		return nil, nil
 	}
 	onB := func(p geom.Vector) (geom.Point2d, bool) {
 		var uv geom.Point2d
 		srfB.ClosestPointTo(p, &uv, false)
 		return uv, srfB.PointAtUv(uv).Equals(p)
 	}
-	var out []SPoint
-	var along []geom.Vector
+	// The chords that run along srfB, each way.
+	var along []SEdge
+	// The edges that cross it at a vertex, by their directions there.
+	type vertexEdge struct {
+		seed SPoint
+		dir  geom.Vector
+	}
+	var arriving, leaving []vertexEdge
 	for i := range el {
 		se := &el[i]
 		uvA, onStart := onB(se.A)
@@ -945,7 +971,7 @@ func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) []SPoint {
 				_, runs = onB(sc.Exact.PointAt(t))
 			}
 			if runs {
-				along = append(along, se.A, se.B)
+				along = append(along, SEdge{A: se.A, B: se.B}, SEdge{A: se.B, B: se.A})
 				continue
 			}
 		}
@@ -967,12 +993,47 @@ func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) []SPoint {
 			}
 			var u, v float64
 			srfA.ClosestPointToUV(end.p, &u, &v, true)
-			out = append(out, SPoint{P: end.p, AuxV: srfA.NormalAt(u, v).Cross(se.B.Minus(se.A)).WithMagnitude(1)})
+			sp := SPoint{P: end.p, AuxV: srfA.NormalAt(u, v).Cross(se.B.Minus(se.A)).WithMagnitude(1)}
+			crossing = append(crossing, sp)
+			if dir.Dot(se.B.Minus(se.A)) < 0 {
+				dir = dir.ScaledBy(-1)
+			}
+			if end.p == se.A {
+				leaving = append(leaving, vertexEdge{sp, dir})
+			} else {
+				arriving = append(arriving, vertexEdge{sp, dir})
+			}
 		}
 	}
-	return slices.DeleteFunc(out, func(sp SPoint) bool {
-		return slices.ContainsFunc(along, sp.P.Equals)
-	})
+	for _, e := range arriving {
+		if slices.ContainsFunc(leaving, func(o vertexEdge) bool {
+			return o.seed.P.Equals(e.seed.P) && o.dir.DirectionCosineWith(e.dir) > 1-1e-9
+		}) {
+			onward = append(onward, e.seed)
+		}
+	}
+	for i, e := range along {
+		if slices.IndexFunc(along, func(o SEdge) bool { return o.B.Equals(e.B) }) != i ||
+			slices.ContainsFunc(along[i+1:], func(o SEdge) bool { return o.B.Equals(e.B) }) {
+			continue // the next chord goes on from this one
+		}
+		if srfA.runsOnInto(srfB, e.A, e.B) {
+			onward = append(onward, SPoint{P: e.B, AuxV: e.A.Minus(e.B).WithMagnitude(1)})
+		}
+	}
+	return slices.DeleteFunc(crossing, func(sp SPoint) bool {
+		return slices.ContainsFunc(along, func(e SEdge) bool { return e.B.Equals(sp.P) })
+	}), onward
+}
+
+// runsOnInto tells whether the curve where s meets b, along which an edge
+// of s comes from p to its end at q, goes on past q inside the trims of
+// both.
+func (s *SSurface) runsOnInto(b *SSurface, p, q geom.Vector) bool {
+	d := q.Minus(p)
+	step := min(d.Magnitude()/4, s.Tol.ChordTolMm())
+	next := s.ClosestPointOnThisAndSurface(b, q.Plus(d.WithMagnitude(step)))
+	return next.Minus(q).Dot(d) > 0 && inTrim(s, next) && inTrim(b, next)
 }
 
 // tangentAt reports whether s and b are tangent at p, a point of both.
@@ -1390,7 +1451,8 @@ func (s *SSurface) seedOnIntersection(b *SSurface, p geom.Vector) (geom.Vector, 
 
 // marchLoop marches along the curve where s meets b from start, as
 // intersectByMarching does, and returns its points if it comes back to
-// start without leaving either trim.
+// start without leaving either trim. A line the two only touch along can
+// bring it back too (marchCrosses).
 func (s *SSurface) marchLoop(b *SSurface, start geom.Vector) ([]SCurvePt, bool) {
 	maxtol := s.Tol.ChordTolMm()
 	maxsteps := max(300, s.Tol.MaxSegments()*3)
@@ -1437,7 +1499,7 @@ func (s *SSurface) marchLoop(b *SSurface, start geom.Vector) ([]SCurvePt, bool) 
 		// Back at the start, once well away from it.
 		if travelled > 4*maxtol && start.OnLineSegment(at, npc, 2*maxtol) {
 			pts = append(pts, SCurvePt{Vertex: true, P: start})
-			return pts, len(pts) > 3
+			return pts, len(pts) > 3 && s.marchCrosses(b, pts)
 		}
 		travelled += npc.Minus(at).Magnitude()
 		pts = append(pts, SCurvePt{P: npc})

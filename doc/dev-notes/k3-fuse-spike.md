@@ -7,6 +7,11 @@ coarse chord tolerance too (`marchLoop`), and any Boolean that fails is made aga
 Refreshed 2026-12-25 (ssleft-bolts): curves that cross a face within one chord, and the side of a
 face told from its chord's middle. See "Bolts and their heads".
 
+Refreshed 2026-12-25 (ssleft-seam): a march along a line two faces only touch along is no curve of
+theirs ("A loop along a line of touch"), and a marched curve along an operand's marched edge takes its
+points ("Two cuts to one depth"), and a seam beside where two equal cylinders touch is turned onto the
+point ("A seam beside a touch"). All at the end.
+
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
 
@@ -2023,3 +2028,97 @@ turned, united at 2 %, where its bulge of 0.0005 mm used to be missed; it was re
 is refused, or is a lens thinner than Check tells from an edge. The two causes looked at: two crossings nearer to each other than the
 tolerance, whose march joins the wrong seeds; and a bevel so shallow that its cone is taken for flat by the ray cast, which
 then gives a line one of its two hits.
+
+## A loop along a line of touch (ssleft-seam, 2026-12-25)
+
+SolveSpace's `boolean_trim_across_seam` was sound at every tolerance tried from 1 to 0.01 % but 0.05 and
+0.045 %, where 37 edges were open. A revolved shoulder is cut from a cone, and the shoulder's round is tangent
+to the cone's side along the circle it ends in. `intersectClosedLoops` had found a loop between the round
+and the cone: three points on that circle, up to 0.0028 mm off the chord between the outer two, and back to the
+first. As three curves they cut the circle and the faces beside it where there is nothing to cut.
+
+**Why there is a loop.** Beside a line two faces touch along each lies within LengthEps of the other for
+√(2·LengthEps·R) to either side, 0.004 mm for a round of 8 mm. `ClosestPointOnThisAndSurface` meets there a
+double root: it halves its distance from the line at each of its ten steps, and stops anywhere in the
+strip or a little outside. The march's way on is the normals' cross product, which vanishes on the line and
+points back on its other side. Where a step ended across the line the march turned about, passed its start,
+and was a loop. `marchLoop` did refuse a point where the faces are tangent, but only within LengthEps in the
+normals' angle, a hundred times less than the 1e-4 found in the strip. Marches from seeds follow the line
+too, where a side of one's patch crosses it, and gave a second curve a few microns off the exact one.
+
+**What was built** (`marchCrosses`, `crossesAt`, `surfinter_touch_line.go`). Two faces that meet at an angle a
+and bend apart by k cross again a little further on, and one stands a²/2k past the other between. A point where that is
+less than LengthEps, or less than ten times how far the two are apart at the point itself (which on a line of touch
+is about the same number, wherever the point was left), is no crossing. A march with no crossing at its points or
+half way between them is dropped. The line needs no curve: where it is an edge of the result, it is an edge
+of an operand already. A cap that stands 0.000003 mm out of a face is found as before (`TestCrossesAtDepth`).
+
+**Result.** Shoulders of five tapers, four rounds, two heights and three turns, as difference, union and intersection
+at seven tolerances from 1 to 0.02 %: 295 of 2520 failed, now none (`TestRoundRunningIntoConeSweep`), with volumes
+within the chords' of the closed form. No golden moved.
+
+Two kinds of point say nothing of a crossing and are not asked: one on one of the faces alone, as half way along a
+chord past the end of the round, and one where the two are parallel but for rounding, as on a seam of both. Taken for
+crossings they kept such a loop at some tolerances in 4 of the sweep's 360 shoulders, all of 1.5 mm rounds into a
+cylinder (`TestRoundRunningIntoCylinder`).
+
+**Left.** A shoulder whose wall comes out of the cone's top 0.027 mm inside its rim is refused at most
+tolerances from 0.05 % up: two circles in one plane nearer than their chords' sag, another fault.
+
+## Two cuts to one depth (ssleft-seam, 2026-12-25)
+
+Found while redrawing the model above by hand: a cone with a flat milled into it, and a second flat across the
+first to the same depth, was open at every tolerance but the coarsest. In a cylinder the same cuts are made.
+
+**Chords of their own.** Both floors lie in one plane and meet the cone in one curve where they overlap. A plane
+across a cylinder meets it in an exact arc, and `piecesAlongEdges` gives an exact curve along an operand's edge
+the edge's points. Across a cone, and any other lathed side but a ball's, the curve is marched, and the second floor's was
+marched afresh, from another seed: the cone kept the first floor's edge, the second floor its own curve, and their
+chords parted by up to the tolerance. `marchedAlongEdges` cuts a marched curve where it runs between two
+vertices of an operand's marched edge, points of the edge all on both faces, and gives that piece the
+edge's points; it keeps them through the thinning as helix mates' curves do (`follows`).
+
+**Ends that were not found.** With the first wall past the part's axis, the curve on a quarter of the cone starts on the
+quarter's side, an ordinary crossing, and ends at a vertex on the floor, which no chord's inside crosses.
+`vertexSeeds` is asked only where a pair of faces has no crossing or a tangent one, since a curve from a crossing to any
+vertex was tried and lost a roller's ridges without a word (above). Two kinds of vertex are now taken
+beside a single crossing as well (`onward`): one the outline runs straight on through, as the seam does where the wall
+stands on it, a crossing like any other but for lying at two chords' ends; and one where an edge
+along the other face ends and the curve goes on into the face (`runsOnInto`), as the second floor's does past the
+first one's wall. The roller is refused as before at every tolerance.
+
+**Result.** Cones and barrels cut twice, their walls 20 and 7 mm off the axis, through it and past it, at 1 to 0.05 %:
+62 of 128 failed, now none, with the volumes of their sections (`TestCutsToOneDepthSweep`). No golden moved.
+
+**Left.** A leaning wall whose foot stands exactly on the part's seam ends the curve at a real corner of the
+outline, and is refused as before. So is a second wall that comes within the chord tolerance of the cut's corner on the rim.
+
+## A seam beside a touch (ssleft-seam, 2026-12-25)
+
+SolveSpace's `boolean_near_tangent_cylinders`: two cylinders of radius 46.26 crossing square, one turned 0.01° about its own
+axis, so that its seams pass 0.0085 mm from the two points where the cylinders touch.
+
+**What was thought.** An earlier try cut the seams where the ellipses end and told the sides by the distance to the other's
+axis. The trims then close with the right volume (237,322 mm³ at 0.1 %, closed form 237,268), and what is
+left was put down to two meshes that cross beside the touch, to be meshed finer than the gap.
+
+**What it is.** The same try, made again on today's tree, meshes with 18 naked edges and nothing crossing. They are the outlines of two
+faces, one at each touch, 0.017 mm wide, which the seam cuts off between itself and the ellipses. The Delaunay
+mesher refused the patch, as the point where its two contours touch differs by 1e-11 between them; given one point it makes
+the faces, and its mesh does cross the other cylinder's, in 44 places. The ear clipper, asked next, leaves the small contour out,
+crosses nothing, and so `nearMesh` is never asked. It would not help: over the whole face the two cylinders are within
+8e-7 mm of each other, less than `LengthEps`, and chords clear of that are a hundredth of a millimetre long.
+
+**What was done.** The face is none of the shape's: it is there for where the circle was drawn from. A cylinder turned about its axis is
+the same cylinder, and with the seam on the point the pair was always made. So where the Boolean failed and a seam passes beside
+such a point, within √(2·r·tolerance) of it, where the two are still within the chord tolerance of each other, a cylinder
+whose side is whole is turned to take it there (`retryTurned`, `turnToTouches`). Nothing of the earlier try is needed.
+Turned before the first Boolean instead, two tees' differences at 45° with a seam 1.5 mm off, made as drawn, fell among
+those the mesher refuses (`failCrossingTouch`).
+
+**Result.** The model is sound from 1 to 0.02 % (237,338 mm³ at 0.1 and 0.05 %, 237,252 at 0.02 %). Of crosses at 90, 60 and 45° at two
+tolerances, the seams of one or both off, every one failed with a seam 0.001 to 0.03 mm off, 54 of 72 at 0.1 mm
+and 27 of 72 at 0.4; now none (`TestEqualCylindersSeamBesideTouch`). No golden moved.
+
+**Left.** A cylinder with a hole, a flat or another curve on its side or rim is another solid when turned, and a lathed one's
+flat ends are quarters whose sides end on its rim: both are refused as before.

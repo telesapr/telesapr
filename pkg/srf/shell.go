@@ -41,8 +41,9 @@ type SCurve struct {
 	// Source indicates where this curve came from during booleans.
 	Source CurveSource
 
-	// follows is, while a Boolean of helix mates is made, the curve
-	// whose points this one took (followThinned); zero for none.
+	// follows is, while a Boolean of helix mates is made, or for a curve
+	// marched along an operand's edge, the curve whose points this one
+	// took (followThinned); zero for none.
 	follows core.HSCurve
 }
 

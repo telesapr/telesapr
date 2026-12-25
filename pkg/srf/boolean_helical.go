@@ -189,15 +189,21 @@ func helixMated(sh *SShell) bool { return sh != nil && sh.helixMates }
 // turned on the chord tolerance (three turns at a pitch of 10 sound at
 // 0.01 mm and not at 0.003, a turn and a half the other way about).
 // Curves in order, as a curve follows one already in the shell: one that
-// follows a follower takes what that one was given.
+// follows a follower takes what that one was given. A marched curve along a
+// marched edge (marchedAlongEdges) follows it in any Boolean.
 func (s *SShell) followThinned() {
 	for i := range s.Curve {
 		c := &s.Curve[i]
 		if c.follows.V == 0 {
 			continue
 		}
-		if e := s.FindCurve(c.follows); e != nil && e.IsExact && len(c.Points) >= 2 {
-			c.Points = e.pointsBetween(c.Points[0].P, c.Points[len(c.Points)-1].P, e.endTol(s))
+		if e := s.FindCurve(c.follows); e != nil && len(c.Points) >= 2 {
+			p, q := c.Points[0].P, c.Points[len(c.Points)-1].P
+			if e.IsExact {
+				c.Points = e.pointsBetween(p, q, e.endTol(s))
+			} else if run := e.vertexRun(p, q); run != nil {
+				c.Points = run
+			}
 		}
 		c.follows = core.HSCurve{}
 	}

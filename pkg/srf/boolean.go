@@ -33,6 +33,9 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	b = snapOperands(a, b, op)
 	wide := snapBetween(a, b)
 	s.makeBoolean(a, b, op)
+	if s.BooleanFailed && s.retryTurned(a, drawn, op) {
+		return
+	}
 	if wide != b || engaged {
 		// An engaged thread's result is checked even where no radii were
 		// fused: nothing in regeneration meshes it to tell.
