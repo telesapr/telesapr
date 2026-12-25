@@ -524,8 +524,8 @@ func (s *SShell) addCurveTrimming(sc SCurve, backwardsA bool) {
 // the axis from dists to distf. The swept surfaces are split into
 // sections of at most 90 degrees and capped by two planes.
 //
-// The sketch must not contain the axis of revolution as a
-// non-construction line when dist is nonzero. startFace and endFace are
+// A line of the sketch on the axis sweeps no surface: those beside it meet
+// along the axis (trimAlongAxis). startFace and endFace are
 // the face ids of the caps at angles and anglef; a zero id leaves the
 // cap's face at its surface handle. The swept surfaces are not given
 // their lines' faces: SBezier carries no source entity.
@@ -582,6 +582,12 @@ func (s *SShell) MakeFromHelicalRevolutionOf(sbls *SBezierLoopSet, pt, axis geom
 	hs0 := s.addAndAssignSurfaceID(s0)
 	hs1 := s.addAndAssignSurfaceID(s1)
 
+	// How far along the axis each section starts, and the last one ends.
+	heights := make([]float64, sections+1)
+	for j := range heights {
+		heights[j] = dists + float64(j)*dist/float64(sections)
+	}
+
 	// Now we actually build and trim the swept surfaces. One loop at a time.
 	curve := 0 // the curves of the loops, counted from 1
 	for _, sbl := range sbls.loops() {
@@ -594,7 +600,7 @@ func (s *SShell) MakeFromHelicalRevolutionOf(sbls *SBezierLoopSet, pt, axis geom
 			curve++
 			revs := make([]core.HSSurface, sections)
 			for j := range sections {
-				if dist == 0 && isOnAxisLine(sb, pt, axis) {
+				if isOnAxisLine(sb, pt, axis) {
 					// This is a line on the axis of revolution; it does
 					// not contribute a surface.
 					revs[j] = core.HSSurface{}
@@ -618,6 +624,12 @@ func (s *SShell) MakeFromHelicalRevolutionOf(sbls *SBezierLoopSet, pt, axis geom
 		for i := range nc {
 			revs, revsp := hsl[i], hsl[(i-1+nc)%nc]
 			sb := &sbl.Curves[i]
+			if dist != 0 && revs[0].V == 0 {
+				if n, a, b := axisRun(sbl, i, pt, axis); n > 0 && n < nc {
+					s.trimAlongAxis(pt, axis, a, b, revsp, hsl[(i+n)%nc], hs0, hs1, heights)
+				}
+				continue
+			}
 
 			// we will need the grid t-values for this entire row of surfaces
 			var tValues []float64

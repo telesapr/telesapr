@@ -77,6 +77,8 @@ fillet gained.
 | The mesh of two curved faces that touch, or lie nearer than about a thousandth of the chord tolerance (`nearMesh`, `pkg/srf/triangulate_near.go`) | finer meshes are tried and given up. The ear clipper's is drawn where it crosses nothing, mostly up to four chord tolerances off its surface, which Check Solid and the exports say since 2026-12-24 (`SMesh.Stray`); one further off is not, and the mesh is left crossing, which Check Solid and the export's warning say. Faces further from each other are meshed clear since 2026-12-14 | There is no gap to mesh for: the two meshes would have to share points along the contact |
 | A lathe with a chamfer, saved and opened (seen 2026-12-13) | changes in its last digits at the first regeneration, then stays | Not looked into; no wrong solid seen |
 | A helix whose turns lie three deep (`ErrHelixTurnsOverlap`, `pkg/sketch/helix_self_overlap.go`): a profile more than twice the pitch along the axis | refused by name before any Boolean (`helixTurnsDeep`); up to twice the pitch the helix is the union of its half turns since 2026-12-08 | The union of half turns at pitches 2.5, 2 and 1.5 (rectangle 6 high) leaves a cap's edge open where another cap's corner lies on the seam between two half turns, a vertex one side of the line keeps and the other has not; pieces of other sizes (0.4 turn) failed more. Not followed |
+| Letters with a curve of no length (the "K" of the font Gentium, 94 letters of 170 fonts, 2026-12-25), or one that runs out and back along a line | refused, even alone: "has a curve of zero length" | Leave them out of the profile, and only there, since the text is drawn and exported with them (`profileOutline` in `pkg/srf/textunion.go`, called in `Group.AssembleLoops`). Tried: every one but those that touch themselves is made. It fills the text of `request/ttf_text`, whose draw-call goldens hold it refused, so they have to be made again with it |
+| Letters whose outlines meet in a way no profile can have (`pkg/srf/textunion.go`, 2026-12-25) | refused as crossing itself: 152 of 45,223 overlapping pairs in 170 fonts | Most touch at a point, where a solid of them would be pinched. Some 18 cross only by their chords, at 0.01 mm and coarser for a capital 10 mm high. 4 have a corner so sharp that `SEdge.EdgeCrosses` takes its two sides for one line; it is the kernel's too, so it was left |
 
 ### OpenGL leftovers
 
@@ -166,6 +168,13 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   `TestCutsToOneDepthSweep` are made; refused still are a leaning wall whose foot stands on the part's seam, and a
   wall that comes within the chord tolerance of the first cut's corner on the rim. So is a turned shoulder whose wall
   comes out of the cone's top 0.027 mm inside its rim, at most tolerances from 0.05% up.
+- **Mesh Booleans left open (2026-12-25):** a chain of Booleans of triangle meshes (Force to Triangle Mesh) can
+  leave edges without a mate where corners are just over `LengthEps` apart, a few at first and hundreds after
+  some more; Check Solid says so, and the volume is right. A weld that closes them is described in "What a mesh
+  Boolean leaves open" (`doc/dev-notes/k3-fuse-spike.md`); it changes the goldens of
+  `group/force_to_mesh/fillet`, which hold a mesh with 7 such edges.
+- **A helix about its own side (2026-12-25)** is not sound where the pitch is the side's length, the turns touching
+  along the axis, nor with two separate sides on the axis.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

@@ -57,14 +57,15 @@ func (t *STriangle) MinAltitude() float64 {
 }
 
 // ContainsPoint reports whether p, projected along the normal, lies in
-// the triangle; never for a zero-area triangle.
+// the triangle or within LengthEps of its sides; never for a zero-area
+// triangle.
 func (t *STriangle) ContainsPoint(p geom.Vector) bool {
 	n := t.Normal()
 	if t.MinAltitude() < geom.LengthEps {
 		// shouldn't happen; zero-area triangle
 		return false
 	}
-	return t.ContainsPointProjd(n.WithMagnitude(1), p)
+	return t.containsPointProjdWithin(n.WithMagnitude(1), p)
 }
 
 // ContainsPointProjd reports whether p, projected along n, lies in the
@@ -115,7 +116,35 @@ func (t *STriangle) containsPointProjdWithin(n, p geom.Vector) bool {
 // translate_asy, which do cross, keep their count).
 func (t *STriangle) edgeCrossesWithin(nn geom.Vector, d float64, a, b geom.Vector) bool {
 	p := geom.AtIntersectionOfPlaneAndLine(nn, d, a, b)
-	return t.containsPointProjdWithin(nn, p)
+	return t.containsPointProjdWithin(nn, p) && !t.pastCorner(nn, p)
+}
+
+// pastCorner reports whether p, a point of the triangle's plane within
+// LengthEps of its inner side of every side's line, is further than that
+// from the triangle: past a corner so sharp that the lines of the two
+// sides there are still within LengthEps of each other. The slivers a mesh
+// Boolean leaves, ten LengthEps wide and a tenth of a millimetre long,
+// were said to be crossed a hundredth of a millimetre past their ends.
+func (t *STriangle) pastCorner(nn, p geom.Vector) bool {
+	outside := false
+	for _, side := range [3][2]geom.Vector{{t.A, t.B}, {t.B, t.C}, {t.C, t.A}} {
+		along := side[1].Minus(side[0])
+		if nn.Cross(along).Dot(p.Minus(side[0])) >= 0 {
+			continue
+		}
+		outside = true
+		l := along.MagSquared()
+		if l == 0 {
+			continue
+		}
+		at := min(1, max(0, p.Minus(side[0]).Dot(along)/l))
+		// Within LengthEps of the side's line p is let in, so of the
+		// side itself only what is past its ends counts.
+		if at > 0 && at < 1 || p.DistanceTo(side[0].Plus(along.ScaledBy(at))) <= geom.LengthEps {
+			return false
+		}
+	}
+	return outside
 }
 
 // Raytrace intersects the ray rayPoint + t*rayDir with the triangle,

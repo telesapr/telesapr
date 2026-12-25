@@ -1,5 +1,8 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-25 (ssleft-mesh): a helix about a side of its own profile, and what the mesh
+Boolean leaves open. See "A helix about its own side" and "What a mesh Boolean leaves open" at the end.
+
 Refreshed 2026-12-25 (solvespace-left): a loop inside a patch of each solid is marched round at a
 coarse chord tolerance too (`marchLoop`), and any Boolean that fails is made again at a finer one
 (`retryOpen`): "A loop lost at a coarse tolerance" and "Every failed Boolean is made again finer".
@@ -2233,3 +2236,67 @@ made the roller of issue 738 come out short of faces at some tolerances; with th
 **With the march along a line of touch.** `cornerTouches` finds points all along the circle where a shoulder's round runs smoothly into a
 cone, and `loneMarch` marched along it: one of the 360 shoulders of `TestRoundRunningIntoConeSweep` was refused at
 0.02 %. A lone march must cross too (`marchCrosses`), as any other.
+
+## A helix about its own side (ssleft-mesh, 2026-12-25)
+
+A triangle with a side of 2.98 on the axis, wound 24 turns at a pitch of 5 (a hook of issue 738 of
+SolveSpace's tracker), swept a helicoid along that side too: a surface of no width, whose trims are
+the axis there and back. Its mesh alone had 4267 naked and 11,376 crossing edges and 5053 degenerate
+triangles, and `mendCrossings` took most of the regeneration trying to mend it.
+
+`MakeFromHelicalRevolutionOf` left such a side out only for a revolve, which doesn't climb
+(`isOnAxisLine`, `dist == 0`). Left out of a helix too, it leaves the surfaces beside it to be
+trimmed along the axis. The curve before the side ends on the axis and sweeps it from the side's
+start, the one after from its end, so the two bound each other the side's length apart, and what is
+over at the ends bounds the caps. `trimAlongAxis` lists these stretches with their directions, cuts
+the axis wherever a section starts, and trims each stretch between the two surfaces that run along
+it.
+
+Measured over triangles, rectangles and a side in two pieces, pitches 3.2 to 12 and -4, turns 0.2 to
+2.3, chords 0.1 and 0.02 mm: 120 of 120 sound, of Pappus's volume and agreeing with the oracle's
+rays (`TestOracleHelixAboutItsSide`); before, none of the 30 looked at. Still not sound: a pitch
+equal to the side's length, where each turn ends on the axis where the next starts (closed, 22
+crossing edges), and a profile with two separate sides on the axis, where four faces meet along a
+line.
+
+## What a mesh Boolean leaves open (ssleft-mesh, 2026-12-25)
+
+The same hook goes on as a triangle mesh, through four Booleans: the thread on its rod, two lathes,
+and the rod again, which is all inside or on what is there. It had 8 naked edges after the first and
+838 after the last. Three causes, the first the helix above, whose fault all four carried on.
+
+**Pieces claimed by a triangle beside them.** `InsertInPlane` keeps or drops a piece that lies in
+the plane of the other mesh's triangles by which of them holds its middle
+(`STriangle.ContainsPoint`). The tolerance was `LengthEps` over the length of the side, not a
+distance: a triangle a thousandth of a millimetre across held all within a thousandth. In the last
+union 64 pieces inside the other mesh were kept so. The tolerance is now a distance
+(`containsPointProjdWithin`), and none is; of the edges bad after the last Boolean 603 became 210.
+
+**Needles crossed past their point.** Not a fault of the mesh but of its check. `edgeCrossesWithin`
+allows an edge `LengthEps` outside each side's line. Where two sides meet at a ten-thousandth of a
+radian that goes on for a hundredth of a millimetre past the point, and edges passing there, 0.0004
+to 0.007 mm from the triangle, were counted as crossing it. A point past a corner must now be within
+`LengthEps` of the triangle too (`pastCorner`).
+
+**Corners a hair further apart than LengthEps: open.** With the three above, the hook has 3 naked
+edges after the first Boolean, none after the two lathes and 167 after the last; its volume is right
+to 0.0001 mm³ at each, and its regeneration takes 5 s of processor time where it took 94.
+`SnapToMesh` splits triangles one at a time at one corner after another. It leaves an edge open
+where two corners are just over `LengthEps` apart, one near a side and the other not, and where a
+triangle it made is degenerate and so passed over. Every Boolean after cuts such slivers smaller,
+which is how a few edges become hundreds.
+
+What closes it, tried and measured, not merged: weld all corners within 2 `LengthEps`, bend each
+side through the corners within `LengthEps` of it, once per side, so that both its triangles bend
+alike, and fill the gaps left that are under 10 `LengthEps` wide; if the mesh is open still, make
+the Boolean again with each piece placed by its distance to the other mesh and a ray, not by the
+last plane of the BSP, and weld that. Done only where `SnapToMesh` leaves the mesh open, it leaves
+the hook with no naked and no crossing edge at any group. Of 36 rods with threads, united again with
+the rod and slotted (radii 1 and 1.7, pitches 4, 5 and 7.3, upright and leaning, chords 0.2 to 0.05
+mm), none is open, where 9 of 10 looked at are without it. An edge that passes a corner under
+`LengthEps` away is still counted as crossing in some. It is not merged because it closes the mesh
+of `group/force_to_mesh/fillet` too, whose goldens hold it with 7 naked edges (127 triangles; 124
+and none open after, the volume the same to 1e-13): those goldens have to be made again with it.
+
+Tried without gain: inserting slivers last in the BSP, wider welds without the bending, and
+`Simplify` at 1e-10 or left out.

@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -120,6 +121,92 @@ func TestUniteOutlinesBoxes(t *testing.T) {
 	bar := []srf.SBezier{srf.SBezierFrom2(geom.Vector{X: -3, Y: 5}, geom.Vector{X: 3, Y: 5}), srf.SBezierFrom2(geom.Vector{X: 3, Y: 5}, geom.Vector{X: -3, Y: 5})}
 	if got := srf.UniteOutlines(append(stroke, bar...), geom.Vector{}, geom.Vector{X: 10}, geom.Vector{Y: 10}); len(got) != 4 {
 		t.Errorf("a stroke font's letter came back as %d curves", len(got))
+	}
+}
+
+// closedPath is a contour of straight sides through pts and back.
+func closedPath(pts ...geom.Vector) []srf.SBezier {
+	var out []srf.SBezier
+	for i := range pts {
+		out = append(out, srf.SBezierFrom2(pts[i], pts[(i+1)%len(pts)]))
+	}
+	return out
+}
+
+// TestUniteOutlinesOddFonts unites outlines as some fonts have them, at
+// several sizes: contours that overlap but cross only where both have a
+// corner, or not at all, one that runs against the others, and with curves
+// that no profile can have, of no length or out and back along a line.
+func TestUniteOutlinesOddFonts(t *testing.T) {
+	t.Parallel()
+	at := func(x, y float64) geom.Vector { return geom.Vector{X: x, Y: y} }
+	square := box(0, 0, 10, 10, false)
+	point := []srf.SBezier{srf.SBezierFrom3(at(10, 10), at(10, 10), at(10, 10))}
+	back := []srf.SBezier{srf.SBezierFrom3(at(0, 0), at(0, 14), at(0, 10))}
+	for _, c := range []struct {
+		name   string
+		letter []srf.SBezier
+		curves int
+		area   float64
+	}{
+		// By the winding number a contour inside another is a hole only
+		// if it runs the other way.
+		{"inside", append(square[:4:4], box(3, 3, 7, 7, false)...), 4, 100},
+		{"crossing at corners", append(square[:4:4], closedPath(at(0, 0), at(-2, 12), at(10, 10), at(6, 4))...), 4, 120},
+		{"a stem turned", append(square[:4:4], box(3, -8, 5, 0, true)...), 8, 116},
+		{"no length", append(slices.Concat(square[:2], point, square[2:]), box(5, 5, 15, 15, false)...), 8, 175},
+		{"a point alone", slices.Concat(square, point, box(5, 5, 15, 15, false)), 8, 175},
+		{"out and back", slices.Concat(back, square[1:], box(5, 5, 15, 15, false)), 8, 175},
+	} {
+		for _, size := range []float64{0.5, 10, 300} {
+			letter := make([]srf.SBezier, len(c.letter))
+			for i, sb := range c.letter {
+				for k := range sb.Ctrl {
+					sb.Ctrl[k] = sb.Ctrl[k].ScaledBy(size / 10)
+				}
+				letter[i] = sb
+			}
+			got := srf.UniteOutlines(letter, geom.Vector{}, geom.Vector{X: size}, geom.Vector{Y: size})
+			area := 0.0
+			for i := range got {
+				a, b := got[i].Start(), got[i].Finish()
+				area -= (a.X*b.Y - a.Y*b.X) / 2 * (10 / size) * (10 / size)
+			}
+			if len(got) != c.curves || math.Abs(area-c.area) > 1e-9 {
+				t.Errorf("%s, %g high: %d curves around %.6f, want %d around %.6f", c.name, size, len(got), area, c.curves, c.area)
+			}
+		}
+	}
+}
+
+// TestUniteOutlinesLeavesPoints gives a letter that overlaps nothing back
+// as the font has it, a curve of no length with it.
+func TestUniteOutlinesLeavesPoints(t *testing.T) {
+	t.Parallel()
+	at := geom.Vector{X: 10, Y: 10}
+	letter := append(box(0, 0, 10, 10, false), srf.SBezierFrom2(at, at))
+	if got := srf.UniteOutlines(letter, geom.Vector{}, geom.Vector{X: 10}, geom.Vector{Y: 10}); len(got) != 5 {
+		t.Errorf("%d curves, want the letter's 5", len(got))
+	}
+}
+
+// TestUniteOutlinesNeighboursCross unites a letter one of whose curves
+// comes back across the side before it, as far as it does.
+func TestUniteOutlinesNeighboursCross(t *testing.T) {
+	t.Parallel()
+	rnd := rand.New(rand.NewPCG(3, 4))
+	for _, out := range []float64{-1, -4, -8} {
+		letter := []srf.SBezier{
+			srf.SBezierFrom2(geom.Vector{}, geom.Vector{Y: 10}),
+			srf.SBezierFrom3(geom.Vector{Y: 10}, geom.Vector{X: out, Y: 10}, geom.Vector{X: 10, Y: 6}),
+			srf.SBezierFrom2(geom.Vector{X: 10, Y: 6}, geom.Vector{X: 10}),
+			srf.SBezierFrom2(geom.Vector{X: 10}, geom.Vector{}),
+		}
+		got := srf.UniteOutlines(letter, geom.Vector{}, geom.Vector{X: 10}, geom.Vector{Y: 10})
+		if len(got) != 6 {
+			t.Errorf("%g out: %d curves, want each of the two that cross in two", out, len(got))
+		}
+		checkUnion(t, "out", letter, got, rnd)
 	}
 }
 

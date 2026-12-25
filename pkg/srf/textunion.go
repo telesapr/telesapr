@@ -126,7 +126,8 @@ type outlineCut struct {
 // don't are returned as they are, and so are contours that can't be
 // united: they are then refused as a profile, with the place they cross.
 func UniteOutlines(curves []SBezier, origin, u, v geom.Vector) []SBezier {
-	w := uniter{src: curves, grid: map[[2]int64][]int{}, cuts: make([][]outlineCut, len(curves))}
+	outline := profileOutline(curves)
+	w := uniter{src: outline, grid: map[[2]int64][]int{}, cuts: make([][]outlineCut, len(outline))}
 	if !w.read(origin, u, v) {
 		return curves
 	}
@@ -135,13 +136,65 @@ func UniteOutlines(curves []SBezier, origin, u, v geom.Vector) []SBezier {
 		return curves
 	}
 	kept := w.boundary()
-	if len(kept) == len(curves) && !slices.ContainsFunc(kept, func(p outlinePiece) bool { return p.from.t > 0 || p.to.t < 1 }) {
+	if len(kept) == len(outline) && !slices.ContainsFunc(kept, func(p outlinePiece) bool { return p.from.t > 0 || p.to.t < 1 }) {
 		return curves // the letters touch, and no more
 	}
 	if out, ok := w.chain(kept); ok {
 		return out
 	}
 	return curves
+}
+
+// profileOutline is the curves of a text's outline without what some fonts
+// have and no profile can: a curve of no length is left out, and one that
+// runs along a line past its end and back is the line between its ends.
+// Neither has a text on one side, which would be taken for an overlap.
+func profileOutline(curves []SBezier) []SBezier {
+	if !slices.ContainsFunc(curves, func(sb SBezier) bool { return isPoint(sb) || foldsBack(sb) }) {
+		return curves
+	}
+	out := make([]SBezier, 0, len(curves))
+	for _, sb := range curves {
+		switch {
+		case isPoint(sb):
+		case foldsBack(sb):
+			line := SBezierFrom2(sb.Start(), sb.Finish())
+			line.Entity, line.Sheet, line.AuxA, line.AuxB = sb.Entity, sb.Sheet, sb.AuxA, sb.AuxB
+			out = append(out, line)
+		default:
+			out = append(out, sb)
+		}
+	}
+	return out
+}
+
+// isPoint reports whether all of sb is one point.
+func isPoint(sb SBezier) bool {
+	for _, c := range sb.Ctrl[1 : sb.Degree+1] {
+		if !c.Equals(sb.Ctrl[0]) {
+			return false
+		}
+	}
+	return true
+}
+
+// foldsBack reports whether sb lies on one line and runs past an end of it:
+// all its control points are on the line through its ends, one not between
+// them.
+func foldsBack(sb SBezier) bool {
+	a, along := sb.Start(), sb.Finish().Minus(sb.Start())
+	if sb.Degree < 2 || along.Magnitude() < lengthEps {
+		return false
+	}
+	past := false
+	for _, c := range sb.Ctrl[1:sb.Degree] {
+		if c.DistanceToLine(a, along) > lengthEps {
+			return false
+		}
+		t := c.Minus(a).DivProjected(along) * along.Magnitude()
+		past = past || t < -lengthEps || t > along.Magnitude()+lengthEps
+	}
+	return past
 }
 
 // read takes the curves into the plane and finds the contours: false when
@@ -214,7 +267,7 @@ func (w *uniter) cut(i int, t float64, p int) {
 }
 
 // cross finds where the contours cross and where the end of a curve lies
-// on another.
+// on another, and whether they overlap at all.
 func (w *uniter) cross() {
 	boxes := make([]outlineCurve, len(w.loops))
 	thin := make([]bool, len(w.loops))
@@ -240,15 +293,41 @@ func (w *uniter) cross() {
 			for i := r[0]; i < r[1]; i++ {
 				from := w.loops[m][0]
 				if m == l {
-					// A curve meets its neighbour where they join.
-					from = i + 2
+					// Its neighbour too: what they share is an end of
+					// both, no cut, but they may cross again after it.
+					from = i + 1
 				}
 				for j := from; j < w.loops[m][1]; j++ {
-					if m == l && i == r[0] && j == r[1]-1 || w.curves[i].apart(&w.curves[j]) {
-						continue
+					if !w.curves[i].apart(&w.curves[j]) {
+						w.crossPair(i, j)
 					}
-					w.crossPair(i, j)
 				}
+			}
+		}
+	}
+	if w.crossed {
+		return
+	}
+	// Contours can overlap and be cut nowhere: one all inside another that
+	// runs the same way, or two that cross where both have a corner.
+	var near []outlinePiece
+	for l, r := range w.loops {
+		if thin[l] {
+			continue
+		}
+		near = near[:0]
+		for m, q := range w.loops {
+			if thin[m] || boxes[l].apart(&boxes[m]) {
+				continue
+			}
+			for _, o := range w.curves[q[0]:q[1]] {
+				near = append(near, outlinePiece{o: o, net: 1})
+			}
+		}
+		for i := r[0]; i < r[1]; i++ {
+			if left, right := sidesOf(near, &w.curves[i]); left == right {
+				w.crossed = true
+				return
 			}
 		}
 	}
@@ -491,29 +570,45 @@ func (w *uniter) boundary() []outlinePiece {
 			}
 		}
 	}
+	// The contours of a text run with it all on one side, but a font may
+	// have one that runs the other way, and one that crosses itself has a
+	// part that does. Their pieces are turned to run as the most do, or
+	// they would make no contour with the others.
 	var kept []outlinePiece
+	onLeft := 0
 	for i := range all {
 		p := &all[i]
 		left, right := sidesOf(all, &p.o)
 		if left == right {
 			continue
 		}
-		if p.net < 0 {
-			// What is left runs against the piece that came first, and
-			// a contour is put together by the way its pieces run.
-			p.o.a, p.o.b = p.o.b, p.o.a
-			p.sb.Reverse()
-		}
-		if n := len(kept) - 1; n >= 0 && p.net > 0 && kept[n].net > 0 && kept[n].curve == p.curve && kept[n].to == p.from {
-			// Another contour touches this one there and doesn't take
-			// it over: it is no corner of it.
-			kept[n] = w.piece(p.curve, kept[n].from, p.to)
-			kept[n].net = p.net
-			continue
+		// What is left of a net below zero runs against the piece that
+		// came first.
+		p.turned = p.net < 0
+		if p.left = left != p.turned; p.left {
+			onLeft++
 		}
 		kept = append(kept, *p)
 	}
-	return kept
+	most := 2*onLeft > len(kept)
+	out := kept[:0]
+	for _, p := range kept {
+		if p.left != most {
+			p.turned = !p.turned
+		}
+		if p.turned {
+			p.o.a, p.o.b = p.o.b, p.o.a
+			p.sb.Reverse()
+		}
+		if n := len(out) - 1; n >= 0 && !p.turned && !out[n].turned && out[n].curve == p.curve && out[n].to == p.from {
+			// Another contour touches this one there and doesn't take
+			// it over: it is no corner of it.
+			out[n] = w.piece(p.curve, out[n].from, p.to)
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
 }
 
 // outlinePiece is a piece of a contour between two cuts, as a curve of the
@@ -522,6 +617,9 @@ type outlinePiece struct {
 	o   outlineCurve
 	sb  SBezier
 	net int // how many times the contours run along it
+
+	turned bool // whether it runs against its curve once kept
+	left   bool // whether the text is on its left
 
 	curve    int // the curve it is of, and where on it
 	from, to outlineCut

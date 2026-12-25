@@ -120,8 +120,9 @@ direction, height and constraints. In a script: `Entity.SetText`, `Entity.SetFon
 from `Sketch.Fonts()`, or "" for the built-in font) and `Entity.SetKerning`.
 
 Letters of one text that overlap, as a script font's do, or a close pair such as "fb" in some
-fonts, are drawn with one outline around them, so the text can be extruded and cut. Two texts that
-overlap are still two outlines that cross.
+fonts, are drawn with one outline around them, so the text can be extruded and cut. Letters that
+only touch at a point can't be extruded; set the kerning on or off, or use another font. Two texts
+that overlap are still two outlines that cross.
 
 ## Large edits and drags
 
