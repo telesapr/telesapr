@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"math"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/internal/golden"
@@ -210,5 +211,47 @@ func TestAngleOfAlignedLinesMatchesScript(t *testing.T) {
 	win.SK.UndoRedo()
 	if file(win) != edited {
 		t.Error("both done again is not what it was")
+	}
+}
+
+// A perpendicular of two lines drawn along one direction turns them square
+// in the window as in a script, their lengths kept, in one step of undo.
+func TestPerpendicularOfAlignedLinesMatchesScript(t *testing.T) {
+	t.Parallel()
+	build := func(doc *api.Doc) []api.Entity {
+		return []api.Entity{doc.Sketch.Line(api.V(0, 0, 0), api.V(20, 0, 0)), doc.Sketch.Line(api.V(0, 10, 0), api.V(20, 10, 0))}
+	}
+	file := func(ss *Application) string { return string(tlspr.Encode(ss.SK, tlspr.Options{})) }
+
+	win, _ := newTestApp(t)
+	es := build(api.NewDoc(win.ScriptHost()))
+	win.GW.ClearSelection()
+	for _, e := range es {
+		win.GW.MakeSelectedEntity(e.H)
+	}
+	before := file(win)
+	win.MenuConstrain(cmdPerpendicular)
+	win.SK.GenerateAll()
+
+	scr, _ := newTestApp(t)
+	sdoc := api.NewDoc(scr.ScriptHost())
+	ses := build(sdoc)
+	sdoc.Constrain.Perpendicular(ses[0], ses[1])
+	sdoc.Edit.Regen()
+	made := file(win)
+	if want := file(scr); made != want {
+		t.Errorf("the window and the script save different files, at %s", golden.FirstDifference([]byte(want), []byte(made)))
+	}
+	u, v := ses[0].End().Pos().Minus(ses[0].Start().Pos()), ses[1].End().Pos().Minus(ses[1].Start().Pos())
+	if !sdoc.Active().Solved() || math.Abs(u.Dot(v)) > 1e-6 || math.Abs(u.Magnitude()-20) > 1e-6 || math.Abs(v.Magnitude()-20) > 1e-6 {
+		t.Errorf("solved %v, the lines run %v and %v; want them square and 20 long", sdoc.Active().Solved(), u, v)
+	}
+	win.SK.UndoUndo()
+	if file(win) != before {
+		t.Error("one step back is not the lines alone")
+	}
+	win.SK.UndoRedo()
+	if file(win) != made {
+		t.Error("done again it is not what it was")
 	}
 }

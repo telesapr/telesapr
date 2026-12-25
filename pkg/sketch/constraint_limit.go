@@ -48,8 +48,8 @@ func (sk *Sketch) SetConstraintLimit(hc core.HConstraint, l core.Limit) error {
 		if sk.redundantAsDimension(hc) {
 			sk.settleRedundant(sk.Constraint(hc))
 		}
-		sk.noteStandstill(sk.Constraint(hc))
 	}
+	sk.noteTurn(sk.Constraint(hc))
 	return nil
 }
 
@@ -96,6 +96,7 @@ func (sk *Sketch) AddBoundOf(hc core.HConstraint, l core.Limit, v float64) (core
 	// Its label below the dimension's, clear of it.
 	b.Disp.Offset = b.Disp.Offset.Plus(geom.Vector{Y: -10})
 	h := sk.AddConstraintRemember(&b, false)
+	sk.noteTurn(sk.Constraint(h))
 	sk.MarkGroupDirty(b.Group, false)
 	return h, nil
 }

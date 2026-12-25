@@ -68,7 +68,8 @@ doc.Constrain.EqualAngle(a, b, c)        // angle(a,b) == angle(b,c)
 
 An angle between two lines that run along one direction holds once you give it a value: the lines
 open to it. Left at 0° or 180° it only measures, as a reference dimension. To hold two lines along
-one direction, make them parallel.
+one direction, make them parallel. Perpendicular, or a minimum angle, turns such lines at once. They
+keep their lengths, unless another constraint changes them.
 
 ## Distance along a direction
 

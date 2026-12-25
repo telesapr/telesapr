@@ -3,7 +3,9 @@
 Refreshed 2026-12-25: an edit that fails or turns over is followed again in steps cut to what solves
 ("Edits that failed with following", after item 2), a linked part held by one constraint solves
 ("A free part and one constraint", after that), and an angle made where its gradient is zero is no
-longer taken for redundant ("Where a gradient is zero", after that). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
+longer taken for redundant ("Where a gradient is zero", after that); the same day, lines near such a
+place are turned to what is asked of them before the solve ("Lines turned before the solve", there).
+Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
 stands"). Refreshed 2026-11-09: the work this note suggested is finished. Items 1 and 2 are built, as the
 two paragraphs below describe, and item 3 will not be done ("The work, and what came of it", at
 the end). The sections between keep the reading as it was on 2026-11-08, each closed by what came
@@ -127,18 +129,53 @@ It is the place that is singular, not the constraint. These faults came of it, o
   params and constraints are put back to the bit. A lock holds its point wherever it is when a solve
   starts, so for these solves it is told the place (`lockPlaces`); without that, lines locked at both
   ends seemed free to turn.
-- *The solve after it.* The first solve of the group starts from the opened place and follows the angle
-  from there to its value, as an edit is followed (`leaveStandstills`); one that fails goes back. Of 250
-  angles, between lines and between parts, from 0 and 180° to 1, 30, 90, 150 and 179°, all hold and
-  solve. Before, 4 did: 110 were made references, and 136, where rounding leaves a little gradient, were
+- *The solve after it.* The first solve of the group starts from the opened place and turns the angle
+  from there to its value (below); one that fails goes back. Of 250 angles, between lines and between
+  parts, from 0 and 180° to 1, 30, 90, 150 and 179°, all hold and solve. Before, 4 did: 110 were made references, and 136, where rounding leaves a little gradient, were
   kept and did not solve.
 - *An angle at 0 or 180° itself.* Where the value is what the angle measures it holds nothing to first
   order, and the group with it would be redundant, so it is a reference as before. The window makes
   every angle so and then asks for its value: given one, it holds (`AwaitsValue`), for as long as the
   drawing stays open and nothing is undone. An angle the user made a reference stays one.
 
-Left as they are (ROADMAP, "Constraint leftovers"): a perpendicular between two drawn lines along one
-line, an angle of 90° between drawn lines 0.01° apart, and a minimum angle along one line don't solve.
+**Lines turned before the solve** (2026-12-25, `pkg/sketch/turn_lines.go`). Near such a place the
+gradient is not zero but small, and Newton's step is what is left of the equation over it: from lines θ
+apart to square it is cot θ radians, 57 from 1°. The step is taken along the tangent, so that a free line
+ends up as many times longer; a line of a given length has no solution there. Measured with a
+line of 20 and one of 14, from 0, 1e-6, 1e-4, 0.001, 0.01, 0.1 and 1° off the line (or off 180°, or
+off square for a parallel):
+
+| Asked for | Before | Now |
+|---|---|---|
+| perpendicular, free lines or a shared corner | unsolved to 0.01°, or 0.1° where one starts on the other; 7.9 million times as long from 0.1°, 750 from 1° | square, lengths kept |
+| the same, both lengths given | unsolved to 7° but at 1e-6° | square |
+| the same, one line locked | 570 000 times as long from 1e-4°, 57 from 1° | square, lengths kept |
+| angle of 5, 60, 90, 120, 175 | as the perpendicular; from the line itself solved, up to 980 times as long | met, lengths kept |
+| minimum 30 or 90, maximum 150 or 90 from 180° | unsolved from the line, else as the angle; between linked parts unsolved to 2° | met, lengths kept |
+| equal to a held angle of 40 | unsolved to 0.001° or 0.01°, then as the angle | met, lengths kept |
+| parallel from square | in a workplane a line shrunk to nothing, and called solved; unsolved to 2° with lengths given | parallel, lengths kept |
+
+"Lengths kept" is to 0.03%, and from 1° to a value near it (5°), where Newton needs no help, to 3%. A
+constraint on the angle between two directions that was just made, or given another value or bound, is
+noted (`noteTurn`). The group's next solve works out how many times what is left to turn the first step
+would turn (`turning.past`). Over 10 times, which for square is up to 3.8° from the line, the directions
+are turned first: opened by 0.05 rad where they are nearly on the line, toward the side they are on
+already, then turned in steps of at most 0.25 rad, each a solve of the group with an angle standing for
+the constraint. Meanwhile equations of no constraint hold the two lines' lengths; where the others don't
+allow that, the turn is made again without them. The solve itself then starts where it is met. From
+2 to 10 times it is left to Newton, as before, and turned only if that fails: so an ordinary solve is the
+same to the last bit, and costs the same. A sketch in which the constraint conflicts costs a few solves
+more. A perpendicular at odds in a chain of 300 lines of given lengths takes 0.6 s, as before.
+
+- A linked part off the line is still turned by `turnToAngles`, after the solve that fails, and now to a
+  bound it has crossed too.
+- An equal angle whose other two lines are free is still met by those closing onto the line, the least
+  motion there is. Whether they are free is asked by a solve with them turned by 0.02 rad.
+- What the others keep the lines from stays unsolved, with the lines where they were.
+- Tangents have the same zero but solve: the line or the arc gets shorter by up to half and turns.
+  They are left alone.
+
+Left as they are (ROADMAP, "Constraint leftovers"): lines further off, which solve with other lengths.
 
 A check of what the research on geometric constraint solving offers this program: what the
 field has settled, what it calls open, and which of it maps onto a weakness of `pkg/solver` or

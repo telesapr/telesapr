@@ -16,7 +16,7 @@ import (
 // nothing to do about it. The place is singular and not the constraint. So
 // whether the angle is redundant is asked a little off that place
 // (canOpen), and the solve that first takes it starts from there
-// (leaveStandstills).
+// (turn_lines.go).
 
 const (
 	// standstillSine is the sine of the angle between two directions
@@ -105,13 +105,20 @@ func (sk *Sketch) canOpen(c *core.Constraint) bool {
 // the square of the part of the gradient they leave free. Of the two ways
 // there are to turn in 3d the one that is left more is taken.
 func (sk *Sketch) open(c *core.Constraint, hgs []core.HGroup, params []core.HParam, by float64) bool {
-	sk.lockedAt = sk.lockPlaces(hgs)
-	defer func() { sk.lockedAt = nil }()
+	if sk.lockedAt == nil {
+		sk.lockedAt = sk.lockPlaces(hgs)
+		defer func() { sk.lockedAt = nil }()
+	}
 	g := sk.Group(hgs[0])
-	redundantOkay := g.Solved.Implied || g.AllowRedundant
+	// A length held beside a dimension of it is redundant.
+	redundantOkay := g.Solved.Implied || g.AllowRedundant || len(sk.heldLengths) > 0
 	start := sk.paramValues(params)
 	var best []float64
+	// From a hair off the line, they must be further off it than they were.
 	bestSine := openedSine
+	if sine, _, ok := sk.angleNow(c); ok {
+		bestSine += sine
+	}
 	for _, across := range sk.waysToOpen(c) {
 		grad := sk.turnGradient(c, across, params)
 		norm := 0.0
@@ -179,10 +186,15 @@ func (sk *Sketch) holdLocks(eqs []core.Equation) {
 
 // waysToOpen are the unit directions across the line that the two
 // directions of angle c lie along in which the second may turn from the
-// first: two in 3d, one in a workplane.
+// first: two in 3d, one in a workplane, and the one it is off the line by
+// already where it is.
 func (sk *Sketch) waysToOpen(c *core.Constraint) (ways []geom.Vector) {
 	_ = catchPanic(func() {
-		_, b := sk.angleDirections(c)
+		a, b := sk.angleDirections(c)
+		if off := b.Minus(a.ScaledBy(a.Dot(b) / a.Dot(a))); off.Magnitude() > standstillSine*b.Magnitude() {
+			ways = []geom.Vector{off.WithMagnitude(1)}
+			return
+		}
 		if core.IsFreeIn3D(c.Workplane) {
 			ways = []geom.Vector{b.NormalDir(0), b.NormalDir(1)}
 			return
@@ -216,67 +228,6 @@ func (sk *Sketch) turnGradient(c *core.Constraint, across geom.Vector, params []
 		}
 	})
 	return grad
-}
-
-// noteStandstill remembers angle c for the next solve of its group, when
-// its directions lie along one line and its value would have them open.
-func (sk *Sketch) noteStandstill(c *core.Constraint) {
-	if !c.Reference && !slices.Contains(sk.standstills, c.H) && sk.standsStill(c) && sk.askedOpen(c) > standstillSine {
-		sk.standstills = append(sk.standstills, c.H)
-	}
-}
-
-// leaveStandstills opens the angles of the block of groups hgs, solved for
-// params, that noteStandstill noted and that stand still yet, and has the
-// solve follow them from there to their values, as it follows an edit. It
-// returns what params were, for a solve that fails to go back to, or nil
-// where it moved nothing.
-func (sk *Sketch) leaveStandstills(hgs []core.HGroup, params []core.HParam) []float64 {
-	if len(sk.standstills) == 0 {
-		return nil
-	}
-	var cs []*core.Constraint
-	sk.standstills = slices.DeleteFunc(sk.standstills, func(hc core.HConstraint) bool {
-		c := sk.Constraint(hc)
-		if c == nil || !sk.solvedIn(hgs, c) {
-			return c == nil
-		}
-		if !c.Reference && sk.standsStill(c) {
-			cs = append(cs, c)
-		}
-		return true
-	})
-	// All are left out while one opens: another still along its line has
-	// no solution near.
-	for _, c := range cs {
-		c.Reference = true
-	}
-	start := sk.paramValues(params)
-	moved := false
-	for _, c := range cs {
-		if !sk.open(c, hgs, params, min(openBy, sk.askedOpen(c))) {
-			continue
-		}
-		moved = true
-		sk.edits = slices.DeleteFunc(sk.edits, func(e dimEdit) bool { return e.c == c.H })
-		sk.edits = append(sk.edits, dimEdit{c: c.H, from: sk.angleNear(c)})
-	}
-	for _, c := range cs {
-		c.Reference = false
-	}
-	if !moved {
-		return nil
-	}
-	return start
-}
-
-// angleNear is what angle c measures now, in degrees, counted as its value
-// is: past 180 or below 0 where that is the way to its value.
-func (sk *Sketch) angleNear(c *core.Constraint) float64 {
-	sine, cosine, _ := sk.angleNow(c)
-	now := math.Atan2(sine, cosine) * 180 / math.Pi
-	turn := math.Remainder(c.ValA, 360)
-	return c.ValA - turn + math.Copysign(now, turn)
 }
 
 // AwaitsValue reports whether hc is an angle that SettleConstraint made a

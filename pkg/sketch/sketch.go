@@ -212,14 +212,17 @@ type Sketch struct {
 	// joins are the new constraints that put an arc's centre elsewhere,
 	// for the next solve of their group (carry.go).
 	joins []core.HConstraint
-	// standstills are the angles between directions along one line that
-	// the next solve of their group is to open, and awaiting those made
+	// toTurn are the constraints on an angle between two directions just
+	// made or changed, which the next solve of their group may turn the
+	// directions for first (turn_lines.go), and awaiting the angles made
 	// references until they are given a value (standstill.go).
-	standstills []core.HConstraint
-	awaiting    map[core.HConstraint]bool
+	toTurn   []core.HConstraint
+	awaiting map[core.HConstraint]bool
 	// lockedAt is where the locks hold their points while directions are
-	// opened, or nil for where the points are.
-	lockedAt map[core.HEquation]float64
+	// opened and turned, or nil for where the points are, and heldLengths
+	// the lengths the turned lines are held at meanwhile.
+	lockedAt    map[core.HEquation]float64
+	heldLengths []lengthHeld
 	// stiffTurns has writeEqSystem weigh the turns of linked parts against
 	// their moves (link_solve.go).
 	stiffTurns bool

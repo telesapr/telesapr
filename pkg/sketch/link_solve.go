@@ -75,7 +75,7 @@ func (sk *Sketch) turnScales(hgs []core.HGroup) map[core.HParam]float64 {
 func (sk *Sketch) turnToAngles(hgs []core.HGroup) {
 	for i := range sk.Constraints {
 		c := &sk.Constraints[i]
-		if c.Reference || c.Limit != core.LimitNone || !sk.solvedIn(hgs, c) {
+		if c.Reference || !sk.solvedIn(hgs, c) || c.Limit != core.LimitNone && !sk.isCrossed(c) {
 			continue
 		}
 		switch c.Type {
@@ -93,9 +93,7 @@ func (sk *Sketch) turnToAngle(c *core.Constraint, hgs []core.HGroup) {
 	if a.Group == b.Group {
 		return
 	}
-	placed := func(e *core.Entity) bool {
-		return slices.Contains(hgs, e.Group) && sk.Group(e.Group).Type == GroupLinked
-	}
+	placed := func(e *core.Entity) bool { return sk.isPlacedIn(hgs, e) }
 	part, other := a, b
 	if !placed(a) {
 		part, other = b, a
@@ -134,10 +132,22 @@ func (sk *Sketch) turnToAngle(c *core.Constraint, hgs []core.HGroup) {
 		sk.turnPart(linkParams(part.Group), part.VectorGetRefPoint(sk), r)
 	}
 	if c.Type == core.ConstraintParallel && free {
-		// The first is so many times the second (core.VectorsParallel3d).
-		va, vb := a.VectorGetNum(sk), b.VectorGetNum(sk)
-		sk.MustParam(c.ValP).Val = va.Dot(vb) / vb.Dot(vb)
+		sk.seedParallel(c)
 	}
+}
+
+// seedParallel gives the param of parallel c in 3d its value where the two
+// directions are: how many times the second the first is
+// (core.VectorsParallel3d).
+func (sk *Sketch) seedParallel(c *core.Constraint) {
+	a, b := sk.MustEntity(c.EntityA).VectorGetNum(sk), sk.MustEntity(c.EntityB).VectorGetNum(sk)
+	sk.MustParam(c.ValP).Val = a.Dot(b) / b.Dot(b)
+}
+
+// isPlacedIn reports whether e is of a part that the block of groups hgs
+// places.
+func (sk *Sketch) isPlacedIn(hgs []core.HGroup, e *core.Entity) bool {
+	return slices.Contains(hgs, e.Group) && sk.Group(e.Group).Type == GroupLinked
 }
 
 // turnOntoLine turns the part of hgs that constraint c, a point on a line
@@ -151,9 +161,7 @@ func (sk *Sketch) turnOntoLine(c *core.Constraint, hgs []core.HGroup) {
 		return
 	}
 	line, point := sk.MustEntity(c.EntityA), sk.MustEntity(c.PtA)
-	placed := func(e *core.Entity) bool {
-		return slices.Contains(hgs, e.Group) && sk.Group(e.Group).Type == GroupLinked
-	}
+	placed := func(e *core.Entity) bool { return sk.isPlacedIn(hgs, e) }
 	if line.Group == point.Group || !placed(line) && !placed(point) {
 		return
 	}

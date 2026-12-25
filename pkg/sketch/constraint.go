@@ -109,7 +109,7 @@ func (sk *Sketch) SettleConstraint(hc core.HConstraint) (existing core.HConstrai
 			}
 		}
 	}
-	sk.noteStandstill(c)
+	sk.noteTurn(c)
 	return hc, false
 }
 

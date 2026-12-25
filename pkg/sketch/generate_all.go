@@ -693,6 +693,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 				sk.WriteEquationsExceptFor(hg, hc, l)
 			}
 			sk.holdLocks((*l)[from:])
+			sk.holdLengths(l)
 			sk.homotopy.offset((*l)[from:])
 		},
 	}
@@ -905,7 +906,13 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	// An edit or a drag the user made is followed in steps, and checked
 	// for corners turned over (continuation.go); nothing else is.
 	sk.carryJoins(hgs, params)
-	standstill := sk.leaveStandstills(hgs, params)
+	toTurn := sk.takeTurns(hgs)
+	var start []float64
+	tried, turned := 0, false
+	if len(toTurn) > 0 {
+		start = sk.paramValues(params)
+		tried, turned = sk.turnLines(sk.farPast(toTurn, hgs, params), hgs, params)
+	}
 	m := sk.takeMotion(hgs)
 	step := func() core.SolveResult { return sk.solveStep(hgs, params, dofCheckOk) }
 	var f *following
@@ -932,12 +939,15 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 		}
 		note = f.note()
 	}
-	if standstill != nil && !solvedOkay(how) {
-		sk.setParamValues(params, standstill)
+	if turned && !solvedOkay(how) {
+		sk.setParamValues(params, start)
 		solveWhole()
 	}
 	if !solvedOkay(how) {
 		sk.solveLinksAgain(hgs, params, solveWhole)
+	}
+	if len(toTurn) > 0 && !solvedOkay(how) {
+		sk.turnLinesAgain(toTurn, tried, hgs, params, start, solveWhole)
 	}
 	if meshBack != nil && !solvedOkay(how) {
 		// The parts stay where the drive last took them, so that brought
@@ -972,7 +982,7 @@ func (sk *Sketch) solveStep(hgs []core.HGroup, params []core.HParam, dofCheckOk 
 	var how core.SolveResult
 	sk.solveHoldingBounds(hgs, func() {
 		sys, sg := sk.writeEqSystem(hgs, params)
-		if err := catchPanic(func() { how, _, _ = sys.Solve(sg, !sg.AllowRedundant, false, !dofCheckOk) }); err != nil {
+		if err := catchPanic(func() { how, _, _ = sys.Solve(sg, false, false, !dofCheckOk) }); err != nil {
 			how = core.SolveDidntConverge
 		}
 		sk.keepSystem(hgs[0], sys)

@@ -56,7 +56,7 @@ func (sk *Sketch) noteEdit(c *core.Constraint, from float64) {
 		return
 	}
 	sk.edits = append(sk.edits, dimEdit{c: c.H, from: from})
-	sk.noteStandstill(c)
+	sk.noteTurn(c)
 }
 
 // drivenValues are the values of the dimensions given by expressions, for
@@ -100,11 +100,11 @@ func (sk *Sketch) noteMove(he core.HEntity, from geom.Vector) {
 	sk.moves = append(sk.moves, pointMove{p: he, from: from})
 }
 
-// forgetMotion forgets the edits, moves, joins and standstills not yet
+// forgetMotion forgets the edits, moves, joins and turns not yet
 // followed, at the end of a regeneration, and at undo, which puts back a
 // state they were not made in.
 func (sk *Sketch) forgetMotion() {
-	sk.edits, sk.moves, sk.joins, sk.standstills = nil, nil, nil, nil
+	sk.edits, sk.moves, sk.joins, sk.toTurn = nil, nil, nil, nil
 }
 
 // motion is what the user edited and moved in one block of groups.

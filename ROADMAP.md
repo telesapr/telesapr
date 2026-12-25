@@ -102,13 +102,16 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 
 ### Constraint leftovers
 
-Found on 2026-12-25 with the faults fixed then (`doc/dev-notes/solver-literature.md`, "Where a
-gradient is zero"). Rare, and turned a degree first each holds.
+Found on 2026-12-25 (`doc/dev-notes/solver-literature.md`, "Where a gradient is zero"). Each solves,
+with lines of another length than they were drawn, where nothing holds it.
 
-- Perpendicular between two lines drawn along one direction, or within 0.01° of it, doesn't solve, and
-  nor does an angle of 90° between lines 0.01° apart. Newton's first step goes far past, and only an
-  angle made exactly along the line is followed from there. **S**
-- A minimum angle between two lines drawn along one direction doesn't solve. **S**
+- Perpendicular or an angle between free lines 4° to 15° apart leaves them longer: 13 times from 5°,
+  4.6 from 10°, 3 from 15°. Parallel from 4° to 30° off square leaves them shorter: a tenth from 5°,
+  half from 30°. Nearer than that they are turned first (`pkg/sketch/turn_lines.go`). Taking these in
+  too is `turnFirstPast` set lower, and changes what a script that draws so gets. **S**
+- Horizontal on an upright line, or Vertical on a level one, is met by a line of no length: 20 long
+  and 1° from upright it is left 0.3 long. The equation is linear, so no gradient is zero; the
+  same turning would do. **S**
 
 ## Kernel foundations
 
