@@ -1319,6 +1319,10 @@ func (s *SSurface) intersectClosedLoops(b *SSurface, agnstA, agnstB *SShell, int
 	visit(s, b, 0)
 }
 
+// loopHalvings is how many times marchLoop halves a step whose end is not
+// on both surfaces before it gives the loop up.
+const loopHalvings = 8
+
 // loopPieces is how many curves a closed loop is cut into.
 const loopPieces = 4
 
@@ -1337,6 +1341,19 @@ func splitLoop(pts []SCurvePt, n int) [][]SCurvePt {
 		out = append(out, piece)
 	}
 	return out
+}
+
+// onBothSurfaces tells whether p is a point of a and of b, whatever their
+// trims, as nearly as inTrim asks.
+func onBothSurfaces(a, b *SSurface, p geom.Vector) bool {
+	for _, s := range [2]*SSurface{a, b} {
+		var uv geom.Point2d
+		s.ClosestPointTo(p, &uv, false)
+		if !(s.PointAtUv(uv).Minus(p).Magnitude() < lengthEps) {
+			return false
+		}
+	}
+	return true
 }
 
 // inTrim tells whether p lies on srf, inside its trim. A loop that
@@ -1394,6 +1411,26 @@ func (s *SSurface) marchLoop(b *SSurface, start geom.Vector) ([]SCurvePt, bool) 
 		}
 		dp = dp.WithMagnitude(1)
 		npc := s.marchStep(b, at, dp, &step, maxtol)
+		// The end of a long step where the loop bends sharply may still be
+		// on its way onto the two surfaces, a hair off both, or project
+		// onto no point of both where they lie near each other beside the
+		// curve. Neither is an end of the loop: found again from where it
+		// got to, or a shorter step on, the point is on the curve.
+		for try := 0; try <= loopHalvings && !onBothSurfaces(s, b, npc); try++ {
+			q := npc
+			if try > 0 {
+				step /= 2
+				q = at.Plus(dp.ScaledBy(step))
+			}
+			npc = s.ClosestPointOnThisAndSurface(b, q)
+		}
+		// A step that lands behind where it set out follows no loop: the
+		// curve ended at a patch's edge, or the faces lie along each
+		// other there, and the march would close on its own way out. Nor
+		// does one to no number at all, which every test below lets by.
+		if !(npc.Minus(at).Dot(dp) > 0) {
+			return nil, false
+		}
 		if !inTrim(s, npc) || !inTrim(b, npc) {
 			return nil, false
 		}

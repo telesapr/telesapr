@@ -384,3 +384,71 @@ func TestConeCutNearApex(t *testing.T) {
 		}
 	}
 }
+
+// drop is a solid lathed about the z axis from one cubic, from the origin
+// out to about w and up to h, narrow at the top as a drop is, leaning by
+// angle about y and moved to c.
+func drop(w, h, angle float64, c geom.Vector, tol Tolerance) *SShell {
+	lo, hi := geom.Vector{}, geom.Vector{Z: h}
+	sbls := &SBezierLoopSet{Normal: geom.Vector{Y: 1}, Point: lo}
+	sbls.Outer.Curves = []SBezier{
+		SBezierFrom4(lo, geom.Vector{X: w, Z: -h / 5}, geom.Vector{X: 1.6 * w, Z: 1.1 * h}, hi),
+		SBezierFrom2(hi, lo),
+	}
+	sh := SShell{Tol: tol}
+	sh.MakeFromRevolutionOf(sbls, geom.Vector{}, geom.Vector{Z: 1}, core.RGBA{}, noFaces{})
+	// A quarter's middle faces x, so that the drops meet inside a patch of each.
+	turn := geom.QuaternionFromAxisAngle(geom.Vector{Y: 1}, angle).Times(geom.QuaternionFromAxisAngle(geom.Vector{Z: 1}, math.Pi/4))
+	out := SShell{Tol: tol}
+	out.MakeFromTransformationOf(&sh, c, turn, 1)
+	return &out
+}
+
+// TestLoopFoundAtCoarseTolerance: two lathed drops that run into each
+// other in a loop inside one patch of each. The march round the loop took
+// a step so long, at a chord tolerance of a fiftieth of their size, that
+// its end was still a few millionths of a millimetre off the two
+// surfaces after the projection's ten rounds; it was taken for the
+// loop's leaving the patch, the loop was dropped, and the solid was the
+// two drops standing in each other, with nothing said.
+func TestLoopFoundAtCoarseTolerance(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		chord, w1, h1, w2, h2, angle float64
+		at                           geom.Vector
+	}{
+		{2, 40, 113, 34, 122, 2.7, geom.Vector{X: -57, Y: 6, Z: 24}},
+		{3, 34, 148, 29, 136, 3.3, geom.Vector{X: -42, Y: -14, Z: 59}},
+		{4, 47, 129, 51, 133, 3.2, geom.Vector{X: -53, Y: 13, Z: 24}},
+		{4, 40, 137, 27, 113, 2.9, geom.Vector{X: -45, Y: -2, Z: 21}},
+		{3, 50, 120, 43, 150, 3.4, geom.Vector{X: -64, Y: 8, Z: 45}},
+		{4, 44, 115, 30, 146, 3.2, geom.Vector{X: -55, Y: 14, Z: 51}},
+	} {
+		t.Run(fmt.Sprintf("%g_%g", c.chord, c.w1), func(t *testing.T) {
+			t.Parallel()
+			// The length of the loop where the two meet, in the result
+			// of op at a chord tolerance.
+			loop := func(chord float64, op SurfaceCombineAs) float64 {
+				tol := Tol(chord, 20)
+				out := SShell{Tol: tol}
+				out.MakeFromBoolean(drop(c.w1, c.h1, 0, geom.Vector{}, tol), drop(c.w2, c.h2, c.angle, c.at, tol), op)
+				if out.BooleanFailed || !meshIsSound(&out) {
+					t.Errorf("chord %g, %v: failed %v, or not sound", chord, op, out.BooleanFailed)
+				}
+				l := 0.0
+				for _, sc := range out.Curve {
+					for k := 1; sc.Source == CurveSourceIntersection && k < len(sc.Points); k++ {
+						l += sc.Points[k].P.Minus(sc.Points[k-1].P).Magnitude()
+					}
+				}
+				return l
+			}
+			want := loop(0.25, SurfaceUnion)
+			for _, op := range []SurfaceCombineAs{SurfaceUnion, SurfaceDiff, SurfaceInter} {
+				if got := loop(c.chord, op); math.Abs(got-want) > 0.15*want {
+					t.Errorf("%v: the two meet along %g mm, want %g", op, got, want)
+				}
+			}
+		})
+	}
+}

@@ -1,5 +1,8 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-25 (solvespace-left): a loop inside a patch of each solid is marched round at a
+coarse chord tolerance too (`marchLoop`). See "A loop lost at a coarse tolerance" at the end.
+
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
 
@@ -1937,3 +1940,25 @@ dropped and its curve not made. Only curved edges give that allowance now. A swe
 corners cut, joined and intersected with rounded, leaning cutters, half of them flush with a side, found it: 62 were
 refused, and 42 are with this. By the ray cast none of the others is off by more than 0.02 mm; three of the first
 150 lose a wall of 0.001 to 0.02 mm, near enough to be closed on purpose.
+
+## A loop lost at a coarse tolerance (2026-12-25)
+
+SolveSpace's issue 1845, two solids lathed from splines that run into each other in one loop, 80 mm
+long and inside one patch of each, was sound at 0.5% and finer, and at 1% was the two standing in each
+other, their meshes crossing. `intersectClosedLoops` found seeds on the loop at every tolerance;
+`marchLoop` gave each of them up. At a chord tolerance of 4 mm its steps are up to 36 mm, and
+`ClosestPointOnThisAndSurface` ends after ten rounds: the point was 0.000001 to 0.000005 mm off both
+surfaces, or, where the loop bends sharply, on neither, and `inTrim` took either for the loop leaving
+the patch.
+
+- The point is projected again from where it got to, then found a half, a quarter and so on of the step
+  on (`loopHalvings`), until it is on both surfaces.
+- Helped so, false loops closed too: a curve that ends at a patch's edge, marched out and back, and
+  faces lying along each other. In each of those a step lands behind where it set out, in no true loop
+  of the tests, so such a march is given up.
+- The same test stops a step to NaN, which counted as inside both trims and as back at the start. Two
+  goldens (`loft-sides`, `loft-sides-guides`) held a loop closed so, that no face used.
+
+`TestLoopFoundAtCoarseTolerance` has six pairs of lathed drops, all lost before. Of 1500 drawn at
+random with a chord tolerance of 2 to 4% of their size about 90 are refused or cross, before and
+after; the loops now found are then refused in some, where they were lost with nothing said.

@@ -30,6 +30,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- Two turned shapes that run into each other in a loop inside one face of each are united at a coarse chord tolerance too. The loop was missed, and the solid was the two standing in each other, which only Check Solid told.
 - With the turntable navigation, the view tilts by the same amount for the same move of the mouse from every side. Seen along the X axis it tilted by a third less than along Y.
 - A linked file drawn anew, so that a constraint of the assembly is on another kind of entity than it can use, no longer ends the program: the constraint is taken away and listed in Broken References, as one whose entity is gone.
 - Letters of a text that overlap have one outline around them, so that the text can be extruded; it was refused as a sketch that crosses itself.
