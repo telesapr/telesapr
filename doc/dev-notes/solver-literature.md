@@ -165,7 +165,12 @@ already, then turned in steps of at most 0.25 rad, each a solve of the group wit
 the constraint. Meanwhile equations of no constraint hold the two lines' lengths; where the others don't
 allow that, the turn is made again without them. The solve itself then starts where it is met. From
 2 to 10 times it is left to Newton, as before, and turned only if that fails: so an ordinary solve is the
-same to the last bit, and costs the same. A sketch in which the constraint conflicts costs a few solves
+same to the last bit, and costs the same. Two directions within 15° of one line are turned first too, but for a
+parallel, where the step goes over 1.1 times (`goesFirst`; the user's decision, later the same day): left to
+Newton, free lines came out 13 times as long from 5° to square, 4.6 from 10°, 3 from 15°, 5 from 3° to
+45°, and up to 46 times where one starts on the other. Under 1.1 times is a small change of an angle's value, as
+from 14° to 16°, and an angle that closes. Of 7800 angles made, from 0.5 to 15° to 1 to 176°, all solve, the lengths
+within 0.3% where the angle opens and 2% where it closes. At 1.5 times 15° to 30° left a line 8% longer. Nothing of the tests' goldens moved. A sketch in which the constraint conflicts costs a few solves
 more. A perpendicular at odds in a chain of 300 lines of given lengths takes 0.6 s, as before.
 
 - A linked part off the line is still turned by `turnToAngles`, after the solve that fails, and now to a
@@ -176,7 +181,8 @@ more. A perpendicular at odds in a chain of 300 lines of given lengths takes 0.6
 - Tangents have the same zero but solve: the line or the arc gets shorter by up to half and turns.
   They are left alone.
 
-Left as they are (ROADMAP, "Constraint leftovers"): lines further off, which solve with other lengths.
+Left as they are (ROADMAP, "Constraint leftovers"): lines further off than 15°, and a parallel from 4° off square,
+which solve with other lengths.
 
 **Lines turned to an axis** (2026-12-25, `pkg/sketch/turn_axis.go`). Horizontal is a.v − b.v = 0, linear:
 no gradient is zero, and the least change moves both ends straight to the height midway. A line θ off

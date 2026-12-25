@@ -69,7 +69,9 @@ doc.Constrain.EqualAngle(a, b, c)        // angle(a,b) == angle(b,c)
 An angle between two lines that run along one direction holds once you give it a value: the lines
 open to it. Left at 0° or 180° it only measures, as a reference dimension. To hold two lines along
 one direction, make them parallel. Perpendicular, or a minimum angle, turns such lines at once. They
-keep their lengths, unless another constraint changes them.
+keep their lengths, unless another constraint changes them. So do lines up to 15° from one direction.
+Lines further apart than that can get longer: a right angle from 20° makes them about twice as long.
+Give a line its length first if it must stay.
 
 Horizontal turns a line that you drew upright, or nearly, the way it leans, and the line keeps its
 length. Vertical does the same with a level one. A closed outline turns with its side, if nothing

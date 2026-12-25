@@ -109,7 +109,7 @@ func lineEnds(a, b api.Entity) []api.Vec {
 }
 
 // Two lines at an angle where Newton's first step goes far past, or
-// nowhere, are turned to the angle a constraint asks for: they keep their
+// nowhere, up to 15° from one line, are turned to the angle a constraint asks for: they keep their
 // lengths, no end goes further than such a turn takes it, and it is one
 // step of undo. They stayed unsolved, or were left up to millions of times
 // as long.
@@ -119,7 +119,13 @@ func TestLinesTurnedToConstraint(t *testing.T) {
 		for _, want := range farAsked() {
 			t.Run(fmt.Sprintf("%s/%s from %g", place, want.name, want.from), func(t *testing.T) {
 				t.Parallel()
-				for _, off := range []float64{0, 1e-6, 1e-3, 0.01, 1} {
+				offs := []float64{0, 1e-6, 1e-3, 0.01, 1}
+				if want.name != "parallel" {
+					// Newton's step alone met these, and left the lines
+					// up to 45 times as long.
+					offs = append(offs, 4, 8, 14.9, 15)
+				}
+				for _, off := range offs {
 					if want.from == 180 {
 						off = -off
 					}
@@ -161,7 +167,7 @@ func TestLinesTurnedToConstraint(t *testing.T) {
 							t.Errorf("%g off: an end went %g, from %v to %v", off, far, was[i], now[i])
 						}
 					}
-					if la, lb := a.Length(), b.Length(); math.Abs(la-20) > 0.6 || math.Abs(lb-14) > 0.6 {
+					if la, lb := a.Length(), b.Length(); math.Abs(la/20-1) > 0.03 || math.Abs(lb/14-1) > 0.03 {
 						t.Errorf("%g off: %g and %g long, want 20 and 14", off, la, lb)
 					}
 					if off != 0 && math.Abs(off) != 0.01 {
@@ -186,7 +192,7 @@ func TestLinesTurnedToConstraint(t *testing.T) {
 // other two where those are held.
 func TestLinesTurnedToEqualAngle(t *testing.T) {
 	t.Parallel()
-	for _, from := range []float64{0, 1e-3, 0.1, 1, 179, 179.99, 180} {
+	for _, from := range []float64{0, 1e-3, 0.1, 1, 8, 14, 166, 179, 179.99, 180} {
 		for _, first := range []bool{true, false} {
 			d := api.New()
 			a, b := linePair(d, api.V(3, 11, 0), from)
@@ -263,7 +269,10 @@ func TestLinesKeptFromTurning(t *testing.T) {
 		},
 		atMost: func(d *api.Doc, a, b api.Entity) { d.Constrain.Angle(a, b, 5).SetLimit(core.LimitMax) },
 	} {
-		for _, from := range []float64{0, 1e-3, 1} {
+		for _, from := range []float64{0, 1e-3, 1, 10} {
+			if name == atMost && from > 5 {
+				continue
+			}
 			for i, ask := range []func(d *api.Doc, a, b api.Entity){perpendicular, bound} {
 				d := api.New()
 				a, b := linePair(d, api.V(3, 11, 0), from)

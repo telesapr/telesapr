@@ -14,9 +14,11 @@ import (
 // holds the length of is an end thrown 57 lengths off to the side, and for
 // one held solves nothing. A parallel from square is the same, but that
 // its equation is met by a line of no length too, which is where the step
-// goes. So a constraint on the angle between two directions that was just
-// made or given a value, whose first step would go so far past, is not
-// left to Newton: the directions are turned to its angle first, in steps
+// goes. Further from the line the step is shorter and the solve holds, but
+// the lines are left longer all the same: 13 times from 5° to square, 3
+// times from 15°. So a constraint on the angle between two directions that
+// was just made or given a value, whose first step would go so far past, is
+// not left to Newton: the directions are turned to its angle first, in steps
 // short enough to solve, with the lines held at their lengths where the
 // other constraints let them be.
 
@@ -27,6 +29,15 @@ const (
 	// made again with them turned.
 	turnFirstPast = 10
 	turnAgainPast = 2
+
+	// closeLines is how far from one line, in radians, two directions are
+	// that are turned first for a step less far past too, down to
+	// turnClosePast times: 15°. So a small change of an angle, as from 14°
+	// to 16°, stays an ordinary solve, which hardly changes a line's
+	// length. One that closes onto the line steps short of it, and is left
+	// to the solve as well.
+	closeLines    = math.Pi/12 + 1e-9
+	turnClosePast = 1.1
 
 	// turnStep is the most the directions turn by in one step, in
 	// radians; near a line they turn by no more than they are off it.
@@ -58,6 +69,14 @@ type turning struct {
 	// past is how many times what is left to turn Newton's first step
 	// would turn them by.
 	past float64
+}
+
+// goesFirst reports whether Newton's first step goes so far past the turn
+// that the directions are turned before the solve is tried. Of a parallel
+// only the steps furthest past are.
+func (t *turning) goesFirst(c *core.Constraint) bool {
+	return t.past > turnFirstPast || t.past > turnClosePast &&
+		c.Type != core.ConstraintParallel && min(t.at, math.Pi-t.at) <= closeLines
 }
 
 // noteTurn remembers constraint c, just made or given another value or
@@ -160,7 +179,7 @@ func (sk *Sketch) isCrossed(c *core.Constraint) (crossed bool) {
 func (sk *Sketch) farPast(hcs []core.HConstraint, hgs []core.HGroup, params []core.HParam) (cs []*core.Constraint) {
 	for _, hc := range hcs {
 		c := sk.Constraint(hc)
-		if t, ok := sk.turningOf(c); ok && t.past > turnFirstPast && sk.turnsFirst(c, t, hgs, params) {
+		if t, ok := sk.turningOf(c); ok && t.goesFirst(c) && sk.turnsFirst(c, t, hgs, params) {
 			cs = append(cs, c)
 		}
 	}
@@ -179,7 +198,7 @@ func (sk *Sketch) turnLinesAgain(hcs []core.HConstraint, tried int, hgs []core.H
 	var cs []*core.Constraint
 	for _, hc := range hcs {
 		c := sk.Constraint(hc)
-		if t, ok := sk.turningOf(c); ok && t.past > turnAgainPast {
+		if t, ok := sk.turningOf(c); ok && (t.past > turnAgainPast || t.goesFirst(c)) {
 			cs = append(cs, c)
 		}
 	}
