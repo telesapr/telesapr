@@ -894,34 +894,29 @@ func (g *Group) combineMeshes(prevg *Group, how CombineAs) {
 	thism.MakeFromCopyOf(&g.ThisMesh)
 	g.ThisShell.TriangulateInto(&thism)
 
-	var outm srf.SMesh
-	switch {
-	case thism.IsEmpty() || g.Suppress:
-		outm.MakeFromCopyOf(&prevm)
-	case how == CombineUnion:
-		outm.MakeFromUnionOf(&prevm, &thism)
-	case how == CombineDifference:
-		outm.MakeFromDifferenceOf(&prevm, &thism)
-	case how == CombineIntersection:
-		outm.MakeFromIntersectionOf(&prevm, &thism)
-	case how == CombineAssemble:
-		outm.MakeFromAssemblyOf(&prevm, &thism)
+	combine := func(outm *srf.SMesh) {
+		switch {
+		case thism.IsEmpty() || g.Suppress:
+			outm.MakeFromCopyOf(&prevm)
+		case how == CombineUnion:
+			outm.MakeFromUnionOf(&prevm, &thism)
+		case how == CombineDifference:
+			outm.MakeFromDifferenceOf(&prevm, &thism)
+		case how == CombineIntersection:
+			outm.MakeFromIntersectionOf(&prevm, &thism)
+		case how == CombineAssemble:
+			outm.MakeFromAssemblyOf(&prevm, &thism)
+		}
 	}
-
-	// Remove degenerate triangles; if we don't, they'll get split in SnapToMesh
-	// in every generated group, resulting in polynomial increase in triangle count,
-	// and corresponding slowdown.
-	outm.RemoveDegenerateTriangles()
-
-	if how != CombineAssemble {
-		// And make sure that the output mesh is vertex-to-vertex.
-		root := srf.SKdNodeFrom(&outm)
-		root.SnapToMesh(&outm)
-		root.MakeMeshInto(&g.RunningMesh)
-		g.RunningMesh.StraysAs(&prevm, &thism)
-	} else {
+	if how == CombineAssemble {
+		var outm srf.SMesh
+		combine(&outm)
+		outm.RemoveDegenerateTriangles()
 		g.RunningMesh.MakeFromCopyOf(&outm)
+		return
 	}
+	g.RunningMesh.MakeVertexToVertexOf(combine)
+	g.RunningMesh.StraysAs(&prevm, &thism)
 }
 
 // GenerateDisplayItems builds the mesh and outlines to display: the

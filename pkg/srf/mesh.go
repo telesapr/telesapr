@@ -20,6 +20,12 @@ type SMesh struct {
 	AtLeastOneDiscarded  bool
 	IsTransparent        bool
 
+	// checked has a Boolean made into the mesh look where each triangle
+	// lies, on other, the tree of the operand it is not of (placed), not
+	// only at the side of the last plane of that operand's BSP.
+	checked bool
+	other   *MeshTree
+
 	// Stray is how far the mesh lies off the surfaces it was made of,
 	// where a shell could not be meshed closer to them.
 	Stray MeshStray
@@ -290,6 +296,47 @@ func (m *SMesh) addAgainstBsp(srcm *SMesh, bsp3 *SBsp3, pace func()) {
 	}
 }
 
+// addAgainst is addAgainstBsp of the triangles of src against the operand
+// other, whose tree is bsp.
+func (m *SMesh) addAgainst(src, other *SMesh, bsp *SBsp3, pace func()) {
+	if m.checked {
+		m.other = NewMeshTreeBy(other, pace)
+		defer func() { m.other = nil }()
+	}
+	m.addAgainstBsp(src, bsp, pace)
+}
+
+// placed looks where a piece of one operand of a Boolean, cut where it
+// crosses the other, lies on that other: on its surface, facing as it does
+// (same) or against it, or outside or inside it. It is not ok, and the BSP
+// is left to say, where the mesh is not checked, and for a piece whose
+// middle is as near the surface as its corners' noise without lying on it.
+//
+// The BSP tells the side by the last plane or line above the piece, right
+// if all the operand's triangles made planes and lines of theirs. One
+// thinner than LengthEps, or crossing a plane by less, may not have, and
+// the last plane can be that of a sliver a thousand times its size away.
+func (m *SMesh) placed(tr *STriangle) (on, same, outside, ok bool) {
+	if m.other == nil {
+		return false, false, false, false
+	}
+	c := centre(*tr)
+	d, near, _ := m.other.NearestPoint(c)
+	if d > placedOn {
+		return false, false, !m.other.Encloses(c), true
+	}
+	t := m.other.Triangle(near)
+	if t.MinAltitude() < placedOn || tr.MinAltitude() < placedOn {
+		return false, false, false, false
+	}
+	cos := t.Normal().WithMagnitude(1).Dot(tr.Normal().WithMagnitude(1))
+	return true, cos > 0, false, math.Abs(cos) > 0.9999
+}
+
+// placedOn is how near the other operand's surface the middle of a piece
+// is for it to lie on it.
+const placedOn = 4 * lengthEps
+
 // MakeFromUnionOf adds the union of a and b.
 func (m *SMesh) MakeFromUnionOf(a, b *SMesh) {
 	bspa := SBsp3FromMesh(a)
@@ -299,10 +346,10 @@ func (m *SMesh) MakeFromUnionOf(a, b *SMesh) {
 	m.KeepInsideOtherShell = false
 
 	m.KeepCoplanar = true
-	m.AddAgainstBsp(b, bspa)
+	m.addAgainst(b, a, bspa, nil)
 
 	m.KeepCoplanar = false
-	m.AddAgainstBsp(a, bspb)
+	m.addAgainst(a, b, bspb, nil)
 }
 
 // MakeFromDifferenceOf adds a minus b.
@@ -317,12 +364,12 @@ func (m *SMesh) MakeFromDifferencePaced(a, b *SMesh, pace func()) {
 	m.FlipNormal = true
 	m.KeepCoplanar = true
 	m.KeepInsideOtherShell = true
-	m.addAgainstBsp(b, bspa, pace)
+	m.addAgainst(b, a, bspa, pace)
 
 	m.FlipNormal = false
 	m.KeepCoplanar = false
 	m.KeepInsideOtherShell = false
-	m.addAgainstBsp(a, bspb, pace)
+	m.addAgainst(a, b, bspb, pace)
 }
 
 // MakeFromIntersectionOf adds the intersection of a and b.
@@ -339,10 +386,10 @@ func (m *SMesh) MakeFromIntersectionPaced(a, b *SMesh, pace func()) {
 	m.FlipNormal = false
 
 	m.KeepCoplanar = false
-	m.addAgainstBsp(a, bspb, pace)
+	m.addAgainst(a, b, bspb, pace)
 
 	m.KeepCoplanar = true
-	m.addAgainstBsp(b, bspa, pace)
+	m.addAgainst(b, a, bspa, pace)
 }
 
 // MakeFromCopyOf adds a's triangles.

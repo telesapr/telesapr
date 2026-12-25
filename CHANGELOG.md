@@ -77,6 +77,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A bar with a rounded corner is cut by, joined to and intersected with a shape that is flush with its side and has a round of its own there. It failed where the two rounds leave the side at one point.
 - A helix or thread whose profile has a side on its axis is a closed solid. It had a face of no width along the axis, open on both sides, and a drawing made on such a helix as a triangle mesh took most of a minute to regenerate.
 - A Boolean of triangle meshes no longer keeps pieces of one mesh that lie inside the other, or loses pieces, beside very small triangles.
+- Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
 - Check Solid no longer says that an edge crosses a very thin triangle that it passes beyond the triangle's point.
 - Letters that overlap are united too where their outlines cross only at corners of both, or where one contour is all inside another. They were refused, or an inner contour was cut out as a hole that the font fills.
 - A letter with a contour that runs against its others, or a curve that comes back across the one before it, is given one outline as well. It was refused as a sketch that crosses itself.

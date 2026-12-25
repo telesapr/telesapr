@@ -2286,7 +2286,7 @@ where two corners are just over `LengthEps` apart, one near a side and the other
 triangle it made is degenerate and so passed over. Every Boolean after cuts such slivers smaller,
 which is how a few edges become hundreds.
 
-What closes it, tried and measured, not merged: weld all corners within 2 `LengthEps`, bend each
+What closes it (`SMesh.MakeVertexToVertexOf`, `pkg/srf/mesh_weld.go`): weld all corners within 2 `LengthEps`, bend each
 side through the corners within `LengthEps` of it, once per side, so that both its triangles bend
 alike, and fill the gaps left that are under 10 `LengthEps` wide; if the mesh is open still, make
 the Boolean again with each piece placed by its distance to the other mesh and a ray, not by the
@@ -2294,9 +2294,9 @@ last plane of the BSP, and weld that. Done only where `SnapToMesh` leaves the me
 the hook with no naked and no crossing edge at any group. Of 36 rods with threads, united again with
 the rod and slotted (radii 1 and 1.7, pitches 4, 5 and 7.3, upright and leaning, chords 0.2 to 0.05
 mm), none is open, where 9 of 10 looked at are without it. An edge that passes a corner under
-`LengthEps` away is still counted as crossing in some. It is not merged because it closes the mesh
-of `group/force_to_mesh/fillet` too, whose goldens hold it with 7 naked edges (127 triangles; 124
-and none open after, the volume the same to 1e-13): those goldens have to be made again with it.
+`LengthEps` away is still counted as crossing in some (`TestMeshBooleansStayClosed`). The goldens of
+`group/force_to_mesh/fillet` held 7 naked edges in 127 triangles; it has 124 and none open, the volume the
+same to 1e-13.
 
 Tried without gain: inserting slivers last in the BSP, wider welds without the bending, and
 `Simplify` at 1e-10 or left out.

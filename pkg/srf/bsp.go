@@ -103,6 +103,10 @@ func (b *SBsp3) InsertInPlane(pos2 bool, tr *STriangle, m *SMesh) {
 		}
 	}
 
+	if on, same, outside, ok := m.placed(tr); ok {
+		onFace, sameNormal, pos2 = on, same, outside
+	}
+
 	if (!onFace && ((m.KeepInsideOtherShell && !pos2) ||
 		(!m.KeepInsideOtherShell && pos2))) ||
 		(onFace && ((m.KeepCoplanar && m.FlipNormal && !sameNormal) ||
@@ -155,6 +159,18 @@ func (b *SBsp3) insertHow(how BspClass, tr *STriangle, instead *SMesh, sc *bspSc
 
 // insertAlt is InsertHow's alt label.
 func (b *SBsp3) insertAlt(how BspClass, tr *STriangle, instead *SMesh) {
+	if how != BspCoplanar {
+		if on, _, outside, ok := instead.placed(tr); ok {
+			if on {
+				b.InsertInPlane(false, tr, instead)
+				return
+			}
+			how = BspNeg
+			if outside {
+				how = BspPos
+			}
+		}
+	}
 	switch {
 	case (how == BspPos && !instead.KeepInsideOtherShell) ||
 		(how == BspNeg && instead.KeepInsideOtherShell):

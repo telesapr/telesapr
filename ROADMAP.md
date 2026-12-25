@@ -168,11 +168,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   `TestCutsToOneDepthSweep` are made; refused still are a leaning wall whose foot stands on the part's seam, and a
   wall that comes within the chord tolerance of the first cut's corner on the rim. So is a turned shoulder whose wall
   comes out of the cone's top 0.027 mm inside its rim, at most tolerances from 0.05% up.
-- **Mesh Booleans left open (2026-12-25):** a chain of Booleans of triangle meshes (Force to Triangle Mesh) can
-  leave edges without a mate where corners are just over `LengthEps` apart, a few at first and hundreds after
-  some more; Check Solid says so, and the volume is right. A weld that closes them is described in "What a mesh
-  Boolean leaves open" (`doc/dev-notes/k3-fuse-spike.md`); it changes the goldens of
-  `group/force_to_mesh/fillet`, which hold a mesh with 7 such edges.
 - **A helix about its own side (2026-12-25)** is not sound where the pitch is the side's length, the turns touching
   along the axis, nor with two separate sides on the axis.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
