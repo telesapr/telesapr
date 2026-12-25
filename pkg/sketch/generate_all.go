@@ -692,6 +692,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 			for _, hg := range hgs {
 				sk.WriteEquationsExceptFor(hg, hc, l)
 			}
+			sk.holdLocks((*l)[from:])
 			sk.homotopy.offset((*l)[from:])
 		},
 	}
@@ -904,6 +905,7 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	// An edit or a drag the user made is followed in steps, and checked
 	// for corners turned over (continuation.go); nothing else is.
 	sk.carryJoins(hgs, params)
+	standstill := sk.leaveStandstills(hgs, params)
 	m := sk.takeMotion(hgs)
 	step := func() core.SolveResult { return sk.solveStep(hgs, params, dofCheckOk) }
 	var f *following
@@ -929,6 +931,10 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 			solveWhole()
 		}
 		note = f.note()
+	}
+	if standstill != nil && !solvedOkay(how) {
+		sk.setParamValues(params, standstill)
+		solveWhole()
 	}
 	if !solvedOkay(how) {
 		sk.solveLinksAgain(hgs, params, solveWhole)

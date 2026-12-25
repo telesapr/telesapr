@@ -151,3 +151,64 @@ func TestCommentOnPointMatchesScript(t *testing.T) {
 			doc.Constrain.CommentOn(es[0], "NEW COMMENT -- DOUBLE-CLICK TO EDIT")
 		})
 }
+
+// An angle made of two lines drawn along one direction, where it holds
+// nothing yet, opens its editor as any new dimension does, and holds what
+// is typed there: what a script gets that makes it at 0 and sets it. Each
+// of the two is a step of undo.
+func TestAngleOfAlignedLinesMatchesScript(t *testing.T) {
+	t.Parallel()
+	build := func(doc *api.Doc) []api.Entity {
+		return []api.Entity{doc.Sketch.Line(api.V(0, 0, 0), api.V(20, 0, 0)), doc.Sketch.Line(api.V(0, 10, 0), api.V(20, 10, 0))}
+	}
+	file := func(ss *Application) string { return string(tlspr.Encode(ss.SK, tlspr.Options{})) }
+
+	win, _ := newTestApp(t)
+	es := build(api.NewDoc(win.ScriptHost()))
+	win.GW.ClearSelection()
+	for _, e := range es {
+		win.GW.MakeSelectedEntity(e.H)
+	}
+	before := file(win)
+	win.ImmediatelyEditDimension = true
+	win.MenuConstrain(cmdAngle)
+	win.SK.GenerateAll()
+	made := file(win)
+	if !win.GW.window.IsEditorVisible() {
+		t.Fatal("the editor is not open")
+	}
+	win.GW.EditControlDone("30")
+	win.SK.GenerateAll()
+
+	scr, _ := newTestApp(t)
+	sdoc := api.NewDoc(scr.ScriptHost())
+	ses := build(sdoc)
+	c := sdoc.Constrain.Angle(ses[0], ses[1], 0)
+	sdoc.Edit.Regen()
+	if file(scr) != made {
+		t.Error("the angle made differs from a script's")
+	}
+	c.Set(30)
+	sdoc.Edit.Regen()
+	edited := file(win)
+	if want := file(scr); edited != want {
+		t.Errorf("the window and the script save different files, at %s", golden.FirstDifference([]byte(want), []byte(edited)))
+	}
+	if g := win.SK.Group(win.SK.ActiveGroup()); win.SK.Constraints[0].Reference || !g.IsSolvedOkay() || g.Solved.Dof != 7 {
+		t.Errorf("reference %v, solved %v with %d DOF; want it to hold, with 7",
+			win.SK.Constraints[0].Reference, g.IsSolvedOkay(), g.Solved.Dof)
+	}
+	win.SK.UndoUndo()
+	if file(win) != made {
+		t.Error("one step back is not the angle as it was made")
+	}
+	win.SK.UndoUndo()
+	if file(win) != before {
+		t.Error("two steps back is not the lines alone")
+	}
+	win.SK.UndoRedo()
+	win.SK.UndoRedo()
+	if file(win) != edited {
+		t.Error("both done again is not what it was")
+	}
+}

@@ -44,8 +44,11 @@ func (sk *Sketch) SetConstraintLimit(hc core.HConstraint, l core.Limit) error {
 	c = sk.Constraint(hc)
 	c.Limit = l
 	sk.MarkGroupDirty(c.Group, false)
-	if l == core.LimitNone && wasBound && !c.Reference && sk.redundantAsDimension(hc) {
-		sk.Constraint(hc).Reference = true
+	if l == core.LimitNone && wasBound && !c.Reference {
+		if sk.redundantAsDimension(hc) {
+			sk.settleRedundant(sk.Constraint(hc))
+		}
+		sk.noteStandstill(sk.Constraint(hc))
 	}
 	return nil
 }

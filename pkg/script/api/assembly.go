@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -213,7 +214,8 @@ func (m AssemblyMenu) Concentric(a, b Entity) []Constraint {
 		return []Constraint{d.Constrain.Coincident(ca, cb)}
 	}
 	// The axes parallel first, as for Flush.
-	out := d.addUnlessRedundant(nil, func() Constraint { return d.Constrain.Parallel(na, nb) })
+	out := d.addUnlessRedundant(nil, nil, d.cantBeParallel("axes", a, b),
+		func() Constraint { return d.Constrain.Parallel(na, nb) })
 	if len(across) < 2 {
 		return append(out, d.Constrain.Coincident(ca, cb))
 	}
@@ -285,7 +287,7 @@ func (m AssemblyMenu) Flush(faceA, faceB Entity) []Constraint {
 	})
 	// The faces parallel first: a point put on the plane first would
 	// tilt the part to reach it, and the solver might not turn it back.
-	out := d.addUnlessRedundant(nil, func() Constraint {
+	out := d.addUnlessRedundant(nil, nil, d.cantBeParallel("faces", faceA, faceB), func() Constraint {
 		// Parallel takes faces as vectors, their normals, though the
 		// interface offers it for lines and normals only.
 		return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
@@ -307,7 +309,8 @@ func (m AssemblyMenu) Flush(faceA, faceB Entity) []Constraint {
 }
 
 // Hinge puts the start of line b on the start of line a, and the end of
-// b on a's line: b may only turn about a, as on a pin.
+// b on a's line: b may only turn about a, as on a pin. Where what holds
+// the part already keeps it from that, the mate is refused.
 func (m AssemblyMenu) Hinge(a, b Entity) []Constraint {
 	d := m.d
 	d.read(func(sk *sketch.Sketch) {
@@ -320,8 +323,13 @@ func (m AssemblyMenu) Hinge(a, b Entity) []Constraint {
 	d.checkMate(func(sk *sketch.Sketch) []core.Constraint {
 		return []core.Constraint{coincidence(a.Start(), b.Start()), onConstraint(sk, b.End(), a)}
 	})
+	var why string
+	d.read(func(sk *sketch.Sketch) {
+		why = fmt.Sprintf("%s can't be laid along %s", b.describe(sk), a.describe(sk))
+	})
+	was := d.placement()
 	out := []Constraint{d.Constrain.Coincident(a.Start(), b.Start())}
-	return d.addUnlessRedundant(out, func() Constraint { return d.Constrain.On(b.End(), a) })
+	return d.addUnlessRedundant(out, was, why, func() Constraint { return d.Constrain.On(b.End(), a) })
 }
 
 // MotionStudy drives the parameter param from from to to in steps

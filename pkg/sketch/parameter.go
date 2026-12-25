@@ -898,6 +898,7 @@ func (sk *Sketch) SetConstraintText(hc core.HConstraint, text string) error {
 		return err
 	}
 	from := c.ValA
+	awaited := sk.AwaitsValue(hc)
 	if v, plain := plainNumber(text, names); plain {
 		if IsLengthValue(c.Type) {
 			v *= sk.Units.MmPer()
@@ -916,6 +917,8 @@ func (sk *Sketch) SetConstraintText(hc core.HConstraint, text string) error {
 		}
 		old := *c
 		c.Expr = stored
+		// A reference's expression is not evaluated.
+		c.Reference = c.Reference && !awaited
 		sk.applyParameters()
 		for _, ee := range sk.ExprErrors {
 			if ee.Constraint == hc {
@@ -924,6 +927,9 @@ func (sk *Sketch) SetConstraintText(hc core.HConstraint, text string) error {
 				return errors.New(ee.Err)
 			}
 		}
+	}
+	if awaited {
+		sk.holdValue(c)
 	}
 	sk.noteEdit(c, from)
 	sk.MarkGroupDirty(c.Group, false)
@@ -946,7 +952,11 @@ func (sk *Sketch) EditConstraintValue(hc core.HConstraint, v float64) error {
 		return err
 	}
 	from := c.ValA
+	awaited := sk.AwaitsValue(hc)
 	SetConstraintValue(c, v)
+	if awaited {
+		sk.holdValue(c)
+	}
 	sk.noteEdit(c, from)
 	sk.MarkGroupDirty(c.Group, false)
 	return nil

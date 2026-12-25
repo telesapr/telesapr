@@ -1,8 +1,9 @@
 # The constraint-solver literature against TeleSAPR's solver (read 2026-11-08)
 
 Refreshed 2026-12-25: an edit that fails or turns over is followed again in steps cut to what solves
-("Edits that failed with following", after item 2), and a linked part held by one constraint solves
-("A free part and one constraint", after that). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
+("Edits that failed with following", after item 2), a linked part held by one constraint solves
+("A free part and one constraint", after that), and an angle made where its gradient is zero is no
+longer taken for redundant ("Where a gradient is zero", after that). Refreshed 2026-11-17: a Newton solve that starts satisfied takes no step ("The solver as it
 stands"). Refreshed 2026-11-09: the work this note suggested is finished. Items 1 and 2 are built, as the
 two paragraphs below describe, and item 3 will not be done ("The work, and what came of it", at
 the end). The sections between keep the reading as it was on 2026-11-08, each closed by what came
@@ -19,8 +20,8 @@ several), in `Group.Redundancies` and the description. `FindWhichToRemoveToFixJa
 the fallback when the reduction finds no dependency the rank test did, with its timeout.
 `TryConstrain` decides on the rank before the solve, but a parallel between two lines at an
 angle is kept (`TestTryConstrainParallelAtAnAngle`): the new constraint's gradient there is
-generic. It misjudges a constraint whose gradient vanishes where it is not yet satisfied: an angle
-between two directions along one line, found since (ROADMAP, "Constraint leftovers").
+generic. An angle between two directions along one line has none there, and is judged a little off that
+place ("Where a gradient is zero").
 
 Item 2 is built too (`pkg/sketch/continuation.go`,
 `flip.go`). A dimension the user edits (`Sketch.SetConstraintText`, `EditConstraintValue`) or a
@@ -94,6 +95,50 @@ freedoms, fail; neither is the quaternion's normalisation.
 
 The weight is not used in the first solve: it would move the last bits of every assembly. The second
 costs a group that nothing satisfies two solves more, and is not made during a drag.
+
+**Where a gradient is zero** (2026-12-25, `pkg/sketch/standstill.go`, `link_solve.go`). An angle's
+equation is of its cosine, which between two directions along one line is at its greatest or least.
+There the gradient is zero, the rank test counts nothing for the equation, and Newton takes no step.
+It is the place that is singular, not the constraint. These faults came of it, or were found beside it:
+
+- *Directions in a workplane.* `turnToAngles` passed over a parallel, a perpendicular or an angle in a
+  workplane. A parallel from square or within a degree of it failed, and so did a perpendicular from
+  parallel: 8 of 16 starting places in each of XY, YZ and ZX. Now the part is turned about the plane's
+  normal by the angle the plane sees, and all solve.
+- *Faces in a workplane*, which has nothing to do with gradients. A parallel of two faces in a workplane
+  read their normals in the drawing's axes, whatever the plane (`VectorGetExprsInWorkplane`): right in
+  XY only. Of 32 starting places in YZ and ZX, 28 ended solved with the faces not parallel, some of them
+  square; now none. A drawing that holds such a parallel is brought to it when its group is next solved.
+- *Mate Hinge with its second constraint gone.* The point on the line was not redundant: the group did
+  not solve with it. With one end pinned to the line and the other square to it, no turn brings the end
+  nearer to first order, and from a few degrees off square the first step goes far past. `turnToAngles`
+  now turns such a part about its pin onto the line (`turnOntoLine`) before the second solve. Of 288
+  hinges (three axes, every 15°, two places, either edge first) 8 were left with one constraint, now
+  none. A mate's constraint that the group doesn't solve with was deleted with nothing said, whatever
+  the reason; now only one that holds already is, and else the mate is refused.
+- *An angle made a reference.* `SettleConstraint` asks the rank where the sketch stands. For an angle
+  whose directions lie along one line (sine under 1e-7) it now asks a little off (`canOpen`): the
+  directions are opened by 0.05 rad along the gradient of the turn between them, the other constraints
+  are solved again from there without the angle, and what is left of the turn is read. None is left
+  (sine under 2e-5; the solver's tolerance leaves 3e-6 or so) only where the others fix the angle, since
+  what is left goes with the square of the part of that gradient they leave free. The solve matters: the
+  sides of a parallelogram held by equal lengths are parallel on the parallelogram only, and a rank taken
+  just off it, without solving, says that they aren't. In 3D both ways across the line are tried. The
+  params and constraints are put back to the bit. A lock holds its point wherever it is when a solve
+  starts, so for these solves it is told the place (`lockPlaces`); without that, lines locked at both
+  ends seemed free to turn.
+- *The solve after it.* The first solve of the group starts from the opened place and follows the angle
+  from there to its value, as an edit is followed (`leaveStandstills`); one that fails goes back. Of 250
+  angles, between lines and between parts, from 0 and 180° to 1, 30, 90, 150 and 179°, all hold and
+  solve. Before, 4 did: 110 were made references, and 136, where rounding leaves a little gradient, were
+  kept and did not solve.
+- *An angle at 0 or 180° itself.* Where the value is what the angle measures it holds nothing to first
+  order, and the group with it would be redundant, so it is a reference as before. The window makes
+  every angle so and then asks for its value: given one, it holds (`AwaitsValue`), for as long as the
+  drawing stays open and nothing is undone. An angle the user made a reference stays one.
+
+Left as they are (ROADMAP, "Constraint leftovers"): a perpendicular between two drawn lines along one
+line, an angle of 90° between drawn lines 0.01° apart, and a minimum angle along one line don't solve.
 
 A check of what the research on geometric constraint solving offers this program: what the
 field has settled, what it calls open, and which of it maps onto a weakness of `pkg/solver` or

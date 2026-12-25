@@ -66,6 +66,10 @@ doc.Constrain.Equal(line, p, q)          // p and q equally far from line
 doc.Constrain.EqualAngle(a, b, c)        // angle(a,b) == angle(b,c)
 ```
 
+An angle between two lines that run along one direction holds once you give it a value: the lines
+open to it. Left at 0° or 180° it only measures, as a reference dimension. To hold two lines along
+one direction, make them parallel.
+
 ## Distance along a direction
 
 Distance / Diameter with two points and a line segment or a normal measures the distance along

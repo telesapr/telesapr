@@ -101,17 +101,13 @@ A script whose `doc.File.Load` is refused, as the drawing in the window has unsa
 
 ### Constraint leftovers
 
-Found on 2026-12-25 with the two solver faults fixed then (`doc/dev-notes/solver-literature.md`,
-"A free part and one constraint"). Rare, and each has a way round.
+Found on 2026-12-25 with the faults fixed then (`doc/dev-notes/solver-literature.md`, "Where a
+gradient is zero"). Rare, and turned a degree first each holds.
 
-- An angle made between two directions in 3D that lie along one line is made a reference dimension:
-  at that place its gradient is zero, and the rank test (`SettleConstraint`) takes it for redundant.
-  Turned a hundredth of a degree first, it holds. **S**
-- Mate Hinge on an edge square to the other leaves out its second constraint for the same reason,
-  with nothing said: 2 of 36 starting places tried. **S**
-- Parallel between two faces with a workplane other than XY active reads the normals in the
-  drawing's axes, not the workplane's (`VectorGetExprsInWorkplane`): in ZX, one face at (0.96, 0,
-  -0.27) and one at (1, 0, 0) pass for parallel. In 3D it is right. **S**
+- Perpendicular between two lines drawn along one direction, or within 0.01° of it, doesn't solve, and
+  nor does an angle of 90° between lines 0.01° apart. Newton's first step goes far past, and only an
+  angle made exactly along the line is followed from there. **S**
+- A minimum angle between two lines drawn along one direction doesn't solve. **S**
 
 ## Kernel foundations
 

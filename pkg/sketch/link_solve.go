@@ -66,18 +66,23 @@ func (sk *Sketch) turnScales(hgs []core.HGroup) map[core.HParam]float64 {
 }
 
 // turnToAngles turns each part of hgs of which a parallel, perpendicular
-// or angle constraint in 3d holds a direction, about that direction's own
+// or angle constraint holds a direction, about that direction's own
 // middle, the least that puts it at the angle asked for; a parallel
-// either way round.
+// either way round. For a constraint in a workplane that is a turn about
+// the plane's normal, by the angle the plane sees. A part whose point is
+// to be on a line, and which is pinned to that line by another, is turned
+// onto it (turnOntoLine).
 func (sk *Sketch) turnToAngles(hgs []core.HGroup) {
 	for i := range sk.Constraints {
 		c := &sk.Constraints[i]
-		if c.Reference || c.Limit != core.LimitNone || !core.IsFreeIn3D(c.Workplane) || !sk.solvedIn(hgs, c) {
+		if c.Reference || c.Limit != core.LimitNone || !sk.solvedIn(hgs, c) {
 			continue
 		}
 		switch c.Type {
 		case core.ConstraintParallel, core.ConstraintPerpendicular, core.ConstraintAngle:
 			_ = catchPanic(func() { sk.turnToAngle(c, hgs) })
+		case core.ConstraintPtOnLine:
+			_ = catchPanic(func() { sk.turnOntoLine(c, hgs) })
 		}
 	}
 }
@@ -99,6 +104,10 @@ func (sk *Sketch) turnToAngle(c *core.Constraint, hgs []core.HGroup) {
 		return
 	}
 	u, v := part.VectorGetNum(sk), other.VectorGetNum(sk)
+	free := core.IsFreeIn3D(c.Workplane)
+	if !free {
+		u, v = core.ProjectVectorInto(sk, u, c.Workplane), core.ProjectVectorInto(sk, v, c.Workplane)
+	}
 	across := u.Cross(v)
 	at := math.Atan2(across.Magnitude(), u.Dot(v))
 	want := math.Pi / 2
@@ -117,15 +126,71 @@ func (sk *Sketch) turnToAngle(c *core.Constraint, hgs []core.HGroup) {
 	if math.Abs(at-want) > core.LengthEps {
 		if across.Magnitude() <= core.LengthEps*u.Magnitude()*v.Magnitude() {
 			// Along one line, they open about any axis across it.
-			across = u.NormalDir(0)
+			if across = u.NormalDir(0); !free {
+				across = sk.MustEntity(c.Workplane).NormalEntity(sk).NormalN(sk)
+			}
 		}
 		r := geom.QuaternionFromAxisAngle(across.WithMagnitude(1), at-want)
 		sk.turnPart(linkParams(part.Group), part.VectorGetRefPoint(sk), r)
 	}
-	if c.Type == core.ConstraintParallel {
+	if c.Type == core.ConstraintParallel && free {
 		// The first is so many times the second (core.VectorsParallel3d).
 		va, vb := a.VectorGetNum(sk), b.VectorGetNum(sk)
 		sk.MustParam(c.ValP).Val = va.Dot(vb) / vb.Dot(vb)
+	}
+}
+
+// turnOntoLine turns the part of hgs that constraint c, a point on a line
+// in 3d, places, about a point of it that a coincidence pins to that line,
+// so that the point is on the line too, as a hinge's second end is. Pinned
+// so, the part can't be moved to the line, and with the point square to it
+// no turn brings it nearer to first order. It goes to the side it is
+// nearer to, and from square to the line's own way.
+func (sk *Sketch) turnOntoLine(c *core.Constraint, hgs []core.HGroup) {
+	if !core.IsFreeIn3D(c.Workplane) {
+		return
+	}
+	line, point := sk.MustEntity(c.EntityA), sk.MustEntity(c.PtA)
+	placed := func(e *core.Entity) bool {
+		return slices.Contains(hgs, e.Group) && sk.Group(e.Group).Type == GroupLinked
+	}
+	if line.Group == point.Group || !placed(line) && !placed(point) {
+		return
+	}
+	start := sk.pointNum(line.Point[0])
+	dir := sk.pointNum(line.Point[1]).Minus(start)
+	for i := range sk.Constraints {
+		p := &sk.Constraints[i]
+		if p.Type != core.ConstraintPointsCoincident || !core.IsFreeIn3D(p.Workplane) || !sk.solvedIn(hgs, p) {
+			continue
+		}
+		a, b := sk.MustEntity(p.PtA), sk.MustEntity(p.PtB)
+		if a.Group != point.Group {
+			a, b = b, a
+		}
+		if a.Group != point.Group || b.Group != line.Group {
+			continue
+		}
+		pin := a.PointGetNum(sk)
+		arm := point.PointGetNum(sk).Minus(pin)
+		if !pin.Equals(b.PointGetNum(sk)) || pin.Minus(start).Cross(dir).Magnitude() > core.LengthEps*dir.Magnitude() ||
+			arm.Magnitude() < core.LengthEps {
+			continue
+		}
+		across := arm.Cross(dir)
+		turn := math.Atan2(across.Magnitude(), arm.Dot(dir))
+		if turn > math.Pi/2+core.LengthEps {
+			turn -= math.Pi
+		}
+		if across.Magnitude() > core.LengthEps*arm.Magnitude()*dir.Magnitude() {
+			part := point.Group
+			if !placed(point) {
+				part, turn = line.Group, -turn
+			}
+			sk.turnPart(linkParams(part), pin, geom.QuaternionFromAxisAngle(across.WithMagnitude(1), turn))
+		}
+		c.ModifyToSatisfy(sk)
+		return
 	}
 }
 

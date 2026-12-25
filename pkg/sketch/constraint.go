@@ -86,7 +86,12 @@ func (sk *Sketch) equalConstraint(c *core.Constraint, skip core.HConstraint) (co
 // make its group redundant becomes a reference dimension, so that the
 // group still solves; a bound is left alone, because it is made at the
 // distance as it stands and another bound or a dimension may hold that
-// already. A group that allows redundancy keeps the dimension as it is.
+// already. A group that allows redundancy keeps the dimension as it is. An
+// angle between directions along one line looks redundant there whatever
+// it is: it is kept where the sketch lets them turn and its value has them
+// (standstill.go), and where its value is what it measures, at which it
+// holds nothing to first order, it is a reference until it is given another
+// (AwaitsValue).
 func (sk *Sketch) SettleConstraint(hc core.HConstraint) (existing core.HConstraint, duplicate bool) {
 	c := sk.Constraint(hc)
 	if c == nil {
@@ -100,11 +105,28 @@ func (sk *Sketch) SettleConstraint(hc core.HConstraint) (existing core.HConstrai
 		g := sk.Group(c.Group)
 		if g != nil && !g.AllowRedundant {
 			if how, rank := sk.TestRankForGroup(sk.refreshLent(c)); how == core.SolveRedundantOkay && !sk.addsRank(c, rank) {
-				c.Reference = true
+				sk.settleRedundant(c)
 			}
 		}
 	}
+	sk.noteStandstill(c)
 	return hc, false
+}
+
+// settleRedundant makes dimension c, which the rank test finds redundant,
+// a reference, unless it only stands still where it is.
+func (sk *Sketch) settleRedundant(c *core.Constraint) {
+	free := sk.standsStill(c) && sk.canOpen(c)
+	if free && sk.askedOpen(c) > standstillSine {
+		return
+	}
+	c.Reference = true
+	if free {
+		if sk.awaiting == nil {
+			sk.awaiting = make(map[core.HConstraint]bool)
+		}
+		sk.awaiting[c.H] = true
+	}
 }
 
 // isLinkMate reports whether c is a mate's zero distance in a link

@@ -61,6 +61,13 @@ func (sk *Sketch) CheckMate(cs []core.Constraint) error {
 	return nil
 }
 
+// MateHolds reports whether the parts stand where constraint hc of a mate
+// puts them, whether or not the group holds them there.
+func (sk *Sketch) MateHolds(hc core.HConstraint) bool {
+	c := sk.Constraint(hc)
+	return c != nil && sk.mateMiss(c) <= mateTolerance
+}
+
 // mateBlock is the groups whose placement the solve of the mate cs,
 // made in group active, may change: the mechanism active is a part of,
 // or the one its mates are lent to (mechanismLayout), which is found

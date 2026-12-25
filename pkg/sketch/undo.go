@@ -193,6 +193,7 @@ func (s *Sketch) PopOntoCurrentFrom(uk *UndoStack) {
 		s.ReloadAllLinked(s)
 	}
 	s.forgetMotion()
+	s.awaiting = nil
 	s.GenerateAll()
 }
 

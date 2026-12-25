@@ -333,7 +333,9 @@ what each mate is made of. Mate Gear and Mate Rack are for parts that move in a 
 ([gears and racks](mechanisms.md#gears-and-racks)).
 
 Each mate makes ordinary constraints, in one step of undo. They are listed, edited and deleted
-like any other. A constraint that would repeat what is already there is left out.
+like any other. A constraint that would repeat what is already there is left out. Where what
+holds the part already keeps it from the mate, the mate is refused and the message says which two
+things can't be brought together.
 
 A mate moves the part the active group places, so make it before you link the next part. Made
 later, with a group active that places neither part, it is refused and the drawing stays as it

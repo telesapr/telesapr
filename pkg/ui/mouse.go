@@ -1385,8 +1385,9 @@ func (gw *graphicsWindow) EditConstraint(constraint core.HConstraint) {
 		// Not meaningful to edit a constraint without a dimension
 		return
 	}
-	if c.Reference {
-		// Not meaningful to edit a reference dimension
+	if c.Reference && !gw.sk().AwaitsValue(constraint) {
+		// Not meaningful to edit a reference dimension, but one that is
+		// waiting for its value.
 		return
 	}
 

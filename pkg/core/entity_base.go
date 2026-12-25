@@ -91,30 +91,28 @@ func (e *Entity) NormalEntity(sk EntitySketch) *Entity {
 	return mustEntity(sk, e.Normal)
 }
 
+// VectorGetExprsInWorkplane is the entity's direction as expressions: a
+// line segment's from its second point to its first, a normal's or a
+// face's own. In a workplane it is what the plane sees of it, in the
+// plane's own axes, with no third component.
 func (e *Entity) VectorGetExprsInWorkplane(sk EntitySketch, wrkpl HEntity) ExprVector {
-	if e.IsFace() {
-		return e.FaceGetNormalExprs()
-	}
-	switch e.Type {
-	case EntityLineSegment:
+	var ev ExprVector
+	switch {
+	case e.IsFace():
+		ev = e.FaceGetNormalExprs()
+	case e.Type == EntityLineSegment:
 		return mustEntity(sk, e.Point[0]).PointGetExprsInWorkplane(sk, wrkpl).Minus(
 			mustEntity(sk, e.Point[1]).PointGetExprsInWorkplane(sk, wrkpl))
-
-	case EntityNormalIn3D, EntityNormalIn2D, EntityNormalNCopy, EntityNormalNRot, EntityNormalNRotAA:
-		ev := e.NormalExprsN(sk)
-		if IsFreeIn3D(wrkpl) {
-			return ev
-		}
-		// Get the offset and basis vectors for this weird exotic csys.
-		w := mustEntity(sk, wrkpl)
-		wu := w.NormalEntity(sk).NormalExprsU(sk)
-		wv := w.NormalEntity(sk).NormalExprsV(sk)
-
-		// Get our coordinates in three-space, and project them into that
-		// coordinate system.
-		return ExprVector{X: ev.Dot(wu), Y: ev.Dot(wv), Z: NewConstant(0)}
+	case e.IsNormal():
+		ev = e.NormalExprsN(sk)
+	default:
+		panic(unexpectedType(e))
 	}
-	panic(unexpectedType(e))
+	if IsFreeIn3D(wrkpl) {
+		return ev
+	}
+	w := mustEntity(sk, wrkpl).NormalEntity(sk)
+	return ExprVector{X: ev.Dot(w.NormalExprsU(sk)), Y: ev.Dot(w.NormalExprsV(sk)), Z: NewConstant(0)}
 }
 
 func (e *Entity) VectorGetExprs(sk EntitySketch) ExprVector {

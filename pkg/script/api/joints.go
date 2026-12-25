@@ -90,19 +90,8 @@ func (m AssemblyMenu) Cylindrical(a, b Entity) []Constraint {
 	})
 	// The axes parallel first, as for Concentric and Flush, then a point
 	// of one on the other's line.
-	out := d.addUnlessRedundant(nil, func() Constraint { return d.Constrain.Parallel(va, vb) })
-	if len(out) == 0 {
-		// Left out: either the axes are parallel already, or the solve
-		// couldn't turn the part to make them so.
-		d.read(func(sk *sketch.Sketch) {
-			u := va.get(sk).VectorGetNum(sk).WithMagnitude(1)
-			v := vb.get(sk).VectorGetNum(sk).WithMagnitude(1)
-			if u.Cross(v).Magnitude() > 1e-6 {
-				fail("the axes of %s and %s can't be made parallel: the part can't be turned to it",
-					a.describe(sk), b.describe(sk))
-			}
-		})
-	}
+	out := d.addUnlessRedundant(nil, nil, d.cantBeParallel("axes", a, b),
+		func() Constraint { return d.Constrain.Parallel(va, vb) })
 	return append(out, d.Constrain.On(point, line))
 }
 
