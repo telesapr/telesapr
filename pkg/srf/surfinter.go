@@ -796,7 +796,7 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 		}
 	} else if len(spl.Points) == 1 {
 		// The curve from the one crossing ends somewhere.
-		for _, sp := range onward {
+		for _, sp := range append(onward, ends...) {
 			if !spl.ContainsPoint(sp.P) {
 				spl.Points = append(spl.Points, sp)
 			}

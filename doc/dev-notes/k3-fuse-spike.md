@@ -2,7 +2,7 @@
 
 Refreshed 2026-12-25 (solvespace-left): a loop inside a patch of each solid is marched round at a
 coarse chord tolerance too (`marchLoop`), and any Boolean that fails is made again at a finer one
-(`retryOpen`). See the last two sections.
+(`retryOpen`): "A loop lost at a coarse tolerance" and "Every failed Boolean is made again finer".
 
 Refreshed 2026-12-25 (ssleft-bolts): curves that cross a face within one chord, and the side of a
 face told from its chord's middle. See "Bolts and their heads".
@@ -11,6 +11,9 @@ Refreshed 2026-12-25 (ssleft-seam): a march along a line two faces only touch al
 theirs ("A loop along a line of touch"), and a marched curve along an operand's marched edge takes its
 points ("Two cuts to one depth"), and a seam beside where two equal cylinders touch is turned onto the
 point ("A seam beside a touch"). All at the end.
+
+Refreshed 2026-12-25 (solvespace-left): a curve from an ordinary crossing to a vertex is marched, and a
+curved edge is split where a straight one runs through it ("A ridged roller, notched").
 
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
@@ -1917,7 +1920,8 @@ wherever there was at most one crossing; `TestFilletPastConeSide` and `TestShell
 vertices of an edge that itself runs along the other face, which is then the curve they meet in; those begin
 none. What stays out is a curve from an ordinary crossing to a vertex: with those seeds too, a
 ridged roller notched along its valleys (issue 738 of SolveSpace's tracker) closes at 1, 0.2 and 0.05 %, but
-at 0.5 and 0.1 % some of its ridges are lost and nothing says so, where the Boolean is refused now.
+at 0.5 and 0.1 % some of its ridges are lost and nothing says so, where the Boolean is refused now. (Since
+found why, and taken: "A ridged roller, notched", at the end.)
 
 **Outlines crossing in one plane.** Two leaning cylinders that stand on one plane start the curves their sides meet
 in where their outlines cross. Each outline lies in the plane of the other's base, so where they cross both are
@@ -2081,11 +2085,11 @@ edge's points; it keeps them through the thinning as helix mates' curves do (`fo
 **Ends that were not found.** With the first wall past the part's axis, the curve on a quarter of the cone starts on the
 quarter's side, an ordinary crossing, and ends at a vertex on the floor, which no chord's inside crosses.
 `vertexSeeds` is asked only where a pair of faces has no crossing or a tangent one, since a curve from a crossing to any
-vertex was tried and lost a roller's ridges without a word (above). Two kinds of vertex are now taken
+vertex was tried and lost a roller's ridges without a word (above; the cause is in the last section). Two kinds of vertex are now taken
 beside a single crossing as well (`onward`): one the outline runs straight on through, as the seam does where the wall
 stands on it, a crossing like any other but for lying at two chords' ends; and one where an edge
 along the other face ends and the curve goes on into the face (`runsOnInto`), as the second floor's does past the
-first one's wall. The roller is refused as before at every tolerance.
+first one's wall.
 
 **Result.** Cones and barrels cut twice, their walls 20 and 7 mm off the axis, through it and past it, at 1 to 0.05 %:
 62 of 128 failed, now none, with the volumes of their sections (`TestCutsToOneDepthSweep`). No golden moved.
@@ -2122,3 +2126,28 @@ and 27 of 72 at 0.4; now none (`TestEqualCylindersSeamBesideTouch`). No golden m
 
 **Left.** A cylinder with a hole, a flat or another curve on its side or rim is another solid when turned, and a lathed one's
 flat ends are quarters whose sides end on its rim: both are refused as before.
+
+## A ridged roller, notched (solvespace-left, 2026-12-25)
+
+Issue 738 of SolveSpace's tracker: a roller of twenty ridges turned about its axis, and v-shaped notches cut along it
+to the depth of the valleys. A notch's bottom runs through the circle of every valley, and its walls meet each ridge's two cones
+in curves from there, a vertex, to the ridge, an ordinary crossing. With vertices as seeds beside one crossing it had been
+right at some tolerances, and at 0.5 and 0.1 % seemed to lose ridges.
+
+**What it is.** No ridge was lost. At 0.1 % a valley's circle had a vertex where five of the eleven notches run through it, and
+none at the other six. The straight bottom is split there by its own crossing of the cones. The circle's chords pass inside
+the point, by up to the tolerance, and whether one was cut on the way was luck. The curves of the two cones then ended at a
+point that the circle between them did not have: 76 edges open at 0.1 %, and at 0.5 % a closed mesh of 768 faces and not 882,
+which Check told by the shell's Euler characteristic alone.
+
+**What was done.** `splitWhereEdgesCross` puts the crossings of one operand's straight edges into the curved exact edges
+of the other that they lie on, where the line goes through both faces the curve bounds, not along either. And every vertex is a
+seed beside a single crossing (`vertexSeeds`' first list as well as `onward`).
+
+**Tried.** Crossings of every edge and not only the straight ones: engaged threads were refused at four of eight turns, their helices split
+where another thread's edges graze them. One of those failed solids, cut again, ended the program: a marched curve in it had
+lost a face, and `copySplitAgainst` refined a split on it. It leaves such a point where it is now.
+
+**Result.** The model is sound at the eight tolerances from 2 to 0.05 %, 6,792 mm³ at the finest against 6,799 by integral. Of 72 rollers
+redrawn with three ridges and five notches, 57 failed, 23 with the seeds alone, and now none, with the volume by integral
+(`TestNotchedRollerSweep`). No golden moved.

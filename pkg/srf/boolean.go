@@ -80,6 +80,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	// through one, as the edge a bevel's circle touches, is split there.
 	s.meets = append(s.meets, s.touchFound...)
 	s.splitAtMeets(a, b)
+	s.splitWhereEdgesCross(a, b)
 	end()
 
 	// Generate the intersection curves for each surface in A against all

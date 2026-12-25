@@ -425,7 +425,9 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 				refine := func(sf *SSurface, uv *geom.Point2d) {
 					if c.IsExact {
 						sf.PointOnCurve(&c.Exact, &uv.U, &uv.V)
-					} else {
+					} else if srfA != nil && srfB != nil {
+						// A failed Boolean's solid can hold a marched
+						// curve one of whose faces is gone.
 						sf.PointOnSurfaces(srfA, srfB, &uv.U, &uv.V)
 					}
 				}

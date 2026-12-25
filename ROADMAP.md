@@ -148,9 +148,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   roots but the flanks cross (a nut at a phase no screw mate gives).
 - **Shapes of SolveSpace's tests and tracker still refused (2026-12-25)**, each with "the Boolean failed" and
   not a wrong solid. Those now made are in `TestBoxPastTurnedBend` and the tests after it.
-  - A ridged roller notched along its valleys (issue 738): its curves run from a crossing to a vertex.
-    With the vertices as seeds it is right at 1, 0.2 and 0.05%, but loses some of its ridges at 0.5 and 0.1%
-    without saying so; not kept.
   - A cutter whose end stands 0.00002 mm off the edge its side cuts in a cylinder (issue 1608, 8 naked edges at every
     tolerance): vertices nearer than any curve can keep apart, and further than `LengthEps`.
   - Rounds drawn 0.0004 mm off tangent to the lines they join, or as near another round (issue 1281): one
