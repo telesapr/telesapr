@@ -164,6 +164,11 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
     curve that starts where the two are tangent. Found by a sweep of bars with rounded corners and rounded cutters
     (2026-12-25), 42 of 450 refused; the dozen looked at are open round such a corner. Marching from the other
     seeds first made none more.
+- **Curves a hair past a face (2026-12-25):** a bevel's circle 0.00001 of its radius wider than a hexagonal head
+  is refused at 0.5% and coarser, 0.0001 at 2%, and one so wide that the bevel is 0.02 mm deep at 0.5% and
+  coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is
+  mostly refused at 1 and 2%; one 0.0001 or 0.001 wider and turned, united inside the block's height, has the right
+  volume and a closed mesh, but Check takes its lens, 0.0005 or 0.005 mm deep, for one edge of four faces.
 - Not recommended: a mesh Boolean with perturbation (only as an explicit "approximate" mode).
 
 ### K5 STEP repair and accounting rules

@@ -4,6 +4,9 @@ Refreshed 2026-12-25 (solvespace-left): a loop inside a patch of each solid is m
 coarse chord tolerance too (`marchLoop`), and any Boolean that fails is made again at a finer one
 (`retryOpen`). See the last two sections.
 
+Refreshed 2026-12-25 (ssleft-bolts): curves that cross a face within one chord, and the side of a
+face told from its chord's middle. See "Bolts and their heads".
+
 Refreshed 2026-12-24 (near-mesh-warning): a mesh kept off its faces is told of ("Where it is given
 up" under `nearMesh`).
 
@@ -1983,3 +1986,40 @@ being sound.
   still refused then, went from 4 to 12 s at 0.5%.
 - It mends what the tolerance causes. A vertex 0.00002 mm off an edge (issue 1608) is as far off at
   a quarter of it.
+
+## Bolts and their heads (ssleft-bolts, 2026-12-25)
+
+Two bolts of SolveSpace's tracker (issue 330), threads of two arcs and two cubics turned both ways from the
+sketch, with hexagonal heads, were sound at 0.1 and 0.05 % and open at 1 and 0.5 %. The two had different causes.
+
+**A side told from the chord's middle.** The M12 bolt's head stands on the thread's end. The direction of an
+intersection curve's piece in the head's face comes from the flank's normal, which was taken at the projection of
+the middle of the piece's chord. The chord lies off the flank by its sag, and the flank is nearly level there, so the projection
+goes far along it, to where the normal faces the other way: one piece ran backwards, was dropped, and the hole in
+the head's face stayed open. The normals are taken at the point of the curve nearest the chord's middle
+(`midpointOn`) where the middle is off either surface. `TestHeadOnThreadEnd` sweeps four pitches, three lengths, both hands and
+four tolerances: 81 of the 96 failed.
+
+**A curve out and in within one chord.** The bevel's circle on the M3 bolt's head is 0.017 mm wider than half the flats, so it
+passes out through each flat and in again between two of its points. Curves were split where their chords cross
+a face, and those chords crossed none; the cone's curve down the flat had no seed. A thread has no part in it: a bare
+hexagonal prism fails too. `bulgeOut` looks, for each chord of an exact curve, at the planes, cylinders and cones of
+the other operand near it, and puts the curve's furthest point past one in between the chord's ends. Three things
+came with it:
+
+- A circle that only touches the flat, as wide as the flats are apart, is split at the point where it touches, and so are
+  the other operand's curves through that point (`touchFound`, `splitAtMeets`). Where a face of the curve is tangent to
+  the flat too, the solids touch along a line and nothing is split: a disc's side in a square pocket was sound,
+  and splitting it there opened it.
+- The points between two crossings of one face were thinned to the straight line between them, on which lies the other
+  face's edge as well. `keepLens` keeps one point well off that line.
+- That point is the curve's own furthest one where the curve's points all lie less than half as far off: with
+  one a fifth as far, two of the 540 discs of `TestDiscThroughBlockSides` read as four faces on one edge.
+
+Heads bevelled at 16 radii from 0.96 to 1.15 of half the flats, turned three ways, at six tolerances: 81 of 288
+failed, 17 do. Discs from 0.999 to 1.04 of a block's half width: 90 of 576, now 44, most of them 0.0001 wider
+or a disc exactly as wide, whose difference leaves walls of no thickness. One that was sound is refused now: 0.0001 wider,
+turned, united at 2 %, where its bulge of 0.0005 mm used to be missed; it was refused at 1 % and finer. What is left
+is refused, or is a lens thinner than Check tells from an edge. The two causes looked at: two crossings nearer to each other than the
+tolerance, whose march joins the wrong seeds; and a bevel so shallow that its cone is taken for flat by the ray cast, which
+then gives a line one of its two hits.

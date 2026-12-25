@@ -357,11 +357,32 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 	pts := c.Points
 	pts, vertpts = snapToHelixVertices(c, pts, vertpts, helixMated(agnstA))
 	var depth []int
+	// bulges is how many points bulgeOut put in; crossed is the surface
+	// the curve was split at last, at ret.Points[crossedAt].
+	bulges := 0
+	var crossed *SSurface
+	crossedAt := 0
 	prev := pts[0]
 	ret.Points = append(ret.Points, prev)
 
 	for k := 1; k < len(pts); k++ {
 		p := pts[k]
+		// Where the curve bulges out through a surface its chord doesn't
+		// reach, the chord is made two that do (bulgeOut).
+		if bulges < maxBulges*len(c.Points) {
+			q, ok := c.bulgeOut(agnstA, srfA, srfB, prev.P, p.P, finds)
+			if !ok {
+				q, ok = c.bulgeOut(agnstB, srfA, srfB, prev.P, p.P, finds)
+			}
+			if ok {
+				bulges++
+				if depth == nil {
+					pts, depth = slices.Clone(pts), make([]int, len(pts))
+				}
+				pts, depth = slices.Insert(pts, k, SCurvePt{P: q, Vertex: true}), slices.Insert(depth, k, depth[k])
+				p = pts[k]
+			}
+		}
 		var il []SInter
 		missed := false
 
@@ -574,6 +595,12 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 				// both surfaces, so don't create zero-length edge.
 				if !last.Equals(pi.P) {
 					ret.Points = append(ret.Points, SCurvePt{P: pi.P, Vertex: true})
+					if pi.Srf != nil && c.IsExact {
+						if pi.Srf == crossed {
+							ret.Points = c.keepLens(ret.Points, crossedAt)
+						}
+						crossed, crossedAt = pi.Srf, len(ret.Points)-1
+					}
 				}
 				last = pi.P
 			}

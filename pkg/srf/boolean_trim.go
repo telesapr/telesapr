@@ -500,6 +500,11 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			// turned from the curve far enough to flip the side, where
 			// the surfaces meet at a shallow angle and the chord is long,
 			// as a chamfer's cone across a thread's rounded crest.
+			// Where the chord's middle lies off either surface, they are
+			// taken at the curve's point nearest it: projected onto a
+			// thread's flank that runs nearly level under the head on its
+			// end, the middle goes far along the flank, to where it faces
+			// the other way, and the piece of the curve ran backwards.
 			// Their projections leave each surface's cache as it was,
 			// which the next segment's start is found from; the other
 			// shell's surface is written only if it changed, as it
@@ -509,6 +514,12 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			retCached, ssCached := ret.Cached, ss.Cached
 			ret.ClosestPointTo(mid, &tmid, true)
 			ss.ClosestPointTo(mid, &smid, true)
+			if !ret.PointAtUv(tmid).Equals(mid) || !ss.PointAtUv(smid).Equals(mid) {
+				if m, ok := ic.midpointOn(ret, ss, a, b); ok {
+					ret.ClosestPointTo(m, &tmid, true)
+					ss.ClosestPointTo(m, &smid, true)
+				}
+			}
 			ret.Cached = retCached
 			if ss.Cached != ssCached {
 				ss.Cached = ssCached

@@ -42,7 +42,7 @@ When something is wrong, the message lists it by kind:
 |---|---|
 | `n naked edges, so it is not closed` | the mesh has holes |
 | `n self-intersecting edges` | the solid passes through itself |
-| `the Boolean failed; see the group's page` | the group's Boolean did not finish |
+| `the Boolean failed; see the group's page` | the group's Boolean could not be made, at the chord tolerance or at half or a quarter of it |
 | `n problems with its topology, the first: ...` | faces and edges don't fit together |
 | `its parts touch only at a point or along a line, as at (x, y, z) mm, so it is not closed there: move them apart or into one another` | the group's part meets the solid before it at a point or line only, as a ball resting on a plate, or the solid meets itself at a point, as one lathed from a triangle about its own tip |
 | `its parts, put together with Assemble, run into or lie on one another, as at (x, y, z) mm: move them apart, or combine them as a union to make them one solid` | each part is sound, and they overlap as drawn: **assemble** adds nothing up |

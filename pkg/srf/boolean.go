@@ -73,6 +73,10 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	end = stage("split curves")
 	a.CopyCurvesSplitAgainst(true, b, s)
 	b.CopyCurvesSplitAgainst(false, a, s)
+	// a's curves were split before b's touches were found: an edge of a
+	// through one, as the edge a bevel's circle touches, is split there.
+	s.meets = append(s.meets, s.touchFound...)
+	s.splitAtMeets(a, b)
 	end()
 
 	// Generate the intersection curves for each surface in A against all

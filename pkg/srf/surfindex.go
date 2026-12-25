@@ -311,6 +311,45 @@ func (x *surfaceIndex) near(sh *SShell, a, b geom.Vector, asSegment bool, buf []
 	return near, true
 }
 
+// surfacesInBox is the indices of the shell's surfaces whose box meets
+// box, in order: from the index while the shell has one, or else by
+// testing every surface. buf is reused for them.
+func (s *SShell) surfacesInBox(box surfaceBox, buf []int) []int {
+	in := buf[:0]
+	x := s.index
+	if x == nil || x.n != len(s.Surface) {
+		for i := range s.Surface {
+			var b surfaceBox
+			s.Surface[i].AxisAlignedBounding(&b.max, &b.min)
+			if !box.max.BoundingBoxesDisjoint(box.max, box.min, b.max, b.min) {
+				in = append(in, i)
+			}
+		}
+		return in
+	}
+	var stack [64]int32
+	top := 1
+	for top > 0 {
+		top--
+		nd := &x.nodes[stack[top]]
+		if box.max.BoundingBoxesDisjoint(box.max, box.min, nd.box.max, nd.box.min) {
+			continue
+		}
+		if nd.left != 0 {
+			stack[top], stack[top+1] = nd.left, nd.left+1
+			top += 2
+			continue
+		}
+		for _, i := range x.order[nd.first : nd.first+nd.count] {
+			if b := &x.boxes[i]; !box.max.BoundingBoxesDisjoint(box.max, box.min, b.max, b.min) {
+				in = append(in, int(i))
+			}
+		}
+	}
+	slices.Sort(in)
+	return in
+}
+
 // boxMayMeetLine is a quick test that is false only when the line from
 // a along d (the segment to a+d when asSegment, whose box is seg) can't
 // meet box, which is widened already.
