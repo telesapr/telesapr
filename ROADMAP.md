@@ -165,6 +165,10 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   heads. `TestBevelledHexHead` and `TestDiscThroughBlockSides` hold the rest.
   - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 548 of 550 more. Two of those
     are refused.
+  - A cutter as long as a bar whose side stands a hair inside the line the bar's rounded corner ends in: made where the strip
+    of the round between the two is within `LengthEps` of the cutter's end (`TestCutterBesideRoundsEnd`), and where it is
+    more than 4 times that off. Between the two, 0.002 to 0.004 mm wide on a round of 2 and 0.0035 to 0.006 mm on one of 6,
+    it is refused, mostly at 0.2% and finer.
 - **Curves a hair past a face (2026-12-25):** a bevel's circle 0.00001 of its radius wider than a hexagonal head
   is refused at 0.5% and coarser, 0.0001 at 2%, and one so wide that the bevel is 0.02 mm deep at 0.5% and
   coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is

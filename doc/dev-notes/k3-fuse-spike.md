@@ -2245,7 +2245,7 @@ the ray cast none is off by more than 0.02 mm.
 
 **Any vertex on both faces as the other end.** It makes those three, whose curves end at a corner of the cutter's end face. Alone it
 made the roller of issue 738 come out short of faces at some tolerances; with the curves split where edges cross them it is taken
-("A ridged roller, notched", above). All 450 are made, and 546 of 550 more; the four are older than this
+("A ridged roller, notched", above). All 450 are made, and 546 of 550 more; the four are older than this, and made since
 ("Rounded bars a hair off flush", below).
 
 **With the march along a line of touch.** `cornerTouches` finds points all along the circle where a shoulder's round runs smoothly into a
@@ -2506,6 +2506,19 @@ short tests of `srf` and `topo` never meet it. A chord within three tolerances, 
 three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
 topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).
 
+**A strip of a round on the cutter's end.** The two refused. The cutter is as long as the bar, so its end lies in the
+plane of the bar's, and its side stands 0.001 mm past the line where that plane runs into the bar's rounded corner. The strip of the round between
+the two is 0.001 mm wide and at most 1e-7 mm off the cutter's end. An edge's sides are told by the angle the faces meet at: at
+the cutter's side the round comes out through the end, at its own side it falls away behind it. The strip was kept at one edge and dropped at
+the other. When a Boolean has failed, it is made again with a region of a face that reaches from its edge to the next one within `LengthEps` of
+one face of the other shell taken as lying on that face (`retryStrips`, `stripClass`). Only then: nothing that was made is made another way.
+
+A strip further off than `LengthEps` is a strip, and the angles are right about it; what fails there is something else. A round's
+strip w wide on a radius r is w²/2r off. Refused still are those from about 1e-6 to 4e-6 mm off, 0.002 to 0.004 mm wide on a round of 2.
+Taking `splitEndTol` for `LengthEps` in `stripClass` changed none of them, and was not kept. In the one looked at (a round of 4, 0.003 mm wide),
+the line the cutter's side meets the round in runs 1.1e-6 mm inside the cutter's end, and has a vertex on the end itself where the
+cutter's edge crosses it: its points are on the end at one place and off it at the others.
+
 **Found by the second sweep.** *A touch past a segment's end.* Where the two rounds are equal, the point where they touch lies up to a
 chord tolerance beyond the end of the curve, and it was put into the curve all the same, which ran back on itself: refused.
 A touch must lie between the segment's ends (`passesBeside`). *Points beside a plane that is moved.* `snapToPlanes` moved every point within
@@ -2514,3 +2527,17 @@ round's own arc, 0.09 mm off, down onto the plane with the side, and the faces t
 within `splitEndTol`, go with it now.
 
 The counts, each seed at one chord tolerance:
+
+| Seeds | | made | refused | unsound | wrong |
+|---|---|---|---|---|---|
+| 1 to 1000 | before | 996 | 2 | 1 | 1 |
+| | now | 1000 | 0 | 0 | 0 |
+| 1001 to 2000, not looked at before | before | 996 | 3 | 0 | 1 |
+| | now | 1000 | 0 | 0 | 0 |
+| 1 to 1000, 0.0001 to 0.01 mm off flush | before | 985 | 10 | 3 | 2 |
+| | now | 999 | 1 | 0 | 0 |
+
+The one refused is a strip of the cutter's round 1.1e-6 mm off the bar's bottom, as above.
+
+The tests are `TestRoundsMeetBesideFlushSide`, `TestEqualRoundsBesideFlushSide` and `TestCutterBesideRoundsEnd` in
+`pkg/script/api/boolean_rounds_test.go`, `TestMarchToTouch`, `TestFuseVerticesChained` and `TestSnapToPlanesKeepsRound` in `pkg/srf`.

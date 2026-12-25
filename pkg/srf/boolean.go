@@ -40,6 +40,9 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	if unmoved != nil && s.retryClear(a, unmoved, drawn, op) {
 		return
 	}
+	if s.BooleanFailed && s.retryStrips(a, b, op) {
+		return
+	}
 	if wide != b || engaged {
 		// An engaged thread's result is checked even where no radii were
 		// fused: nothing in regeneration meshes it to tell.

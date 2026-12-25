@@ -110,6 +110,10 @@ type SShell struct {
 	// (tangentSides): the faces lie so near each other there that their
 	// meshes may cross where the trims are right.
 	grazes bool
+	// thinStrips has the Boolean being made into s take a strip of a face
+	// that lies on one of the other operand's all over as doing so
+	// (retryStrips).
+	thinStrips bool
 	// helixMates is set, while a Boolean is made, on its operands and
 	// its result where both operands have patches of helices about one
 	// axis at one rise (markHelixMates).

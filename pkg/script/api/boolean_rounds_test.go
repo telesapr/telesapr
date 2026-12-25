@@ -406,3 +406,26 @@ func TestEqualRoundsBesideFlushSide(t *testing.T) {
 		}
 	}
 }
+
+// TestCutterBesideRoundsEnd cuts the bar with a cutter as long as it is, whose
+// side stands a hair inside the line the bar's rounded corner ends in. The
+// strip of the round between the two lies on the cutter's end as far as two
+// points can be told apart, and was kept at one of its edges and dropped at
+// the other (stripClass).
+func TestCutterBesideRoundsEnd(t *testing.T) {
+	t.Parallel()
+	for _, wide := range sweep.Pick([]float64{0.001, 0.002, 0.0002, 0.0005, -0.001}, 2) {
+		for _, corner := range sweep.Pick([]float64{6, 4, 5}, 2) {
+			for _, round := range sweep.Pick([]float64{5, 2, 6}, 2) {
+				for _, op := range []sketch.CombineAs{Union, Difference, Intersection} {
+					t.Run(fmt.Sprintf("strip %g corner %g round %g %v", wide, corner, round, op), func(t *testing.T) {
+						t.Parallel()
+						d := New()
+						g, want := roundedBar{corner: corner, round: round, side: corner - 10 - wide, reach: 40, op: op}.build(d)
+						soundBarOfVolume(t, d, g, want)
+					})
+				}
+			}
+		}
+	}
+}

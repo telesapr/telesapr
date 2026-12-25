@@ -81,7 +81,7 @@ func (s *SSurface) cornerTouches(b *SSurface, agnstA, agnstB *SShell) []geom.Vec
 			if p.Minus(q).Magnitude() > 2*tol {
 				continue
 			}
-			x, ok := curvesCross(ca.of, cb.of, p)
+			x, ok := curvesCross(ca.of, cb.of, p, minCrossing)
 			if !ok || x.Minus(p).Magnitude() > 4*tol || !s.tangentAt(b, x) ||
 				offPatch(s, x, geom.LengthEps) || offPatch(b, x, geom.LengthEps) {
 				continue

@@ -587,6 +587,20 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 	}
 	choosing.removeTagged(func(sp *SPoint) bool { return sp.Tag == 2 })
 
+	// The regions the edges bound that are strips lying on a face of agnst.
+	strips := func(se *SEdge, p, enin, enout, surfN geom.Vector, in, out *SShellClass) {}
+	if into.thinStrips {
+		outline := slices.Concat(orig.Edges, inter.Edges)
+		strips = func(se *SEdge, p, enin, enout, surfN geom.Vector, in, out *SShellClass) {
+			if c, ok := ret.stripClass(agnst, outline, se, p, enin, surfN); ok {
+				*in = c
+			}
+			if c, ok := ret.stripClass(agnst, outline, se, p, enout, surfN); ok {
+				*out = c
+			}
+		}
+	}
+
 	// Step 6: walk orig chains, classify, keep.
 	final := &SEdgeList{}
 	for len(orig.Edges) > 0 {
@@ -610,6 +624,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		agnst.classifyEdge(ret, trimCurves{into, sha, shb, &grazes}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
+		strips(se, pt, enin, enout, surfN, &indirShell, &outdirShell)
 		keep := keepEdge(t, opA,
 			indirShell, outdirShell,
 			ShellInside, ShellOutside)
@@ -690,6 +705,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		agnst.classifyEdge(ret, trimCurves{into, sha, shb, &grazes}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
+		strips(se, pt, enin, enout, surfN, &indirShell, &outdirShell)
 		keep := keepEdge(t, opA,
 			indirShell, outdirShell,
 			indirOrig, outdirOrig)

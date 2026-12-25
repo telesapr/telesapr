@@ -29,6 +29,11 @@ const grazeReach = 10
 // the split refined as ever is the better (TestFilletRodJustPastSides).
 const minCrossing = 0.1
 
+// minStripCrossing is minCrossing where a strip lying on the other shell's
+// face is looked for (retryStrips): a round flush with a strip's side runs
+// out over its other side at a hundredth of a radian or two.
+const minStripCrossing = 1e-3
+
 // splitWhereGrazing is p, where MakeCopySplitAgainst refined the split
 // of curve c against sf (at uv), or where c crosses an exact trim of sf
 // within grazeReach chord tolerances of p, where c is exact and runs
@@ -42,7 +47,11 @@ func splitWhereGrazing(c *SCurve, sf *SSurface, uv geom.Point2d, p geom.Vector, 
 	if sh == nil {
 		return p
 	}
-	if q, ok := trimCrossing(&c.Exact, sf, sh, p, grazeReach*tol.ChordTolMm()); ok && !q.Equals(p) {
+	least := minCrossing
+	if sh.thinStrips {
+		least = minStripCrossing
+	}
+	if q, ok := trimCrossing(&c.Exact, sf, sh, p, grazeReach*tol.ChordTolMm(), least); ok && !q.Equals(p) {
 		return q
 	}
 	return p
@@ -62,15 +71,15 @@ func grazes(c *SBezier, sf *SSurface, uv geom.Point2d, p geom.Vector) bool {
 
 // trimCrossing is where the exact curve c crosses an exact trim curve
 // of sf, sh's surface, nearest p and within reach of it, and whether it
-// crosses one there.
-func trimCrossing(c *SBezier, sf *SSurface, sh *SShell, p geom.Vector, reach float64) (geom.Vector, bool) {
+// crosses one there, at an angle whose sine is least or more.
+func trimCrossing(c *SBezier, sf *SSurface, sh *SShell, p geom.Vector, reach, least float64) (geom.Vector, bool) {
 	best, found := p, false
 	for i := range sh.Curve {
 		sc := &sh.Curve[i]
 		if !sc.IsExact || (sc.SurfA != sf.H && sc.SurfB != sf.H) {
 			continue
 		}
-		q, ok := curvesCross(c, &sc.Exact, p)
+		q, ok := curvesCross(c, &sc.Exact, p, least)
 		if d := q.Minus(p).Magnitude(); ok && d < reach {
 			best, reach, found = q, d, true
 		}
@@ -80,8 +89,9 @@ func trimCrossing(c *SBezier, sf *SSurface, sh *SShell, p geom.Vector, reach flo
 
 // curvesCross is where the curves a and b cross, found from near p by
 // Newton's method on their tangent lines, and whether they do: not
-// where they run along each other or pass apart.
-func curvesCross(a, b *SBezier, p geom.Vector) (geom.Vector, bool) {
+// where they run along each other, at an angle of a sine under least, or
+// pass apart.
+func curvesCross(a, b *SBezier, p geom.Vector, least float64) (geom.Vector, bool) {
 	ta, _ := a.ClosestPointTo(p, false)
 	tb, _ := b.ClosestPointTo(p, false)
 	for range 30 {
@@ -90,7 +100,7 @@ func curvesCross(a, b *SBezier, p geom.Vector) (geom.Vector, bool) {
 			break
 		}
 		da, db := a.TangentAt(ta), b.TangentAt(tb)
-		if da.Cross(db).Magnitude() < minCrossing*da.Magnitude()*db.Magnitude() {
+		if da.Cross(db).Magnitude() < least*da.Magnitude()*db.Magnitude() {
 			return p, false
 		}
 		sa, sb := geom.ClosestPointBetweenLines(pa, da, pb, db)
