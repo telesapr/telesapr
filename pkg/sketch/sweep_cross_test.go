@@ -165,6 +165,24 @@ func turnPath(d *api.Doc, arcFirst bool, corner, turn, lead float64) []api.Entit
 	return []api.Entity{arc(c, o, end), d.Sketch.Line(end, end.Plus(along.ScaledBy(lead)))}
 }
 
+// A path that comes back beside itself with 0.01 mm between the two tubes,
+// under the chord tolerance, along the arc before a sharp corner: joined,
+// its stretches touch along a line there. The mesh's edges don't tell, only
+// the topology does, and the sweep is refused by name.
+func TestSweepBesideItselfRefused(t *testing.T) {
+	t.Parallel()
+	for _, way := range []float64{1, -1} {
+		d := api.New()
+		path := turnPath(d, true, way*150, way*180, 25)
+		d.Features.SketchIn(d.Workplane("XY"), "profile")
+		d.Sketch.Circle(api.V(0, 0, 0), 1)
+		s := d.Features.Sweep(path, "")
+		if p, r := s.Problem(), s.Analyze().Check(); !strings.Contains(p, sketch.ErrSweepCrossesItself.Error()) || !r.Empty() {
+			t.Errorf("corner %g: %q %s, want refused as passing through itself, with no solid", way*150, p, r.String())
+		}
+	}
+}
+
 // Round a line and an arc about a sharp corner, every sweep is sound or
 // a problem: none is made crossing itself. On 2026-11-04, of the grid's
 // 1440 points, 160 passed through themselves, all with the arc turning

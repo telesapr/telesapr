@@ -394,7 +394,10 @@ func closedStretches(set *srf.SBezierLoopSet, steps []srf.SweepStep, color core.
 }
 
 // joinStretches is the union of a sweep's stretches, each clear of
-// itself, or nil where a Boolean fails or the union is not sound.
+// itself, or nil where a Boolean fails or the union is not sound. Its
+// topology is asked too: where the path comes back beside itself with less
+// than the chord tolerance between, two stretches are left touching along a
+// line, which the mesh's edges don't tell.
 func joinStretches(parts []*srf.SShell, tol srf.Tolerance) *srf.SShell {
 	var out *srf.SShell
 	for _, p := range parts {
@@ -411,7 +414,10 @@ func joinStretches(parts []*srf.SShell, tol srf.Tolerance) *srf.SShell {
 		}
 		out = &joined
 	}
-	return soundJoin(out, tol)
+	if out = soundJoin(out, tol); out == nil || !topologySound(out) {
+		return nil
+	}
+	return out
 }
 
 // joinPairwise is joinStretches with the parts united as a balanced
