@@ -188,6 +188,11 @@ func TestUniteOutlinesLeavesPoints(t *testing.T) {
 	if got := srf.UniteOutlines(letter, geom.Vector{}, geom.Vector{X: 10}, geom.Vector{Y: 10}); len(got) != 5 {
 		t.Errorf("%d curves, want the letter's 5", len(got))
 	}
+	back := srf.SBezierFrom3(geom.Vector{}, geom.Vector{Y: 14}, geom.Vector{Y: 10})
+	got := srf.ProfileOutline(append([]srf.SBezier{back}, letter[1:]...))
+	if len(got) != 4 || got[0].Degree != 1 {
+		t.Errorf("%d curves for a profile, the first of degree %d, want 4 lines", len(got), got[0].Degree)
+	}
 }
 
 // TestUniteOutlinesNeighboursCross unites a letter one of whose curves

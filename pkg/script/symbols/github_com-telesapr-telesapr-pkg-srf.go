@@ -83,6 +83,7 @@ var _github_com_telesapr_telesapr_pkg_srf_symbols = [...]symtab.Sym{
 	{Name: "ParallelOn", V: srf.ParallelOn},
 	{Name: "PolygonLoopSet", V: srf.PolygonLoopSet},
 	{Name: "ProbeTangentFace", V: srf.ProbeTangentFace},
+	{Name: "ProfileOutline", V: srf.ProfileOutline},
 	{Name: "ProjectFrom", V: srf.ProjectFrom},
 	{Name: "RayIsInside", V: srf.RayIsInside},
 	{Name: "RigidIdentity", V: symtab.Var{P: &srf.RigidIdentity}},

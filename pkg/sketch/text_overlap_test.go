@@ -9,10 +9,11 @@ import (
 
 // TestOverlappingLetters extrudes texts whose letters overlap, as the
 // font spaces them and by its kerning, alone and out of a plate. Each is
-// a sound solid, and takes out of the plate what it is alone.
+// a sound solid, and takes out of the plate what it is alone. The "K" of the
+// font has a curve of no length.
 func TestOverlappingLetters(t *testing.T) {
 	t.Parallel()
-	for _, text := range []string{"fb", "fh", "gj", "qy", "fbfhfb"} {
+	for _, text := range []string{"fb", "fh", "gj", "qy", "fbfhfb", "K"} {
 		d := api.New()
 		d.Sketch.Text(text, "Gentium-R.ttf", api.V(2, 6, 0), 10).SetKerning(true)
 		letters := d.Features.Extrude(3, "")

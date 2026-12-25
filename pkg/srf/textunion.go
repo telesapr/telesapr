@@ -126,7 +126,7 @@ type outlineCut struct {
 // don't are returned as they are, and so are contours that can't be
 // united: they are then refused as a profile, with the place they cross.
 func UniteOutlines(curves []SBezier, origin, u, v geom.Vector) []SBezier {
-	outline := profileOutline(curves)
+	outline := ProfileOutline(curves)
 	w := uniter{src: outline, grid: map[[2]int64][]int{}, cuts: make([][]outlineCut, len(outline))}
 	if !w.read(origin, u, v) {
 		return curves
@@ -145,11 +145,12 @@ func UniteOutlines(curves []SBezier, origin, u, v geom.Vector) []SBezier {
 	return curves
 }
 
-// profileOutline is the curves of a text's outline without what some fonts
+// ProfileOutline is the curves of a text's outline without what some fonts
 // have and no profile can: a curve of no length is left out, and one that
 // runs along a line past its end and back is the line between its ends.
 // Neither has a text on one side, which would be taken for an overlap.
-func profileOutline(curves []SBezier) []SBezier {
+// The text is drawn with its curves as the font has them.
+func ProfileOutline(curves []SBezier) []SBezier {
 	if !slices.ContainsFunc(curves, func(sb SBezier) bool { return isPoint(sb) || foldsBack(sb) }) {
 		return curves
 	}

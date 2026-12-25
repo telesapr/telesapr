@@ -32,7 +32,11 @@ func (g *Group) AssembleLoops(sk *Sketch, rt EntityBezierResolver) (allClosed, a
 			continue
 		}
 
+		first := sbl.Len()
 		GenerateEntityBeziers(e, &sbl, rt)
+		if e.Type == core.EntityTTFText {
+			sbl.Curves = append(sbl.Curves[:first], srf.ProfileOutline(sbl.Curves[first:])...)
+		}
 	}
 
 	allNonZeroLen = true

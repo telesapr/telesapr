@@ -80,6 +80,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
 - Check Solid no longer says that an edge crosses a very thin triangle that it passes beyond the triangle's point.
 - Letters that overlap are united too where their outlines cross only at corners of both, or where one contour is all inside another. They were refused, or an inner contour was cut out as a hole that the font fills.
+- A text can be extruded in a font some of whose letters have a curve of no length, or one that runs out and back along a line, such as the "K" of Gentium. It was refused, with "has a curve of zero length".
 - A letter with a contour that runs against its others, or a curve that comes back across the one before it, is given one outline as well. It was refused as a sketch that crosses itself.
 
 ## [0.7.6] - 2026-12-24
