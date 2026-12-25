@@ -163,6 +163,13 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   0.0000015 mm, or narrower by 0.000001: between LengthEps, under which they are taken to touch, and about ten times
   that. A bevel within 0.004 mm of the head's corners (1.154 of half the flats) is refused at 1 or 2%, 4 of 450
   heads. `TestBevelledHexHead` and `TestDiscThroughBlockSides` hold the rest.
+  - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 548 of 550 more. Two of those
+    are refused.
+- **Curves a hair past a face (2026-12-25):** a bevel's circle 0.00001 of its radius wider than a hexagonal head
+  is refused at 0.5% and coarser, 0.0001 at 2%, and one so wide that the bevel is 0.02 mm deep at 0.5% and
+  coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is
+  mostly refused at 1 and 2%; one 0.0001 or 0.001 wider and turned, united inside the block's height, has the right
+  volume and a closed mesh, but Check takes its lens, 0.0005 or 0.005 mm deep, for one edge of four faces.
 - **Two equal cylinders crossing, a seam beside the point where they touch (2026-12-25):** made where the cylinder's
   side is whole (`turnToTouches`, `TestEqualCylindersSeamBesideTouch`, SolveSpace's `boolean_near_tangent_cylinders`).
   One with a hole or a flat in its side, or lathed, whose flat ends are quarters, can't be turned about its axis, and is refused

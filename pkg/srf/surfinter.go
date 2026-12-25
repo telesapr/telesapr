@@ -826,6 +826,9 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 				into.meet(end)
 			}
 		}
+		if s.marchStrays(b, pts) {
+			into.fail()
+		}
 		// And now we split and insert the curve
 		marched = append(marched, pts)
 		sc := SCurve{SurfA: s.H, SurfB: b.H, Source: CurveSourceIntersection, Points: pts}
@@ -850,6 +853,12 @@ func (s *SSurface) intersectByMarching(b *SSurface, agnstA, agnstB *SShell, into
 			Source:  CurveSourceIntersection,
 		}
 
+		// Where the two are tangent, at a vertex two rounds flush with one
+		// plane share, the normals tell nothing of the way the curve goes:
+		// it is marched to that point from its other end.
+		if k := slices.IndexFunc(spl.Points, func(sp SPoint) bool { return !s.tangentAt(b, sp.P) }); k > 0 {
+			spl.Points[0], spl.Points[k] = spl.Points[k], spl.Points[0]
+		}
 		start := spl.Points[0].P
 		startv := spl.Points[0].AuxV
 		spl.Points = spl.Points[1:]
@@ -1202,12 +1211,12 @@ func (s *SSurface) marchStep(b *SSurface, at, dp geom.Vector, step *float64, max
 		np := at.Plus(dp.ScaledBy(*step))
 		npc := s.ClosestPointOnThisAndSurface(b, np)
 		tol := npc.Minus(np).Magnitude()
-		if tol > maxtol*0.8 {
+		if !(tol <= maxtol*0.8) {
 			*step *= 0.90
 		} else {
 			*step /= 0.90
 		}
-		if tol < maxtol && tol > maxtol/2 || try >= marchTriesOut || try >= marchTries && !(tol > maxtol) {
+		if tol < maxtol && tol > maxtol/2 || try >= marchTriesOut || try >= marchTries && tol <= maxtol {
 			return npc
 		}
 	}
@@ -1326,6 +1335,41 @@ func marchOnBothPatches(a, b *SSurface, pts []SCurvePt, tol float64) bool {
 		return onBothPatches(a, b, pts[1:len(pts)-1], geom.LengthEps)
 	}
 	return onBothPatches(a, b, pts[1:], tol)
+}
+
+// marchStrayTols is how many chord tolerances a chord of a march may stray
+// from its curve: a step's end is taken with the chord up to one off, or two
+// where a seed is that near.
+const marchStrayTols = 3
+
+// marchStrays tells whether a chord of pts, a march along where s meets b,
+// leaves the curve by more than any step does (marchStrayTols). Such a chord
+// is no piece of the curve. Kept, both faces have it for an edge, their
+// trims and their meshes close along it, and the solid is short of what
+// lies between the chord and the curve with nothing to tell.
+func (s *SSurface) marchStrays(b *SSurface, pts []SCurvePt) bool {
+	// The next curve's points are found from the caches as they were.
+	sc, bc := s.Cached, b.Cached
+	defer func() {
+		if s.Cached != sc {
+			s.Cached = sc
+		}
+		if b.Cached != bc {
+			b.Cached = bc
+		}
+	}()
+	most := marchStrayTols * s.Tol.ChordTolMm()
+	for k := 1; k < len(pts); k++ {
+		p, q := pts[k-1].P, pts[k].P
+		if q.Minus(p).Magnitude() <= most {
+			continue
+		}
+		mid := p.Plus(q).ScaledBy(0.5)
+		if !(s.ClosestPointOnThisAndSurface(b, mid).Minus(mid).Magnitude() <= most) {
+			return true
+		}
+	}
+	return false
 }
 
 // loopDepth is how many times intersectClosedLoops halves each surface

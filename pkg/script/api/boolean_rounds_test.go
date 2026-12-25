@@ -358,10 +358,38 @@ func soundBarOfVolume(t *testing.T, d *Doc, g Group, want float64) {
 	}
 }
 
-// TestEqualRoundsBesideFlushSide is TestRoundsTangentToOnePlane with the
-// cutter's side a hair off flush, both rounds of one radius and the cutter as
-// long as the bar, so that the rounds touch at a point and the curve they meet
-// in ends a hair short of it. The point was
+// TestRoundsMeetBesideFlushSide is TestRoundsTangentToOnePlane with the
+// cutter's side a hair off flush, which the Boolean moves onto the bar's:
+// the curve the two rounds meet in runs from where they are tangent. Marched
+// from that end, the way on was the direction rounding gave, a step went to
+// no number at all, and that was taken for having come to the other end: one
+// chord stood for the curve. The part the two share lost 0.26 mm of a corner,
+// and nothing but the ray cast told.
+func TestRoundsMeetBesideFlushSide(t *testing.T) {
+	t.Parallel()
+	for _, in := range sweep.Pick([]float64{-0.001, 0.0005, 0.001, 0.0001, 0.002}, 2) {
+		for _, corner := range sweep.Pick([]float64{5, 2, 4, 6}, 2) {
+			for _, round := range sweep.Pick([]float64{4, 2, 6}, 2) {
+				for _, reach := range []float64{60, 40} {
+					for _, op := range []sketch.CombineAs{Union, Difference, Intersection} {
+						for _, lean := range []float64{0, 4} {
+							t.Run(fmt.Sprintf("in %g corner %g round %g reach %g lean %g %v", in, corner, round, reach, lean, op), func(t *testing.T) {
+								t.Parallel()
+								d := New()
+								g, want := roundedBar{corner: corner, round: round, side: in - 10, reach: reach, slant: 1.5 * lean, lean: lean, op: op}.build(d)
+								soundBarOfVolume(t, d, g, want)
+							})
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestEqualRoundsBesideFlushSide is TestRoundsMeetBesideFlushSide with both
+// rounds of one radius and the cutter as long as the bar, so that they touch
+// at a point and the curve they meet in ends a hair short of it. The point was
 // put into the curve past that end, which ran back on itself (passesBeside).
 func TestEqualRoundsBesideFlushSide(t *testing.T) {
 	t.Parallel()

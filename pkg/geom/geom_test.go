@@ -255,6 +255,12 @@ func TestVectorOnLineSegment(t *testing.T) {
 	if off.OnLineSegment(Vector{}, Vector{X: 1}, 1e-9) {
 		t.Errorf("(0.5,1,0) should not be on segment (0,0,0)-(1,0,0)")
 	}
+	// A step that went to no number passes nothing, and a segment of no
+	// length has only its own point on it.
+	nan := Vector{X: math.NaN(), Y: math.NaN(), Z: math.NaN()}
+	if mid.OnLineSegment(Vector{}, nan, 0.1) || nan.OnLineSegment(Vector{}, Vector{X: 1}, 0.1) || mid.OnLineSegment(Vector{}, Vector{}, 0.1) {
+		t.Errorf("a point should be on no segment to no number, nor on one of no length elsewhere")
+	}
 }
 
 // TestVectorCsys checks DotInToCsys and ScaleOutOfCsys as SolveSpace defines

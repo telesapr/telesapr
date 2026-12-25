@@ -2484,6 +2484,24 @@ or nearly, had four bad seeds in 1000: two refused at every tolerance, one with 
 0.05 % with nothing but the ray cast to tell. A second sweep draws the same bars with the side 0.0001 to 0.01 mm off.
 Volumes are checked against an integral of the two outlines over the bar's width.
 
+**A march that starts where the faces are tangent.** The silent one. The cutter's side stands 0.001 mm inside
+the bar's and `snapToPlanes` moves it there, so the two rounds are tangent to one plane and touch at a point, as in "Two rounds
+tangent to one plane". Here the curve's other end is a crossing found as usual, and the touch is a seed too, the
+first. At a touch the normals have no cross product but rounding's, and the march went the way that gave. The step it
+tried has no closest point on both faces: it came back as NaN. `marchStep` compared the error with `>`, so NaN was a good step to lengthen;
+`Vector.OnLineSegment` compared the distance with `>` too, so the far seed "lay on" the segment from the touch to NaN, and the march ended
+there. One chord stood for the whole curve, 0.36 mm off it. Both faces had that chord, so trims, topology and mesh all closed.
+At 0.5 % the volume was short as well, 5265.51 mm³ where it is 5269.16 now, and no ray was off by more than chords may be.
+
+Three changes. The march starts from a seed where the faces are not tangent, if there is one (`intersectByMarching`), and
+comes to the touch from the other end. A step to NaN is shortened. A segment to NaN, or of no length, has no point on it.
+The first alone makes the bar right at all four tolerances. The second alone leaves it unsound at 0.1 %, the third alone refused at 1
+and 0.5 %; they are kept for a march with no other seed to start from, and for what else may meet a NaN.
+Besides, `marchStrays` measures each chord of a finished march at its middle against the two faces, and fails the Boolean
+where one is off by more than three chord tolerances. That is the net for the same fault from another cause: put into the code as
+it was, it catches the chord at 0.1 and 0.05 %, and the Boolean made again finer is right. With the changes, 250 bars and the
+short tests of `srf` and `topo` never meet it. A chord within three tolerances, as this one is at 0.5 %, it lets by.
+
 **Three vertices in a row.** The loop that does not close. `fuseVertices` left a vertex alone where a fixed one was within `LengthEps`. Of
 three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
 topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).

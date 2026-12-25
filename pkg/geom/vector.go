@@ -382,7 +382,9 @@ func (v Vector) OnLineSegment(a, b Vector, tol float64) bool {
 	m := d.MagSquared()
 	distsq := v.Minus(a).Cross(d).MagSquared() / m
 
-	if distsq >= tol*tol {
+	// Written so that a point that is no number, and a segment of no length,
+	// answer no too.
+	if !(distsq < tol*tol) {
 		return false
 	}
 

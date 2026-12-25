@@ -1,6 +1,7 @@
 package srf
 
 import (
+	"math"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/geom"
@@ -58,5 +59,50 @@ func TestMarchTakesSeedFoundTwice(t *testing.T) {
 	}
 	if beyondSeed(start, start, end, geom.Vector{X: -0.15}, 0.1) {
 		t.Errorf("a step that went nowhere told a seed beyond the end")
+	}
+}
+
+// TestMarchToTouch marches the curve two rounds tangent to one plane meet in,
+// a bar's corner and a cutter's, between the point where they touch and the
+// end of the cutter's. From its far end the march comes to the touch, however
+// long its steps are there. From the touch the normals tell nothing of the way
+// on: it may fail to arrive, but doesn't take a step to no number for having
+// done so, with one chord for the curve (marchStrays).
+func TestMarchToTouch(t *testing.T) {
+	t.Parallel()
+	for _, r := range []float64{4, 2, 5} {
+		for _, chord := range []float64{0.2, 0.08, 0.04, 0.02, 0.008} {
+			quarter := func(c, from, to geom.Vector) SBezier {
+				sb := SBezierFrom3(c.Plus(from), c.Plus(from).Plus(to), c.Plus(to))
+				sb.Weight[1] = math.Sqrt2 / 2
+				return sb
+			}
+			bar := quarter(geom.Vector{}, geom.Vector{Y: -5}, geom.Vector{X: 5})
+			cut := quarter(geom.Vector{Y: r - 5, Z: r}, geom.Vector{Y: -r}, geom.Vector{Z: -r})
+			s := FromExtrusionOf(&bar, geom.Vector{Z: -5}, geom.Vector{Z: 25})
+			b := FromExtrusionOf(&cut, geom.Vector{X: -20}, geom.Vector{X: 20})
+			s.Tol, b.Tol = Tol(chord, 200), Tol(chord, 200)
+			touch := geom.Vector{Y: -5, Z: r}
+			end := geom.Vector{X: math.Sqrt(25 - (r-5)*(r-5)), Y: r - 5}
+
+			arrived := false
+			for _, back := range []bool{false, true} {
+				if pts, ok := s.marchFrom(&b, end, geom.Vector{X: 1}, []SPoint{{P: touch}}, nil, back); ok {
+					arrived = true
+					if len(pts) < 4 || s.marchStrays(&b, pts) {
+						t.Errorf("round %g at %g: the march to the touch strays from the curve, %d points", r, chord, len(pts))
+					}
+				}
+				if pts, ok := s.marchFrom(&b, touch, geom.Vector{X: 1}, []SPoint{{P: end}}, nil, back); ok && s.marchStrays(&b, pts) {
+					t.Errorf("round %g at %g: the march from the touch strays from the curve, %d points", r, chord, len(pts))
+				}
+			}
+			if !arrived {
+				t.Errorf("round %g at %g: no march came to the touch", r, chord)
+			}
+			if !s.marchStrays(&b, []SCurvePt{{P: touch}, {P: end}}) {
+				t.Errorf("round %g at %g: one chord from end to end isn't told from the curve", r, chord)
+			}
+		}
 	}
 }
