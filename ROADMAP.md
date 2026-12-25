@@ -109,6 +109,10 @@ with lines of another length than they were drawn, where nothing holds it.
   4.6 from 10°, 3 from 15°. Parallel from 4° to 30° off square leaves them shorter: a tenth from 5°,
   half from 30°. Nearer than that they are turned first (`pkg/sketch/turn_lines.go`). Taking these in
   too is `turnFirstPast` set lower, and changes what a script that draws so gets. **S**
+- Horizontal and Vertical on one line are both met by a line of no length only, and it is called solved. **S**
+- The first solve after a constraint is made leaves two equal coordinates up to a last bit apart, where every solve
+  after sets them to one number (`SolveBySubstitution`, left out where the dof check is forced). So redo, which solves again,
+  can differ in the last bit: 56 of 75 slanted lines made Horizontal. Doing the same in the first solve would move goldens.
 
 ## Kernel foundations
 
