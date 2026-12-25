@@ -2046,7 +2046,7 @@ or a disc exactly as wide, whose difference leaves walls of no thickness. One th
 turned, united at 2 %, where its bulge of 0.0005 mm used to be missed; it was refused at 1 % and finer. What is left
 is refused, or is a lens thinner than Check tells from an edge. The two causes looked at: two crossings nearer to each other than the
 tolerance, whose march joins the wrong seeds; and a bevel so shallow that its cone is taken for flat by the ray cast, which
-then gives a line one of its two hits.
+then gives a line one of its two hits. Both are mended since ("Near misses", at the end).
 
 ## A loop along a line of touch (ssleft-seam, 2026-12-25)
 
@@ -2444,3 +2444,11 @@ the pieces missed are added. A line that comes no further into the cone than Len
 **A line that touches a cone** (`exactTouch`). A bevel's circle wider than the flats by less than LengthEps touches
 them, and was split there as one exactly as wide is. The head's top edge, a line, touches the cone at the same point
 and was not split: only curves were asked, since a line touches no plane. A line is now asked against a cone.
+
+**A seed behind the start** (`seedBehind`). A cone 0.00005 mm out of a flat at the flat's top edge crosses that edge
+twice, 0.045 mm apart. From each a curve runs down the flat, away from the other. A march's step ends at a seed within
+twice the tolerance of it, whichever way that lies: the first march ended at the other crossing, with no curve made, and
+used it up. A seed behind the start is now passed over, if the curve between the two is off one of the patches. That
+last was learnt from SolveSpace's model of issue 738, sound before: without it every tolerance refused it. There a
+curve shorter than the tolerance has its end behind a march that set out the wrong way, on both patches all
+along, and ending there is right.

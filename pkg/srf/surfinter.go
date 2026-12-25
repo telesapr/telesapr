@@ -1112,9 +1112,10 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		// with the first, the curve between them was never marched
 		// (beyondSeed).
 		near := -1
+		behind := func(p geom.Vector) bool { return len(pts) == 1 && s.seedBehind(b, start, dp, p) }
 		for k := range seeds {
 			sp := &seeds[k]
-			if sp.P.OnLineSegment(start, npc, 2*maxtol) &&
+			if sp.P.OnLineSegment(start, npc, 2*maxtol) && !behind(sp.P) &&
 				(near < 0 || sp.P.Minus(start).Magnitude() < seeds[near].P.Minus(start).Magnitude()) {
 				near = k
 			}
@@ -1129,7 +1130,7 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 			for k := range seeds {
 				sp := &seeds[k]
 				if sp.P.OnLineSegment(start, npc, 2*maxtol) &&
-					sp.P.Minus(end).Magnitude() < 2*maxtol &&
+					sp.P.Minus(end).Magnitude() < 2*maxtol && !behind(sp.P) &&
 					!beyondSeed(start, npc, end, sp.P, maxtol) {
 					sp.Tag = 1
 				}
@@ -1150,6 +1151,29 @@ func (s *SSurface) marchFrom(b *SSurface, start, startv geom.Vector, seeds []SPo
 		start = npc
 	}
 	return pts, reached
+}
+
+// seedBehind tells whether the seed p lies behind start, for a march that sets
+// out along dp, on another stretch of the curve where s meets b: the curve
+// between the two is off one of the patches. A cone that stands 0.00005 mm out
+// of a flat crosses the flat's top edge twice, 0.045 mm apart, nearer than the
+// chord tolerance, and the march down the flat from one of the two ended at
+// once at the other. Where the curve between them is on both patches the seed
+// is its other end, whichever way the march set out: a curve shorter than the
+// tolerance.
+func (s *SSurface) seedBehind(b *SSurface, start, dp, p geom.Vector) bool {
+	if p.Minus(start).Dot(dp) >= -splitEndTol {
+		return false
+	}
+	mid := s.ClosestPointOnThisAndSurface(b, start.Plus(p).ScaledBy(0.5))
+	// A plane's nearest point is not stopped at its patch's edge.
+	off := func(sf *SSurface) bool {
+		var uv geom.Point2d
+		sf.ClosestPointTo(mid, &uv, true)
+		uv = geom.Point2d{U: min(max(uv.U, 0), 1), V: min(max(uv.V, 0), 1)}
+		return sf.PointAtUv(uv).Minus(mid).Magnitude() > geom.LengthEps
+	}
+	return off(s) || off(b)
 }
 
 // marchTries is how many lengths a march tries for a step, each a tenth

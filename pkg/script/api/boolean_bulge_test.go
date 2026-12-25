@@ -56,16 +56,23 @@ func soundNear(g Group, want, slack float64) error {
 // are apart to nearly as wide as its corners. Wider by less than its
 // chords sag, the circle passes out through each flat and in again within
 // one chord, which crossed the flat nowhere; as wide as the flats are
-// apart, as a drawn nut's is, it touches each at a point.
+// apart, as a drawn nut's is, it touches each at a point. Wider by a
+// hundred-thousandth to a thousandth, the two crossings lie nearer each other
+// than the tolerance: the sides of the curve between them were told alike,
+// and a march down the flat from one ended at once at the other, behind it.
+// At 1.15 the bevel is 0.02 mm deep, a cone the ray cast took for flat.
+// Wider by less than LengthEps the circle touches the flat, and the head's top
+// edge the cone, a line that touches as a circle does.
 func TestBevelledHexHead(t *testing.T) {
 	t.Parallel()
 	sweep.Grid{
 		Axes: []sweep.Axis{
-			sweep.Floats("wide", 0.96, 0.99, 0.9999, 1, 1.001, 1.003, 1.0063, 1.01, 1.02, 1.04, 1.08, 1.12),
+			sweep.Floats("wide", 0.96, 0.99, 0.9999, 1, 1.0000001, 1.000003, 1.00001, 1.00003, 1.0001, 1.0003, 1.001,
+				1.003, 1.0063, 1.01, 1.02, 1.04, 1.08, 1.12, 1.145, 1.1497, 1.153),
 			sweep.Floats("start", 0, 10, 30),
 			sweep.Floats("chord", 2, 1, 0.5, 0.2, 0.1, 0.05),
 		},
-		Sample:   60,
+		Sample:   96,
 		Parallel: true,
 	}.Run(func(p sweep.Point) error {
 		const half, high = 5.0, 4.0

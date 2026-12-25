@@ -82,6 +82,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A Boolean of triangle meshes no longer keeps pieces of one mesh that lie inside the other, or loses pieces, beside very small triangles.
 - A cylinder across a bore whose circle crosses the bore's at a third of a degree or less is cut, joined and intersected at the chord tolerance set. So is a block with a disc a few ten-thousandths of a millimetre wider. The Boolean failed at some tolerances, mostly coarse ones.
 - A round cut that breaks out of the side of a bar by a few hundredths of a millimetre, beside where the side goes over into a round, is made. It failed at most chord tolerances, or at all.
+- The corners of a bolt's head can be turned off with a cone whose circle is wider than the flats are apart by less than a thousandth of a millimetre, or nearly as wide as the corners, at coarse chord tolerances too. The cut failed there.
 - Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
 - A hole whose side comes nearer to a flat face than a tenth of the chord tolerance, or out through it by as little, is cut as drawn. It was moved to touch the face, which left a wall of no thickness that only Check Solid told of. A round part sunk as little into a plate is joined to it, where it only touched it.
 - A flat face with a hole close beside its rim is no longer covered over a part of the hole, as it was at some sizes.
