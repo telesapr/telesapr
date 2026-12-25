@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // TestRevolveArcs revolves a rectangle that has a side on the axis by
@@ -33,5 +34,23 @@ func TestRevolveArcs(t *testing.T) {
 		if arcs != 4 {
 			t.Errorf("at %g degrees, %d arcs, want 4", angle, arcs)
 		}
+	}
+}
+
+// TestRevolveArcsLeaveSizeAlone revolves a small rectangle a little about an
+// axis far from it: the arcs' centres lie on the axis, and are not part of
+// the model's size. They were, and the chord tolerance, a part of that size,
+// came out coarser: a fillet on such a solid was refused
+// (TestBlendRunsOffPastRingTop).
+func TestRevolveArcsLeaveSizeAlone(t *testing.T) {
+	t.Parallel()
+	d := New()
+	d.Features.SketchIn(d.Workplane("ZX"), "")
+	d.Sketch.Rect(V(200, 0, 0), V(210, 0, 5))
+	d.Features.RevolveAbout(d.Origin(), d.Workplane("XY").Normal(), 2, "")
+	var box core.BBox
+	d.read(func(sk *sketch.Sketch) { box = sk.CalculateEntityBBox(true) })
+	if size := box.MaxP.Minus(box.MinP); max(size.X, size.Y, size.Z) > 11 {
+		t.Errorf("the model spans %.4g by %.4g by %.4g mm, want 10 by 7 by 5", size.X, size.Y, size.Z)
 	}
 }

@@ -16,7 +16,9 @@ import (
 
 // makeRevolveArc makes the arc that the revolve takes point in along, from
 // its copy at one end to the one at the other, about the line through pt
-// along axis. A point on the axis stays where it is, and has none.
+// along axis. A point on the axis stays where it is, and has none. The
+// arc's centre is construction: the axis may lie far from the solid, and
+// the model's size, which the chord tolerance is a part of, doesn't count it.
 func (g *Group) makeRevolveArc(sk *Sketch, el *[]core.Entity, in core.HEntity, pt, axis geom.Vector) {
 	ep := sk.MustEntity(in)
 	p := ep.ActPoint
@@ -33,6 +35,7 @@ func (g *Group) makeRevolveArc(sk *Sketch, el *[]core.Entity, in core.HEntity, p
 		CopyAsNumeric)
 	c := &(*el)[len(*el)-1]
 	c.NumPoint = centre
+	c.Construction = true
 	ch := c.H
 
 	u := out.WithMagnitude(1)
