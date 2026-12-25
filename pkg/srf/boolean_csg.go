@@ -371,11 +371,14 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 		// Where the curve bulges out through a surface its chord doesn't
 		// reach, the chord is made two that do (bulgeOut).
 		if bulges < maxBulges*len(c.Points) {
-			q, ok := c.bulgeOut(agnstA, srfA, srfB, prev.P, p.P, finds)
+			q, past, ok := c.bulgeOut(agnstA, srfA, srfB, prev.P, p.P, finds)
 			if !ok {
-				q, ok = c.bulgeOut(agnstB, srfA, srfB, prev.P, p.P, finds)
+				q, past, ok = c.bulgeOut(agnstB, srfA, srfB, prev.P, p.P, finds)
 			}
 			if ok {
+				// The curve's faces lie nearer the surface there than
+				// their chords sag: the meshes are looked at (retryOpen).
+				ret.pastChord = ret.pastChord || past
 				bulges++
 				if depth == nil {
 					pts, depth = slices.Clone(pts), make([]int, len(pts))

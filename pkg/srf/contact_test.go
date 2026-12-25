@@ -206,6 +206,22 @@ func TestHandleOnPotSeam(t *testing.T) {
 	}
 }
 
+// TestHandleOnPotCorner unites the pot with the ring of
+// TestHandleOnPotSweep whose inner circle passes the pot's corner on its
+// seam, and from there runs 0.007 mm outside the pot's side for less than a
+// chord. The circle is cut at both ends of that stretch (bulgeOut), and the
+// ring's mesh crossed the pot's beside it: such a Boolean is looked at, and
+// made at a finer tolerance (retryOpen).
+func TestHandleOnPotCorner(t *testing.T) {
+	t.Parallel()
+	pt := handleGrid()
+	pt.Axes = []sweep.Axis{
+		sweep.Floats("cx", -35), sweep.Floats("big", 8), sweep.Floats("r", 2),
+		sweep.Floats("z", 20), sweep.Floats("tilt", 20),
+	}
+	pt.Run(handleOnPotAt(sweepTol())).Require(t)
+}
+
 // handleMaxFailRate is the fraction of TestHandleOnPotSweep's grid
 // allowed to fail: none since roadmap K4's mending, which meshes again
 // by the constrained Delaunay mesher the faces whose ear-clipped trims

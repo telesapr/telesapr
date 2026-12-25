@@ -2032,7 +2032,7 @@ four tolerances: 81 of the 96 failed.
 passes out through each flat and in again between two of its points. Curves were split where their chords cross
 a face, and those chords crossed none; the cone's curve down the flat had no seed. A thread has no part in it: a bare
 hexagonal prism fails too. `bulgeOut` looks, for each chord of an exact curve, at the planes, cylinders and cones of
-the other operand near it, and puts the curve's furthest point past one in between the chord's ends. Three things
+the other operand near it, and puts the curve's furthest point past one in between the chord's ends. Four things
 came with it:
 
 - A circle that only touches the flat, as wide as the flats are apart, is split at the point where it touches, and so are
@@ -2044,6 +2044,10 @@ came with it:
 - That point is the curve's own furthest one where the curve's points all lie less than half as far off: with
   one a fifth as far, two of the then 540 discs of `TestDiscThroughBlockSides` read as four faces on one edge
   (a fault of Check's topology, since mended: "Near misses").
+- Beside such a stretch the curve's faces lie nearer the other face than their chords sag, and the meshes can cross
+  where the trims are right. One pot and ring of the 144 of `TestHandleOnPotSweep` did so, without a word, and was seen
+  only when the sweeps were run in full: a Boolean with such a point is looked at now (`pastChord`, `retryOpen`), and
+  made at a finer tolerance where its mesh crosses (`TestHandleOnPotCorner`).
 
 Heads bevelled at 16 radii from 0.96 to 1.15 of half the flats, turned three ways, at six tolerances: 81 of 288
 failed, 17 do. Discs from 0.999 to 1.04 of a block's half width: 90 of 576, now 44, most of them 0.0001 wider

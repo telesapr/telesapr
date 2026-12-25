@@ -51,14 +51,15 @@ func sideOf(sf *SSurface) func(geom.Vector) float64 {
 // curve only touches the surface there, it is the point it touches at,
 // which is added to *finds too if finds is not nil; one at a or b is only
 // added. False where there is none, or where the curve passes the surface
-// off its trimmed face. srfA and srfB are the surfaces c lies on.
-func (c *SCurve) bulgeOut(sh *SShell, srfA, srfB *SSurface, a, b geom.Vector, finds *[]geom.Vector) (geom.Vector, bool) {
+// off its trimmed face. past tells a point past the surface from one it
+// touches at. srfA and srfB are the surfaces c lies on.
+func (c *SCurve) bulgeOut(sh *SShell, srfA, srfB *SSurface, a, b geom.Vector, finds *[]geom.Vector) (q geom.Vector, past, ok bool) {
 	if sh == nil || !c.IsExact || c.Exact.Degree < 2 {
-		return geom.Vector{}, false
+		return geom.Vector{}, false, false
 	}
 	ar := c.arcOver(a, b)
 	if ar.sag <= geom.LengthEps {
-		return geom.Vector{}, false
+		return geom.Vector{}, false, false
 	}
 	var buf [16]int
 	for _, i := range sh.surfacesInBox(ar.box, buf[:]) {
@@ -88,15 +89,15 @@ func (c *SCurve) bulgeOut(sh *SShell, srfA, srfB *SSurface, a, b geom.Vector, fi
 				*finds = addTouch(*finds, q)
 			}
 			if !q.EqualsTol(a, splitEndTol) && !q.EqualsTol(b, splitEndTol) {
-				return q, true
+				return q, false, true
 			}
 			continue
 		}
 		if sf.nearFace(ar.crossing(out, k, 0)) || sf.nearFace(ar.crossing(out, k, 1)) {
-			return p, true
+			return p, true, true
 		}
 	}
-	return geom.Vector{}, false
+	return geom.Vector{}, false, false
 }
 
 // chordArc is the stretch of an exact curve over one of its chords.
