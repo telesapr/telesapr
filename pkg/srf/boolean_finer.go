@@ -185,6 +185,12 @@ func (s *SSurface) apart() *SSurface {
 // marched between. False where it was marched and is not found between
 // two of them.
 func (c *SCurve) followed(sA, sB *SSurface, tol float64, steps int) ([]SCurvePt, bool) {
+	return c.followedBy(sA, sB, func(...geom.Vector) float64 { return tol }, steps)
+}
+
+// followedBy is followed with the tolerance tol gives for a chord from the
+// points of the curve at its ends and between.
+func (c *SCurve) followedBy(sA, sB *SSurface, tol func(...geom.Vector) float64, steps int) ([]SCurvePt, bool) {
 	if len(c.Points) < 2 || c.IsExact && c.Exact.Degree < 2 {
 		return c.Points, true
 	}
@@ -236,7 +242,8 @@ func (c *SCurve) chordSpan(p, q chordEnd) (tp, tq float64) {
 // fillChord appends to pts the points of c between p and q, two of its
 // points, that bring its chords within tol of it, by halving. False
 // where c is marched and not found between them.
-func (c *SCurve) fillChord(sA, sB *SSurface, pts []SCurvePt, p, q chordEnd, tol float64, steps int) ([]SCurvePt, bool) {
+func (c *SCurve) fillChord(sA, sB *SSurface, pts []SCurvePt, p, q chordEnd, tolBy func(...geom.Vector) float64, steps int) ([]SCurvePt, bool) {
+	tol := tolBy(p.p, q.p)
 	mid := p.p.Plus(q.p).ScaledBy(0.5)
 	half := q.p.Minus(p.p).Magnitude() / 2
 	if steps == 0 || half <= tol {
@@ -260,13 +267,13 @@ func (c *SCurve) fillChord(sA, sB *SSurface, pts []SCurvePt, p, q chordEnd, tol 
 			return pts, false
 		}
 	}
-	if m.DistanceToLine(p.p, q.p.Minus(p.p)) <= tol {
+	if m.DistanceToLine(p.p, q.p.Minus(p.p)) <= min(tol, tolBy(m)) {
 		return pts, true
 	}
 	at := c.chordEnd(m)
-	pts, ok := c.fillChord(sA, sB, pts, p, at, tol, steps-1)
+	pts, ok := c.fillChord(sA, sB, pts, p, at, tolBy, steps-1)
 	if !ok {
 		return pts, false
 	}
-	return c.fillChord(sA, sB, append(pts, SCurvePt{P: m}), at, q, tol, steps-1)
+	return c.fillChord(sA, sB, append(pts, SCurvePt{P: m}), at, q, tolBy, steps-1)
 }

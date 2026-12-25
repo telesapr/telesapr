@@ -16,7 +16,8 @@ Refreshed 2026-12-14: meshes that cross where faces lie nearer than their chords
   face the CDT meshed whose mesh crosses the shell's, or has an edge with no mate there, is meshed
   again by the ear clipper, in rounds until none does (`mendByEars`). Where they cross still, or
   left their surfaces, the CDT's meshes are refined where they cross instead (`nearMesh`,
-  2026-12-14; `k3-fuse-spike.md`, its last section). Then, as before, a face the ear clipper
+  2026-12-14; `k3-fuse-spike.md`), and since 2026-12-25 by the gap at each point where that is not
+  enough (`nearMesh.grade`; the same note, its last section). Then, as before, a face the ear clipper
   meshed badly is meshed again by the CDT.
 - The branch `k4-cdt-spike` adds nothing `devel` lacks: its mesher came in as `b33ac6f7`.
 

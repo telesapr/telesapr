@@ -84,7 +84,8 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface, ask
 // The ear clipper is asked first (mendByEars): its rows, one per point of
 // the trims, often keep clear of each other, at no more triangles than
 // there were. Where they cross still, or left their surfaces, the
-// Delaunay meshes are refined instead (nearMesh), and a solid that can't
+// Delaunay meshes are refined instead (nearMesh.refine), then by the gap
+// between the faces at each point (nearMesh.grade), and a solid that can't
 // be mended so either keeps meshes that cross, for a check or an export
 // to find, not ones that left their surfaces far. One that is kept and
 // lies off its surface says so (SMesh.Stray). The
@@ -119,7 +120,17 @@ func (s *SShell) mendDelaunayCrossings(ms []SMesh, strays []bool, surfs []*SSurf
 		copy(ms, n.ms)
 		copy(strays, n.strays)
 		return n.of, n.surfs, false
-	case far > earMeshStrayTol && n.crossed:
+	case !n.crossed:
+		return s, surfs, false
+	}
+	cut := n.cut
+	n = newNearMesh(s, drawn, strays, surfs)
+	switch {
+	case !cut && n.grade():
+		copy(ms, n.ms)
+		copy(strays, n.strays)
+		return n.of, n.surfs, false
+	case far > earMeshStrayTol:
 		copy(ms, drawn)
 	}
 	return s, surfs, false

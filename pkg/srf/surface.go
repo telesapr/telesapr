@@ -76,6 +76,11 @@ type SSurface struct {
 	// the cache is off (raycast_tree.go).
 	rays *rayCell
 
+	// near, where not nil, is the chord tolerance to mesh the surface at
+	// beside a point of it, where that is finer than Tol
+	// (nearMesh.grade).
+	near func(geom.Vector) float64
+
 	// TrimBuilt is true when the surface's Trim list is authoritative,
 	// so an empty one means "nothing to render". Every SShell
 	// constructor sets it; it is false only for a bare surface built

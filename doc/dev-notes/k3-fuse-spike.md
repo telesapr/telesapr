@@ -2347,3 +2347,44 @@ than half a turn about its first point, where that one is the bridge to a hole b
 middle is then outside of what the run bounds, and the triangles lie over the hole. `fansFrom` asks
 that each triangle of the fan turn as an ear does. It was so in 10 of 1350 rods, and in 7 of 1728 discs
 with a hole beside the rim (`TestFanBesideHole`).
+
+## Round faces near along a line (left3-twofaces, 2026-12-25)
+
+What the cutter near two faces was thought to be does exist: a hole along a rod of 5, a wall of 0.0001
+to 0.05 mm between its side and the rod's. Of 1350 (five radii, five angles, through and blind, chord
+tolerances 0.1, 0.05 and 0.02) 128 had a mesh that crossed itself: 10 by the fan above, and 118 where
+`nearMesh.refine` gave up.
+
+**Why it gave up.** It meshes both faces all over for the least gap: thousands of triangles, 0.8 s on
+average before it stops, and the mesh crosses still. But the two are so near only along a line. The gap
+grows with the square of the distance from it, and a chord's sag with the square of its length, so
+chords that keep within a share of the gap get longer in proportion to the distance.
+
+**What is done** (`nearMesh.grade`, `pkg/srf/triangulate_near_graded.go`), where refining fails. The
+mesher asks for the tolerance at a point (`SSurface.near`): 0.4 of the gap to the other face there. The
+curves get their points by it too. The faces that are near are looked for among those beside the ones
+that cross, since most crossings are of a flat end's outline with a side. The two meshes share no
+points: that idea, the ROADMAP's, is needed only for faces that touch.
+
+| | all over (`refine`) | by the gap (`grade`) |
+|---|---|---|
+| hole along a rod, wall 0.0001, tolerance 0.05 | 8460 triangles, 0.27 s | 930, 0.03 s |
+| hole in a tube's wall, the same | 9276, 0.29 s | 1168, 0.06 s |
+| ball's hollow in a ball, the same | 137,248, 5.8 s | 1872, 0.08 s |
+| pin 0.003 over its bore, tolerance 0.1 | 3780, 0.25 s | 29,882, 1.5 s |
+
+The last row is one reason why it is asked second: faces near all over are better meshed alike all
+over. The other is that every mesh made clear before stays what it was. It would be five times lighter
+asked first, for faces near along a line. It gives up past a number of looks at the gap
+(`gradedLooks`), and where points of one face are found on both sides of the other, which then cut
+through each other.
+
+**Result.** 1 of the 1350 is left, a hole of 4.6 whose seam lies on the rod's, at the thinnest wall:
+`fuseVertices` makes the rims' vertices there one, and the cut comes out with the wrong volume, by all
+of the hole, which only Check Solid says. `TestHoleBesideRodSide` takes 720 of the others, volumes
+against the closed form. No golden moved.
+
+**Left.** At 0.00002 mm and under a flat end isn't meshed: its outlines are nearer than the plane's
+parameters tell points apart. Faces that touch exactly cross as before. So do round faces that cut
+through each other by about 0.001 mm or less, where the loop they meet in was not found, and a pin that
+comes out of its rod's side by as little, whose rim crosses the rod's at a very small angle.

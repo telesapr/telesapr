@@ -174,6 +174,31 @@ func (p *SPolygon) cdtTriangulateBudgetInto(mesh *SMesh, srf *SSurface, budget i
 	return nil
 }
 
+// chordTolAt is the least chord tolerance the surface is meshed at beside
+// the points ps of it: tol, or what near gives.
+func (s *SSurface) chordTolAt(tol float64, ps ...geom.Vector) float64 {
+	if s.near != nil {
+		for _, p := range ps {
+			tol = min(tol, s.near(p))
+		}
+	}
+	return tol
+}
+
+// chordTolIn is chordTolAt over the cell (x0, y0)-(x1, y1) of the chart.
+func (s *SSurface) chordTolIn(tol float64, ch *uvChart, x0, y0, x1, y1 float64) float64 {
+	if s.near == nil {
+		return tol
+	}
+	for i := range 3 {
+		for j := range 3 {
+			x, y := x0+(x1-x0)*float64(i)/2, y0+(y1-y0)*float64(j)/2
+			tol = min(tol, s.near(ch.point(s, cdt.Point{X: x, Y: y})))
+		}
+	}
+	return tol
+}
+
 // cdtRefineRounds is how many times cdtTriangulateInto inserts points
 // where its triangles stray from the surface and triangulates again.
 const cdtRefineRounds = 6
@@ -467,7 +492,7 @@ func (r *cdtRegion) sags(srf *SSurface, bnd []geom.Vector, tol float64) {
 	for k, sg := range r.segs {
 		m := bnd[sg[0]].Plus(bnd[sg[1]]).ScaledBy(0.5)
 		off := srf.PointAt(m.X, m.Y).Minus(r.xyz[sg[0]].Plus(r.xyz[sg[1]]).ScaledBy(0.5)).Magnitude()
-		r.sag[k] = math.Max(tol, 2*off)
+		r.sag[k] = math.Max(srf.chordTolAt(tol, srf.PointAt(m.X, m.Y)), 2*off)
 		r.maxSag = math.Max(r.maxSag, r.sag[k])
 	}
 }
@@ -566,6 +591,7 @@ func (r *cdtRegion) quadPoints(srf *SSurface, ch *uvChart, tol float64) []cdt.Po
 		var cutX, cutY bool
 		if depth < cdtMaxDepth && len(out) < cdtMaxPoints {
 			sx, sy, sd := cellSag(srf, ch, x0, y0, x1, y1)
+			tol := srf.chordTolIn(tol, ch, x0, y0, x1, y1)
 			cutX, cutY = sx > tol, sy > tol
 			if !cutX && !cutY && sd > tol {
 				cutX, cutY = true, true
@@ -713,6 +739,7 @@ func (r *cdtRegion) refinePoints(srf *SSurface, ch *uvChart, pts []cdt.Point, tr
 			continue
 		}
 		pa, pb, pc := at(t[0]), at(t[1]), at(t[2])
+		tol := srf.chordTolAt(tol, pa, pb, pc)
 		cm := cdt.Point{X: (pts[t[0]].X + pts[t[1]].X + pts[t[2]].X) / 3, Y: (pts[t[0]].Y + pts[t[1]].Y + pts[t[2]].Y) / 3}
 		// A triangle is refined where it strays by more than tol and by
 		// more than a cell of the least size sags by here. Where

@@ -15,7 +15,9 @@ import (
 // between them get more points, for the faces on either side of each,
 // which keeps the mesh closed, and the two faces are meshed as finely,
 // until neither's chords reach the other. The rest of the shell keeps
-// its mesh.
+// its mesh. Faces that near only along a line or at a point can take more
+// triangles than that allows: they are meshed by the gap at each point then
+// (grade).
 
 // nearRounds is how many times nearMesh.refine meshes the faces that
 // still cross at a finer tolerance.
@@ -56,6 +58,9 @@ type nearMesh struct {
 	// meshes were found to cross.
 	again   []bool
 	crossed bool
+	// cut is set once the surfaces themselves were found to cross
+	// (cutThrough).
+	cut bool
 }
 
 func newNearMesh(s *SShell, ms []SMesh, strays []bool, surfs []*SSurface) *nearMesh {
@@ -195,7 +200,10 @@ func (n *nearMesh) refine() bool {
 			return round > 0 && n.closed()
 		}
 		n.crossed = true
-		if round == nearRounds || round > 1 && len(at) >= was || n.cutThrough(at) || !n.finer(at) {
+		if round == nearRounds || round > 1 && len(at) >= was {
+			break
+		}
+		if n.cut = n.cutThrough(at); n.cut || !n.finer(at) {
 			break
 		}
 		was = len(at)
