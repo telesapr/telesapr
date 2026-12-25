@@ -445,6 +445,22 @@ func (c *SContour) removeTaggedPoints() {
 	c.Points = kept
 }
 
+// fansFrom tells whether the triangles from center to the j sides of the
+// contour from its point start on, and to the chord that closes them,
+// all turn as an ear does. Points that make an ear each, and leave no
+// other among them, may still turn by more than half a turn about the
+// first, where a bridge leaves a hole for the outline beside it: center
+// is then outside of what they bound, and its triangles lie over the hole.
+func (c *SContour) fansFrom(center geom.Vector, start, j int) bool {
+	for x := range j + 1 {
+		b, d := c.Points[start+x].P, c.Points[start+(x+1)%(j+1)].P
+		if b.Minus(center).Cross(d.Minus(center)).Z > 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // UvTriangulateInto ear-clips this single (hole-free) uv contour into
 // m.
 func (c *SContour) UvTriangulateInto(m *SMesh, srf *SSurface) {
@@ -523,8 +539,8 @@ func (c *SContour) UvTriangulateInto(m *SMesh, srf *SSurface) {
 				end = true
 			}
 			if end { // triangulate the fan and tag the vertices
-				if j > 3 {
-					center := c.Points[pstart+1].P.Plus(c.Points[pstart+j-1].P).ScaledBy(0.5)
+				center := c.Points[pstart+1].P.Plus(c.Points[pstart+j-1].P).ScaledBy(0.5)
+				if j > 3 && c.fansFrom(center, pstart, j) {
 					for x := range j {
 						m.AddTriangle(STriangle{A: center, B: c.Points[pstart+x].P, C: c.Points[pstart+x+1].P})
 					}

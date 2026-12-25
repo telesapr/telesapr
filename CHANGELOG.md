@@ -82,6 +82,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A Boolean of triangle meshes no longer keeps pieces of one mesh that lie inside the other, or loses pieces, beside very small triangles.
 - Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
 - A hole whose side comes nearer to a flat face than a tenth of the chord tolerance, or out through it by as little, is cut as drawn. It was moved to touch the face, which left a wall of no thickness that only Check Solid told of. A round part sunk as little into a plate is joined to it, where it only touched it.
+- A flat face with a hole close beside its rim is no longer covered over a part of the hole, as it was at some sizes.
 - Check Solid no longer says that an edge crosses a very thin triangle that it passes beyond the triangle's point.
 - Letters that overlap are united too where their outlines cross only at corners of both, or where one contour is all inside another. They were refused, or an inner contour was cut out as a hole that the font fills.
 - A text can be extruded in a font some of whose letters have a curve of no length, or one that runs out and back along a line, such as the "K" of Gentium. It was refused, with "has a curve of zero length".

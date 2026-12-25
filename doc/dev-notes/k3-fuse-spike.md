@@ -2337,3 +2337,13 @@ that they don't meet. The mesh is asked for only where something was moved.
 at 0.1 mm, 0.7 at 0.02). So are 216 with radii of 3.999, 4 and 4.002 and distances from 0.0001 to
 0.05 mm either way (`TestCutterNearTwoFaces`, 120 of them unsound before), and 252 holes beside a side
 of a block (`TestHoleBesideFace`, 203 before). Of 48 models at 4 tolerances none changed.
+
+## A fan over a hole (left3-twofaces, 2026-12-25)
+
+Found on the way: a hole along a rod, a wall about as thick as the tolerance between its side and the
+rod's. The ear clipper takes a run of a flat face's rim as a fan about the middle of the run. It asked
+that each of the points be an ear and no other lie among them, which a run passes that turns by more
+than half a turn about its first point, where that one is the bridge to a hole beside the rim. The
+middle is then outside of what the run bounds, and the triangles lie over the hole. `fansFrom` asks
+that each triangle of the fan turn as an ear does. It was so in 10 of 1350 rods, and in 7 of 1728 discs
+with a hole beside the rim (`TestFanBesideHole`).
