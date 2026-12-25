@@ -2488,7 +2488,9 @@ Volumes are checked against an integral of the two outlines over the bar's width
 three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
 topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).
 
-**Found by the second sweep.** *Points beside a plane that is moved.* `snapToPlanes` moved every point within
+**Found by the second sweep.** *A touch past a segment's end.* Where the two rounds are equal, the point where they touch lies up to a
+chord tolerance beyond the end of the curve, and it was put into the curve all the same, which ran back on itself: refused.
+A touch must lie between the segment's ends (`passesBeside`). *Points beside a plane that is moved.* `snapToPlanes` moved every point within
 twice a tenth of the chord tolerance of the plane, with the reason that turned points are a little off. At 1 % that took a point of the
 round's own arc, 0.09 mm off, down onto the plane with the side, and the faces there folded over. Only points on the plane that moves,
 within `splitEndTol`, go with it now.

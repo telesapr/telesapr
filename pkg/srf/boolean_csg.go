@@ -572,7 +572,7 @@ func (c *SCurve) copySplitAgainst(agnstA, agnstB *SShell, srfA, srfB *SSurface, 
 		// And where the curve passes a point where an equal cylinder
 		// touches its own tangent, unless a split or an end lies there.
 		for _, vtx := range touches {
-			if !vtx.OnLineSegment(prev.P, p.P, tolOf(srfA).ChordTolMm()) ||
+			if !vtx.OnLineSegment(prev.P, p.P, tolOf(srfA).ChordTolMm()) || !passesBeside(prev.P, p.P, vtx) ||
 				vtx.EqualsTol(prev.P, splitEndTol) || vtx.EqualsTol(p.P, splitEndTol) ||
 				slices.ContainsFunc(il, func(o SInter) bool { return o.P.EqualsTol(vtx, splitEndTol) }) {
 				continue

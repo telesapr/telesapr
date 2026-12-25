@@ -258,3 +258,123 @@ func TestRoundsTangentToOnePlane(t *testing.T) {
 		}
 	}
 }
+
+// roundedBar is a bar 40 by 20 by 30 with one corner rounded, the bar's end
+// there leaning in by slant, and a cutter reach long about its middle, whose
+// lower front edge is rounded, its underside rising by lean. The cutter's side
+// stands at y = side, along the bar's at -10. A corner that leans has a round
+// of more than a quarter turn, which is two patches.
+type roundedBar struct {
+	corner, round, side, reach float64
+	slant, lean                float64
+	op                         sketch.CombineAs
+}
+
+// roundCorner is the centre of the round of radius r in the corner at p between
+// the directions a and b, of unit length, and where it leaves each.
+func roundCorner(p, a, b Vec, r float64) (c, onA, onB Vec) {
+	half := math.Acos(a.Dot(b)) / 2
+	t := r / math.Tan(half)
+	return p.Plus(a.Plus(b).WithMagnitude(r / math.Sin(half))), p.Plus(a.ScaledBy(t)), p.Plus(b.ScaledBy(t))
+}
+
+// build draws the bar in d and gives its group, and the solid's volume, an
+// integral over y of what the two outlines leave there.
+func (b roundedBar) build(d *Doc) (g Group, volume float64) {
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	end := V(-b.slant, 20, 0).WithMagnitude(1)
+	c, onSide, onEnd := roundCorner(V(20, -10, 0), V(-1, 0, 0), end, b.corner)
+	d.Sketch.Polyline(false, onSide, V(-20, -10, 0), V(-20, 10, 0), V(20-b.slant, 10, 0), onEnd)
+	d.Sketch.Arc(c, onSide, onEnd)
+	d.Features.Extrude(30, "")
+	d.Features.SketchIn(d.Workplane("YZ"), "")
+	const low, back = 14, 25
+	under := V(0, back-b.side, b.lean).WithMagnitude(1)
+	cc, up, along := roundCorner(V(0, b.side, low), V(0, 0, 1), under, b.round)
+	d.Sketch.Polyline(false, up, V(0, b.side, 45), V(0, back, 45), V(0, back, low+b.lean), along)
+	d.Sketch.Arc(cc, up, along)
+	g = d.Features.Extrude(b.reach, "")
+	g.SetTwoSided(true)
+	g.SetCombine(b.op)
+
+	const steps = 200000
+	from := min(b.side, -10)
+	h := (back - from) / steps
+	for i := range steps {
+		y := from + (float64(i)+0.5)*h
+		var bar, cut, both float64
+		right := 20 - b.slant*(y+10)/20 // the bar's end there
+		if y < onEnd.Y {
+			right = c.X + math.Sqrt(max(0, b.corner*b.corner-(y-c.Y)*(y-c.Y)))
+		}
+		if y > -10 && y < 10 {
+			bar = 30 * (right + 20)
+		}
+		if y > b.side {
+			z := low + b.lean*(y-b.side)/(back-b.side) // the cutter's underside
+			if y < along.Y {
+				z = cc.Z - math.Sqrt(b.round*b.round-(y-cc.Y)*(y-cc.Y))
+			}
+			cut = b.reach * (45 - z)
+			if bar > 0 {
+				both = (min(right, b.reach/2) + min(20, b.reach/2)) * (30 - z)
+			}
+		}
+		switch b.op {
+		case Union:
+			volume += (bar + cut - both) * h
+		case Difference:
+			volume += (bar - both) * h
+		default:
+			volume += both * h
+		}
+	}
+	return g, volume
+}
+
+// soundBarOfVolume checks g, a roundedBar, at five chord tolerances:
+// sound, and its volume want, but for what the chords of the two rounds take
+// off it, or, of the cutter's where it is cut away, leave on.
+func soundBarOfVolume(t *testing.T, d *Doc, g Group, want float64) {
+	t.Helper()
+	for _, chord := range []float64{1, 0.5, 0.2, 0.1, 0.05} {
+		d.Edit.SetChordTolerance(chord)
+		r := g.Analyze().Check()
+		if p := g.Problem(); p != "" || !r.Sound() {
+			t.Errorf("at %g%%: %s %s", chord, p, r.Summary())
+		} else if off := r.Volume/want - 1; math.Abs(off) > 0.0005+0.006*chord {
+			t.Errorf("at %g%%: volume %g, want %g, %.2g off", chord, r.Volume, want, off)
+		}
+		// A corner a quarter of a millimetre short is no more of the volume
+		// than chords take. A skin between a side and one moved onto it,
+		// 0.002 mm thick, may be gone.
+		if chord == 0.1 && g.Problem() == "" {
+			for _, ray := range g.Analyze().RayCheck().Disagree {
+				if ray.By > 0.01 {
+					t.Errorf("at %g%%: a ray from %v along %v is %.2g mm off", chord, ray.From, ray.Dir, ray.By)
+				}
+			}
+		}
+	}
+}
+
+// TestEqualRoundsBesideFlushSide is TestRoundsTangentToOnePlane with the
+// cutter's side a hair off flush, both rounds of one radius and the cutter as
+// long as the bar, so that the rounds touch at a point and the curve they meet
+// in ends a hair short of it. The point was
+// put into the curve past that end, which ran back on itself (passesBeside).
+func TestEqualRoundsBesideFlushSide(t *testing.T) {
+	t.Parallel()
+	for _, in := range sweep.Pick([]float64{0.001, 0.0005, 0.002, 0.0002}, 2) {
+		for _, round := range sweep.Pick([]float64{4, 2, 6, 5}, 2) {
+			for _, op := range []sketch.CombineAs{Union, Difference, Intersection} {
+				t.Run(fmt.Sprintf("in %g round %g %v", in, round, op), func(t *testing.T) {
+					t.Parallel()
+					d := New()
+					g, want := roundedBar{corner: round, round: round, side: in - 10, reach: 40, op: op}.build(d)
+					soundBarOfVolume(t, d, g, want)
+				})
+			}
+		}
+	}
+}

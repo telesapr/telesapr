@@ -129,11 +129,20 @@ func knownTouches(a, b *SShell) []geom.Vector {
 // its corner), and the two vertices leave the mesh split there.
 func snapToKnownTouches(il []SInter, known []geom.Vector, a, b geom.Vector, reach float64) []SInter {
 	for _, q := range known {
-		if !q.OnLineSegment(a, b, reach) || q.EqualsTol(a, splitEndTol) || q.EqualsTol(b, splitEndTol) {
+		if !q.OnLineSegment(a, b, reach) || q.EqualsTol(a, splitEndTol) || q.EqualsTol(b, splitEndTol) || !passesBeside(a, b, q) {
 			continue
 		}
 		il = slices.DeleteFunc(il, func(o SInter) bool { return o.P.Minus(q).Magnitude() < reach })
 		il = append(il, SInter{P: q})
 	}
 	return il
+}
+
+// passesBeside tells whether the segment from a to b goes by p, between its
+// ends. A point nearer an end than the chord tolerance can lie past it: put
+// into a curve there, it had the curve run back on itself.
+func passesBeside(a, b, p geom.Vector) bool {
+	d := b.Minus(a)
+	f := p.Minus(a).Dot(d)
+	return f > 0 && f < d.Dot(d)
 }
