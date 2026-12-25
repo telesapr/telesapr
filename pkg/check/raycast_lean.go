@@ -44,8 +44,58 @@ type leanSweep struct {
 	// edges are the polygons' edges, from c, and the pieces of the
 	// dividing line inside the profile: what sweeps out the boundary
 	// between the caps.
-	edges  [][2]geom.Vector
+	edges [][2]geom.Vector
+	// reach is where each edge lies about the axis.
+	reach  []edgeReach
 	lo, hi geom.Vector
+}
+
+// edgeReach is the heights an edge has along the axis and its least and
+// greatest distance from it, before the sweep moves it.
+type edgeReach struct{ zLo, zHi, rLo, rHi float64 }
+
+func newEdgeReach(a, b, w geom.Vector) edgeReach {
+	za, zb := a.Dot(w), b.Dot(w)
+	ra, rb := a.Minus(w.ScaledBy(za)), b.Minus(w.ScaledBy(zb))
+	e := edgeReach{zLo: math.Min(za, zb), zHi: math.Max(za, zb), rHi: math.Max(ra.Magnitude(), rb.Magnitude())}
+	along := rb.Minus(ra)
+	t := 0.0
+	if l := along.Dot(along); l > 0 {
+		t = math.Max(0, math.Min(1, -ra.Dot(along)/l))
+	}
+	e.rLo = ra.Plus(along.ScaledBy(t)).Magnitude()
+	return e
+}
+
+// turns is the angles, from the sweep's start and less those that its
+// first offset along the axis stands for, between which the edge, turned
+// about the axis along w and moved slope along it a radian, can meet the
+// line q + s d: the line is as near the axis as the edge reaches over one
+// stretch, whose heights are the edge's at those angles only. It is false
+// where the line passes further from the axis than the edge does, or runs
+// along it nearer or further.
+func (e *edgeReach) turns(q, d, w geom.Vector, slope float64) (lo, hi float64, ok bool) {
+	z0, zd := q.Dot(w), d.Dot(w)
+	rho0, rhod := q.Minus(w.ScaledBy(z0)), d.Minus(w.ScaledBy(zd))
+	eps := 1e-6 * (1 + e.rHi)
+	out, speed := e.rHi+eps, rhod.Dot(rhod)
+	if speed <= 1e-24*d.Dot(d) {
+		r := rho0.Magnitude()
+		return math.Inf(-1), math.Inf(1), r >= e.rLo-eps && r <= out
+	}
+	mid := -rho0.Dot(rhod) / speed
+	near := rho0.Plus(rhod.ScaledBy(mid))
+	over := out*out - near.Dot(near)
+	if over < 0 {
+		return 0, 0, false
+	}
+	half := math.Abs(zd) * math.Sqrt(over/speed)
+	z := z0 + mid*zd
+	lo, hi = (z-half-e.zHi-eps)/slope, (z+half-e.zLo+eps)/slope
+	if lo > hi {
+		lo, hi = (z+half-e.zLo+eps)/slope, (z-half-e.zHi-eps)/slope
+	}
+	return lo, hi, true
 }
 
 // throughAxis reports whether the loop set's plane holds the axis through
@@ -109,6 +159,9 @@ func newLeanSweep(sbls *srf.SBezierLoopSet, c, w geom.Vector, th0, th1, d0, d1 f
 	across := n.Cross(w)
 	for _, s := range dividingLine(ls.pr.polys, p0.Dot(across)+ls.slope*ls.nz, eu.Dot(across), ev.Dot(across)) {
 		ls.edges = append(ls.edges, [2]geom.Vector{at(s[0]), at(s[1])})
+	}
+	for _, e := range ls.edges {
+		ls.reach = append(ls.reach, newEdgeReach(e[0], e[1], w))
 	}
 
 	ls.lo = geom.Vector{X: math.Inf(1), Y: math.Inf(1), Z: math.Inf(1)}
@@ -282,7 +335,19 @@ func (ls *leanSweep) movedCrossings(q, d geom.Vector, out []float64) []float64 {
 	w := ls.w
 	// The axis's part of the motion, from q, at the angle nothing.
 	from := w.ScaledBy(ls.d0 - ls.slope*ls.th0).Minus(q)
-	for _, edge := range ls.edges {
+	for k, edge := range ls.edges {
+		lo, hi, ok := ls.reach[k].turns(q, d, w, ls.slope)
+		if !ok {
+			continue
+		}
+		// The angles tried are the same whatever the stretch, so that it
+		// changes no crossing found.
+		first := max(0, math.Floor((lo-ls.d0/ls.slope)/dth))
+		last := min(float64(steps), math.Ceil((hi-ls.d0/ls.slope)/dth))
+		if !(first < last) {
+			continue
+		}
+		i0, i1 := int(first), int(last)
 		// A vector turned by th is its part along w, cos th of its part
 		// square to w, and sin th of w × that: p = p0 + th slope w +
 		// cos th pc + sin th ps, and r the same without the axis's motion.
@@ -292,8 +357,8 @@ func (ls *leanSweep) movedCrossings(q, d geom.Vector, out []float64) []float64 {
 		ps, rs := w.Cross(pc), w.Cross(rc)
 		p0 := aw.Plus(from)
 		g := newEdgeMeets(p0, w.ScaledBy(ls.slope), pc, ps, ew.Cross(d), rc.Cross(d), rs.Cross(d))
-		prev := g.at(ls.th0, turns[0][0], turns[0][1])
-		for i := 1; i <= steps; i++ {
+		prev := g.at(ls.th0+first*dth, turns[i0][0], turns[i0][1])
+		for i := i0 + 1; i <= i1; i++ {
 			next := g.at(ls.th0+float64(i)*dth, turns[i][0], turns[i][1])
 			if (next > 0) == (prev > 0) {
 				prev = next

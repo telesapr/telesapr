@@ -8,6 +8,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/par"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
 )
@@ -82,6 +83,47 @@ func (n *boolean) bounds(lo, hi *geom.Vector) {
 type profile struct {
 	origin, eu, ev, n geom.Vector
 	polys             [][][2]float64
+	// bands are the polygons' edges by the bands of ev, each perBand
+	// high from bandLo, they reach into: what contains looks at.
+	bands           [][]profileEdge
+	bandLo, perBand float64
+}
+
+// profileEdge is an edge of a profile's polygon.
+type profileEdge struct{ p, q [2]float64 }
+
+// setBands sorts the polygons' edges into as many bands as there are
+// edges, up to profileBands.
+func (pr *profile) setBands() {
+	n, lo, hi := 0, math.Inf(1), math.Inf(-1)
+	for _, poly := range pr.polys {
+		n += len(poly)
+		for _, v := range poly {
+			lo, hi = math.Min(lo, v[1]), math.Max(hi, v[1])
+		}
+	}
+	if !(hi > lo) {
+		return
+	}
+	n = min(n, profileBands)
+	pr.bands, pr.bandLo, pr.perBand = make([][]profileEdge, n), lo, (hi-lo)/float64(n)
+	for _, poly := range pr.polys {
+		for i := range poly {
+			e := profileEdge{poly[i], poly[(i+1)%len(poly)]}
+			for k := pr.band(math.Min(e.p[1], e.q[1])); k <= pr.band(math.Max(e.p[1], e.q[1])); k++ {
+				pr.bands[k] = append(pr.bands[k], e)
+			}
+		}
+	}
+}
+
+// profileBands is how many bands a profile's edges are sorted into at
+// most.
+const profileBands = 1024
+
+// band is the band that holds the height b, the nearest where none does.
+func (pr *profile) band(b float64) int {
+	return max(0, min(len(pr.bands)-1, int((b-pr.bandLo)/pr.perBand)))
 }
 
 // newProfile cuts the loop set's curves into polygons.
@@ -107,19 +149,20 @@ func newProfileAt(sbls *srf.SBezierLoopSet, origin, eu, ev geom.Vector, tol floa
 			pr.polys = append(pr.polys, poly)
 		}
 	}
+	pr.setBands()
 	return pr
 }
 
 // contains is the even-odd rule: (a, b) is inside when a ray from it
 // crosses the polygons' edges an odd number of times.
 func (pr *profile) contains(a, b float64) bool {
+	if len(pr.bands) == 0 {
+		return false
+	}
 	in := false
-	for _, poly := range pr.polys {
-		for i := range poly {
-			p, q := poly[i], poly[(i+1)%len(poly)]
-			if (p[1] > b) != (q[1] > b) && a < p[0]+(b-p[1])*(q[0]-p[0])/(q[1]-p[1]) {
-				in = !in
-			}
+	for _, e := range pr.bands[pr.band(b)] {
+		if (e.p[1] > b) != (e.q[1] > b) && a < e.p[0]+(b-e.p[1])*(e.q[0]-e.p[0])/(e.q[1]-e.p[1]) {
+			in = !in
 		}
 	}
 	return in
@@ -703,16 +746,28 @@ func (o *Oracle) measureAt(n int) RayMeasure {
 		hi, hj := (o.Max.Element(i)-o.Min.Element(i))/float64(n), (o.Max.Element(j)-o.Min.Element(j))/float64(n)
 		var dir geom.Vector
 		setElement(&dir, k, 1)
+		// The cell's middle, and the ray through the cell shifted from
+		// it (cellShift).
+		middle := func(a, b int) (mid geom.Vector) {
+			setElement(&mid, i, o.Min.Element(i)+(float64(a)+0.5)*hi)
+			setElement(&mid, j, o.Min.Element(j)+(float64(b)+0.5)*hj)
+			return mid
+		}
+		// The rays are cast side by side and summed in order, so that the
+		// sums' last bits don't hang on which was done first.
+		inside := make([][]Interval, n*n)
+		par.For(n*n, func(c int) {
+			a, b := c/n, c%n
+			mid := middle(a, b)
+			var from geom.Vector
+			setElement(&from, i, mid.Element(i)+cellShift(b, cellShiftI)*hi)
+			setElement(&from, j, mid.Element(j)+cellShift(a, cellShiftJ)*hj)
+			inside[c] = o.Probe(from, dir)
+		})
 		for a := range n {
 			for b := range n {
-				// The cell's middle, and the ray through the cell
-				// shifted from it (cellShift).
-				var mid, from geom.Vector
-				setElement(&mid, i, o.Min.Element(i)+(float64(a)+0.5)*hi)
-				setElement(&mid, j, o.Min.Element(j)+(float64(b)+0.5)*hj)
-				setElement(&from, i, mid.Element(i)+cellShift(b, cellShiftI)*hi)
-				setElement(&from, j, mid.Element(j)+cellShift(a, cellShiftJ)*hj)
-				for _, iv := range o.Probe(from, dir) {
+				mid := middle(a, b)
+				for _, iv := range inside[a*n+b] {
 					l := (iv.To - iv.From) * hi * hj
 					m.Volumes[k] += l
 					var c geom.Vector
@@ -859,32 +914,26 @@ type RayDiff struct {
 // sliver's middle is never further from the mesh than its width, so
 // those stretches don't count, and a face missing or misplaced does.
 func (o *Oracle) Diff(mesh *srf.SMesh, n int, tol float64) []RayDiff {
-	var out []RayDiff
-	for k := range 3 {
+	diffs := make([]RayDiff, 3*n*n)
+	par.For(len(diffs), func(c int) {
+		k, a, b := c/(n*n), c/n%n, c%n
 		i, j := (k+1)%3, (k+2)%3
 		hi, hj := (o.Max.Element(i)-o.Min.Element(i))/float64(n), (o.Max.Element(j)-o.Min.Element(j))/float64(n)
-		var dir geom.Vector
+		var dir, from geom.Vector
 		setElement(&dir, k, 1)
-		for a := range n {
-			for b := range n {
-				var from geom.Vector
-				setElement(&from, i, o.Min.Element(i)+(float64(a)+0.37)*hi)
-				setElement(&from, j, o.Min.Element(j)+(float64(b)+0.61)*hj)
-				or, me := o.Probe(from, dir), MeshProbe(mesh, from, dir)
-				by := 0.0
-				for _, iv := range symmetricDifference(or, me) {
-					mid := from.Plus(dir.ScaledBy((iv.From + iv.To) / 2))
-					if mesh.DistanceFrom(mid, tol) > tol {
-						by += iv.To - iv.From
-					}
-				}
-				if by > 0 {
-					out = append(out, RayDiff{From: from, Dir: dir, Oracle: or, Mesh: me, By: by})
-				}
+		setElement(&from, i, o.Min.Element(i)+(float64(a)+0.37)*hi)
+		setElement(&from, j, o.Min.Element(j)+(float64(b)+0.61)*hj)
+		or, me := o.Probe(from, dir), MeshProbe(mesh, from, dir)
+		by := 0.0
+		for _, iv := range symmetricDifference(or, me) {
+			mid := from.Plus(dir.ScaledBy((iv.From + iv.To) / 2))
+			if mesh.DistanceFrom(mid, tol) > tol {
+				by += iv.To - iv.From
 			}
 		}
-	}
-	return out
+		diffs[c] = RayDiff{From: from, Dir: dir, Oracle: or, Mesh: me, By: by}
+	})
+	return slices.DeleteFunc(diffs, func(d RayDiff) bool { return !(d.By > 0) })
 }
 
 // symmetricDifference is the stretches inside one list of intervals
