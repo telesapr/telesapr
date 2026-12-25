@@ -54,7 +54,11 @@ func (s *SSurface) marchCrosses(b *SSurface, pts []SCurvePt) bool {
 // past the other. Where they touch along a line that is less than LengthEps,
 // or, where the point was left further off the line, about as much as they
 // are apart at the point itself.
-func (s *SSurface) crossesAt(b *SSurface, p geom.Vector) bool {
+func (s *SSurface) crossesAt(b *SSurface, p geom.Vector) bool { return s.crossesBy(b, p, lengthEps) }
+
+// crossesBy is crossesAt with depth in place of LengthEps, how far one of the
+// two must stand past the other between their curves.
+func (s *SSurface) crossesBy(b *SSurface, p geom.Vector, depth float64) bool {
 	if math.IsNaN(p.X) || math.IsNaN(p.Y) || math.IsNaN(p.Z) {
 		return false
 	}
@@ -91,7 +95,7 @@ func (s *SSurface) crossesAt(b *SSurface, p geom.Vector) bool {
 	h := s.Tol.ChordTolMm()
 	side := n.Cross(along.WithMagnitude(h))
 	bend := math.Abs(off(p.Plus(side))+off(p.Minus(side))-2*off(p)) / (h * h)
-	return sin*sin > 2*bend*max(lengthEps, 10*gap)
+	return sin*sin > 2*bend*max(depth, 10*gap)
 }
 
 // crossingSin is the sine of the angle between two faces past which they

@@ -49,14 +49,16 @@ func (s *SShell) trimsOpen() bool {
 // faces' outlines closed, whole flanks kept on one side and their
 // neighbours dropped: a solid that isn't closed, of a Boolean that did not
 // fail. Two solids that cross at a grazing angle, or whose edges meet
-// within the tolerance, fail outright. So a Boolean that is open, or
-// failed, is made again at half the chord tolerance and at a quarter
-// (retryFiner). Where neither is sound, it fails: nothing in regeneration
+// within the tolerance, fail outright. And where two faces lie so near each
+// other that only their tangent planes tell where they
+// cross (grazes), the trims are right and the meshes on them may cross. So a
+// Boolean that is open, or failed, or grazes and has such a mesh, is made
+// again at half the chord tolerance and at a quarter (retryFiner). Where neither is sound, it fails: nothing in regeneration
 // meshes the solid to tell. Where a or b was unsound itself, as an
 // assembly whose parts stand in each other, s is left as it is, the fault
 // not being this Boolean's.
 func (s *SShell) retryOpen(a, b *SShell, op SurfaceCombineAs) {
-	if !s.BooleanFailed && (!s.trimsOpen() || !s.meshUnsound()) {
+	if !s.BooleanFailed && (!s.trimsOpen() && !s.grazes || !s.meshUnsound()) {
 		return
 	}
 	if a.meshUnsound() || b.meshUnsound() {

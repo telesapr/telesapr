@@ -19,7 +19,7 @@ item is sized only after a two-day spike on its hardest fixture.
 |---|---|---|---|---|
 | 1 | [Fillet leftovers](#fillet-leftovers) | kernel | ? | Every case left refuses with a message |
 | 2 | [Solid feature leftovers](#solid-feature-leftovers) | kernel | ? | Refused cases of sweeps, shells, turns and helices |
-| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter crossing a bore under 1°, a cutter a hair outside a bore |
+| 3 | [K3 contact](#k3-coincident-and-tangent-contact) | kernel foundation | ? | Tangent touches no exact curve gives, a cutter a hair outside a bore |
 | 4 | [K5 STEP repair](#k5-step-repair-and-accounting-rules) | kernel foundation | ? | The corpus reads sound; shapes not read exactly still come in as triangles |
 | 5 | [OpenGL leftovers](#opengl-leftovers) | defects | ? | Windows only, and needs a Windows machine; software drawing works there |
 | 6 | [Refused load leftovers](#refused-load-leftovers) | defects | S | Rare |
@@ -138,6 +138,14 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   at under a four-hundredth of the tolerance (`TestCutterNearlyTangentSweep`,
   `TestCutterNearlyTangentRefused`). Telling the sides by the tangent made more, but turned refusals of a
   lens thinner than the tolerance into meshes that cross; not kept.
+- **A cutter a thousandth of the tolerance over a bore (2026-12-25):** a cylinder across a bore, a little larger
+  than it, whose top stands 0.0001 mm over the bore's, is refused at 0.1 mm: the two faces' meshes cross at a
+  quarter of the tolerance too. 2 of 864 cuts (`TestCutterNearlyTangentRefused`); the others are made, those whose
+  circles cross the bore's at a fraction of a degree among them (`TestCutterNearlyTangentSweep`), and sound but for
+  the row below.
+- **A cutter nearly touching two faces at once** (found 2026-12-25): a cylinder of radius 4 in a bore of
+  3 through a rod of 5, its top within 0.01 mm of the bore's and so its foot within that of the rod's
+  side: 53 of 72 such cuts have right trims and a mesh that crosses itself, and only Check Solid says it.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,

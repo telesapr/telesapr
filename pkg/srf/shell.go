@@ -100,6 +100,11 @@ type SShell struct {
 	// edgeVerts are the operands' edges' own vertices while the curves
 	// where the operands meet are made into s (splitAtEdges).
 	edgeVerts edgeVerts
+	// grazes is set by a Boolean made into the shell where two faces cross
+	// so flat that only their tangent planes tell their sides
+	// (tangentSides): the faces lie so near each other there that their
+	// meshes may cross where the trims are right.
+	grazes bool
 	// helixMates is set, while a Boolean is made, on its operands and
 	// its result where both operands have patches of helices about one
 	// axis at one rise (markHelixMates).

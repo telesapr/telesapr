@@ -4,6 +4,9 @@ Refreshed 2026-12-25 (left3-twofaces): a round moved to touch a plane is left as
 makes a wall of no thickness, and faces that nearly touch along a line are meshed by the gap at each
 point. See "A cutter nearly touching two faces" and the two sections after it, at the end.
 
+Refreshed 2026-12-25 (left3-nearmiss): faces that cross within a tolerance of each other, their sides
+told by their tangent planes, and the lenses between them. See "Near misses" at the end.
+
 Refreshed 2026-12-25 (ssleft-mesh): a helix about a side of its own profile, and what the mesh
 Boolean leaves open. See "A helix about its own side" and "What a mesh Boolean leaves open" at the end.
 
@@ -1634,7 +1637,8 @@ found the two sides alike but the tangent plane told them apart, made all 378. B
 from refused to made with meshes that cross (the two faces nearer than their chords' sag): a
 refusal turned into a wrong solid, so it was taken out. Those crossings stay refused:
 `TestCutterNearlyTangentRefused` kept two (0.83°, 0.56° at 0.1). Both are made since 2026-12-25, at a
-finer tolerance ("Every failed Boolean is made again finer", at the end).
+finer tolerance ("Every failed Boolean is made again finer", at the end), and the tangent planes tell the
+sides now that a mesh that crosses is looked for and made again ("Near misses").
 
 **Found, not fixed.** A cutter wider than the bore with its top a hair over the bore's (0.0002 to
 0.001 mm at 0.02 to 0.1), meeting no crossing at all, gives an open or self-crossing mesh with no
@@ -2000,7 +2004,7 @@ being sound.
   made again.
 - Of 864 cuts of the bored rod by a cylinder within 0.02 mm of the bore's top, 172 were refused and 16
   are; every one of the others is sound and has its volume as drawn. None went from refused to wrong,
-  which is what kept telling the sides by the tangent out.
+  which is what kept telling the sides by the tangent out. (Now in: "Near misses".)
 - The result keeps the finer tolerance (`SShell.finer`), so the groups after it are followed at that too.
 - It costs only where the Boolean failed: up to three times that Boolean. The M12 bolt of issue 330,
   still refused then, went from 4 to 12 s at 0.5%.
@@ -2388,3 +2392,29 @@ against the closed form. No golden moved.
 parameters tell points apart. Faces that touch exactly cross as before. So do round faces that cut
 through each other by about 0.001 mm or less, where the loop they meet in was not found, and a pin that
 comes out of its rod's side by as little, whose rim crosses the rod's at a very small angle.
+
+## Near misses (left3-nearmiss, 2026-12-25)
+
+Solids that pass each other's faces by 0.00001 to 0.1 mm and were refused: a bevel's circle a hair wider than a
+head's flats, a disc a hair wider than a block, a cylinder that breaks out of a slotted bar's side. Five
+causes, each found on its own; the tables count models over tolerances from 2 to 0.05 %.
+
+| | cases | failed before | fail now |
+|---|---|---|---|
+| Bevelled heads, circle 1.000003 to 1.1545 of half the flats | 450 | 65 | 4 |
+| Discs 1.000003 to 1.01 of a block's half width | 756 | 116 | 0 |
+| Slotted bars, radius 7.5001 to 7.7, none flush with the bar | 1075 | 124 | 8 |
+| Bored rod and cylinder, top within 0.02 mm of the bore's | 864 | 81 | 53 |
+
+None that was made is refused or unsound now, and none that was refused is unsound.
+
+**Sides by the tangent planes** (`tangentSides`). The sides of the line two faces meet in are told by a chord a
+tolerance long across it on each. Where the faces cross at less than the tolerance over their diameter, or cross
+again nearer than the tolerance, both chords end on one side of the other face, and the line was dropped. Where the
+chords don't tell the two sides apart and the faces do cross there (`crossesNear`: one stands past the other
+by at least twice LengthEps between the two crossings), the directions are laid in the one face's tangent plane
+and compared with the other's. This was tried on 2026-12-08 and taken out, because lenses thinner than the
+tolerance got meshes that cross. It holds now because the Boolean remembers that it did so (`SShell.grazes`), and
+`retryOpen` looks at the mesh of such a one: it is made again at half the tolerance and a quarter, and refused if
+the mesh crosses still. Of the 864 bored rods 30 were refused and 2 are, a cylinder of 3.1 whose top is 0.0001 mm
+over the bore's at 0.1 mm; the 51 unsound ones are those of a radius of 4, which nearly touches two faces.

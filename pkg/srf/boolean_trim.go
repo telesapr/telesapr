@@ -370,17 +370,18 @@ func (s *SShell) keptAsEdge(own *SSurface, tc trimCurves, t SurfaceCombineAs, op
 // It handles the planar, coplanar and cylindrical cases; edge-on-edge
 // and tangent faces are not fully handled.
 //
-// The copy is written to ret, which the caller owns: a surface is too
-// large to hand back by value in this loop.
+// It reports whether the trim doesn't close, and whether sides were told by
+// tangentSides. The copy is written to ret, which the caller owns: a surface
+// is too large to hand back by value in this loop.
 func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
-	t SurfaceCombineAs, ret *SSurface) (failed bool) {
+	t SurfaceCombineAs, ret *SSurface) (failed, grazes bool) {
 	*ret = *s
 	// The copy is this call's own, so it can use its closest-point cache
 	// whatever goes for the operands' surfaces.
 	ret.noCache = false
 	ret.guess = nil
 	if parent == nil || sha == nil || shb == nil || into == nil {
-		return false
+		return false, false
 	}
 	opA := parent == sha
 	var agnst *SShell
@@ -606,7 +607,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 		var surfN, pt, enin, enout geom.Vector
 		pt, enin, enout = ret.edgeNormalsWithinSurface(auv, buv, into, sha, shb, se.AuxA, &surfN)
 		indirShell, outdirShell := ShellOutside, ShellOutside
-		agnst.classifyEdge(ret, trimCurves{into, sha, shb}, &indirShell, &outdirShell,
+		agnst.classifyEdge(ret, trimCurves{into, sha, shb, &grazes}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
 		keep := keepEdge(t, opA,
@@ -644,7 +645,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			}
 		}
 		if cThis == BspUvEdgeParallel && !final.hasSame(chain) && ret.offChord(auv, buv, pt) &&
-			agnst.keptAsEdge(ret, trimCurves{into, sha, shb}, t, opA, auv, buv, pt, enin, enout, surfN) {
+			agnst.keptAsEdge(ret, trimCurves{into, sha, shb, &grazes}, t, opA, auv, buv, pt, enin, enout, surfN) {
 			// The curve runs along the patch's edge, which was dropped as
 			// inside the other shell: the other shell's patch crosses the
 			// edge and dips into this patch beside it by less than the
@@ -686,7 +687,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 			continue
 		}
 		tagByClassifiedEdge(cThis, &indirOrig, &outdirOrig)
-		agnst.classifyEdge(ret, trimCurves{into, sha, shb}, &indirShell, &outdirShell,
+		agnst.classifyEdge(ret, trimCurves{into, sha, shb, &grazes}, &indirShell, &outdirShell,
 			ret.PointAtUv(auv), ret.PointAtUv(buv),
 			pt, enin, enout, surfN)
 		keep := keepEdge(t, opA,
@@ -728,8 +729,7 @@ func (s *SSurface) makeCopyTrimAgainst(parent, sha, shb, into *SShell,
 	var poly SPolygon
 	final.lClearTags()
 	failed = !final.AssemblePolygon(&poly, nil, true)
-
-	return failed
+	return failed, grazes
 }
 
 // offChord tells whether p, a point of s, lies further than LengthEps

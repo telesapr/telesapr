@@ -145,7 +145,12 @@ func coincidesWith(own, srf *SSurface, p, f geom.Vector) bool {
 // trimCurves is where the curves the operands' trims name are found while
 // a Boolean is made: into is the shell it is made into, which holds them
 // split, and sha and shb the operands, which hold their surfaces.
-type trimCurves struct{ into, sha, shb *SShell }
+type trimCurves struct {
+	into, sha, shb *SShell
+	// grazes is set where the sides of an edge were told by the tangent
+	// planes of the faces it lies on (tangentSides), if not nil.
+	grazes *bool
+}
 
 // classifyEdgeOn is ClassifyEdge for an edge of own, the surface being
 // classified, if known: a curved face of the other shell lying on own
@@ -493,6 +498,17 @@ func (s *SShell) classifyEdgeOn(own *SSurface, tc trimCurves, indir, outdir *Cla
 		surfNOut := srf.NormalAt(pout.U, pout.V)
 		*indir = s.ClassifyRegion(edgeNIn, surfNIn, surfN)
 		*outdir = s.ClassifyRegion(edgeNOut, surfNOut, surfN)
+		// Two faces that cross at p have one side of the edge inside and
+		// the other outside. Where the chords don't say so, the tangent
+		// planes do.
+		told := *indir != *outdir && *indir <= SurfOutside && *outdir <= SurfOutside
+		if !told && own != nil && own.crossesNear(srf, p) {
+			s.tangentSides(srf, indir, outdir, p, edgeNIn, edgeNOut, surfN)
+			if tc.grazes != nil {
+				*tc.grazes = true
+			}
+			return true
+		}
 		// A curved face the edge's curved surface lies on, as a ball's in
 		// the seat of its radius at the seat's rim: the edge's normals,
 		// taken along chords, dip off a sphere by its curvature, past the
@@ -537,6 +553,38 @@ func (s *SShell) classifyEdgeOn(own *SSurface, tc trimCurves, indir, outdir *Cla
 	c := s.raycastClass(p)
 	*indir, *outdir = c, c
 	return true
+}
+
+// crossesNear is crossesAt for two that stand past each other by twice
+// LengthEps, so that of the two lines they cross in, both are told or
+// neither. Their caches are left as they were, since what is projected on them
+// next is found from there; a surface that several goroutines read has none to
+// put back, and is not written to.
+func (s *SSurface) crossesNear(b *SSurface, p geom.Vector) bool {
+	sc, bc := s.Cached, b.Cached
+	crosses := s.crossesBy(b, p, 2*lengthEps)
+	if s.Cached != sc {
+		s.Cached = sc
+	}
+	if b.Cached != bc {
+		b.Cached = bc
+	}
+	return crosses
+}
+
+// tangentSides classifies the sides of an edge at p, where a face of the
+// shell being classified crosses srf, a face of s, by the two's tangent
+// planes there. The sides' own directions, edgeNIn and edgeNOut, are chords
+// a tolerance long: they turn off a curved face by the tolerance over its
+// diameter, and where the faces cross at less than that, or cross again
+// nearer than that, both ends lie on one side of srf.
+func (s *SShell) tangentSides(srf *SSurface, indir, outdir *Class, p, edgeNIn, edgeNOut, surfN geom.Vector) {
+	var uv geom.Point2d
+	srf.ClosestPointTo(p, &uv, false)
+	n, own := srf.NormalAtUv(uv), surfN.WithMagnitude(1)
+	level := func(en geom.Vector) geom.Vector { return en.Minus(own.ScaledBy(en.Dot(own))) }
+	*indir = s.ClassifyRegion(level(edgeNIn), n, surfN)
+	*outdir = s.ClassifyRegion(level(edgeNOut), n, surfN)
 }
 
 // raycastTries is how many directions raycastClass tries.

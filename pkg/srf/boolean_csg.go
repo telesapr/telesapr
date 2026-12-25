@@ -125,9 +125,9 @@ func (s *SShell) CopySurfacesTrimAgainst(sha, shb, into *SShell, op SurfaceCombi
 	first := len(into.Surface)
 	into.Surface = append(into.Surface, make([]SSurface, len(s.Surface))...)
 	ssn := into.Surface[first:]
-	failed := make([]bool, len(s.Surface))
+	failed, grazes := make([]bool, len(s.Surface)), make([]bool, len(s.Surface))
 	loop(atOnce, into, len(s.Surface), func(i int) {
-		failed[i] = s.Surface[i].makeCopyTrimAgainst(s, sha, shb, into, op, &ssn[i])
+		failed[i], grazes[i] = s.Surface[i].makeCopyTrimAgainst(s, sha, shb, into, op, &ssn[i])
 	})
 	for i := range s.Surface {
 		ssn[i].H = core.HSSurface{V: maxV + 1 + uint32(i)}
@@ -136,6 +136,7 @@ func (s *SShell) CopySurfacesTrimAgainst(sha, shb, into *SShell, op SurfaceCombi
 		if failed[i] {
 			into.BooleanFailed = true
 		}
+		into.grazes = into.grazes || grazes[i]
 	}
 }
 

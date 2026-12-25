@@ -92,6 +92,7 @@ func (s *SShell) makeBoolean(a, b *SShell, op SurfaceCombineAs) {
 	a.MakeIntersectionCurvesAgainst(b, s)
 	s.splitAtMeets(a, b)
 	s.edgeVerts = edgeVerts{}
+	s.grazes = false
 	end()
 
 	for i := range s.Curve {
