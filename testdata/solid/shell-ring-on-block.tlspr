@@ -1075,6 +1075,7 @@ entity 0x8006000d face-normal-pt {
 
 entity 0x8006000e point-n-copy {
   group 0x6
+  construction
   act-visible
 }
 
@@ -1094,6 +1095,7 @@ entity 0x80060010 arc-of-circle {
 
 entity 0x80060011 point-n-copy {
   group 0x6
+  construction
   act-visible
 }
 
@@ -1149,6 +1151,7 @@ entity 0x80060019 point-n-rot-aa {
 
 entity 0x8006001a point-n-copy {
   group 0x6
+  construction
   act-visible
 }
 
@@ -1168,6 +1171,7 @@ entity 0x8006001c arc-of-circle {
 
 entity 0x8006001d point-n-copy {
   group 0x6
+  construction
   act-point 0 0 10
   act-visible
 }
@@ -1232,6 +1236,7 @@ entity 0x80060026 face-normal-pt {
 
 entity 0x80060027 point-n-copy {
   group 0x6
+  construction
   act-point 0 0 10
   act-visible
 }
@@ -1252,6 +1257,7 @@ entity 0x80060029 arc-of-circle {
 
 entity 0x8006002a point-n-copy {
   group 0x6
+  construction
   act-point 0 0 10
   act-visible
 }
@@ -1308,6 +1314,7 @@ entity 0x80060032 point-n-rot-aa {
 
 entity 0x80060033 point-n-copy {
   group 0x6
+  construction
   act-point 0 0 10
   act-visible
 }
@@ -1328,6 +1335,7 @@ entity 0x80060035 arc-of-circle {
 
 entity 0x80060036 point-n-copy {
   group 0x6
+  construction
   act-visible
 }
 
