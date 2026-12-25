@@ -151,7 +151,7 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   - A cutter as long as a bar whose side stands a hair inside the line the bar's rounded corner ends in: made where the strip
     of the round between the two is within `LengthEps` of the cutter's end (`TestCutterBesideRoundsEnd`), and where it is
     more than 4 times that off. Between the two, 0.002 to 0.004 mm wide on a round of 2 and 0.0035 to 0.006 mm on one of 6,
-    it is refused, mostly at 0.2% and finer.
+    it is refused, mostly at 0.2% and finer. An intersection with a strip of 0.005 mm is refused for rounds of 2, 5 and 6.
 - **Curves a hair past a face (2026-12-25):** a bevel's circle 0.000001 to 0.0000075 mm wider than a hexagonal head,
   or 0.000001 mm narrower, is refused at many tolerances or all, and so is a disc wider than a block by 0.000001 or
   0.0000015 mm, or narrower by 0.000001: between LengthEps, under which they are taken to touch, and about ten times
