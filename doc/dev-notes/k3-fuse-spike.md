@@ -7,6 +7,9 @@ point. See "A cutter nearly touching two faces" and the two sections after it, a
 Refreshed 2026-12-25 (left3-nearmiss): faces that cross within a tolerance of each other, their sides
 told by their tangent planes, and the lenses between them. See "Near misses" at the end.
 
+Refreshed 2026-12-25 (left3-bars): the four rounded bars the sweep had left, one of them wrong without a
+word, and what a sweep a hair off flush found beside them. See "Rounded bars a hair off flush" at the end.
+
 Refreshed 2026-12-25 (ssleft-mesh): a helix about a side of its own profile, and what the mesh
 Boolean leaves open. See "A helix about its own side" and "What a mesh Boolean leaves open" at the end.
 
@@ -2241,7 +2244,8 @@ the ray cast none is off by more than 0.02 mm.
 
 **Any vertex on both faces as the other end.** It makes those three, whose curves end at a corner of the cutter's end face. Alone it
 made the roller of issue 738 come out short of faces at some tolerances; with the curves split where edges cross them it is taken
-("A ridged roller, notched", above). All 450 are made, and 546 of 550 more; the four are in the ROADMAP and are older than this.
+("A ridged roller, notched", above). All 450 are made, and 546 of 550 more; the four are older than this
+("Rounded bars a hair off flush", below).
 
 **With the march along a line of touch.** `cornerTouches` finds points all along the circle where a shoulder's round runs smoothly into a
 cone, and `loneMarch` marched along it: one of the 360 shoulders of `TestRoundRunningIntoConeSweep` was refused at
@@ -2471,3 +2475,14 @@ two are taken to touch, which is right to a millionth of a millimetre. Just past
 touch would be right in volume too, but every curve and trim of the two solids would have to agree on it, which one
 test at one point can't see to: with `crossesNear` asking for one LengthEps, not two, one of a lens's two lines was
 told by the tangent planes and the other not, and discs of 1.0000002 that had been made were refused.
+
+## Rounded bars a hair off flush (left3-bars, 2026-12-25)
+
+The random sweep of rounded bars, cut, joined or intersected by a rounded cutter whose side is flush with the bar's
+or nearly, had four bad seeds in 1000: two refused at every tolerance, one with a loop that does not close, and one wrong at 0.1 and
+0.05 % with nothing but the ray cast to tell. A second sweep draws the same bars with the side 0.0001 to 0.01 mm off.
+Volumes are checked against an integral of the two outlines over the bar's width.
+
+**Three vertices in a row.** The loop that does not close. `fuseVertices` left a vertex alone where a fixed one was within `LengthEps`. Of
+three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
+topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).

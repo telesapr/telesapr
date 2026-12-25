@@ -10,6 +10,13 @@ import (
 // two vertices of a Boolean's curves must be to be made one.
 const fuseVertexTol = 0.01
 
+// fuseSame is how close two vertices must be to be one as they are. Two
+// nearer a third than LengthEps can be further than that from each other,
+// and whether they are one point then goes by which of them is asked about
+// first: a loop of a cut bar's face was closed for the mesh and open for
+// the topology (roadmap K3).
+const fuseSame = geom.LengthEps / 10
+
 // fuseVertices makes the vertices of s's curves that lie within a
 // hundredth of the chord tolerance of each other a single point. Where a seam of one operand passes over a seam of
 // the other close to where an intersection curve crosses both (a ring's
@@ -77,7 +84,7 @@ func (s *SShell) fuseVertices(a, b *SShell) {
 			for dy := int64(-1); dy <= 1; dy++ {
 				for dz := int64(-1); dz <= 1; dz++ {
 					for _, q := range fixed[cell{c.x + dx, c.y + dy, c.z + dz}] {
-						if q.Equals(p) {
+						if q.EqualsTol(p, fuseSame) {
 							return true
 						}
 					}
@@ -101,7 +108,7 @@ func (s *SShell) fuseVertices(a, b *SShell) {
 				add(pt.P)
 				continue
 			}
-			if !q.Equals(pt.P) {
+			if !q.EqualsTol(pt.P, fuseSame) {
 				moved[k] = q
 				changed = true
 			}
