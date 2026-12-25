@@ -45,7 +45,10 @@ func (t *Topology) curvesPart(x, y curveRun) bool {
 // offLine tells whether curve is a straight line and p is off it by more than
 // LengthEps, as the top of a lens a few LengthEps deep is off the line across
 // it. Only a line is asked: a curve carried along a helix, or found by
-// marching, may miss by more than that a vertex that is its own.
+// marching, may miss by more than that a vertex that is its own. And only for
+// a vertex the trim's own points pass by too: where vertices nearer each other
+// than chords keep apart were made one, as at the ends of a strip of a round
+// 0.02 mm wide, a line's trims bend to the vertex, off the line.
 func (t *Topology) offLine(p geom.Vector, curve core.HSCurve) bool {
 	c := t.shell.FindCurve(curve)
 	if c == nil || !c.IsExact || c.Exact.Degree != 1 {

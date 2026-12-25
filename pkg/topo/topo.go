@@ -395,7 +395,7 @@ func (t *Topology) vertexCuts() func(pts []geom.Vector, curve core.HSCurve) [][]
 					}
 					u = 1
 				}
-				if p.Minus(a.Plus(ab.ScaledBy(u))).Magnitude() > tol || t.offLine(p, curve) {
+				if off := p.Minus(a.Plus(ab.ScaledBy(u))).Magnitude(); off > tol || off > vertexEps && t.offLine(p, curve) {
 					return
 				}
 				seen[v] = true

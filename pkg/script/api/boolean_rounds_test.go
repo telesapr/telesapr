@@ -411,10 +411,12 @@ func TestEqualRoundsBesideFlushSide(t *testing.T) {
 // side stands a hair inside the line the bar's rounded corner ends in. The
 // strip of the round between the two lies on the cutter's end as far as two
 // points can be told apart, and was kept at one of its edges and dropped at
-// the other (stripClass).
+// the other (stripClass). At 0.02 and 0.05 mm, where the round is 0.00003 and
+// 0.0002 mm off the end, a line's trims bend to a vertex that far off the line,
+// and Check, which asked the line alone, left an edge with one face (offLine).
 func TestCutterBesideRoundsEnd(t *testing.T) {
 	t.Parallel()
-	for _, wide := range sweep.Pick([]float64{0.001, 0.002, 0.0002, 0.0005, -0.001}, 2) {
+	for _, wide := range sweep.Pick([]float64{0.02, 0.001, 0.05, 0.002, 0.0002, 0.0005, -0.001}, 3) {
 		for _, corner := range sweep.Pick([]float64{6, 4, 5}, 2) {
 			for _, round := range sweep.Pick([]float64{5, 2, 6}, 2) {
 				for _, op := range []sketch.CombineAs{Union, Difference, Intersection} {

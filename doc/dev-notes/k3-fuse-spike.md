@@ -2464,7 +2464,9 @@ where they lie within a hundredth of its length of each other. A disc 0.0005 mm 
 seam lies in the lens and united inside its height, has a lens whose circle and whose line across the side are two edges
 within that: Check counted one edge with four faces in a solid that was right. They are two where each curve trims two
 faces there and the exact curves part by more than LengthEps. And a vertex within 10 LengthEps of a line cut it, the
-seam at the top of a lens 0.000005 mm deep among them; a straight edge now asks for LengthEps. Only a straight one:
+seam at the top of a lens 0.000005 mm deep among them; a straight edge now asks for LengthEps, of the line and of the
+trim's own points both: fused vertices bend a line's trims off it, by 0.00003 mm beside a strip of a round 0.02 mm
+wide, and asked of the line alone such a vertex was passed over (`TestCutterBesideRoundsEnd`). Only a straight one:
 asked of all exact curves, two helices that touch along their turns lost vertices that were their own
 (`TestOracleMirroredLoopsUnited`).
 
