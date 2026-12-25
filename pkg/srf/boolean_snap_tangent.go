@@ -45,7 +45,10 @@ func flatPlanesOf(sh *SShell, grow geom.Vector) []flatPlane {
 // normal until the two touch: the Boolean then meets a round face
 // tangent to a plane, which it takes as touching (the union is then no
 // manifold along the line, as the true union of solids that touch, and
-// Check Solid says so; the difference and the intersection are sound).
+// Check Solid says so). A round that touches the plane from inside the
+// solid it is cut from leaves a wall of no thickness there, and one sunk
+// into a plate it is united with only touches it: where the result isn't
+// sound, b is left where it was drawn (retryClear).
 // Every match must ask the same move, or nothing moves; a never moves.
 // It returns b if nothing moved, or a moved copy. A reach over delta
 // takes gaps up to it (snapBetween).

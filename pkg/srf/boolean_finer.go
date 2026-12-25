@@ -30,6 +30,11 @@ const finerSagSteps = 8
 // first that is once its mesh is refined is taken (soundRefined). It
 // reports whether s is such a result.
 func (s *SShell) retryFiner(a, b *SShell, gap float64, op SurfaceCombineAs) bool {
+	return s.retryFinerBy(snapOperands, a, b, gap, op)
+}
+
+// retryFinerBy is retryFiner with the operands fused by snap.
+func (s *SShell) retryFinerBy(snap func(a, b *SShell, op SurfaceCombineAs) *SShell, a, b *SShell, gap float64, op SurfaceCombineAs) bool {
 	was := s.Tol
 	chord := min(gap, was.ChordTolMm()) / 2
 	var tried []SShell
@@ -52,7 +57,7 @@ func (s *SShell) retryFiner(a, b *SShell, gap float64, op SurfaceCombineAs) bool
 		var w SShell
 		w.Tol, w.pace, w.stop = fine, s.pace, s.stop
 		w.Touch = s.Touch
-		w.makeBoolean(fa, snapOperands(fa, fb, op), op)
+		w.makeBoolean(fa, snap(fa, fb, op), op)
 		w.finer = fine
 		if !w.BooleanFailed && !w.meshUnsound() {
 			*s = w

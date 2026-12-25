@@ -137,9 +137,6 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
   at under a four-hundredth of the tolerance (`TestCutterNearlyTangentSweep`,
   `TestCutterNearlyTangentRefused`). Telling the sides by the tangent made more, but turned refusals of a
   lens thinner than the tolerance into meshes that cross; not kept.
-- **A cutter nearly touching two faces at once** (found 2026-12-25): a cylinder of radius 4 in a bore of
-  3 through a rod of 5, its top within 0.01 mm of the bore's and so its foot within that of the rod's
-  side: 53 of 72 such cuts have right trims and a mesh that crosses itself, and only Check Solid says it.
 - **Threads engaged at no clearance (2026-12-12):** their intersection is made (the flanks lie
   on one helicoid, the crests on the roots; `TestThreadsEngagedFaceToFace`), but not their union
   or difference, which would keep the 0.012 mm gap between the nut's bore and the screw's root,

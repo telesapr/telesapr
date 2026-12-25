@@ -59,7 +59,9 @@ seat's size at a tolerance of 0.1 mm, are closer than the mesh can show. Where t
 fails as drawn, the round faces are moved onto the solid's, and the group says so in a note on
 its screen and "(note)" in the list of groups: "round faces 0.03 mm off the solid's, under the
 chord tolerance, were made to meet them". Within a tenth of the chord tolerance they are moved
-without a note. To keep such a gap, set the chord tolerance finer than it.
+without a note. To keep such a gap, set the chord tolerance finer than it. The thin wall between a
+hole and a flat face beside it is kept as drawn, and so is the slit where the hole comes out through
+the face.
 
 ### Curved faces that touch
 

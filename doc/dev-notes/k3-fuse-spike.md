@@ -1,5 +1,9 @@
 # K3 spike: fuse first (2026-11-04)
 
+Refreshed 2026-12-25 (left3-twofaces): a round moved to touch a plane is left as drawn where that
+makes a wall of no thickness, and faces that nearly touch along a line are meshed by the gap at each
+point. See "A cutter nearly touching two faces" and the two sections after it, at the end.
+
 Refreshed 2026-12-25 (ssleft-mesh): a helix about a side of its own profile, and what the mesh
 Boolean leaves open. See "A helix about its own side" and "What a mesh Boolean leaves open" at the end.
 
@@ -365,7 +369,8 @@ After it the probe, now `TestCurvedContactSweep`, has every Boolean of the pin a
 and of the cylinder all but the unions within the snap's reach: two solids touching along a line,
 their volumes added, no manifold there, as the true union is (Check Solid's `Touches`). Standing a
 hair off, within the reach, now unions to the same touching pair where it gave two apart: as a
-block a hair off another's top stands on it.
+block a hair off another's top stands on it. (Since 2026-12-25 one sunk a hair is united as drawn, and
+a hole a hair from a face is cut as drawn: "A cutter nearly touching two faces", at the end.)
 
 The seat's coincident rules (changes 2 and 3 above) were not widened past spheres: the sweep has no
 case left they would change, and on every curved face they moved threads and wrapped text.
@@ -2300,3 +2305,35 @@ same to 1e-13.
 
 Tried without gain: inserting slivers last in the BSP, wider welds without the bending, and
 `Simplify` at 1e-10 or left out.
+
+## A cutter nearly touching two faces (left3-twofaces, 2026-12-25)
+
+The rod of `TestCutterNearlyTangentSweep`, 5 in radius and 10 long, with a bore of 3 across it, cut by
+a cylinder of radius 4 whose top lies within 0.02 mm of the bore's top. Its foot then lies as near the
+rod's flat end. Of 72 such cuts (12 distances, chord tolerances 0.1, 0.05 and 0.02, 2 turns) 48 had a
+mesh that crossed itself, each in 8 edges: every one with the distance up to a tenth of the tolerance.
+Only Check Solid said so. (The ROADMAP counted 53.)
+
+**What it was thought to be.** Two pairs of round faces too near each other to be meshed clear, as in
+"Where it is given up" under `nearMesh`.
+
+**What it is.** No round face's mesh crosses another's. All 8 edges are the flat end's, and cross the
+line in it where the cutter touches it. The cutter had been moved there: `snapTangent` takes a round
+within a tenth of the tolerance of a plane to touch it. Here the round comes near the plane from inside
+the solid it cuts, so the move takes away the last of the wall, or closes the slit where the cutter
+comes out. The solid then touches itself along a line, and the end's mesh has no edge along it. The
+bore has no part in it: a blind hole beside a side of a block does the same. Beside a hole right
+through, the line runs from side to side of the face, the mesh follows it and crosses nothing, but four
+triangles meet along it, and Check Solid finds the topology's Euler characteristic wrong.
+
+**What is done** (`retryClear`, `pkg/srf/boolean_snap_clear.go`). Where the move leaves a Boolean that
+failed, or a mesh that crosses itself or uses an edge for more than two triangles (`touchAlongEdge`),
+it is made without the move, and if that isn't sound, at half the tolerance and a quarter. A rod sunk a
+hair into a plate it is united with comes out as drawn too, as one solid. Two solids that stand a hair
+apart are still united touching: made as drawn they would be two closed pieces, with nothing to say
+that they don't meet. The mesh is asked for only where something was moved.
+
+**Result.** All 72 are sound, their volumes off the integral by what the chords leave (up to 3.7 mm³
+at 0.1 mm, 0.7 at 0.02). So are 216 with radii of 3.999, 4 and 4.002 and distances from 0.0001 to
+0.05 mm either way (`TestCutterNearTwoFaces`, 120 of them unsound before), and 252 holes beside a side
+of a block (`TestHoleBesideFace`, 203 before). Of 48 models at 4 tolerances none changed.

@@ -30,10 +30,13 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 	}
 	engaged := s.helixFaces
 	unmark()
-	b = snapOperands(a, b, op)
+	b, unmoved := snapToTouch(a, b, op)
 	wide := snapBetween(a, b)
 	s.makeBoolean(a, b, op)
 	if s.BooleanFailed && s.retryTurned(a, drawn, op) {
+		return
+	}
+	if unmoved != nil && s.retryClear(a, unmoved, drawn, op) {
 		return
 	}
 	if wide != b || engaged {
@@ -48,9 +51,8 @@ func (s *SShell) MakeFromBoolean(a, b *SShell, op SurfaceCombineAs) {
 // snapOperands is b with the faces and edges that lie within a tenth of
 // the chord tolerance of a's fused to them, or b itself where none do.
 func snapOperands(a, b *SShell, op SurfaceCombineAs) *SShell {
-	b = snapTangent(a, snapToSpheres(a, snapToCones(a, snapToCylinders(a, snapToPlanes(a, b), 0), 0), 0), 0)
-	defer markHelixMates(a, b, &SShell{}, op)()
-	return fuseCoincidentEdges(a, b)
+	b, _ = snapToTouch(a, b, op)
+	return b
 }
 
 // makeBoolean is MakeFromBoolean once its operands are fused.

@@ -81,6 +81,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A helix or thread whose profile has a side on its axis is a closed solid. It had a face of no width along the axis, open on both sides, and a drawing made on such a helix as a triangle mesh took most of a minute to regenerate.
 - A Boolean of triangle meshes no longer keeps pieces of one mesh that lie inside the other, or loses pieces, beside very small triangles.
 - Solids joined, cut or intersected as triangle meshes (Force to Triangle Mesh) are closed, however many are made one on the other. A few edges were left open, and hundreds after some more.
+- A hole whose side comes nearer to a flat face than a tenth of the chord tolerance, or out through it by as little, is cut as drawn. It was moved to touch the face, which left a wall of no thickness that only Check Solid told of. A round part sunk as little into a plate is joined to it, where it only touched it.
 - Check Solid no longer says that an edge crosses a very thin triangle that it passes beyond the triangle's point.
 - Letters that overlap are united too where their outlines cross only at corners of both, or where one contour is all inside another. They were refused, or an inner contour was cut out as a hole that the font fills.
 - A text can be extruded in a font some of whose letters have a curve of no length, or one that runs out and back along a line, such as the "K" of Gentium. It was refused, with "has a curve of zero length".
