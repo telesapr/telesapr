@@ -148,32 +148,15 @@ sweeps is sound. How each was made is in `doc/dev-notes/k3-fuse-spike.md`. Left:
     0.007 mm at 2%, its centre 0.1 mm inside the round's, and by 0.15 mm at 1 and 2%, 0.42 mm inside. One that breaks out
     of the bar's rounded end by 0.01 to 0.05 mm can have a mesh that crosses itself, at 2% and here and there down to
     0.5%: only Check Solid says it.
-  - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 546 of 550 more. Two of those
-    are refused, one has a loop that does not close, which only Check says, and one is wrong without a word at 0.1% and
-    sliver that touches the rest along both corners. Such a solid is no manifold, and Check says so
-    ("Euler characteristic").
-  - A cylinder in a slot that breaks out of the slot's side by 0.02 mm (`TestCutterRimBesideSlotRim` drawn with a
-    radius of 7.52, not 7.6): refused from 1 to 0.15%, or at all. By 0.05 to 0.1 mm, some still at 0.7% and coarser.
-  - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 547 of 550 more. Two of those
-    are refused, and one is wrong without a word at 0.1% and
-    0.05%: a bar 40 by 20 by 30 with rounded corners, 28 wide at the top, intersected by a cutter whose side stands 0.001 mm
-    inside the bar's, loses up to 0.26 mm of a corner beside where the two rounds meet. Only Ray-Cast Check tells.
+  - A cutter as long as a bar whose side stands a hair inside the line the bar's rounded corner ends in: made where the strip
+    of the round between the two is within `LengthEps` of the cutter's end (`TestCutterBesideRoundsEnd`), and where it is
+    more than 4 times that off. Between the two, 0.002 to 0.004 mm wide on a round of 2 and 0.0035 to 0.006 mm on one of 6,
+    it is refused, mostly at 0.2% and finer.
 - **Curves a hair past a face (2026-12-25):** a bevel's circle 0.000001 to 0.0000075 mm wider than a hexagonal head,
   or 0.000001 mm narrower, is refused at many tolerances or all, and so is a disc wider than a block by 0.000001 or
   0.0000015 mm, or narrower by 0.000001: between LengthEps, under which they are taken to touch, and about ten times
   that. A bevel within 0.004 mm of the head's corners (1.154 of half the flats) is refused at 1 or 2%, 4 of 450
   heads. `TestBevelledHexHead` and `TestDiscThroughBlockSides` hold the rest.
-  - Rounded bars and rounded cutters flush with their sides: the 450 of the sweep are made, and 548 of 550 more. Two of those
-    are refused.
-  - A cutter as long as a bar whose side stands a hair inside the line the bar's rounded corner ends in: made where the strip
-    of the round between the two is within `LengthEps` of the cutter's end (`TestCutterBesideRoundsEnd`), and where it is
-    more than 4 times that off. Between the two, 0.002 to 0.004 mm wide on a round of 2 and 0.0035 to 0.006 mm on one of 6,
-    it is refused, mostly at 0.2% and finer.
-- **Curves a hair past a face (2026-12-25):** a bevel's circle 0.00001 of its radius wider than a hexagonal head
-  is refused at 0.5% and coarser, 0.0001 at 2%, and one so wide that the bevel is 0.02 mm deep at 0.5% and
-  coarser (17 of 288 heads; `TestBevelledHexHead` keeps off these). A disc 0.0001 wider than a block is
-  mostly refused at 1 and 2%; one 0.0001 or 0.001 wider and turned, united inside the block's height, has the right
-  volume and a closed mesh, but Check takes its lens, 0.0005 or 0.005 mm deep, for one edge of four faces.
 - **Two equal cylinders crossing, a seam beside the point where they touch (2026-12-25):** made where the cylinder's
   side is whole (`turnToTouches`, `TestEqualCylindersSeamBesideTouch`, SolveSpace's `boolean_near_tangent_cylinders`).
   One with a hole or a flat in its side, or lathed, whose flat ends are quarters, can't be turned about its axis, and is refused
