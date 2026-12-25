@@ -992,6 +992,11 @@ func (s *SShell) triangulateEach() (ms []SMesh, strays []bool) {
 	return ms, strays
 }
 
+// Assembled tells whether the shell is of parts put side by side
+// (MakeFromAssemblyOf), which may stand in one another, and not of one
+// solid.
+func (s *SShell) Assembled() bool { return len(s.parts) > 1 }
+
 // surfaceParts are the shell's surfaces, by index, in the parts of an
 // assembly (MakeFromAssemblyOf), each part's surfaces in order; a shell
 // made any other way is one part.

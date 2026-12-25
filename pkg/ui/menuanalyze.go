@@ -420,6 +420,9 @@ func (ss *Application) CheckSolid() {
 		if r.Touches {
 			b.WriteString("    " + r.TouchText() + "\n")
 		}
+		if r.Overlaps {
+			b.WriteString("    " + r.OverlapText() + "\n")
+		}
 		b.WriteString("\nThe problem edges are marked.\n\n")
 	}
 	for _, n := range r.Notes() {

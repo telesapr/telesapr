@@ -74,9 +74,18 @@ type Report struct {
 	// where the group's part and the solid before it touch at a point or
 	// along a line, as a ball resting on a plate: their union is the
 	// true result and not a manifold there, not a Boolean that failed.
+	// So it is where the solid touches itself at a point, as one lathed
+	// from a triangle about its own tip.
 	// TouchAt is a point of the contact.
 	Touches bool
 	TouchAt geom.Vector
+
+	// Overlaps is set when the mesh crosses itself only because the
+	// parts of an assembly (a group combined as Assemble, as the copies
+	// of a step and repeat) run into or lie on one another, each sound
+	// alone: the solid is as drawn. OverlapAt is a point where they do.
+	Overlaps  bool
+	OverlapAt geom.Vector
 
 	// Stray is how far the mesh, and so the volume measured on it, lies
 	// off the solid's surfaces where two curved ones touch, or nearly do:
@@ -183,6 +192,12 @@ func Group(sk *sketch.Sketch, g *sketch.Group) (r Report) {
 	r = Solid(shell, &g.DisplayMesh)
 	if shell != nil && !r.BooleanFailed && r.NakedEdges+r.SelfIntersecting > 0 {
 		r.TouchAt, r.Touches = touchAt(sk, src, &r.Problems, r.Volume)
+		if !r.Touches && r.NakedEdges == 0 {
+			r.OverlapAt, r.Overlaps = overlapAt(shell, &r.Problems)
+			if !r.Overlaps {
+				r.TouchAt, r.Touches = selfTouchAt(&g.DisplayMesh, &r.Problems)
+			}
+		}
 	}
 	return r
 }
@@ -208,7 +223,8 @@ func (r Report) String() string {
 
 // Faults are what Summary lists of a solid that isn't sound, one
 // phrase each: the naked and self-intersecting edges, a Boolean that
-// failed, the topology's problems, and where parts only touch. A
+// failed, the topology's problems, and where parts only touch or, assembled,
+// overlap. A
 // group's Problem is not among them.
 func (r Report) Faults() []string {
 	var out []string
@@ -226,6 +242,9 @@ func (r Report) Faults() []string {
 	}
 	if r.Touches {
 		out = append(out, r.TouchText())
+	}
+	if r.Overlaps {
+		out = append(out, r.OverlapText())
 	}
 	return out
 }
