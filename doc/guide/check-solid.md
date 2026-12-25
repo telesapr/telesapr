@@ -16,10 +16,11 @@ error when the solid is not sound.
    the extent (80.00 x 80.00 x 80.00).
 
 3. On a solid that is not sound, the message reads "The solid is NOT sound.", says what is
-   wrong ("7 naked edges, so it is not closed") and that "The problem edges are marked". They
-   are drawn in red on the model.
+   wrong and that "The problem edges are marked". They are drawn in red on the model. Here two
+   copies of a block, put together with Assemble, run into each other: "11 self-intersecting
+   edges".
 
-   ![The naked edges of an open mesh, drawn in red](images/check-solid-2-naked.png)
+   ![The edges where two assembled parts cross, drawn in red](images/check-solid-2-crossing.png)
 
 These pictures are made by [`scenarios/check-solid.scenario`](scenarios/check-solid.scenario).
 

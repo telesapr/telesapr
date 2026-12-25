@@ -1,5 +1,5 @@
 # Analyze > Check Solid on a sound solid, in millimetres and in inches,
-# on a mesh with naked edges, and on a sketch with no solid.
+# on assembled parts that run into each other, and on a sketch with no solid.
 load tlspr/golden/group/boolean_tangent_edge/normal.tlspr
 answer ok
 key o ctrl shift
@@ -8,7 +8,7 @@ menu View|Dimension Units|Dimensions in Inches
 answer ok
 menu Analyze|Check Solid
 menu View|Dimension Units|Dimensions in Millimeters
-load tlspr/golden/group/force_to_mesh/fillet.tlspr
+load tlspr/golden/group/translate_asy/normal.tlspr
 answer ok
 key o ctrl shift
 dump
