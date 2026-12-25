@@ -49,3 +49,24 @@ func TestSeedBehindOffPatch(t *testing.T) {
 		}
 	}
 }
+
+// TestOffPatchPastPlanesEdge asks for points past the edges of a plane's
+// patch, in its plane, off it, and at its corners, on it. A plane's nearest
+// point doesn't stop at the patch's edge as a curved patch's does, and every
+// point of the plane was on the patch.
+func TestOffPatchPastPlanesEdge(t *testing.T) {
+	t.Parallel()
+	for _, size := range []float64{0.1, 10, 300} {
+		patch := FromPlane(geom.Vector{X: 1, Y: 2, Z: 3}, geom.Vector{X: size}, geom.Vector{Y: size / 2, Z: size})
+		for _, at := range [][2]float64{{0, 0}, {1, 1}, {0.5, 0}, {0.3, 0.8}} {
+			if p := patch.PointAt(at[0], at[1]); offPatch(&patch, p, geom.LengthEps) {
+				t.Errorf("size %g: the patch's point at %v is off it", size, at)
+			}
+		}
+		for _, at := range [][2]float64{{0.5, -0.01}, {1.01, 0.5}, {-3, 2}} {
+			if p := patch.PointAt(at[0], at[1]); !offPatch(&patch, p, geom.LengthEps) {
+				t.Errorf("size %g: the plane's point at %v, past the patch's edge, is on it", size, at)
+			}
+		}
+	}
+}

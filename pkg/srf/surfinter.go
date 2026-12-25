@@ -1305,10 +1305,13 @@ func (s *SSurface) neighbours(sh *SShell) []*SSurface {
 
 // offPatch tells whether p lies off the patch srf by more than tol: its
 // nearest point on the patch, which stops at the patch's edge, is that
-// far away.
+// far away. A plane's nearest point doesn't stop there by itself, and a
+// march that left a cutter's side at its foot and ran down the plane below
+// it was taken for a curve of the side.
 func offPatch(srf *SSurface, p geom.Vector, tol float64) bool {
 	var uv geom.Point2d
 	srf.ClosestPointTo(p, &uv, true)
+	uv = geom.Point2d{U: min(max(uv.U, 0), 1), V: min(max(uv.V, 0), 1)}
 	return srf.PointAtUv(uv).Minus(p).Magnitude() > tol
 }
 

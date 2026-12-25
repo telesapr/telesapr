@@ -457,7 +457,6 @@ func TestShoulderAcrossCutCone(t *testing.T) {
 // sections'.
 func TestCutsToOneDepthSweep(t *testing.T) {
 	t.Parallel()
-	const foot, height, floor = 41.0, 100.0, 35.0
 	grid := sweep.Grid{
 		Axes: []sweep.Axis{
 			sweep.Strings("part", "cone", "barrel"),
@@ -471,66 +470,87 @@ func TestCutsToOneDepthSweep(t *testing.T) {
 		Parallel:    true,
 	}
 	grid.Run(func(p sweep.Point) error {
-		top, first, second := p.Float("top"), p.Float("first"), p.Float("second")
-		// The barrel's side is an arc through both rims, about a point in
-		// the plane of the lower.
-		half := (foot*foot - top*top - height*height) / (2 * (foot - top))
-		reach := foot - half
-		radius := func(y float64) float64 { return foot + (top-foot)*y/height }
-		d := New()
-		d.Features.SketchIn(d.Workplane("XY"), "")
-		axis := d.Sketch.Line(V(0, 0, 0), V(0, height, 0))
-		d.Sketch.Line(V(0, height, 0), V(-top, height, 0))
-		if p.String("part") == "barrel" {
-			d.Sketch.Arc(V(-half, 0, 0), V(-top, height, 0), V(-foot, 0, 0))
-			radius = func(y float64) float64 { return half + math.Sqrt(reach*reach-y*y) }
-		} else {
-			d.Sketch.Line(V(-top, height, 0), V(-foot, 0, 0))
-		}
-		d.Sketch.Line(V(-foot, 0, 0), V(0, 0, 0))
-		d.Features.Lathe(axis, "")
-		cut := func(plane string, at func(across, up float64) Vec, wall float64) Group {
-			d.Features.SketchIn(d.Workplane(plane), "")
-			d.Sketch.Polyline(true, at(-wall, height+9), at(-wall, floor), at(-56, floor), at(-56, height+9))
-			g := d.Features.Extrude(104, "")
-			g.SetTwoSided(true)
-			g.SetCombine(Difference)
-			return g
-		}
-		cut("XY", func(across, up float64) Vec { return V(across, up, 0) }, first)
-		var g Group
-		if p.String("order") == "copied" {
-			g = d.Features.Rotate(2, d.Origin(), d.Workplane("ZX").Normal(), 90, "")
-			second = first
-		} else {
-			g = cut("YZ", func(across, up float64) Vec { return V(0, up, across) }, second)
-		}
-		var want float64
-		const n = 400
-		for i := range n {
-			r := radius(height * (float64(i) + 0.5) / n)
-			if height*(float64(i)+0.5)/n < floor {
-				want += math.Pi * r * r
-				continue
-			}
-			for k := range n {
-				x := r * (2*(float64(k)+0.5)/n - 1)
-				if z := math.Sqrt(r*r - x*x); x > -first {
-					want += max(0, z-max(-z, -second)) * 2 * r / n
-				}
-			}
-		}
-		want *= height / n
-		for _, chord := range []float64{1, 0.5, 0.2, 0.1, 0.05} {
-			d.Edit.SetChordTolerance(chord)
-			r := g.Analyze().Check()
-			if !r.Sound() || r.Triangles == 0 {
-				return fmt.Errorf("at %g%%: %s", chord, r.Summary())
-			}
-			if math.Abs(r.Volume-want) > (0.003+0.13*chord)*want {
-				return fmt.Errorf("at %g%%: volume %g, want %g", chord, r.Volume, want)
-			}
-		}
-		return nil
+		return cutToOneDepth(p.String("part") == "barrel", p.Float("top"), p.Float("first"), p.Float("second"), p.String("order") == "copied")
 	}).Require(t)
+}
+
+// TestCutPastFootOfWall makes one of TestCutsToOneDepthSweep's. The second
+// cut's wall meets the barrel's side from its foot up, and from its foot the
+// march went down, in the wall's plane and off the wall, over the end of
+// the barrel's side, and was kept (offPatch).
+func TestCutPastFootOfWall(t *testing.T) {
+	t.Parallel()
+	for _, second := range []float64{-5, -3, -8} {
+		if err := cutToOneDepth(true, 12, 20, second, false); err != nil {
+			t.Errorf("the second wall at %g: %v", second, err)
+		}
+	}
+}
+
+// cutToOneDepth makes and checks one of TestCutsToOneDepthSweep's parts: a
+// cone or a barrel, top the radius of its upper end, with a flat whose wall
+// stands first from its axis and one at right angles to it whose wall stands
+// second from it, or is the first copied.
+func cutToOneDepth(barrel bool, top, first, second float64, copied bool) error {
+	const foot, height, floor = 41.0, 100.0, 35.0
+	// The barrel's side is an arc through both rims, about a point in
+	// the plane of the lower.
+	half := (foot*foot - top*top - height*height) / (2 * (foot - top))
+	reach := foot - half
+	radius := func(y float64) float64 { return foot + (top-foot)*y/height }
+	d := New()
+	d.Features.SketchIn(d.Workplane("XY"), "")
+	axis := d.Sketch.Line(V(0, 0, 0), V(0, height, 0))
+	d.Sketch.Line(V(0, height, 0), V(-top, height, 0))
+	if barrel {
+		d.Sketch.Arc(V(-half, 0, 0), V(-top, height, 0), V(-foot, 0, 0))
+		radius = func(y float64) float64 { return half + math.Sqrt(reach*reach-y*y) }
+	} else {
+		d.Sketch.Line(V(-top, height, 0), V(-foot, 0, 0))
+	}
+	d.Sketch.Line(V(-foot, 0, 0), V(0, 0, 0))
+	d.Features.Lathe(axis, "")
+	cut := func(plane string, at func(across, up float64) Vec, wall float64) Group {
+		d.Features.SketchIn(d.Workplane(plane), "")
+		d.Sketch.Polyline(true, at(-wall, height+9), at(-wall, floor), at(-56, floor), at(-56, height+9))
+		g := d.Features.Extrude(104, "")
+		g.SetTwoSided(true)
+		g.SetCombine(Difference)
+		return g
+	}
+	cut("XY", func(across, up float64) Vec { return V(across, up, 0) }, first)
+	var g Group
+	if copied {
+		g = d.Features.Rotate(2, d.Origin(), d.Workplane("ZX").Normal(), 90, "")
+		second = first
+	} else {
+		g = cut("YZ", func(across, up float64) Vec { return V(0, up, across) }, second)
+	}
+	var want float64
+	const n = 400
+	for i := range n {
+		r := radius(height * (float64(i) + 0.5) / n)
+		if height*(float64(i)+0.5)/n < floor {
+			want += math.Pi * r * r
+			continue
+		}
+		for k := range n {
+			x := r * (2*(float64(k)+0.5)/n - 1)
+			if z := math.Sqrt(r*r - x*x); x > -first {
+				want += max(0, z-max(-z, -second)) * 2 * r / n
+			}
+		}
+	}
+	want *= height / n
+	for _, chord := range []float64{1, 0.5, 0.2, 0.1, 0.05} {
+		d.Edit.SetChordTolerance(chord)
+		r := g.Analyze().Check()
+		if !r.Sound() || r.Triangles == 0 {
+			return fmt.Errorf("at %g%%: %s", chord, r.Summary())
+		}
+		if math.Abs(r.Volume-want) > (0.003+0.13*chord)*want {
+			return fmt.Errorf("at %g%%: volume %g, want %g", chord, r.Volume, want)
+		}
+	}
+	return nil
 }

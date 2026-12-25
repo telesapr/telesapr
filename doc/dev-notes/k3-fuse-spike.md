@@ -2502,6 +2502,14 @@ where one is off by more than three chord tolerances. That is the net for the sa
 it was, it catches the chord at 0.1 and 0.05 %, and the Boolean made again finer is right. With the changes, 250 bars and the
 short tests of `srf` and `topo` never meet it. A chord within three tolerances, as this one is at 0.5 %, it lets by.
 
+**Off a plane's patch** (`offPatch`). The net refused a cut that was made before, one of the 128 of `TestCutsToOneDepthSweep`
+(a barrel, walls at 20 and -5, at 0.5 %), and rightly. From the foot of the second wall the march went down, in the wall's plane but below the
+wall, over the end of the barrel's side and along that surface's extension, where after 230 steps it broke up. `marchOnBothPatches` is
+there to drop such a march, and `offPatch` told it that all of it was on the wall: the nearest point of a curved patch stops at the
+patch's edge, a plane's does not. The curve lay outside both solids and was trimmed away, until the net saw it. `offPatch` stops at
+the edge of a plane's patch too now, the curve is not made, and at 0.2 % too the Boolean needs no finer try (`TestCutPastFootOfWall`,
+`TestOffPatchPastPlanesEdge`). No march of the full sweeps in `pkg/script/api` meets the net now.
+
 **Three vertices in a row.** The loop that does not close. `fuseVertices` left a vertex alone where a fixed one was within `LengthEps`. Of
 three vertices, each within that of the middle one and the outer two not of each other, the mesh made one point and the
 topology two. They are made equal now unless they are within a tenth of it (`fuseSame`).
