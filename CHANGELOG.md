@@ -9,6 +9,11 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Changed
+
+- **A script or a sketch that makes these constraints can get other lengths than in 0.7.6.** Perpendicular, an angle, a minimum or maximum angle or an equal angle between two lines within 15° of one direction turns the lines and keeps their lengths. They got longer: 3 times from 15°, 13 times from 5° and hundreds of times from 1°, or the constraint was "at odds". Parallel between lines at right angles, or nearly, turns them too; it left one with no length, or was "at odds". To hold a line to a length, give it a dimension first ([Constraints](doc/guide/constraints.md)).
+- Horizontal on a line drawn upright, or within 15° of it, and Vertical on a level one, turns the line the way it leans and keeps its length. It shrank the line, to a point if it was right upright, and called that solved. A closed outline turns with its side, where nothing holds it.
+
 ### Added
 
 - Edit > Line Up Dimensions puts the selected distances on one line, at the distance of the first. From a script: `Constrain.LineUp`.
@@ -53,8 +58,6 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Constrain > Parallel between an edge of a linked part and an upright edge, with the plane they stand on active, holds the part. It held nothing and was called redundant, and Perpendicular failed. Both are made in 3D there. A drawing that has such a parallel already is told why it holds nothing.
 - One mate brings a linked part to it from where it is. A distance to a part 50 mm away, a point put on a point a metre away, or edges at right angles that were to be parallel, were "at odds", though nothing held the part.
 - An angle between two lines or edges that run along one direction can be set. It was made a reference dimension, which only measures, and couldn't be edited; from 180° it was "at odds". Left at 0° or 180° it still only measures ([Constraints](doc/guide/constraints.md)).
-- Perpendicular, an angle, a minimum or maximum angle or an equal angle between two lines that run along one direction, or within 15° of it, turns the lines to it and keeps their lengths. It was "at odds", or left the lines longer: hundreds of times from 1°, 13 times from 5°, 3 times from 15°. A script that makes such a constraint gets other lengths than before. Parallel between lines at right angles, or nearly, turns them too; it left one with no length, or was "at odds".
-- Horizontal on a line drawn upright, or within 15° of it, and Vertical on a level one, turns the line the way it leans and keeps its length. It shrank the line, to a point if it was right upright, and called that solved. A closed outline turns with its side, where nothing holds it.
 - Assembly > Mate Hinge is made whole from wherever the part stands. With the edges at right angles, or nearly, the second edge was not laid along the first, with nothing said. A concentric, flush, cylindrical or hinge mate that what holds the part already keeps it from is now refused with the reason.
 - Constrain > Parallel between two faces of parts, with the YZ or ZX workplane or a slanted one active, makes them parallel as that plane sees them. It compared them as the XY plane sees them, and passed faces that were not parallel.
 - Parallel and Perpendicular with a workplane active turn a linked part to the angle from any other. A part at right angles that was to be parallel, or the other way round, was "at odds".
