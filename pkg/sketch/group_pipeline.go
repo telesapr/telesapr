@@ -919,7 +919,7 @@ func (g *Group) combineMeshes(prevg *Group, how CombineAs) {
 		g.RunningMesh.MakeFromCopyOf(&outm)
 		return
 	}
-	g.RunningMesh.MakeVertexToVertexOf(combine)
+	g.RunningMesh.MakeVertexToVertexOf(combine, &prevm, &thism)
 	g.RunningMesh.StraysAs(&prevm, &thism)
 }
 

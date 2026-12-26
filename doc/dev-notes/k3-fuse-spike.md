@@ -2317,6 +2317,15 @@ mm), none is open, where 9 of 10 looked at are without it. An edge that passes a
 `group/force_to_mesh/fillet` held 7 naked edges in 127 triangles; it has 124 and none open, the volume the
 same to 1e-13.
 
+**Only for closed operands** (weld-open-operand, 2026-12-26). The rover's drive modules hold a mesh that
+is open and crosses itself from an early group on, and some 65 groups after it. Each welded it, made
+the Boolean again, welded that and searched the mesh for faults six times, and of 133 Booleans of one
+module two came out better: 21 s to regenerate, where 0.7.6 took 3.6. The retries are left out now where
+an operand is open, and where the Boolean made again gives the same triangles; `SMesh.closed` compares
+only the sides that have no mate corner for corner, with each other, and builds no tree
+(`TestMeshClosedAsSearched`). The module takes 4.3 s, and the six come out the same triangle for
+triangle.
+
 Tried without gain: inserting slivers last in the BSP, wider welds without the bending, and
 `Simplify` at 1e-10 or left out.
 

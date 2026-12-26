@@ -24,11 +24,13 @@ const (
 // so that they meet corner to corner (SKdNode.SnapToMesh), and without the
 // degenerate ones, which would be split again by every Boolean after.
 //
-// Where that leaves the mesh open, all its triangles are welded, and where
-// that does too, the Boolean is made again looking where every piece lies
-// (checked), and welded. The first that is closed is taken. With an operand
-// that was open none is, and the one with the fewest faults is taken.
-func (m *SMesh) MakeVertexToVertexOf(combine func(*SMesh)) {
+// Where that leaves the mesh open, though the two operands, of, are closed,
+// all its triangles are welded, and where that does too, the Boolean is made
+// again looking where every piece lies (checked), and welded. The first that
+// is closed is taken, and where none is, the one with the fewest faults.
+// With an operand that is open none would be but by chance, and every
+// Boolean on it after would cost several times as much: it is left as it is.
+func (m *SMesh) MakeVertexToVertexOf(combine func(*SMesh), of ...*SMesh) {
 	var raw, best SMesh
 	combine(&raw)
 	whole := SMesh{Triangles: slices.Clone(raw.Triangles)}
@@ -36,55 +38,95 @@ func (m *SMesh) MakeVertexToVertexOf(combine func(*SMesh)) {
 	root := SKdNodeFrom(&whole)
 	root.SnapToMesh(&whole)
 	root.MakeMeshInto(&best)
-	if !best.closed() {
-		faults := best.faults()
-		for _, checked := range []bool{false, true} {
-			if checked {
-				raw = SMesh{checked: true}
-				combine(&raw)
+	if !best.closed() && !slices.ContainsFunc(of, func(o *SMesh) bool { return !o.closed() }) {
+		best = raw.welded(best, combine)
+	}
+	m.Triangles = append(m.Triangles, best.Triangles...)
+}
+
+// welded is raw, the open mesh that combine made, welded, or made again and
+// welded, as MakeVertexToVertexOf says; or best, where neither has fewer
+// faults than it.
+func (m *SMesh) welded(best SMesh, combine func(*SMesh)) SMesh {
+	faults := best.faults()
+	unchecked := slices.Clone(m.Triangles)
+	for _, checked := range []bool{false, true} {
+		raw := SMesh{Triangles: m.Triangles}
+		if checked {
+			raw = SMesh{checked: true}
+			combine(&raw)
+			if slices.Equal(raw.Triangles, unchecked) {
+				break
 			}
-			raw.weld()
-			if n := raw.faults(); n < faults {
-				best, faults = SMesh{Triangles: raw.Triangles}, n
-			}
+		}
+		raw.weld()
+		if n := raw.faults(); n < faults {
+			best, faults = SMesh{Triangles: raw.Triangles}, n
 			if best.closed() {
 				break
 			}
 		}
 	}
-	m.Triangles = append(m.Triangles, best.Triangles...)
+	return best
 }
 
 // closed reports whether the sides of the mesh's triangles are run along as
 // often one way as the other, corner for corner or, where two differ by
 // rounding, within LengthEps.
 func (m *SMesh) closed() bool {
-	// Corner for corner first: it takes a tenth of the time, and most
-	// meshes made vertex to vertex pass.
-	type side [2]geom.Vector
+	type side struct{ a, b geom.Vector }
 	net := make(map[side]int, 3*len(m.Triangles)/2)
-	open := 0
 	for i := range m.Triangles {
 		for j := range 3 {
-			a, b, by := m.Triangles[i].vertex(j), m.Triangles[i].vertex((j+1)%3), 1
-			c := cmp.Or(cmp.Compare(a.X, b.X), cmp.Compare(a.Y, b.Y), cmp.Compare(a.Z, b.Z))
-			switch {
-			case c == 0:
-				continue
+			a, b := m.Triangles[i].vertex(j), m.Triangles[i].vertex((j+1)%3)
+			switch c := cmp.Or(cmp.Compare(a.X, b.X), cmp.Compare(a.Y, b.Y), cmp.Compare(a.Z, b.Z)); {
+			case c < 0:
+				net[side{a, b}]++
 			case c > 0:
-				a, b, by = b, a, -1
+				net[side{b, a}]--
 			}
-			was := net[side{a, b}]
-			net[side{a, b}] = was + by
-			open += max(was+by, -was-by) - max(was, -was)
 		}
 	}
-	if open == 0 {
-		return true
+	// Sides that have their mates corner for corner count as often one way
+	// as the other for every side near them too, so only the rest are
+	// compared with each other: both ways, as which corner of a side is
+	// first may differ by rounding.
+	type run struct {
+		side
+		by int
 	}
-	var leaky bool
-	SKdNodeFrom(m).MakeCertainEdgesInto(&SEdgeList{}, EdgeNakedOrSelfInter, true, nil, &leaky, 0)
-	return !leaky
+	var rest []run
+	for s, by := range net {
+		if by != 0 {
+			rest = append(rest, run{s, by}, run{side{s.b, s.a}, -by})
+		}
+	}
+	slices.SortFunc(rest, func(r, q run) int { return cmp.Compare(r.a.X, q.a.X) })
+	from := 0
+	for _, r := range rest {
+		if r.by < 0 {
+			continue // the other way along, it is looked at
+		}
+		for rest[from].a.X < r.a.X-lengthEps {
+			from++
+		}
+		along, back := 0, 0
+		for _, q := range rest[from:] {
+			if q.a.X > r.a.X+lengthEps {
+				break
+			}
+			if q.a.Equals(r.a) && q.b.Equals(r.b) {
+				along += max(q.by, 0)
+				back += max(-q.by, 0)
+			}
+		}
+		// One mate is enough, as it is to MakeCertainEdgesInto: a side
+		// just within LengthEps of this one may be nearer to another.
+		if back != 1 && along != back {
+			return false
+		}
+	}
+	return true
 }
 
 // faults is how many edges of the mesh have no mate or cross it.
