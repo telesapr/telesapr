@@ -208,7 +208,9 @@ func TestTurnToTouches(t *testing.T) {
 	a, b := c.shells(tol)
 	if ta, tb := turnToTouches(a, b); ta != a || tb == b {
 		t.Errorf("turned a %v, b %v; want b alone, whose seam is off the point", ta != a, tb != b)
-	} else if got, want := meshVolume(tb), meshVolume(b); math.Abs(got-want) > 1e-9*want {
+	} else if got, want := meshVolume(tb), meshVolume(b); math.Abs(got-want) > 1e-3*want {
+		// Not to the last digits: the last bits of the seam's place can give
+		// the two meshes other chords, and do on arm64 (0.018%).
 		t.Errorf("turned, the volume is %g, was %g", got, want)
 	}
 	for _, cutter := range []*SShell{

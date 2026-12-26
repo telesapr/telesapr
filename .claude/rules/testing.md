@@ -34,7 +34,8 @@ paths:
   and built into `bin/`; govulncheck is pinned in `go.mod`'s tool block. Neither comes from `PATH`.
 - On Windows and macOS the workflows run `scripts/test-os.sh`: the quick tests without the
   `scripts/os-skip/<GOOS>.txt` lists, each line with why it fails there. A fix takes its test
-  off the list; a new test that fails there for a reason of the platform goes on it.
+  off the list; a new test that fails there for a reason of the platform goes on it. The macOS
+  job's tests run on Linux as arm64 too, with qemu-user (`doc/releasing.md`).
 
 ## Writing a test
 

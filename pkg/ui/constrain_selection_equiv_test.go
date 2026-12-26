@@ -1,7 +1,11 @@
 package ui
 
 import (
+	"fmt"
 	"math"
+	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/internal/golden"
@@ -256,6 +260,31 @@ func TestPerpendicularOfAlignedLinesMatchesScript(t *testing.T) {
 	}
 }
 
+// differsPast describes the first line where two saved files differ by more
+// than tol in a number, or at all in anything else; "" where none does. The
+// last bit of a solved coordinate can differ between the two ways, as it does
+// on arm64, where one saves 9.999999999999998 and the other 10.
+func differsPast(tol float64, want, got string) string {
+	ws, gs := strings.Split(want, "\n"), strings.Split(got, "\n")
+	if len(ws) != len(gs) {
+		return fmt.Sprintf("their lengths: want %d lines, got %d", len(ws), len(gs))
+	}
+	near := func(a, b string) bool {
+		if a == b {
+			return true
+		}
+		x, errA := strconv.ParseFloat(a, 64)
+		y, errB := strconv.ParseFloat(b, 64)
+		return errA == nil && errB == nil && math.Abs(x-y) <= tol
+	}
+	for i := range ws {
+		if !slices.EqualFunc(strings.Fields(ws[i]), strings.Fields(gs[i]), near) {
+			return fmt.Sprintf("line %d: want %q, got %q", i+1, ws[i], gs[i])
+		}
+	}
+	return ""
+}
+
 // Horizontal on two lines drawn upright turns them in the window as in a
 // script, their lengths kept, in one step of undo.
 func TestHorizontalOfUprightLinesMatchesScript(t *testing.T) {
@@ -284,9 +313,8 @@ func TestHorizontalOfUprightLinesMatchesScript(t *testing.T) {
 		sdoc.Constrain.Horizontal(ses[1])
 	})
 	sdoc.Edit.Regen()
-	made := file(win)
-	if want := file(scr); made != want {
-		t.Errorf("the window and the script save different files, at %s", golden.FirstDifference([]byte(want), []byte(made)))
+	if diff := differsPast(1e-9, file(scr), file(win)); diff != "" {
+		t.Errorf("the window and the script save different files, at %s", diff)
 	}
 	level := func(what string, es []api.Entity) {
 		for i, e := range es {

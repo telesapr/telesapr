@@ -1,0 +1,15 @@
+# Tests that cannot run under qemu-user (go test -exec qemu-aarch64):
+# they start their own binary again as a child, which is not run through
+# -exec, and the kernel refuses it ("exec format error"). They run on
+# macOS itself.
+TestMCPTry
+TestRunReportTimeout
+TestGoFirst
+TestTryOneAtATime
+TestTryReportStuck
+TestTryStops
+TestTryCopied
+TestTryRunsTheChild
+TestPartWindowsStart
+TestAgentTry
+TestAgentTryStopped

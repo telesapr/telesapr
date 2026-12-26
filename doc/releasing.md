@@ -12,6 +12,16 @@ version is bumped by hand, in a commit of its own; the rest is `make release`.
 2. Set `Version` in `pkg/version/version.go`.
 3. Commit both as "Version X.Y.Z". No golden holds the version.
 
+Before the release, run the macOS job's quick tests as arm64 on Linux, with qemu-user:
+
+```
+SYSTEM="darwin qemu" CGO_ENABLED=0 GOARCH=arm64 scripts/test-os.sh -exec qemu-aarch64
+```
+
+It takes about 22 minutes on 32 threads. CI runs on amd64 only, and the first arm64 run is
+otherwise the Release workflow's, after the tag is pushed for good: 0.8.0 was tagged with three
+tests that failed there, and has no packages.
+
 ## The release
 
 ```

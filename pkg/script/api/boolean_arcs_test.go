@@ -125,7 +125,9 @@ func TestSkewedCylindersFromOnePlane(t *testing.T) {
 		combine sketch.CombineAs
 		rel     float64
 	}{
-		{"union", Union, 0.018},
+		// The union loses 0.99% at a tolerance of 0.5%, and on arm64, whose
+		// fused multiply-add gives it two triangles fewer, 1.006%.
+		{"union", Union, 0.019},
 		{"difference", Difference, 0.018},
 		// The part they share is a third of either, and curved all round.
 		{"intersection", Intersection, 0.04},
