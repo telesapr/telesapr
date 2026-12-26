@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
 ### Changed
 
 - **A script or a sketch that makes these constraints can get other lengths than in 0.7.6.** Perpendicular, an angle, a minimum or maximum angle or an equal angle between two lines within 15° of one direction turns the lines and keeps their lengths. They got longer: 3 times from 15°, 13 times from 5° and hundreds of times from 1°, or the constraint was "at odds". Parallel between lines at right angles, or nearly, turns them too; it left one with no length, or was "at odds". To hold a line to a length, give it a dimension first ([Constraints](doc/guide/constraints.md)).
