@@ -95,6 +95,7 @@
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  Doc&k Property Browser ind=1 en=1 act=1
   ---
   &Full Screen [Ctrl+F11] ind=1 en=1 act=0
 &Sketch ind=0 en=1 act=0
@@ -336,6 +337,7 @@ tw 0 unsaved 1 cursor 0 tooltip ""
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  Doc&k Property Browser ind=1 en=1 act=1
   ---
   &Full Screen [Ctrl+F11] ind=1 en=1 act=0
 &Sketch ind=0 en=1 act=0

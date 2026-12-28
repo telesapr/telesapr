@@ -96,6 +96,7 @@ dialog 0 No workplane is active, so the grid will not appear.|
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=0
+  Doc&k Property Browser ind=1 en=1 act=1
   ---
   &Full Screen [Ctrl+F11] ind=1 en=1 act=0
 &Sketch ind=0 en=1 act=0
@@ -338,6 +339,7 @@ dialog 0 No workplane selected.|Activating default workplane for this group.
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=1
+  Doc&k Property Browser ind=1 en=1 act=1
   ---
   &Full Screen [Ctrl+F11] ind=1 en=1 act=0
 &Sketch ind=0 en=1 act=0
