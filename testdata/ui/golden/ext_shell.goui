@@ -1,4 +1,49 @@
-dialog 3 Can't shell the solid.|There are no faces to take away: a shell is open where faces are taken away.\n\nShell Solid hollows the solid so far to walls of one thickness, open where faces are taken away. Select one or more of:\n\n    * faces of the solid, to take away\n\nThe solid's faces must be flat, or the solid a prism of lines and arcs open only at its ends, or one lathe or revolve of lines and arcs, and the walls must not meet.
+row 0  home › shell   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-15 64 64 0
+ 16-43 74 64 0
+ 44-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 SHELL  click the faces to open
+ 0-4 74 64 0
+ 5-99 64 64 0
+row 10 (cancel operation)
+ 0-17 6c 64 108 0 1 0
+ 18-99 64 64 0
+row 12 
+ 0-99 64 64 0
+row 0  home › shell   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-15 64 64 0
+ 16-43 74 64 0
+ 44-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 SHELL  click the faces to open
+ 0-4 74 64 0
+ 5-99 64 64 0
+row 10    top face of g003-extrude
+ 0-99 64 61 0
+row 13  [make the shell]  or press Enter
+ 0-0 64 64 0
+ 1-16 6c 64 108 0 1 0
+ 17-99 64 64 0
+row 15  [pick again]
+ 0-0 64 64 0
+ 1-12 6c 64 108 0 1 0
+ 13-99 64 64 0
+row 18 (cancel operation)
+ 0-17 6c 64 108 0 1 0
+ 18-99 64 64 0
+row 20 
+ 0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
 selection 0

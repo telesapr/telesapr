@@ -136,14 +136,14 @@ row 26   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 29   line styles / view / configuration
+row 29   line styles / view / preferences
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
  16-19 6c 64 115 0 1 0
  20-22 64 64 0
- 23-35 6c 64 115 0 1 0
- 36-99 64 64 0
+ 23-33 6c 64 115 0 1 0
+ 34-99 64 64 0
 row 31   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
@@ -325,14 +325,14 @@ row 18   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 21   line styles / view / configuration
+row 21   line styles / view / preferences
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
  16-19 6c 64 115 0 1 0
  20-22 64 64 0
- 23-35 6c 64 115 0 1 0
- 36-99 64 64 0
+ 23-33 6c 64 115 0 1 0
+ 34-99 64 64 0
 row 23   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
@@ -524,14 +524,14 @@ row 26   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 29   line styles / view / configuration
+row 29   line styles / view / preferences
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
  16-19 6c 64 115 0 1 0
  20-22 64 64 0
- 23-35 6c 64 115 0 1 0
- 36-99 64 64 0
+ 23-33 6c 64 115 0 1 0
+ 34-99 64 64 0
 row 31   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0

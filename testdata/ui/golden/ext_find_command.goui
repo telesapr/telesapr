@@ -15,9 +15,9 @@ row 6  FIND A COMMAND  [type]
  23-99 64 64 0
 row 8 
  0-99 64 64 0
-row 10    Type words of a menu entry, then Enter to list the matches;
+row 10    Type words of a menu entry. Enter runs the first of those
  0-99 64 64 0
-row 12    Enter again runs the first.
+row 12      listed.
  0-99 64 64 0
 row 15 (back to the groups)
  0-0 64 64 0
@@ -151,3 +151,49 @@ row 18 (back to the groups)
  19-99 64 64 0
 row 20 
  0-99 64 64 0
+row 0  home › find command   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-22 64 64 0
+ 23-32 74 64 0
+ 33-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 6  FIND A COMMAND  [type]
+ 0-14 74 64 0
+ 15-16 64 64 0
+ 17-22 6c 64 101 0 1 0
+ 23-99 64 64 0
+row 8 
+ 0-99 64 64 0
+row 10    Sketch > Circle  C  (Enter)
+ 0-2 64 61 0
+ 3-17 6c 61 114 0 1 0
+ 18-20 68 61 0
+ 21-99 64 61 0
+row 12    Sketch > Arc of a Circle  A
+ 0-2 64 64 0
+ 3-26 6c 64 114 1 1 0
+ 27-29 68 64 0
+ 30-99 64 64 0
+row 14    Features > Step Rotating  Shift+R
+ 0-2 64 61 0
+ 3-26 6c 61 114 2 1 0
+ 27-35 68 61 0
+ 36-99 64 61 0
+row 17 (back to the groups)
+ 0-0 64 64 0
+ 1-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 19 
+ 0-99 64 64 0
+pending 1 157 "click center of circle" 0 0 0 0
+hover 0 0 0
+selection 0
+active 2 80020000
+camera 5 0 0 0 1 0 0 0 1 0
+counts 2 3 12 0 21
+editor 0 "" 0 "circ"
+tw 0 unsaved 0 cursor 0 tooltip ""
