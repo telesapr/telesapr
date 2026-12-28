@@ -91,43 +91,47 @@ row 21     the wheel zooms about the middle of the window
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 23     while dragging, make solids off the thread (they lag)
+row 23     show an arrow to drag at a group's depth, angle or size
+ 0-1 64 64 0
+ 2-59 64 64 108 0 1 0
+ 60-99 64 64 0
+row 25     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 25  animation speed (in ms; 0 to disable)
+row 27  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 27     0
+row 29     0
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 30 colours and display  [+]
+row 32 colours and display  [+]
  0-18 74 64 0
  19-20 64 64 0
  21-23 6c 64 108 2 1 0
  24-99 64 64 0
-row 33 export  [+]
+row 35 export  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 3 1 0
  11-99 64 64 0
-row 36 g-code  [+]
+row 38 g-code  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 4 1 0
  11-99 64 64 0
-row 39 scripts and AI programs  [+]
+row 41 scripts and AI programs  [+]
  0-22 74 64 0
  23-24 64 64 0
  25-27 6c 64 108 5 1 0
  28-99 64 64 0
-row 42 files  [+]
+row 44 files  [+]
  0-4 74 64 0
  5-6 64 64 0
  7-9 6c 64 108 6 1 0
  10-99 64 64 0
-row 44 
+row 46 
  0-99 64 64 0
 row 0  home › preferences   in plane: g002-sketch-in-plane
  0-0 64 64 0
@@ -170,41 +174,45 @@ row 21     the wheel zooms about the middle of the window
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 23     while dragging, make solids off the thread (they lag)
+row 23     show an arrow to drag at a group's depth, angle or size
+ 0-1 64 64 0
+ 2-59 64 64 108 0 1 0
+ 60-99 64 64 0
+row 25     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 25  animation speed (in ms; 0 to disable)
+row 27  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 27     0
+row 29     0
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 30 colours and display  [+]
+row 32 colours and display  [+]
  0-18 74 64 0
  19-20 64 64 0
  21-23 6c 64 108 2 1 0
  24-99 64 64 0
-row 33 export  [+]
+row 35 export  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 3 1 0
  11-99 64 64 0
-row 36 g-code  [+]
+row 38 g-code  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 4 1 0
  11-99 64 64 0
-row 39 scripts and AI programs  [+]
+row 41 scripts and AI programs  [+]
  0-22 74 64 0
  23-24 64 64 0
  25-27 6c 64 108 5 1 0
  28-99 64 64 0
-row 42 files  [+]
+row 44 files  [+]
  0-4 74 64 0
  5-6 64 64 0
  7-9 6c 64 108 6 1 0
  10-99 64 64 0
-row 44 
+row 46 
  0-99 64 64 0

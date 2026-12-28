@@ -696,267 +696,271 @@ row 51     the wheel zooms about the middle of the window
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 53     while dragging, make solids off the thread (they lag)
+row 53     show an arrow to drag at a group's depth, angle or size
+ 0-1 64 64 0
+ 2-59 64 64 108 0 1 0
+ 60-99 64 64 0
+row 55     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 55  animation speed (in ms; 0 to disable)
+row 57  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 57     800
+row 59     800
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 60 colours and display  [−]
+row 62 colours and display  [−]
  0-18 74 64 0
  19-20 64 64 0
  21-23 6c 64 108 2 1 0
  24-99 64 64 0
-row 62  theme
+row 64  theme
  0-5 74 64 0
  6-99 64 64 0
-row 64     dark
+row 66     dark
  0-2 64 61 0
  3-8 64 61 108 0 1 0
  9-99 64 61 0
-row 66     light
+row 68     light
  0-2 64 64 0
  3-9 64 64 108 1 1 0
  10-99 64 64 0
-row 68     as the desktop
+row 70     as the desktop
  0-2 64 61 0
  3-18 64 61 108 2 1 0
  19-99 64 61 0
-row 70  user color (r, g, b)
+row 72  user color (r, g, b)
  0-99 74 64 0
-row 72    #0:       0.59, 0.59, 0.59
+row 74    #0:       0.59, 0.59, 0.59
  0-7 64 61 0
  8-9 64 7a 969696ff 0
  10-11 64 61 0
  12-29 64 65 108 0 1 0
  30-99 64 61 0
-row 74    #1:       0.39, 0.39, 0.39
+row 76    #1:       0.39, 0.39, 0.39
  0-7 64 64 0
  8-9 64 7a 646464ff 0
  10-11 64 64 0
  12-29 64 65 108 1 1 0
  30-99 64 64 0
-row 76    #2:       0.12, 0.12, 0.12
+row 78    #2:       0.12, 0.12, 0.12
  0-7 64 61 0
  8-9 64 7a 1e1e1eff 0
  10-11 64 61 0
  12-29 64 65 108 2 1 0
  30-99 64 61 0
-row 78    #3:       0.59, 0.00, 0.00
+row 80    #3:       0.59, 0.00, 0.00
  0-7 64 64 0
  8-9 64 7a 960000ff 0
  10-11 64 64 0
  12-29 64 65 108 3 1 0
  30-99 64 64 0
-row 80    #4:       0.00, 0.39, 0.00
+row 82    #4:       0.00, 0.39, 0.00
  0-7 64 61 0
  8-9 64 7a 006400ff 0
  10-11 64 61 0
  12-29 64 65 108 4 1 0
  30-99 64 61 0
-row 82    #5:       0.00, 0.31, 0.31
+row 84    #5:       0.00, 0.31, 0.31
  0-7 64 64 0
  8-9 64 7a 005050ff 0
  10-11 64 64 0
  12-29 64 65 108 5 1 0
  30-99 64 64 0
-row 84    #6:       0.00, 0.00, 0.51
+row 86    #6:       0.00, 0.00, 0.51
  0-7 64 61 0
  8-9 64 7a 000082ff 0
  10-11 64 61 0
  12-29 64 65 108 6 1 0
  30-99 64 61 0
-row 86    #7:       0.31, 0.00, 0.31
+row 88    #7:       0.31, 0.00, 0.31
  0-7 64 64 0
  8-9 64 7a 500050ff 0
  10-11 64 64 0
  12-29 64 65 108 7 1 0
  30-99 64 64 0
-row 88     colour entities by constraint state
+row 90     colour entities by constraint state
  0-1 64 64 0
  2-39 64 64 108 0 1 0
  40-99 64 64 0
-row 90     shade solids by their appearance
+row 92     shade solids by their appearance
  0-1 64 64 0
  2-36 64 64 108 0 1 0
  37-99 64 64 0
-row 92     draw triangle back faces in red
+row 94     draw triangle back faces in red
  0-1 64 64 0
  2-35 64 64 108 0 1 0
  36-99 64 64 0
-row 94  chord tolerance (in percents)
+row 96  chord tolerance (in percents)
  0-29 74 64 0
  30-99 64 64 0
-row 96     0.10 %  ; 0.01 mm, 0 triangles
+row 98     0.10 %  ; 0.01 mm, 0 triangles
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 98  max piecewise linear segments
+row 100  max piecewise linear segments
  0-29 74 64 0
  30-99 64 64 0
-row 100     20
+row 102     20
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 102  size of all labels (in % of their style's)
+row 104  size of all labels (in % of their style's)
  0-42 74 64 0
  43-99 64 64 0
-row 104     100
+row 106     100
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 106     draw with OpenGL
+row 108     draw with OpenGL
  0-1 64 64 0
  2-20 64 64 108 0 1 0
  21-99 64 64 0
-row 108 (renderer)
 row 110 (renderer)
 row 112 (renderer)
-row 115 export  [−]
+row 114 (renderer)
+row 117 export  [−]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 3 1 0
  11-99 64 64 0
-row 117  export chord tolerance (in mm)
+row 119  export chord tolerance (in mm)
  0-30 74 64 0
  31-99 64 64 0
-row 119     0.10
+row 121     0.10
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 121  export max piecewise linear segments
+row 123  export max piecewise linear segments
  0-36 74 64 0
  37-99 64 64 0
-row 123     64
+row 125     64
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 125  export scale factor (1:1=mm, 1:25.4=inch)
+row 127  export scale factor (1:1=mm, 1:25.4=inch)
  0-99 74 64 0
-row 127     1:1.000
+row 129     1:1.000
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 129  cutter radius offset (0=no offset)
+row 131  cutter radius offset (0=no offset)
  0-34 74 64 0
  35-99 64 64 0
-row 131     0.00
+row 133     0.00
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 133     export shaded 2d triangles
+row 135     export shaded 2d triangles
  0-1 64 64 0
  2-30 64 64 108 0 1 0
  31-99 64 64 0
-row 135     export curves as piecewise linear
+row 137     export curves as piecewise linear
  0-1 64 64 0
  2-37 64 64 108 0 1 0
  38-99 64 64 0
-row 137     fix white exported lines
+row 139     fix white exported lines
  0-1 64 64 0
  2-28 64 64 108 0 1 0
  29-99 64 64 0
-row 139     export background color
+row 141     export background color
  0-1 64 64 0
  2-27 64 64 108 0 1 0
  28-99 64 64 0
-row 141  export canvas size:   fixed   auto
+row 143  export canvas size:   fixed   auto
  0-21 74 64 0
  22-28 64 64 102 0 1 0
  29-30 64 64 0
  31-36 64 64 116 0 1 0
  37-99 64 64 0
-row 143  (by margins around exported geometry)
+row 145  (by margins around exported geometry)
  0-99 74 64 0
-row 145    left:    5.00
+row 147    left:    5.00
  0-10 74 61 0
  11-19 64 65 108 0 1 0
  20-99 64 61 0
-row 147    right:   5.00
+row 149    right:   5.00
  0-10 74 64 0
  11-19 64 65 108 1 1 0
  20-99 64 64 0
-row 149    bottom:  5.00
+row 151    bottom:  5.00
  0-10 74 61 0
  11-19 64 65 108 2 1 0
  20-99 64 61 0
-row 151    top:     5.00
+row 153    top:     5.00
  0-10 74 64 0
  11-19 64 65 108 3 1 0
  20-99 64 64 0
-row 154 g-code  [−]
+row 156 g-code  [−]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 4 1 0
  11-99 64 64 0
-row 156  exported g code parameters
+row 158  exported g code parameters
  0-99 74 64 0
-row 158    depth:      10.00
+row 160    depth:      10.00
  0-13 74 61 0
  14-22 64 65 100 0 1 0
  23-99 64 61 0
-row 160    passes:     1
+row 162    passes:     1
  0-13 74 64 0
  14-22 64 65 115 0 1 0
  23-99 64 64 0
-row 162    feed:       10.00
+row 164    feed:       10.00
  0-13 74 61 0
  14-22 64 65 70 0 1 0
  23-99 64 61 0
-row 164    plunge fd:  10.00
+row 166    plunge fd:  10.00
  0-13 74 64 0
  14-22 64 65 80 0 1 0
  23-99 64 64 0
-row 167 scripts and AI programs  [−]
+row 169 scripts and AI programs  [−]
  0-22 74 64 0
  23-24 64 64 0
  25-27 6c 64 108 5 1 0
  28-99 64 64 0
-row 169     ask before an AI program's script runs
+row 171     ask before an AI program's script runs
  0-1 64 64 0
  2-42 64 64 108 0 1 0
  43-99 64 64 0
-row 171     keep an AI program's scripts to the drawing's folder and
+row 173     keep an AI program's scripts to the drawing's folder and
  0-1 64 64 0
  2-60 64 64 108 0 1 0
  61-99 64 64 0
-row 173     these:
+row 175     these:
  0-3 64 64 0
  4-9 64 64 108 0 1 0
  10-99 64 64 0
-row 175       no others
+row 177       no others
  0-4 64 61 0
  5-15 64 65 108 0 1 0
  16-99 64 61 0
-row 177  script library folder
+row 179  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 179     telesapr/library in the configuration folder
+row 181     telesapr/library in the configuration folder
  0-2 64 61 0
  3-48 64 65 108 0 1 0
  49-99 64 61 0
-row 182 files  [−]
+row 184 files  [−]
  0-4 74 64 0
  5-6 64 64 0
  7-9 6c 64 108 6 1 0
  10-99 64 64 0
-row 184  autosave interval (in minutes)
+row 186  autosave interval (in minutes)
  0-30 74 64 0
  31-99 64 64 0
-row 186     5
+row 188     5
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 188     display the full path in the title bar
+row 190     display the full path in the title bar
  0-1 64 64 0
  2-42 64 64 108 0 1 0
  43-99 64 64 0
-row 190 
+row 192 
  0-99 64 64 0
 screen styles
 row 0  home › line styles   in plane: r001-#XY

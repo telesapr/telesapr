@@ -1,0 +1,28 @@
+handle none
+handle depth "20.00 mm" end-on
+handle depth "20.00 mm"
+handle depth "20.00 mm" over its head hand
+handle depth "20.00 mm" over its label hand
+handle depth "12.50 mm" over its head hand
+handle depth "20.00 mm" over its head hand
+handle depth "12.50 mm" over its head hand
+handle depth "20.00 mm" over its head hand
+pending 0 0 "" 0 0 0 0
+hover 0 0 0
+selection 0
+active 3 0
+camera 5 0 0 0 0.70710678118654779 8.3266726846886741e-17 -0.70710678118654768 -0.40824829046386324 0.81649658092772637 -0.40824829046386318
+counts 3 7 67 8 40
+editor 1 "20" 0 ""
+tw 0 unsaved 1 cursor 0 tooltip ""
+handle depth "25.00 mm"
+handle depth "-30.00 mm" over its head hand
+handle depth "30.00 mm (= 5*6)" driven
+handle depth "30.00 mm (= 5*6)" driven over its head hand "An expression gives the depth: click it to type another."
+handle depth "30.00 mm (= 5*6)" driven over its head hand
+handle none
+handle depth "30.00 mm (= 5*6)" driven
+handle none
+handle depth "30.00 mm (= 5*6)" driven
+handle none
+handle depth "30.00 mm (= 5*6)" driven
