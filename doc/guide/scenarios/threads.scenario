@@ -14,7 +14,7 @@ key x shift
 # The extrusion is 10 mm deep, the circle's width, short of the 12 mm
 # thread: hold its depth and make it 20.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 20
 view default
 move 325 300
@@ -27,7 +27,7 @@ size tw 900 600
 cursor off
 shot threads-2-screen tw
 # The length, then flip: the top rim's normal points out of the rod.
-click-tw [change] @ length
+click-tw <field> @ length
 edit 12
 click-tw flip the direction: run against the circle's normal
 cursor on
@@ -60,20 +60,20 @@ move-tw [edit thread] @ screw thread
 mark-tw [edit thread] @ screw thread
 shot threads-6-edit-link tw
 click-tw [edit thread] @ screw thread
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit Tr10x2
 click-tw make the thread again now
 cursor off
 shot threads-7-trapezoidal gw
 click-tw [edit thread] @ screw thread
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit S10x2
 click-tw make the thread again now
 shot threads-8-buttress gw
 # The series list, from [choose] beside the designation.
 click-tw [edit thread] @ screw thread
 size tw 900 600
-click-tw [choose] @ change
+click-tw [choose] @ thread
 # The metric series, its sizes and M10's pitches.
 click-tw metric
 click-tw M10

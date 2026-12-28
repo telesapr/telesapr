@@ -10,7 +10,7 @@ rounded block with a bore, its sides drafted 3 degrees.
 Draft the sides of a block, then only two of them:
 
 1. Press R for a rectangle and click two corners. Press Esc, then Shift+X to extrude it. On
-   the extrusion's screen in the property browser, click "[change]" beside the draft.
+   the extrusion's screen in the property browser, click the draft.
 
    ![The draft row of the extrusion's screen](images/draft-1-draft-link.png)
 
@@ -24,11 +24,11 @@ Draft the sides of a block, then only two of them:
    ![Two of the sketch's lines selected](images/draft-3-sides.png)
 
 4. Choose Features > Draft Selected Sides. Those two sides lean; the other two stay upright.
-   The screen says how many sides are drafted, and "[all]" drafts every side again.
+   The screen says how many sides are drafted, and **all** drafts every side again.
 
    ![Two sides drafted, two upright](images/draft-4-chosen-sides.png)
 
-5. Click "[change]" beside "from the plane" and type how far along the extrusion the neutral
+5. Click the field beside "from the plane" and type how far along the extrusion the neutral
    plane lies, here 10, half way up. The drafted sides narrow from there both ways.
 
    ![The neutral plane half way up](images/draft-5-neutral-plane.png)
@@ -56,7 +56,7 @@ line segment.
 
 ## In the window
 
-On the extrusion's group screen, the row `draft 0 deg [change]` takes the angle in degrees, as a
+On the extrusion's group screen, the field beside **draft** takes the angle in degrees, as a
 number or an expression. A draft at which the sides would meet, or that takes an arc away, is a
 problem on the group: the screen says the draft is left out, and the extrusion is made without
 it.
@@ -74,7 +74,7 @@ boss.SetExpr(sketch.GroupValC, "angle")
 A draft may lean only some of the sides. With the extrusion active, select them as lines, arcs
 or circles of the extruded sketch, as their copies at the extrusion's ends, or as the side faces
 themselves. Then choose Features > Draft Selected Sides, or right-click a side face of a drafted
-extrusion and choose it there. The group's screen says how many sides are drafted, and *[all]*
+extrusion and choose it there. The group's screen says how many sides are drafted, and **all**
 drafts every side again. The other sides stay upright.
 
 The sides lean from the sketch's plane to begin with. The screen's *from the plane* row moves the

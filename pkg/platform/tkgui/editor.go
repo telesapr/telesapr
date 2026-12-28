@@ -51,6 +51,13 @@ func (w *Window) ShowEditor(x, y, fontHeight, minWidth float64, isMonospace bool
 				return
 			}
 			switch ev.KeySym {
+			case tkplatform.XK_Tab, tkplatform.XK_ISO_Left_Tab:
+				// Marked handled, or the focus manager moves the focus.
+				ev.Handled = true
+				if w.events.OnEditingTab != nil {
+					back := ev.KeySym == tkplatform.XK_ISO_Left_Tab || ev.State&tkplatform.ShiftMask != 0
+					w.events.OnEditingTab(ed.e.GetText(), back)
+				}
 			case tkplatform.XK_Return, 0xff8d:
 				if w.events.OnEditingDone != nil {
 					w.events.OnEditingDone(ed.e.GetText())

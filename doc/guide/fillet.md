@@ -47,7 +47,7 @@ Round two top edges of a block. The video shows the steps below from start to en
 
    ![The fillet group and its edges](images/fillet-4-filleted.png)
 
-5. Click "[change]" beside the radius and type a new one, here 10.
+5. Click the radius and type a new one, here 10.
 
    ![The radius row of the fillet group](images/fillet-5-radius-link.png)
 
@@ -81,12 +81,12 @@ lists the edges picked, or says why one can't be rounded. Esc cancels:
 
 The group's screen:
 
-- The radius starts at 1 mm. "[change]" takes a number or an expression.
-- Under each edge, "[own radius]" gives that edge a radius of its own; "[the fillet's]" takes
-  it off again. "[remove]" takes the edge out of the fillet.
-- "[change]" beside the list takes the current selection as the edges instead. With nothing
-  suitable selected, it activates the group before the fillet, says what to pick, and the link
-  reads "[take the selection]" until you do. An edge keeps its own radius through the change.
+- The radius starts at 1 mm. Click it to type a number or an expression.
+- Under each edge, **own radius** gives that edge a radius of its own; **the fillet's** takes
+  it off again. **remove** takes the edge out of the fillet.
+- **change** beside the list takes the current selection as the edges instead. With nothing
+  suitable selected, it activates the group before the fillet, says what to pick, and the button
+  reads "take the selection" until you do. An edge keeps its own radius through the change.
 
 When the fillet can't be made, the group shows a problem that says why and where, and the solid
 passes through unrounded. A radius too large for the faces is one such problem. So is a result

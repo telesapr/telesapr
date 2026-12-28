@@ -13,7 +13,7 @@ Thread the end of a 10 mm rod:
 
 1. Draw a circle 10 mm across and extrude it (Shift+X). The rod starts 10 mm long, as long as
    the circle is wide: too short for the 12 mm thread below. On the extrusion's screen, tick
-   "held", click "[change]" beside the depth and type 20. In the view from above, click the
+   "held", click the depth and type 20. In the view from above, click the
    circle at the rod's top end. It is drawn in red when selected.
 
    ![The rod's top rim selected](images/threads-1-rim.png)
@@ -23,7 +23,7 @@ Thread the end of a 10 mm rod:
 
    ![The screw thread screen](images/threads-2-screen.png)
 
-3. Click "[change]" beside the length and type 12. Tick "flip the direction": the top rim's
+3. Click the length and type 12. Tick "flip the direction": the top rim's
    normal points out of the rod, so the thread must run against it, down into the rod. Then
    click "make the thread now".
 
@@ -38,7 +38,7 @@ Thread the end of a 10 mm rod:
 
    ![The M10 thread from the side](images/threads-5-metric.png)
 
-5. To change the thread, click "[edit thread]". The same screen opens, filled in from the
+5. To change the thread, click **edit thread**. The same screen opens, filled in from the
    thread. Change what you need and click "make the thread again now".
 
    ![The edit thread link](images/threads-6-edit-link.png)
@@ -50,7 +50,7 @@ Thread the end of a 10 mm rod:
 
    ![The rod with an S10x2 thread](images/threads-8-buttress.png)
 
-6. "[choose]" beside the designation lists the series. Pick a series to see its sizes, and a
+6. **choose** beside the designation lists the series. Pick a series to see its sizes, and a
    size to see its pitches. Here the metric series, with M10 picked.
 
    ![The metric sizes and M10's pitches](images/threads-9-choose.png)
@@ -91,11 +91,11 @@ The **thread** row holds the designation. These forms are read:
 
 `-LH` at the end makes any of them left-hand.
 
-- **[choose]** lists the series: metric, unified, trapezoidal, Whitworth, pipe, ACME, buttress
+- **choose** lists the series: metric, unified, trapezoidal, Whitworth, pipe, ACME, buttress
   (DIN 513) and BUTT (ASME B1.9). Pick a series to see its sizes, and a size to see its
   standard pitches, coarse first: for M8, 1.25, then the fine pitches 1 and 0.75. A click keeps
   the starts and the hand.
-- **[change]** takes any designation you type. If the thread is written another way, the screen
+- **The designation itself is a field**: click it and type any other. If the thread is written another way, the screen
   says so: `'M8x1.25' is written M8`. A size the series does not have is refused, and the
   message offers a way out: `give its pitch, as in Tr21x4, or take the nearest, Tr20x4`.
 - The S series takes its sizes from ISO 2902, from 10 mm up. The BUTT series has ASME B1.9's
@@ -132,7 +132,7 @@ threads and buttress nuts do the same.
 
 ### Tolerance classes
 
-**[choose]** beside the class lists the classes of the thread's form and side. The first is the
+**choose** beside the class lists the classes of the thread's form and side. The first is the
 default.
 
 | Form | Screw | Nut |
@@ -290,13 +290,13 @@ before them. Undo takes them all away at once.
 
 The group list shows the thread as one row, such as "g007-M8-thread (screw thread, 4 groups)":
 
-- **[+]** shows its groups, **[−]** folds them.
+- **+** shows its groups, **−** folds them.
 - The row's box shows or hides them all, its arrows move the whole thread, its radio button
   makes its last group active, and its name opens the thread's screen.
 
-The thread's screen has **[edit thread]**, **[show them in the group list]**, **[suppress the
-thread]** (until **[bring the thread back]**) and **[delete the thread]**. The screen of each of
-the thread's other groups has **[edit thread]** too.
+The thread's screen has **edit thread**, **show them in the group list**, **suppress the
+thread** (until **bring the thread back**) and **delete the thread**. The screen of each of
+the thread's other groups has **edit thread** too.
 
 Making the thread again keeps its groups, so later groups that use the thread stay attached. A
 ridge taken away with a start is reported as a broken reference. You can edit the groups one by

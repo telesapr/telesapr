@@ -13,6 +13,17 @@ The screens themselves are described in `doc/guide/interface.md`.
   placed by the column the value was printed at; `cellShown` says where that is shown.
 - **Scripts read lines as printed.** `click-tw` joins the rows a line runs on into, so the
   scenarios do not depend on the width (`pkg/ui/uiscript_click_test.go`).
+- **Fields** (`pkg/ui/fields.go`). A value that can be typed is printed `%{value%}` with its link
+  after it and `%;` where the link ends, so the arguments stand in the order they are read. The
+  editor opens over the field's own cells, not at the column a screen passes to
+  `ShowEditControl`, which is only for editors that no field opened. A field is known from one
+  drawing to the next by what its link calls (`fieldRef`), since its row moves when a value adds
+  rows. `TestEveryFieldOpensTheEditor` clicks each one on every fixture's screens.
+- **Tab** goes through the fields and commits only a text that was changed: committing a depth
+  holds it, and passing one must not. Enter commits always, as before.
+- **Buttons** are links whose text is in square brackets. The box is painted and the brackets are
+  not; the row keeps them, so scripts and goldens read `[duplicate]`. "[change]" is left where a
+  click takes the selection, not a text.
 - **One list of actions for a selection** (`pkg/ui/selectionactions.go`), which the context menu
   and the selection's screen both show. An entry added there is in both, and
   `TestEveryWindowActionHasAScriptCall` reads it from there.

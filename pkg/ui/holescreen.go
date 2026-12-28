@@ -58,11 +58,11 @@ func (tw *textWindow) showHoleInfo(g *sketch.Group) {
 		if *val != 0 || zero == "" {
 			text = ss.MmToString(*val, false)
 		}
-		tw.Printf(false, "%Bp   %Ft%s%E %s%s %Fl%Lp%f%D[change]%E", bg, label, text, exprNote(*expr),
+		tw.Printf(false, "%Bp   %Ft%s%E %{%s%}%s%Lp%f%D%;", bg, label, text, exprNote(*expr),
 			link, lf(tw.ScreenChangeHole), g.H.V)
 	}
 	plain := func(bg byte, label, text string, link int) {
-		tw.Printf(false, "%Bp   %Ft%s%E %s %Fl%Lp%f%D[change]%E", bg, label, text,
+		tw.Printf(false, "%Bp   %Ft%s%E %{%s%}%Lp%f%D%;", bg, label, text,
 			link, lf(tw.ScreenChangeHole), g.H.V)
 	}
 	tw.showSourceTitle(g, "drill at the points of")

@@ -7,7 +7,7 @@ menu File|Open...
 view default
 click-entity 50000
 menu Features|Loft To Selected Profile
-click-tw [change] @ leaves the first free
+click-tw <field> @ leaves the first
 edit 1
-click-tw [change] @ reaches the last free
+click-tw <field> @ reaches the last
 edit 0.5

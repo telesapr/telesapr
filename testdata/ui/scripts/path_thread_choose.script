@@ -13,12 +13,12 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # [choose] shows the series and the sizes of the thread's own.
-click-tw [choose] @ change
+click-tw [choose] @ thread
 # Whitworth's sizes.
 click-tw Whitworth
 # 1/2 BSW, then its fine pitch, BSF.

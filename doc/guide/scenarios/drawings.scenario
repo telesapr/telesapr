@@ -13,7 +13,7 @@ key esc
 key x shift
 click-entity 80030004
 menu Features|Fillet Edges
-click-tw [change] @ radius
+click-tw <field> @ radius
 edit 10
 view rotated
 menu View|Zoom To Fit
@@ -32,7 +32,7 @@ size gw 1100 800
 shot drawings-3-sheet gw
 size gw 600 600
 # A title, and a section through the top view.
-click-tw [change] @ title
+click-tw <field> @ title
 edit BLOCK
 click-tw [add a section] @ sections and details
 edit top 8

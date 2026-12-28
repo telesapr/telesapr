@@ -10,7 +10,7 @@ view other
 click-entity 40000
 click-entity 50000
 menu Features|Sweep Along Path
-click-tw [change] @ twist
+click-tw <field> @ twist
 edit 90
 tw
 answer ok

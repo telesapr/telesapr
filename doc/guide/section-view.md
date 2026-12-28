@@ -18,7 +18,7 @@ Cut a block open through its bore:
    ![A side face of the block selected](images/section-view-1-face.png)
 
 2. Choose View > Section View. The plane starts on the face itself, at an offset of 0. Click
-   [change] beside the offset.
+   the offset.
 
    ![The section view's screen](images/section-view-2-screen.png)
 

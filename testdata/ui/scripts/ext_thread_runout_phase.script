@@ -15,14 +15,14 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # The phase, then the run-out.
-click-tw [change] @ phase
+click-tw <field> @ phase
 edit 120
-click-tw [change] @ run-out
+click-tw <field> @ run-out
 edit 4
 tw
 dump
@@ -34,7 +34,7 @@ tw
 dump
 # The helix group's [edit thread]: another phase, then make it.
 click-tw [edit thread] @ screw thread
-click-tw [change] @ phase
+click-tw <field> @ phase
 edit 300
 click-tw make the thread again now
 tw

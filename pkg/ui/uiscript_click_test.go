@@ -24,8 +24,12 @@ import (
 //	click-box [#N] LABEL               the box or button with no text of its own, the Nth before LABEL on its line
 //
 // With a LABEL the links are counted from the first place the window
-// shows it, so "[change] @ radius" stays the radius's when a row with a
-// [change] of its own is added above.
+// shows it, so "<field> @ radius" stays the radius's when a row with a
+// field of its own is added above.
+
+// anyField stands for a value's field where a command names a link:
+// "click-tw <field> @ radius" clicks the radius, whatever it reads.
+const anyField = "<field>"
 
 // clickStep runs a click-by-name command; false when t is not one.
 func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
@@ -311,7 +315,7 @@ func (r *uiScriptRunner) twLink(text string, nth int, label string) (row, c0, c1
 			for j < len(line.text) && line.meta[j].link == line.meta[i].link && line.meta[j].data == line.meta[i].data {
 				j++
 			}
-			if line.meta[i].link != 0 && linkText(line.text[i:j]) == text {
+			if line.meta[i].link != 0 && (linkText(line.text[i:j]) == text || text == anyField && line.meta[i].field) {
 				found++
 				if found == nth {
 					end := i + 1

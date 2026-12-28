@@ -61,7 +61,7 @@ func (tw *textWindow) tick(section prefSection, label string, on bool, toggle fu
 func (tw *textWindow) value(section prefSection, title, val, after string, change func(int, uint32)) prefRow {
 	return prefRow{section, title, func() {
 		tw.Printf(false, "%Ft %s%E", title)
-		tw.Printf(false, "%Ba   %s %Fl%Ll%f%D[change]%E%s", val, lf(change), 0, after)
+		tw.Printf(false, "%Ba   %{%s%}%Ll%f%D%;%s", val, lf(change), 0, after)
 	}}
 }
 
@@ -77,10 +77,10 @@ func (tw *textWindow) drawingPrefs() []prefRow {
 		tw.value(prefDrawing, "snap grid spacing", ss.MmToString(ss.GridSpacing, false), "", tw.ScreenChangeGridSpacing),
 		{prefDrawing, "digits after decimal point to show, distances and angles", func() {
 			tw.Printf(false, "%Ft digits after decimal point to show%E")
-			tw.Printf(false, "%Ba%Ft   distances: %Fd%d %Fl%Ll%f%D[change]%E (e.g. '%s')",
+			tw.Printf(false, "%Ba%Ft   distances: %Fd%{%d%}%Ll%f%D%; (e.g. '%s')",
 				ss.UnitDigitsAfterDecimal(), lf(tw.ScreenChangeDigitsAfterDecimal), 0,
 				ss.MmToString(ss.StringToMm("1.23456789"), false))
-			tw.Printf(false, "%Bd%Ft   angles:    %Fd%d %Fl%Ll%f%D[change]%E (e.g. '%s')",
+			tw.Printf(false, "%Bd%Ft   angles:    %Fd%{%d%}%Ll%f%D%; (e.g. '%s')",
 				ss.AfterDecimalDegree, lf(tw.ScreenChangeDigitsAfterDecimalDegree), 0,
 				ss.DegreeToString(1.23456789))
 		}},
@@ -116,7 +116,7 @@ func (tw *textWindow) displayPrefs() []prefRow {
 			tw.Printf(false, "%Ft user color (r, g, b)")
 			for i := range modelColors {
 				c := &ss.ModelColor[i]
-				tw.Printf(false, "%Bp   #%d:  %Bz  %Bp  (%@, %@, %@) %f%D%Ll%Fl[change]%E",
+				tw.Printf(false, "%Bp   #%d:  %Bz  %Bp  %{%@, %@, %@%}%f%D%Ll%;",
 					parity(i), i, c, parity(i),
 					float64(c.RedF()), float64(c.GreenF()), float64(c.BlueF()),
 					lf(tw.ScreenChangeColor), i)
@@ -150,7 +150,7 @@ func (tw *textWindow) exportPrefs() []prefRow {
 		tw.value(prefExport, "export max piecewise linear segments", strconv.Itoa(ss.ExportMaxSegments), "", tw.ScreenChangeExportMaxSegments),
 		{prefExport, "export scale factor (1:1=mm, 1:25.4=inch)", func() {
 			tw.Printf(false, "%Ft export scale factor (1:1=mm, 1:25.4=inch)")
-			tw.Printf(false, "%Ba   1:%# %Fl%Ll%f%D[change]%E", ss.ExportScale, lf(tw.ScreenChangeExportScale), 0)
+			tw.Printf(false, "%Ba   %{1:%#%}%Ll%f%D%;", ss.ExportScale, lf(tw.ScreenChangeExportScale), 0)
 		}},
 		tw.value(prefExport, "cutter radius offset (0=no offset)", ss.MmToString(ss.ExportOffset, false), "", tw.ScreenChangeExportOffset),
 		tw.tick(prefExport, "export shaded 2d triangles", ss.ExportShadedTriangles, tw.ScreenChangeShadedTriangles),
@@ -198,7 +198,7 @@ func (tw *textWindow) showCanvasPrefs() {
 	}
 	tw.Printf(false, "%Ft (%s)", what)
 	for i, z := range sizes {
-		tw.Printf(false, "%Bp%Ft   %s %Fd%s %Fl%Ll%f%D[change]%E", parity(i), z.label,
+		tw.Printf(false, "%Bp%Ft   %s %Fd%{%s%}%Ll%f%D%;", parity(i), z.label,
 			ss.MmToString(z.mm, false), lf(tw.ScreenChangeCanvasSize), z.v)
 	}
 }
@@ -207,13 +207,13 @@ func (tw *textWindow) gcodePrefs() []prefRow {
 	ss := tw.ss
 	return []prefRow{{prefGCode, "exported g code parameters depth passes feed plunge", func() {
 		tw.Printf(false, "%Ft exported g code parameters")
-		tw.Printf(false, "%Ba%Ft   depth:     %Fd%s %Fl%Ld%f[change]%E",
+		tw.Printf(false, "%Ba%Ft   depth:     %Fd%{%s%}%Ld%f%;",
 			ss.MmToString(ss.GCode.Depth, false), lf(tw.ScreenChangeGCodeParameter))
-		tw.Printf(false, "%Bd%Ft   passes:    %Fd%d %Fl%Ls%f[change]%E",
+		tw.Printf(false, "%Bd%Ft   passes:    %Fd%{%d%}%Ls%f%;",
 			ss.GCode.Passes, lf(tw.ScreenChangeGCodeParameter))
-		tw.Printf(false, "%Ba%Ft   feed:      %Fd%s %Fl%LF%f[change]%E",
+		tw.Printf(false, "%Ba%Ft   feed:      %Fd%{%s%}%LF%f%;",
 			ss.MmToString(ss.GCode.Feed, false), lf(tw.ScreenChangeGCodeParameter))
-		tw.Printf(false, "%Bd%Ft   plunge fd: %Fd%s %Fl%LP%f[change]%E",
+		tw.Printf(false, "%Bd%Ft   plunge fd: %Fd%{%s%}%LP%f%;",
 			ss.MmToString(ss.GCode.PlungeFeed, false), lf(tw.ScreenChangeGCodeParameter))
 	}}}
 }
@@ -226,7 +226,7 @@ func (tw *textWindow) programPrefs() []prefRow {
 		tw.tick(prefPrograms, "ask before an AI program's script runs", ss.AgentConfirm, tw.ScreenChangeAgentConfirm),
 		{prefPrograms, guarded, func() {
 			tw.Printf(false, "  %Fd%f%Ll%s  %s%E", lf(tw.ScreenChangeAgentGuarded), checkMark(ss.AgentGuarded), guarded)
-			tw.Printf(false, "%Ba     %s %Fl%Ll%f[change]%E", cmp.Or(folders, "no others"), lf(tw.ScreenChangeAgentFolders))
+			tw.Printf(false, "%Ba     %{%s%}%Ll%f%;", cmp.Or(folders, "no others"), lf(tw.ScreenChangeAgentFolders))
 		}},
 		tw.value(prefPrograms, "script library folder",
 			cmp.Or(ss.ScriptLibrary, "telesapr/library in the configuration folder"), "", tw.ScreenChangeScriptLibrary),
@@ -248,7 +248,7 @@ func (tw *textWindow) ShowConfiguration() {
 	if find == "" {
 		tw.Printf(true, "%FtPREFERENCES%E  %Fl%f%Ll[find a setting]%E", lf(tw.ScreenFindPreference))
 	} else {
-		tw.Printf(true, "%FtPREFERENCES%E  with \"%s\" %Fl%f%Ll[change]%E %Fl%f%Ll[show all]%E",
+		tw.Printf(true, "%FtPREFERENCES%E  with %{%s%}%f%Ll%; %Fl%f%Ll[show all]%E",
 			tw.prefFilter, lf(tw.ScreenFindPreference), lf(tw.ScreenAllPreferences))
 		rows = slices.DeleteFunc(rows, func(r prefRow) bool { return !strings.Contains(strings.ToLower(r.words), find) })
 		if len(rows) == 0 {

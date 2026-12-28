@@ -32,19 +32,19 @@ Hollow a block, open at the top:
 
    ![The shell group and its face](images/shell-2-hollowed.png)
 
-3. Click "[change]" beside the thickness and type a new one, here 4.
+3. Click the thickness and type a new one, here 4.
 
    ![The thickness row of the shell group](images/shell-3-thickness-link.png)
 
    ![The walls 4 mm thick](images/shell-4-thickness-4.png)
 
-4. To open a side as well, click "[change]" beside the faces with nothing selected. A message
+4. To open a side as well, click **change** beside the faces with nothing selected. A message
    says what to pick, and the extrusion becomes active, so its faces can be picked. Pick the top
-   and a side. The link now reads "[take the selection]".
+   and a side. The button now reads "take the selection".
 
    ![The top and a side picked, the link ready to take them](images/shell-5-two-faces.png)
 
-5. Click "[take the selection]". The extrusion is still active, so click "activate" on the
+5. Click **take the selection**. The extrusion is still active, so click "activate" on the
    shell's screen to see the shell again. It is open at the top and at the side.
 
    ![The block open at two faces](images/shell-6-open-twice.png)
@@ -62,11 +62,11 @@ Select one or more faces of the solid to take away, then choose Features > Shell
 
 The group's screen:
 
-- The thickness starts at 1 mm. "[change]" takes a number or an expression.
-- Each face taken away has a row. "[remove]" keeps that face as a wall again.
-- "[change]" beside the faces takes the current selection as the faces to take away instead.
+- The thickness starts at 1 mm. Click it to type a number or an expression.
+- Each face taken away has a row. **remove** keeps that face as a wall again.
+- **change** beside the faces takes the current selection as the faces to take away instead.
   With nothing suitable selected, it activates the group before the shell, says what to pick,
-  and the link reads "[take the selection]" until you do.
+  and the button reads "take the selection" until you do.
 
 A thickness at which the walls would meet, or a solid the shell can't hollow, is a problem on
 the group that says why, and the solid passes through unchanged. Where the shell has to stop a

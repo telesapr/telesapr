@@ -40,12 +40,12 @@ dump
 edit len+w
 dump
 # A change of the table regenerates the dimension: len+w is 50.
-click-tw [edit] @ len
+click-tw <field> @ len
 edit 40
 params
 # A rename rewrites what uses the name; a delete of a used one is
 # refused, saying what uses it.
-click-tw [rename] @ edit
+click-tw [rename] @ expression
 edit length
 answer ok
 click-tw [delete] @ rename

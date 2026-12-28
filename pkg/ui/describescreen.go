@@ -435,7 +435,7 @@ func (d *describer) describeOne() {
 		tw.Printf(false, "%FtTRUETYPE FONT TEXT%E")
 		tw.Printf(true, "  font = '%Fi%s%E'", e.Font)
 		if e.H.IsFromRequest() {
-			tw.Printf(true, "  text = '%Fi%s%E' %Fl%Ll%f%D[change]%E",
+			tw.Printf(true, "  text = '%{%s%}%Ll%f%D%;'",
 				e.Str, lf(tw.ScreenEditTtfText), e.H.Request().V)
 			tw.Printf(true, "  %Fd%f%D%Ll%s  apply kerning",
 				lf(tw.ScreenToggleTtfKerning), e.H.Request().V, checkMark(e.ExtraPoints != 0))
@@ -822,12 +822,12 @@ func (d *describer) describeMesh(c *core.Constraint) {
 	if text := sketch.ConstraintText(c); text != "" {
 		value += " = " + text
 	}
-	edit := ""
-	if !c.Reference {
-		edit = "[edit]"
-	}
 	tw.Printf(true, "  %s", what)
-	tw.Printf(false, "    %Fd%s%E %Fl%Ll%D%f%s%E", value, c.H.V, lf(tw.ScreenConstraintEditMesh), edit)
+	if c.Reference {
+		tw.Printf(false, "    %Fd%s%E", value)
+	} else {
+		tw.Printf(false, "    %{%s%}%Ll%D%f%;", value, c.H.V, lf(tw.ScreenConstraintEditMesh))
+	}
 	tw.Printf(false, "  %Fd%f%D%Ll%s  %s", lf(tw.ScreenConstraintReverseMesh), c.H.V, checkMark(c.Other), way)
 	if c.Reference {
 		tw.Printf(true, "  out of mesh: each part turns alone")

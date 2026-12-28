@@ -75,7 +75,7 @@ func (tw *textWindow) ShowDrawing() {
 	if d.Scale != 0 {
 		scale = sketch.ScaleText(d.Scale)
 	}
-	tw.Printf(false, "%Ba   %Ftscale%E      %s %Fl%Lc%f[change]%E", scale, lf(tw.ScreenChangeDrawing))
+	tw.Printf(false, "%Ba   %Ftscale%E      %{%s%}%Lc%f%;", scale, lf(tw.ScreenChangeDrawing))
 	tw.Printf(false, "%Bd   %f%Lt%Fd%s third angle%E  %f%Lf%Fd%s first angle%E",
 		lf(tw.ScreenChangeDrawing), radioMark(!d.FirstAngle), lf(tw.ScreenChangeDrawing), radioMark(d.FirstAngle))
 	// Threads at the end of the row, so that the rows below stay put.
@@ -182,7 +182,7 @@ func (tw *textWindow) ShowDrawing() {
 		if v == "" {
 			v = "-"
 		}
-		tw.Printf(false, "%Bp   %s %s %Fl%Lp%f[change]%E", bg, pad(f.label, 12), v, f.link, lf(tw.ScreenChangeDrawing))
+		tw.Printf(false, "%Bp   %s %{%s%}%Lp%f%;", bg, pad(f.label, 12), v, f.link, lf(tw.ScreenChangeDrawing))
 	}
 	tw.Printf(true, "(%Fl%Ll%fback to the groups%E)", lf(tw.ScreenHome))
 }

@@ -24,23 +24,23 @@ menu View|Zoom To Fit
 cursor off
 shot chamfer-2-chamfered
 cursor on
-move-tw [change] @ distance
-mark-tw [change] @ distance
+move-tw <field> @ distance
+mark-tw <field> @ distance
 shot chamfer-3-distance-link tw
-click-tw [change] @ distance
+click-tw <field> @ distance
 edit 10
 cursor off
 shot chamfer-4-distance-10
 # Two distances: the second row, then [swap].
 cursor on
-move-tw [change] @ second distance the same
-mark-tw [change] @ second distance the same
+move-tw <field> @ second distance
+mark-tw <field> @ second distance
 shot chamfer-5-second-link tw
-click-tw [change] @ second distance the same
+click-tw <field> @ second distance
 edit 4
 cursor off
 shot chamfer-6-two-distances
-click-tw [swap] @ change
+click-tw [swap] @ second distance
 shot chamfer-7-swapped
 # The chamfercorner example: every edge at 2 and 4 mm.
 # A new file first: an example draws from a fresh sketch.

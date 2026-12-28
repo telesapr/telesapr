@@ -11,7 +11,7 @@ click-tw [+] @ drawing and dimensions
 click-tw keep the drawing tool after a shape, until Esc
 tw
 click-tw [+] @ colours and display
-click-tw [change] @ of their style's)
+click-tw <field> @ of their style's)
 edit 150
 tw
 key c

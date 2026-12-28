@@ -23,7 +23,7 @@ mark-tw metal
 shot appearance-2-metal tw
 click-tw metal
 # A bronze colour, so that the metal's highlight shows.
-click-tw [change] @ color
+click-tw <field> @ color
 edit 0.8, 0.55, 0.25
 menu Edit|Preferences...
 # Down to the row "shade solids by their appearance".

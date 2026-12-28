@@ -17,14 +17,14 @@ tw
 click-tw s100-new-custom-style
 tw
 # Its colour, its dashes, and the level it is drawn at.
-move-tw [change] @ color
+move-tw <field> @ color
 twdown L 240 160
 twup L 240 160
 edit 0.8, 0.1, 0.1
 twmove 100 280
 twdown L 120 270
 twup L 120 270
-click-tw [change] @ Drawn at level
+click-tw <field> @ Drawn at level
 edit 7
 click-tw export these objects
 save

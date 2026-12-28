@@ -78,8 +78,8 @@ func TestHeaderCutNotWrapped(t *testing.T) {
 
 // TestNothingPastTheEdge shows a group's screen in a narrow window and
 // checks that every link is where it can be clicked, that the rows are
-// laid out again when the window is resized, and that the edit box of a
-// value on a wrapped line opens over the value.
+// laid out again when the window is resized, and that cellShown finds a
+// cell of a line that is broken over two rows.
 func TestNothingPastTheEdge(t *testing.T) {
 	t.Parallel()
 	r := newUIScriptRunner(t)
@@ -107,12 +107,12 @@ func TestNothingPastTheEdge(t *testing.T) {
 	}
 	at := -1
 	for i := range tw.rows {
-		if runesIndex(tw.lines[i].text[:], []rune("density")) >= 0 {
+		if runesIndex(tw.lines[i].text[:], []rune("metal")) >= 0 {
 			at = i
 		}
 	}
 	if at < 0 || !tw.lines[at].runsOn {
-		t.Fatalf("the density is not on a row that runs on (row %d)", at)
+		t.Fatalf("the last appearance is not on a row that runs on (row %d)", at)
 	}
 	row, col := tw.cellShown(at, tw.lines[at].start+3)
 	if row != at || col != tw.lines[at].indent+3 {

@@ -9,14 +9,14 @@ cursor off
 shot clearance-1-model gw
 cursor on
 menu Analyze|Clearance and Walls...
-move-tw [check gaps] @ change
-mark-tw [check gaps] @ change
+move-tw [check gaps]
+mark-tw [check gaps]
 shot clearance-2-screen tw
-click-tw [check gaps] @ change
+click-tw [check gaps]
 cursor off
 shot clearance-3-gaps
 cursor on
-click-tw [change] @ walls thinner than
+click-tw <field> @ walls thinner than
 edit 1.5
 click-tw [check walls] @ check gaps
 tw

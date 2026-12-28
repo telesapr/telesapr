@@ -12,12 +12,12 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # The phase.
-click-tw [change] @ phase
+click-tw <field> @ phase
 edit 90
 # The class's [choose] lists the classes of an external metric thread.
 click-tw [choose] @ class none

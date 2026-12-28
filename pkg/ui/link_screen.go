@@ -37,7 +37,7 @@ func (tw *textWindow) showLinkModel(g *sketch.Group) {
 			if lp.Expr == value {
 				note = ""
 			}
-			tw.Printf(false, "%Bd   %Ft%s%E = %s%s %Fl%Lc%f%D[change]%E %Fl%Lx%f%D[model's]%E",
+			tw.Printf(false, "%Bd   %Ft%s%E = %{%s%}%s%Lc%f%D%; %Fl%Lx%f%D[model's]%E",
 				p.Name, value, note,
 				lf(tw.ScreenChangeLinkParam), uint32(i), lf(tw.ScreenChangeLinkParam), uint32(i))
 			continue

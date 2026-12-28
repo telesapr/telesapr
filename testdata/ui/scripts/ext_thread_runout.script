@@ -15,17 +15,17 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # The designation, three starts, then the level starts and the run-out.
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit M20xPh3P1
 tw
 dump
 click-tw starts level
-click-tw [change] @ run-out
+click-tw <field> @ run-out
 edit 4
 tw
 dump
@@ -37,7 +37,7 @@ dump
 params
 # The first helix group's [edit thread]: no run-out, then make it.
 click-tw [edit thread] @ screw thread
-click-tw [change] @ run-out
+click-tw <field> @ run-out
 edit 0
 tw
 dump

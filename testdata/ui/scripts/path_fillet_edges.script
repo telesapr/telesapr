@@ -16,7 +16,7 @@ click-entity 8003001f
 menu Features|Fillet Edges
 click-tw [remove] @ own radius
 answer ok
-click-tw [change] @ change
+click-tw [change] @ edges
 click-entity 8003001f
 click-tw [take the selection] @ edges
-click-tw activate
+click-tw [activate]

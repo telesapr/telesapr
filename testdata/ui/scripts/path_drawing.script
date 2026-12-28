@@ -11,8 +11,8 @@ key esc
 key x shift
 menu View|Drawing Sheet...
 click-tw [next] @ sheet
-click-tw [change] @ fitted to the sheet
+click-tw <field> @ scale
 edit 1:2
 click-tw first angle
-click-tw [change] @ title
+click-tw <field> @ title
 edit PLATE

@@ -11,5 +11,5 @@ up L 380 330
 key esc
 key x shift
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 25

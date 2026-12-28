@@ -135,7 +135,7 @@ func (tw *textWindow) ShowListOfStyles() {
 
 	rgb := ss.BackgroundColor
 	tw.Printf(false, "%Ft background color (r, g, b)%E")
-	tw.Printf(false, "%Ba   %@, %@, %@ %Fl%D%f%Ll[change]%E",
+	tw.Printf(false, "%Ba   %{%@, %@, %@%}%D%f%Ll%;",
 		float64(rgb.RedF()), float64(rgb.GreenF()), float64(rgb.BlueF()),
 		tw.lineTop(tw.rows-1)+2, lf(tw.ScreenChangeBackgroundColor))
 
@@ -403,13 +403,13 @@ func (tw *textWindow) ShowStyleInfo() {
 		tw.Printf(true, "%FtSTYLE  %E%s ", s.DescriptionString())
 	} else {
 		tw.Printf(true, "%FtSTYLE  %E%s "+
-			"[%Fl%Ll%D%frename%E/%Fl%Ll%D%fdel%E]",
+			"%Fl%Ll%D%f[rename]%E %Fl%Ll%D%f[delete]%E",
 			s.DescriptionString(),
 			s.H.V, lf(tw.ScreenChangeStyleName),
 			s.H.V, lf(tw.ScreenDeleteStyle))
 	}
 	tw.Printf(true, "%Ft line stroke style%E")
-	tw.Printf(false, "%Ba   %Ftcolor %E%Bz  %Ba (%@, %@, %@) %D%f%Ls%Fl[change]%E",
+	tw.Printf(false, "%Ba   %Ftcolor %E%Bz  %Ba %{%@, %@, %@%}%D%f%Ls%;",
 		&s.Color,
 		float64(s.Color.RedF()), float64(s.Color.GreenF()), float64(s.Color.BlueF()),
 		s.H.V, lf(tw.ScreenChangeStyleColor))
@@ -420,18 +420,18 @@ func (tw *textWindow) ShowStyleInfo() {
 	}
 	// The line width, and its units
 	if s.WidthAs == core.UnitsPixels {
-		tw.Printf(false, "   %Ftwidth%E %@ %D%f%Lp%Fl[change]%E",
+		tw.Printf(false, "   %Ftwidth%E %{%@%}%D%f%Lp%;",
 			s.Width, s.H.V, lf(tw.ScreenChangeStyleMetric), widthLink)
 	} else {
-		tw.Printf(false, "   %Ftwidth%E %s %D%f%Lp%Fl[change]%E",
+		tw.Printf(false, "   %Ftwidth%E %{%s%}%D%f%Lp%;",
 			ss.MmToString(s.Width, false), s.H.V, lf(tw.ScreenChangeStyleMetric), widthLink)
 	}
 
 	if s.WidthAs == core.UnitsPixels {
-		tw.Printf(false, "%Ba   %Ftstipple width%E %@ %D%f%Lp%Fl[change]%E",
+		tw.Printf(false, "%Ba   %Ftstipple width%E %{%@%}%D%f%Lp%;",
 			s.StippleScale, s.H.V, lf(tw.ScreenChangeStyleMetric), 's')
 	} else {
-		tw.Printf(false, "%Ba   %Ftstipple width%E %s %D%f%Lp%Fl[change]%E",
+		tw.Printf(false, "%Ba   %Ftstipple width%E %{%s%}%D%f%Lp%;",
 			ss.MmToString(s.StippleScale, false), s.H.V, lf(tw.ScreenChangeStyleMetric), 's')
 	}
 
@@ -493,7 +493,7 @@ func (tw *textWindow) ShowStyleInfo() {
 		tw.Printf(false, "")
 		tw.Printf(false, "%Ft contour fill style%E")
 		tw.Printf(false,
-			"%Ba   %Ftcolor %E%Bz  %Ba (%@, %@, %@) %D%f%Lf%Fl[change]%E",
+			"%Ba   %Ftcolor %E%Bz  %Ba %{%@, %@, %@%}%D%f%Lf%;",
 			&s.FillColor,
 			float64(s.FillColor.RedF()), float64(s.FillColor.GreenF()), float64(s.FillColor.BlueF()),
 			s.H.V, lf(tw.ScreenChangeStyleColor))
@@ -507,11 +507,11 @@ func (tw *textWindow) ShowStyleInfo() {
 	tw.Printf(false, "%Ft text style%E")
 
 	if s.TextHeightAs == core.UnitsPixels {
-		tw.Printf(false, "%Ba   %Ftheight %E%@ %D%f%Lt%Fl%s%E",
-			s.TextHeight, s.H.V, lf(tw.ScreenChangeStyleMetric), "[change]")
+		tw.Printf(false, "%Ba   %Ftheight %E%{%@%}%D%f%Lt%;",
+			s.TextHeight, s.H.V, lf(tw.ScreenChangeStyleMetric))
 	} else {
-		tw.Printf(false, "%Ba   %Ftheight %E%s %D%f%Lt%Fl%s%E",
-			ss.MmToString(s.TextHeight, false), s.H.V, lf(tw.ScreenChangeStyleMetric), "[change]")
+		tw.Printf(false, "%Ba   %Ftheight %E%{%s%}%D%f%Lt%;",
+			ss.MmToString(s.TextHeight, false), s.H.V, lf(tw.ScreenChangeStyleMetric))
 	}
 
 	textHeightpx := s.TextHeightAs == core.UnitsPixels
@@ -527,7 +527,7 @@ func (tw *textWindow) ShowStyleInfo() {
 	}
 
 	if custom {
-		tw.Printf(false, "%Ba   %Ftangle %E%@ %D%f%Ll%Fl[change]%E",
+		tw.Printf(false, "%Ba   %Ftangle %E%{%@%}%D%f%Ll%;",
 			s.TextAngle, s.H.V, lf(tw.ScreenChangeStyleTextAngle))
 
 		tw.Printf(false, "")
@@ -564,7 +564,7 @@ func (tw *textWindow) ShowStyleInfo() {
 	// How high the style is drawn: the highest level goes on top, and
 	// an exported file's entities are written in that order.
 	tw.Printf(false, "")
-	tw.Printf(false, "%Ba   %FtDrawn at level %E%d %D%f%Lz%Fl[change]%E",
+	tw.Printf(false, "%Ba   %FtDrawn at level %E%{%d%}%D%f%Lz%;",
 		s.ZIndex, s.H.V, lf(tw.ScreenChangeStyleZIndex))
 
 	if custom {

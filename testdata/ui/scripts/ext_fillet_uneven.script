@@ -15,7 +15,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ radius
+click-tw <field> @ radius
 edit 2
 tw
 answer ok

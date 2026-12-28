@@ -13,17 +13,17 @@ mark-tw g006-plate
 shot mass-1-groups
 click-tw g006-plate
 click-tw [+] @ looks
-move-tw [change] @ density not set
-mark-tw [change] @ density not set
+move-tw <field> @ density
+mark-tw <field> @ density
 shot mass-2-density tw
-click-tw [change] @ density not set
+click-tw <field> @ density
 edit 2.7
 cursor off
-mark-tw [change] @ density
+mark-tw <field> @ density
 shot mass-3-set tw
 click-tw home
 click-tw g00a-pin
-click-tw [change] @ density not set
+click-tw <field> @ density
 edit 7.85
 answer ok
 menu Analyze|Measure Volume

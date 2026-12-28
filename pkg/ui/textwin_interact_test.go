@@ -50,7 +50,7 @@ func TestTextWindowLinks(t *testing.T) {
 		t.Fatalf("after clicking the group: screen %d group %v", tw.shown.screen, tw.shown.group)
 	}
 
-	clickText(t, ss, "rename")
+	clickText(t, ss, "[rename]")
 	if !w.EditorVisible || w.EditorText != "sketch-in-plane" {
 		t.Fatalf("editor visible %v with %q", w.EditorVisible, w.EditorText)
 	}
@@ -77,7 +77,7 @@ func TestTextWindowLinks(t *testing.T) {
 	tw.Show()
 	tw.ScreenTogglePreferences(0, uint32(prefDisplay))
 	tw.Show()
-	clickText(t, ss, "[change]; ")
+	clickText(t, ss, "0.10 %")
 	chordTol := ss.ChordTol
 	w.FinishEditing("0.25")
 	if ss.ChordTol != 0.25 {

@@ -187,7 +187,7 @@ func (tw *textWindow) ShowSection() {
 	if offset == "" {
 		offset = "0"
 	}
-	tw.Printf(false, "%Bd   %Ftoffset%E      %s %Fl%Ll%f[change]%E", offset, lf(tw.ScreenChangeSectionOffset))
+	tw.Printf(false, "%Bd   %Ftoffset%E      %{%s%}%Ll%f%;", offset, lf(tw.ScreenChangeSectionOffset))
 	tw.Printf(false, "%Ba   %Fd%f%Ll%s  keep the other side%E", lf(tw.ScreenChangeSectionFlip), checkMark(s.Flip))
 	if _, _, ok, err := sk.SectionCut(); !ok && err != nil {
 		tw.Printf(true, "%FxThe section can't cut: %s.%E", err.Error())

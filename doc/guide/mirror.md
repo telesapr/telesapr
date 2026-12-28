@@ -52,8 +52,8 @@ followed by what to select.
 The reflection follows its group: change the half, and the other half changes with it. The
 sketch's entities are reflected too, so a circle's copy can be constrained and measured.
 
-The group's screen names the plane, with [change] to reflect in the selected workplane or face
-instead. Its first line names the group it reflects, with [change source] to
+The group's screen names the plane, with **change** to reflect in the selected workplane or face
+instead. Its first line names the group it reflects, with **change source** to
 [reflect another](history.md#making-a-feature-from-another-group). It has:
 
 - **solid**: "with original" or "reflection only";

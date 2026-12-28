@@ -15,7 +15,7 @@ Size a rectangle and its extrusion from two parameters:
 
    ![The empty table of parameters](images/parameters-and-units-1-table.png)
 
-2. Click "[add a parameter]" and type `width = 60`. Click it again and type `thick = width/6`.
+2. Click **add a parameter** and type `width = 60`. Click it again and type `thick = width/6`.
    The table shows each parameter's value and expression, and what uses it.
 
    ![Two parameters, the second read from the first](images/parameters-and-units-2-parameters.png)
@@ -25,21 +25,21 @@ Size a rectangle and its extrusion from two parameters:
 
    ![The dimension driven by width](images/parameters-and-units-3-dimension.png)
 
-4. Click "[edit]" on the row of `width` and type 90.
+4. Click the expression on the row of `width` and type 90.
 
-   ![The edit link of a parameter](images/parameters-and-units-4-edit-link.png)
+   ![The field of a parameter](images/parameters-and-units-4-edit-link.png)
 
    The rectangle follows, and so does `thick`, now 15.
 
    ![The rectangle at 90 mm wide](images/parameters-and-units-5-width-90.png)
 
 5. Press Esc, then Shift+X to extrude. The depth starts at 50 mm, about half the width. The
-   extrusion's screen shows it with "[change]" and a "held" box beside it, clear so far: the
+   extrusion's screen shows it as a field, with a "held" box beside it, clear so far: the
    depth is free, and can be dragged.
 
    ![The held box beside the depth](images/parameters-and-units-6-held-box.png)
 
-6. Click "[change]" beside the depth and type `thick`. The depth is 15 mm, the screen shows
+6. Click the depth and type `thick`. The depth is 15 mm, the screen shows
    "(= thick)", and "held" is now ticked.
 
    ![The block, its depth held at thick](images/parameters-and-units-7-depth-thick.png)
@@ -92,8 +92,8 @@ its bounding box, or half the longer side if that is more, rounded to 1, 2 or 5 
 of ten. A 40 by 25 rectangle starts 20 mm deep, a 90 by 10 one 50 mm, a circle 10 mm across
 10 mm. It goes along the workplane's normal, towards you.
 
-The group's screen shows the depth or angle near its top, with `[change]` and a **held** box
-beside it. `[change]` takes a number or an expression, such as `thick`, and holds the depth
+The group's screen shows the depth or angle near its top, a field with a **held** box
+beside it. The field takes a number or an expression, such as `thick`, and holds the depth
 there. The box alone holds it where it is:
 
 - Ticked, dragging no longer moves the far end. A dimension that also held it is now redundant.
@@ -128,7 +128,7 @@ small size and a large size, from one table filled in two ways.
 
 On the parameters screen, under CONFIGURATIONS:
 
-- `[add a configuration of the table as it is]` makes a new one and makes it active. While it
+- **add a configuration of the table as it is** makes a new one and makes it active. While it
   is active, every change to the table is also a change to the configuration.
 - Choosing another configuration writes its expressions into the table, and the model follows.
 - Choosing `none` leaves the table as it is. Changes then go to the table alone.
@@ -153,12 +153,12 @@ through a range of widths, with a mesh saved at each step.
 
 Assembly > Motion Study drives parameters through ranges of values. Its screen takes the
 parameter, the value to start from, the value to end at, and the number of steps.
-`[drive another parameter with it]` adds a parameter with its own range, driven over the same
-steps, and `[remove]` takes one out again: a lid's `angle` and a slide's `travel` move together.
+**drive another parameter with it** adds a parameter with its own range, driven over the same
+steps, and **remove** takes one out again: a lid's `angle` and a slide's `travel` move together.
 
-- `[run]` regenerates the model at each step. It lists the value, whether every group solved,
+- **run** regenerates the model at each step. It lists the value, whether every group solved,
   and the volume of the solid.
-- `[run, saving each step...]` asks for a file name and saves one frame per step beside it,
+- **run, saving each step...** asks for a file name and saves one frame per step beside it,
   numbered. For `.png` it saves a picture of the view as the window shows it, which makes an
   animation. For `.stl` and `.3mf` it saves a mesh. A name ending `.glb` or `.gltf` saves the
   whole study as one file that a glTF viewer plays: a part per
@@ -183,17 +183,17 @@ as a CSV file, with a column for each point's x, y and z and a row for each step
 To run the hinged lid of [mechanisms](mechanisms.md) open, with a second parameter driven beside
 it (here `gap`, added in Edit > Parameters as `gap = 2`):
 
-1. Choose Assembly > Motion Study. It takes the first parameter, `angle`. Click `[change]` beside
-   **to** and type 110.
+1. Choose Assembly > Motion Study. It takes the first parameter, `angle`. Click the field
+   beside **to** and type 110.
 
    ![The motion study's screen, angle from 0 to 110](images/parameters-and-units-8-motion-study.png)
 
-2. Click `[drive another parameter with it]`. It adds the first parameter not driven yet, here
-   `gap`, from its value, 2, to twice that. Set **steps** to 4 and click `[run]`. Each step lists the value of both.
+2. Click **drive another parameter with it**. It adds the first parameter not driven yet, here
+   `gap`, from its value, 2, to twice that. Set **steps** to 4 and click **run**. Each step lists the value of both.
 
    ![Two parameters driven together over 4 steps](images/parameters-and-units-9-two-drives.png)
 
-3. Click `[remove]` beside `gap`, then `[run, saving each step...]`. In the file dialog, choose
+3. Click **remove** beside `gap`, then **run, saving each step...**. In the file dialog, choose
    the type "glTF animation of the whole study" and a name, `lid.glb`. One file is saved, listed
    on the first step: in a glTF viewer the lid opens.
 

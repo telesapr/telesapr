@@ -43,7 +43,7 @@ func TestFindPreference(t *testing.T) {
 	if r.ss.TurntableNav == was {
 		t.Error("the setting found can't be changed")
 	}
-	do("click-tw [change]")
+	do("click-tw <field>")
 	do("edit zebra")
 	if !shows(r.ss, "no setting has that in its name") {
 		t.Error("nothing found is not said")

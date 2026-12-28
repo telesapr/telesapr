@@ -32,7 +32,7 @@ wire does not spin about itself:
 ![A circle swept along a helix of cubics](images/sweep-4-spring.png)
 
 The `elbow` example sweeps a 6 by 4 mm rectangle along three lines, with a corner radius of
-8 mm that rounds both corners. Click "[change]" beside the twist and type 90: the rectangle
+8 mm that rounds both corners. Click the twist and type 90: the rectangle
 turns a quarter turn about the path over its length, round the corners' arcs too.
 
 ![The elbow and its screen](images/sweep-5-elbow.png)
@@ -59,13 +59,13 @@ corner of the path is a problem on the group.
 The profile turns with the path's direction and no more, so a ring swept along a helix does not
 spin about the wire.
 
-The group's screen lists the path, with "[change]" to sweep along the selection instead and
-"[remove]" on each piece's row. Its settings:
+The group's screen lists the path, with **change** to sweep along the selection instead and
+**remove** on each piece's row. Its settings:
 
 - **twist** turns the profile about the path by that many degrees, evenly over the whole path.
   A square swept along a line and twisted by 90 is a twisted bar.
-- **corners mitred [round]** gives every sharp corner of the path a radius (see
-  [Corners](#corners-in-the-path)). The row then reads "corner radius ... [change]".
+- **corners mitred**, with a button **round**, gives every sharp corner of the path a radius (see
+  [Corners](#corners-in-the-path)). The row is then the corner radius, a field.
 - **frames**: "turn least" is the default. "held to x", "y" or "z" keeps the profile's attitude
   to that axis instead. A thread's profile swept along a helix and held to the helix's axis
   keeps facing the axis. The path must never run along the axis it is held to, or the group
@@ -123,7 +123,7 @@ A corner is a problem on the group when:
 
 ### Corner radius
 
-"corners mitred [round]" takes a radius. Every corner is then rounded as a pipe is bent: the
+**round** beside "corners mitred" takes a radius. Every corner is then rounded as a pipe is bent: the
 pieces either side are cut back to an arc of that radius, tangent to both, and the profile turns
 about that arc's axis. It works for any profile, beside lines and arcs alike, and it is the way
 out of most of the problems above. A corner next to a cubic is left sharp.

@@ -42,10 +42,10 @@ menu View|Zoom To Fit
 cursor off
 shot pattern-3-patterned
 cursor on
-move-tw [change] @ copies
-mark-tw [change] @ copies
+move-tw <field> @ copies
+mark-tw <field> @ copies
 shot pattern-4-copies-link tw
-click-tw [change] @ copies
+click-tw <field> @ copies
 edit 5
 cursor off
 shot pattern-5-five-copies

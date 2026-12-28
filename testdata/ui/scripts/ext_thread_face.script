@@ -15,7 +15,7 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 view rotated
 click-face face 2 of g003-extrude
@@ -23,9 +23,9 @@ menu Features|Screw Thread...
 tw
 # From the other end, the designation, the length, then make it.
 click-tw from the face's other end
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit M20x1.5
-click-tw [change] @ length
+click-tw <field> @ length
 edit 25
 tw
 click-tw make the thread now

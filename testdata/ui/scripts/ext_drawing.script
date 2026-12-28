@@ -15,10 +15,10 @@ key x shift
 menu View|Drawing Sheet...
 tw
 click-tw [next] @ sheet
-click-tw [change] @ fitted to the sheet
+click-tw <field> @ scale
 edit 1:2
 click-tw first angle
-click-tw [change] @ title
+click-tw <field> @ title
 edit PLATE
 click-tw [add a section] @ sections and details
 edit top 0

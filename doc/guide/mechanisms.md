@@ -56,7 +56,7 @@ Hinge a lid on a box and open it:
 
 5. To open it by a number instead, undo the drag and the hinge, select the two edges again and
    choose Assembly > Mate Hinge, Driven. The hinge now makes a parameter, `angle`, the lid's
-   opening in degrees, 0 where it is closed. In Edit > Parameters, `[edit]` it to 60: the lid
+   opening in degrees, 0 where it is closed. In Edit > Parameters, click its expression and type 60: the lid
    opens 60°. The hinge's dimension on the drawing reads another number: it counts the turn from
    its own frame, so it is the closed turn plus `angle`.
 

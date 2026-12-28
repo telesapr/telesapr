@@ -13,20 +13,20 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # A metric thread has no load flank to turn.
 tw
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit S20x4
 # The buttress thread's row of the pitch ends in its load flank.
 tw
 click-tw load flank back
 tw
 # [choose] lists the buttress series beside the others.
-click-tw [choose] @ change
+click-tw [choose] @ thread
 tw
 click-tw back to the thread
 # Flip the direction, then made: the thread's group says how its load

@@ -39,7 +39,7 @@ Draw an assembly apart:
 
    ![The parts drawn apart](images/exploded-view-2-apart.png)
 
-3. Click [more] to move the parts further, or [less] to bring them closer. Each click
+3. Click **more** to move the parts further, or **less** to bring them closer. Each click
    multiplies or divides the factor by 1.5.
 
    ![The exploded view's screen](images/exploded-view-3-screen.png)
@@ -51,7 +51,7 @@ These pictures are made by [`scenarios/exploded-view.scenario`](scenarios/explod
 The exploded view's screen in the property browser has:
 
 - **factor**: how far the parts move, a number or an expression of the parameters, from 0
-  to 20. [change] types it, [more] and [less] multiply or divide it by 1.5;
+  to 20. Click it to type another; **more** and **less** multiply or divide it by 1.5;
 - each part, with how far it is drawn moved;
 - **turn the exploded view off**, as does choosing View > Explode Parts again.
 

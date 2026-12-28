@@ -36,7 +36,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ height
+click-tw <field> @ height
 edit 1+1
 tw
 answer ok

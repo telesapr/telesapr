@@ -22,12 +22,12 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ thickness
+click-tw <field> @ thickness
 edit 1+1
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ thickness
+click-tw <field> @ thickness
 edit 30
 tw
 answer ok

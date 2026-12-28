@@ -17,7 +17,7 @@ click-entity 90000
 click-entity 40000
 click-tw [take the selection] @ profiles
 tw
-click-tw activate
+click-tw [activate]
 answer ok
 menu Analyze|Check Solid
 dump

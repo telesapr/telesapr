@@ -15,7 +15,7 @@ menu Assembly|Mate Screw
 tw
 click-tw parameters
 tw
-click-tw [edit] @ turn
+click-tw <field> @ turn
 edit 90
 tw
 save

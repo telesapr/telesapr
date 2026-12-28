@@ -35,7 +35,7 @@ func TestBreadcrumb(t *testing.T) {
 
 	// A group's actions say it is active, or offer to make it so.
 	format, _ := tw.groupActions(g)
-	if !strings.Contains(format, "active%E") || strings.Contains(format, "activate") {
+	if !strings.Contains(format, "active%E") || strings.Contains(format, "[activate]") {
 		t.Errorf("the active group's actions: %q", format)
 	}
 	other := ss.SK.Group(ss.SK.GroupOrder[0])

@@ -514,6 +514,13 @@ func (r *uiScriptRunner) step(line string) (ok bool) {
 	case "type":
 		// Typed in the text window's editor, with no Enter yet.
 		r.tw().Type(rest)
+	case "tab", "backtab":
+		// Typed in the text window's field, then Tab or Shift+Tab. With
+		// no text the field is left as it is.
+		if rest == "" {
+			rest = r.tw().EditorText
+		}
+		r.tw().Tab(r.expand(rest), t[0] == "backtab")
 	case "edit":
 		// A path typed is written as file takes it.
 		rest = r.expand(rest)

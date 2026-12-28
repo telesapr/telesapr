@@ -19,7 +19,7 @@ menu View|Section View
 menus
 tw
 dump
-click-tw [change] @ offset
+click-tw <field> @ offset
 edit -10
 tw
 dump
@@ -27,7 +27,7 @@ click-tw keep the other side
 tw
 dump
 answer ok
-click-tw [change] @ offset
+click-tw <field> @ offset
 edit q
 dump
 tw

@@ -22,10 +22,10 @@ click-tw home
 click-tw g003-bracket
 cursor on
 click-tw [+] @ looks
-move-tw [change] @ density not set
-mark-tw [change] @ density not set
+move-tw <field> @ density
+mark-tw <field> @ density
 shot bill-of-materials-3-link tw
-click-tw [change] @ density not set
+click-tw <field> @ density
 edit 2.7
 cursor off
 menu Assembly|Bill of Materials

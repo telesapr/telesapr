@@ -117,7 +117,7 @@ async function putFiles(files) {
 
 // createWindow makes a window: the main one fills the page's left, a tool
 // window is a panel in the column at the right. cb has the functions
-// Go gave: mouse, resize, scroll, editing, editDone, editEscape, close,
+// Go gave: mouse, resize, scroll, editing, editDone, editTab, editEscape, close,
 // fullscreen.
 function createWindow(isTool, cb) {
 	const wnd = { cb, visible: !isTool, minW: 0, minH: 0, tip: null, tipTimer: 0, pointer: null, frame: null, spacer: 1, sbLast: -1, lo: 0, hi: 1, page: 1 };
@@ -265,6 +265,7 @@ const windowMethods = {
 			ed.autocomplete = "off";
 			ed.addEventListener("keydown", (e) => {
 				if (e.key === "Enter") { e.preventDefault(); this.cb.editDone(ed.value); }
+				else if (e.key === "Tab") { e.preventDefault(); this.cb.editTab(ed.value, e.shiftKey); }
 				else if (e.key === "Escape") { e.preventDefault(); this.cb.editEscape(); }
 				e.stopPropagation();
 			});

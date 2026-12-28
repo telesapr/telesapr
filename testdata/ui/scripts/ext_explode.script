@@ -16,13 +16,13 @@ menus
 dump
 menu View|Explode Parts
 tw
-click-tw [more] @ change
+click-tw [more]
 tw
-click-tw [change] @ factor
+click-tw <field> @ factor
 edit 3
 tw
 answer ok
-click-tw [change] @ factor
+click-tw <field> @ factor
 edit -1
 tw
 dump

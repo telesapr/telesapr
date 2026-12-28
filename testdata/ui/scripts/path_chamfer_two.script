@@ -13,6 +13,6 @@ key x shift
 click-entity 80030004
 click-entity 8003001f
 menu Features|Chamfer Edges
-click-tw [change] @ second distance the same
+click-tw <field> @ second distance
 edit 2
-click-tw [swap] @ change
+click-tw [swap] @ second distance

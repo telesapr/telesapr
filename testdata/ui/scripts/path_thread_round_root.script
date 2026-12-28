@@ -14,17 +14,17 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 key esc
 menu Edit|Preferences...
 # [change] the chord tolerance to 0.02%.
 click-tw [+] @ colours and display
-click-tw [change] @ chord tolerance (in percents)
+click-tw <field> @ chord tolerance (in percents)
 edit 0.02
 click-entity 80030005
 menu Features|Screw Thread...
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit 1/2-16 PUSH-BUTT
 # The rounded root, at the end of the crest's row.
 click-tw rounded root

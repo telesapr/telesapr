@@ -62,7 +62,7 @@ key esc
 view rotated
 key f
 menu Edit|Parameters...
-click-tw [edit]
+click-tw <field>
 edit 60
 cursor off
 shot mechanisms-5-driven both
@@ -125,7 +125,7 @@ move 574.90 148.36 L
 up L 574.90 148.36
 menu Edit|Parameters...
 tw
-mark-tw [edit] @ angle
+mark-tw <field> @ angle
 shot mechanisms-10-drag-driven both
 # Taken back, and dragged on past the range.
 key z ctrl
@@ -154,7 +154,7 @@ move 374.90 -1.64 L
 up L 374.90 -1.64
 menu Edit|Parameters...
 tw
-mark-tw [edit] @ angle
+mark-tw <field> @ angle
 shot mechanisms-11-drag-range both
 # The four-bar's coupler turned with Ctrl held: the crank and the rocker
 # follow.
@@ -184,7 +184,7 @@ shot mechanisms-14-gear-circles gw
 menu Assembly|Mate Gear
 key esc
 menu Edit|Parameters...
-click-tw [edit]
+click-tw <field>
 edit 60
 cursor off
 shot mechanisms-15-geared both

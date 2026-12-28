@@ -456,6 +456,14 @@ func (w *Window) Type(text string) {
 	}
 }
 
+// Tab leaves the editor with text for the next field, as Tab does, or
+// with back for the one before.
+func (w *Window) Tab(text string, back bool) {
+	if w.events.OnEditingTab != nil {
+		w.events.OnEditingTab(text, back)
+	}
+}
+
 // FinishEditing closes the editor with text, as pressing Enter does.
 func (w *Window) FinishEditing(text string) {
 	if w.events.OnEditingDone != nil {

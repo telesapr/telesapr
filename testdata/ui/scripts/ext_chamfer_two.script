@@ -15,12 +15,12 @@ click-entity 80030004
 click-entity 8003001f
 menu Features|Chamfer Edges
 tw
-click-tw [change] @ second distance the same
+click-tw <field> @ second distance
 edit 2
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [swap] @ change
+click-tw [swap] @ second distance
 tw
 answer ok
 menu Analyze|Check Solid

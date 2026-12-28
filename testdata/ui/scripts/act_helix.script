@@ -32,7 +32,7 @@ save
 # screen.
 click-tw fixed
 tw
-click-tw [change] @ length per turn
+click-tw <field> @ length per turn
 dump
 edit 100
 tw

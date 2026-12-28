@@ -6,7 +6,7 @@ file $testdata/ui/loft_ring.tlspr
 menu File|Open...
 view default
 click-tw g00f-ring
-click-tw #2 [change] @ passed free
+click-tw #2 <field> @ passed
 edit 1
 tw
 answer ok

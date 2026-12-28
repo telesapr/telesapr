@@ -24,12 +24,12 @@ Count the parts of the [`bom`](../../examples/scripts/bom/bom.go) example's mode
 
 3. The bill gives a part's mass where the part's own file sets a [density](mass.md). This
    bracket's doesn't, so set one on the link: open a link group's screen from the home screen, here
-   g003-bracket. Click [+] beside "looks", then [change] beside the density, and set it, here
+   g003-bracket. Click **+** beside "looks", then the density, and set it, here
    to 2.7 g/cm³.
 
    ![The density row of a link group](images/bill-of-materials-3-link.png)
 
-4. The bill now gives the bracket's mass: "30.46 g each". [export to a CSV file...] writes the
+4. The bill now gives the bracket's mass: "30.46 g each". **export to a CSV file...** writes the
    list to a file.
 
    ![The bill with the bracket's mass](images/bill-of-materials-4-mass.png)
@@ -56,7 +56,7 @@ To turn a linked part a quarter turn, choose Edit > Rotate Imported 90° (9).
   regenerated, saved and opened again, until it is moved.
 
 A link group's screen shows where the part is: `placed at (x, y, z)`, its move from where its
-file drew it. `[place]` types a new place as `x, y, z`; `[at origin]` puts the part back where
+file drew it. **place** types a new place as `x, y, z`; **at origin** puts the part back where
 its file drew it, with no turn.
 
 ### Fixing a part where it is
@@ -69,8 +69,8 @@ Assembly > Free Part takes away every lock on the part's origin and every same o
 normal, also those added by hand. Both act on the link group of the selected entity, or on the
 active group.
 
-The link group's screen says `held where it is [free]` or `not held [fix where it is]`. A part
-held and then placed with `[place]` is held at its new place.
+The link group's screen says `held where it is`, with **free**, or `not held`, with **fix where it is**. A part
+held and then placed with **place** is held at its new place.
 
 A part turned by other than quarter turns about the axes can't be fixed so: a same orientation
 with a reference plane holds only such turns. Hold it by Same Orientation with a workplane
@@ -91,7 +91,7 @@ base.AsLink().PlaceAtOrigin()
 A script's `Link` names the file relative to the model's file when the model has one, as a
 saved file does, and in full before.
 
-A link group's screen names the file it links, with `[relink]` beside it. Pick another file
+A link group's screen names the file it links, with **relink** beside it. Pick another file
 there, and the link reads it in place of the old one. The part keeps its place, its scale and
 the values passed into it. Use this for a newer revision of a part, or for a STEP file in place
 of a model. Later groups that used something the new file lacks are removed with it, as when a
@@ -103,7 +103,7 @@ those values. So one part file can come in at two sizes. The link's screen lists
 
 - **configuration**: `as saved`, or one of the model's configurations;
 - each of the model's **parameters**. While the model's own value stands, the row says
-  `in the model [pass a value]`. A passed value shows with `[change]`, and `[model's]` gives the
+  `in the model`, with **pass a value**. A passed value is a field, and **model's** gives the
   model's own value back.
 
 A passed value can be a number or an expression in this model's parameters, such as `W*2`.
@@ -135,10 +135,10 @@ undo, or change the link. A part saved again from another window is not read by 
 few seconds the window looks at the size and time of each file a link read, and reads none of
 them:
 
-- The home screen then says `1 linked part changed on disk [reload]`. [reload] reads again
+- The home screen then says `1 linked part changed on disk`. **reload** beside it reads again
   every link whose file changed.
-- The link's own screen says `changed on disk since it was read [reload]` under the file's
-  name. This [reload] reads that link only.
+- The link's own screen says `changed on disk since it was read`, with **reload**, under the file's
+  name. This **reload** reads that link only.
 
 A link that passes values into a model also watches the files that model links. A part that was
 missing when the model was opened counts as changed once it is there.
@@ -168,13 +168,13 @@ their contents. The model that links it compares that record with the files as t
 whenever it reads the link:
 
 - The link's screen says `its parts changed since it was saved:`, names the parts, and
-  offers `open and save it, or [regenerate it here]`.
-- The home screen says `1 linked model is older than its parts [parts]`, and the list of
-  parts says `older than its parts [regenerate]` on its row.
+  offers `open and save it, or`, with **regenerate it here**.
+- The home screen says `1 linked model is older than its parts`, with **parts**, and the list of
+  parts says `older than its parts`, with **regenerate**, on its row.
 
 To bring the model up to date, open it, regenerate and save it; the assembly then reads it
 again by itself. Or have the link regenerate the model: the link's `model` row chooses
-`as saved` or `regenerated`, and [regenerate it here] picks `regenerated`. A link that
+`as saved` or `regenerated`, and **regenerate it here** picks `regenerated`. A link that
 regenerates reads the model's own records and its parts as they are now, as a link passing
 values does. It costs a regeneration each time the assembly reads its links. It is one step of
 undo and is saved with the assembly.
@@ -194,9 +194,9 @@ Example: [`examples/scripts/partcolors`](../../examples/scripts/partcolors/partc
 plate in its own blue and a pin given red by its link.
 
 A linked part keeps the colours its file gives it. To tell parts apart, give a link a colour of
-its own: on the link's screen, among its looks (`[+]`), the **color** row says `the part's own`; click `[set color]`. Every
+its own: on the link's screen, among its looks (**+**), the **color** row says `the part's own`; click **set color**. Every
 face of the part is then drawn in that colour, and exported in it to glTF and STEP. An
-**opacity** row appears under it. `[part's own]` gives the part its own colours back. The colour
+**opacity** row appears under it. **part's own** gives the part its own colours back. The colour
 is saved with the model, and each change is one step of undo. Two links of one file can have two
 colours.
 
@@ -216,7 +216,7 @@ Assembly > Duplicate Part adds a second link of the same file, with the same set
 configuration and values the link passes into the model, the scale, whether a STEP file is read
 as a solid, whether the part moves in a mechanism, the colour, the density and the appearances.
 It is turned as the part is, and put beside it along the screen's right by one part width. Select
-a point or another entity of the part, or make its link group the active group. The `[duplicate]`
+a point or another entity of the part, or make its link group the active group. The **duplicate**
 link on a link group's screen does the same for the group shown. It is one step of undo.
 
 - The copy goes in the list of groups right after the part it was made from, and becomes the
@@ -239,17 +239,17 @@ copy := part.Duplicate(api.V(part.Extent(api.V(1, 0, 0)), 0, 0)) // beside it al
 
 A window holds one model. To change a linked part, open it in a window of its own:
 
-- On the link's screen, click [open part] after the file's name.
+- On the link's screen, click **open part** after the file's name.
 - Or right-click the part and choose Group > Open Part.
 - Or activate the link's group, or select something of the part, and choose
   Assembly > Open Part.
 
 A second TeleSAPR window opens on the part's file. Change the part there and save it. Within a
-few seconds the assembly reads the part again by itself, with no [reload] to click: you opened
+few seconds the assembly reads the part again by itself, with no **reload** to click: you opened
 the part from here to change it. A part saved by any other window is only reported, as above.
 
 Only a TeleSAPR model opens this way; for a STEP or mesh part the entry is greyed. When the
-part's file is missing, the link's screen says `(file missing)` in place of [open part], and the
+part's file is missing, the link's screen says `(file missing)` in place of **open part**, and the
 menu entry says so instead of opening a window. In the browser no second window can be opened,
 and the entry is greyed.
 
@@ -273,17 +273,17 @@ has a `parts (N)` link to it when the model links any. Each part has three rows:
     it; `mated, held` when they leave it no freedom;
   - `free, 6 DOF`: nothing holds it.
 
-  `(hidden)` follows a hidden part, `changed on disk [reload]` a part whose file was saved
-  again since it was read, and `older than its parts [regenerate]` a linked model whose own
+  `(hidden)` follows a hidden part, `changed on disk` a part whose file was saved
+  again since it was read, and `older than its parts` a linked model whose own
   parts changed since it was saved.
 - its file, relative to the model's file;
-- its links: [hide] or [show], [isolate], [fix] or [free], [open] (as [open part], when a
-  window can be started on it) and [duplicate] (as Duplicate Part; the list stays shown).
+- its links: **hide** or **show**, **isolate**, **fix** or **free**, **open** (as **open part**, when a
+  window can be started on it) and **duplicate** (as Duplicate Part; the list stays shown).
 
 ![The list of parts, the first post isolated](images/bill-of-materials-5-parts.png)
 
-[isolate] shows that part and hides every other. On the isolated part the link reads
-[show all], which shows the others again; [show all parts] under the list does the same.
+**isolate** shows that part and hides every other. On the isolated part the link reads
+**show all**, which shows the others again; **show all parts** under the list does the same.
 
 Hiding a part changes the view only, as the [section view](section-view.md) does: the part's
 solid, points and lines are not drawn, and a click does not pick them. It is not a step of undo,
@@ -418,7 +418,7 @@ parts do; it has no mass in the bill while some part of it has no density. Each 
 has its own mass. A part placed only inside a linked model takes the density set on its link in
 that model, or its file's.
 
-`[export to a CSV file...]` writes the list with the columns `part`, `count`, `file`, `groups`,
+**export to a CSV file...** writes the list with the columns `part`, `count`, `file`, `groups`,
 `mass_g` and `variant`. `mass_g` is empty where the part, or some of it, has no density, and `variant`, what sets the
 line apart, is empty for a file linked as it is.
 

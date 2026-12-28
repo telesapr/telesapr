@@ -13,19 +13,19 @@ up L 330 300
 key esc
 key t shift
 # The copies take an expression; the screen shows it beside the count.
-click-tw [change] @ times
+click-tw <field> @ repeat
 edit n+1
 tw
 dump
 # Too few copies is refused, and nothing changes.
 answer ok
-click-tw [change] @ times
+click-tw <field> @ repeat
 dump
 edit n-10
 tw
 # A change of the parameter changes the copies.
 menu Edit|Parameters...
-click-tw [edit] @ expression
+click-tw <field> @ expression
 edit 1
 dump
 save

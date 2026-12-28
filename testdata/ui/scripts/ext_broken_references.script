@@ -10,7 +10,7 @@ tw
 click-tw g004-sketch-in-plane
 tw
 answer ok
-click-tw del @ rename
+click-tw [delete] @ rename
 tw
 dump
 # The list names the three groups that went with the sketch.

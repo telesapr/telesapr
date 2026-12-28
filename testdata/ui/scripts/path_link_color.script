@@ -10,5 +10,5 @@ menu Assembly|Link / Assemble...
 click-tw [+] @ looks
 click-tw [set color]
 edit 0.8, 0.2, 0.2
-click-tw [change] @ opacity
+click-tw <field> @ opacity
 edit 0.5

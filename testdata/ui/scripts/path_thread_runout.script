@@ -13,15 +13,15 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # The designation, the level starts, the run-out, then make it.
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit M20xPh3P1
 click-tw starts level
-click-tw [change] @ run-out
+click-tw <field> @ run-out
 edit 4
 # Flip the direction: against the circle's normal, down into the part.
 click-tw flip the direction: run against the circle's normal

@@ -14,5 +14,5 @@ click-tw create a new custom style
 tw
 click-tw s100-new-custom-style
 tw
-click-tw [change] @ Drawn at level
+click-tw <field> @ Drawn at level
 edit 7

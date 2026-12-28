@@ -9,12 +9,12 @@ file $testdata/solid/clearance.tlspr
 menu File|Open...
 menu Analyze|Clearance and Walls...
 tw
-click-tw [check gaps] @ change
+click-tw [check gaps]
 tw
-click-tw [change] @ walls thinner than
+click-tw <field> @ walls thinner than
 edit 1.5
 click-tw [check walls] @ check gaps
 tw
 click-tw solids within parts
-click-tw [check gaps] @ change
+click-tw [check gaps]
 tw

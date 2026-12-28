@@ -13,4 +13,4 @@ click-tw [change] @ profiles
 click-entity 90000
 click-entity 40000
 click-tw [take the selection] @ profiles
-click-tw activate
+click-tw [activate]

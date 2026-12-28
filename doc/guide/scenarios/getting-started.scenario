@@ -44,7 +44,7 @@ shot getting-started-4-held
 caption Shift+X extrudes it; click its depth's [change] and type 10.
 # Extruded; its depth held at 10 from the group's screen.
 key x shift
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 10
 view rotated
 move 300 300
@@ -96,7 +96,7 @@ shot getting-started-8-hole-sketch
 # deep, the circle's width; held there.
 key x shift
 click-tw cut into the solid
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit -10
 view rotated
 move 300 300
@@ -116,7 +116,7 @@ up L 202 307
 dump
 shot getting-started-10-edges gw
 key f shift
-click-tw [change] @ radius
+click-tw <field> @ radius
 edit 3
 leave
 cursor off

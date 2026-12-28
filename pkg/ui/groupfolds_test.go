@@ -19,7 +19,7 @@ func TestTypedDepthHolds(t *testing.T) {
 		t.Fatalf("a new extrusion is held at %g", g.Extent)
 	}
 	free := g.MeasuredExtent(sk)
-	r.step("click-tw [change] @ depth")
+	r.step("click-tw <field> @ depth")
 	r.settle()
 	if w := r.ss.TW.window.(*headless.Window); w.EditorText != "20" {
 		t.Errorf("the box opens with %q, want the depth it has, 20", w.EditorText)

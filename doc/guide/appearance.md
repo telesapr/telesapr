@@ -13,12 +13,12 @@ Make a cylinder metal and see it shaded:
 
    ![A cylinder extruded from a circle](images/appearance-1-shaft.png)
 
-2. On the group's screen, click [+] beside "looks" and then **metal** on the appearance row. Here the colour row's
-   [change] was also given `0.8, 0.55, 0.25`, a bronze, so that the highlight shows.
+2. On the group's screen, click **+** beside "looks" and then **metal** on the appearance row. Here the colour
+   was also set to `0.8, 0.55, 0.25`, a bronze, so that the highlight shows.
 
    ![The appearance row of the group's screen](images/appearance-2-metal.png)
 
-3. Choose Edit > Preferences, click [+] beside "colours and display" and tick **shade solids by
+3. Choose Edit > Preferences, click **+** beside "colours and display" and tick **shade solids by
    their appearance**.
 
    ![The box that turns the shading on](images/appearance-3-shade.png)
@@ -50,14 +50,14 @@ way.
 
 ## In the window
 
-- A group's screen has its looks folded into one row, which names the appearance; `[+]` opens
+- A group's screen has its looks folded into one row, which names the appearance; **+** opens
   it. The **appearance** row has the four choices, for the group's solid. The colour and
   opacity rows are below it.
 - To give one face its own appearance, right-click it and choose from **Appearance**: one of the
   four, or **The group's own** to take it off again.
 - A linked part keeps the colours of its own file. Its group's colour row, among the looks, says **the part's own**.
-  Click **[set color]** to draw every face of the part in one colour; an opacity row then
-  appears below it. **[part's own]** gives the part its own colours back.
+  Click **set color** to draw every face of the part in one colour; an opacity row then
+  appears below it. **part's own** gives the part its own colours back.
 
 A face keeps its appearance when the model changes, and it is saved with the model.
 

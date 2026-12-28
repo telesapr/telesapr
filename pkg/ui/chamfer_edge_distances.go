@@ -14,12 +14,12 @@ func (tw *textWindow) showEdgeDistances(g *sketch.Group, i int, bg byte) {
 	val, expr, own := g.EdgeRadius(i)
 	val2, expr2, own2 := g.EdgeSecond(i)
 	if own {
-		tw.Printf(false, "%Bp       %Ftdistance%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D[the chamfer's]%E", bg,
+		tw.Printf(false, "%Bp       %Ftdistance%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D[the chamfer's]%E", bg,
 			tw.ss.MmToString(val, false), exprNote(expr), lf(tw.ScreenChangeEdgeDistance), uint32(i),
 			lf(tw.ScreenResetEdgeDistance), uint32(i))
 	}
 	if own2 {
-		tw.Printf(false, "%Bp       %Ftsecond distance%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D[the chamfer's]%E", bg,
+		tw.Printf(false, "%Bp       %Ftsecond distance%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D[the chamfer's]%E", bg,
 			tw.ss.MmToString(val2, false), exprNote(expr2), lf(tw.ScreenChangeEdgeSecond), uint32(i),
 			lf(tw.ScreenResetEdgeSecond), uint32(i))
 	}

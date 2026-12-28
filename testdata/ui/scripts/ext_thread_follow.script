@@ -15,7 +15,7 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 view rotated
 click-face face 2 of g003-extrude
@@ -30,7 +30,7 @@ click-tw home
 tw
 # The extrusion's depth, held, typed as 100.
 click-tw g003-extrude
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 100
 tw
 # The thread is 100 long with it.
@@ -43,7 +43,7 @@ menu Analyze|Check Solid
 # Too short for a thread: the thread keeps its length and says why.
 click-tw home
 click-tw g003-extrude
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 1
 click-tw home
 click-tw g008-M20-thread (screw thread, 5 groups)

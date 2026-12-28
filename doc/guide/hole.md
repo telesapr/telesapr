@@ -42,7 +42,7 @@ These pictures are made by [`scenarios/hole.scenario`](scenarios/hole.scenario).
 - **plain**, **counterbore**, **countersink** set the mouth.
 - **to the other side** drills to the other side of the sketch. A new group goes to the side the
   solid is on.
-- **[change source]** drills at the points of another sketch.
+- **change source** drills at the points of another sketch.
 
 The holes follow the sketch: move, add or delete a point and the holes change with it. A point
 made construction (Sketch > Toggle Construction, G) gets no hole, so it can place the others. Lines

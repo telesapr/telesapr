@@ -49,7 +49,7 @@ groups of its thread.
    ![The link to the broken references](images/history-7-broken-link.png)
 
 6. Click "broken references (4)". The list names each deleted group and what it used. Undo
-   brings them back; "[clear the list]" empties it.
+   brings them back; **clear the list** empties it.
 
    ![The broken references list](images/history-8-broken.png)
 
@@ -99,7 +99,7 @@ While an earlier group is active:
   held to the same rule: a constraint on an entity of a later group, or a new group that would
   use one, is refused, and the message names the later group.
 - A change is made only as far as the active group. The home screen marks each later group
-  "old". Its screen says it was not made since the change, and offers **[make it now]**, which
+  "old". Its screen says it was not made since the change, and offers **make it now**, which
   makes it as the model now is and leaves the active group as it was. Making a later group
   active makes it too.
 - A script that reads a later group (its volume, its check, its problem, its description) gets
@@ -129,11 +129,11 @@ From a script: `group.SetSuppress(api.SuppressWhole)`, `api.SuppressSolid` or
 The first line of a feature's screen names the group it is made from, its source: the sketch of
 an extrusion, or the group a mirror reflects. To make the feature from another group:
 
-1. Click "[change source]". The group before the feature becomes active, and the link reads
-   "[take the selection]".
+1. Click **change source**. The group before the feature becomes active, and the link reads
+   **take the selection**.
 2. Select a line, a curve or a point of the other sketch. For copies, select a line, a point or
    a face of the other group.
-3. Click "[take the selection]". It is one step of undo.
+3. Click **take the selection**. It is one step of undo.
 
 | Feature | Its source |
 |---|---|
@@ -214,14 +214,14 @@ back, give it what it lacks:
 - **A missing entity.** Broken References names each one with the kind it must be, as "a
   point", "a workplane", "a line or a normal" for a lathe's axis, "a workplane or a planar face"
   for a mirror's plane, or "a circle or an arc" for a diameter. Select one of that kind on the
-  model and click **[use the selected]**. With nothing selected, the link reads **[take the
-  selection]** and waits while you pick.
+  model and click **use the selected**. With nothing selected, the button reads **take the
+  selection** and waits while you pick.
 - **A missing group**, as the group a request is in, or an extrusion's sketch. Click **[choose
-  a group]** and click one of the groups listed, as **[use g002-sketch-in-plane]**. An operand
+  a group]** and click one of the groups listed, as **use g002-sketch-in-plane**. An operand
   must come before the group that uses it, and the references group is never taken.
 
 What then has all it uses comes back into the model, in one undo step. Or mend the file in a
-text editor and open it again. To be rid of what was left out, click **[discard them]**: the
+text editor and open it again. To be rid of what was left out, click **discard them**: the
 next save no longer writes it, and Undo takes the discard back. Editing a feature's edges drops
 the missing ones too.
 

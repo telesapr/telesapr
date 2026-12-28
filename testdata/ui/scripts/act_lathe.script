@@ -29,11 +29,11 @@ tw
 params
 save
 # Rename the group, then delete it, from the group screen.
-click-tw rename @ lathe
+click-tw [rename] @ lathe
 dump
 edit turned
 tw
-click-tw del @ rename
+click-tw [delete] @ rename
 tw
 dump
 save

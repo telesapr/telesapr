@@ -15,5 +15,5 @@ click-entity 140000
 click-entity 150000
 menu Features|Guide Loft by Selected Curves
 click-tw g010-ring
-click-tw #2 [change] @ passed free
+click-tw #2 <field> @ passed
 edit 1

@@ -85,7 +85,7 @@ key ret
 key esc
 key a shift
 click-tw choose radius automatically
-click-tw [change]
+click-tw <field>
 edit 12
 click-tw modify original entities
 cursor off

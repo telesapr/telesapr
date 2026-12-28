@@ -10,4 +10,4 @@ answer ok
 click-tw [change source]
 click-entity 40000
 click-tw [take the selection]
-click-tw activate
+click-tw [activate]

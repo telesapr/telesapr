@@ -4,7 +4,7 @@
 # of paths.
 click-tw preferences
 click-tw [+] @ scripts and AI programs
-click-tw [change] @ no others
+click-tw <field> @ scripts to the drawing's folder and these:
 edit parts
 tw
 click-tw keep an AI program's scripts to the drawing's folder and these:

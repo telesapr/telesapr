@@ -12,6 +12,6 @@ key esc
 key x shift
 click-face top face of g003-extrude
 menu View|Section View
-click-tw [change] @ offset
+click-tw <field> @ offset
 edit -10
 click-tw keep the other side

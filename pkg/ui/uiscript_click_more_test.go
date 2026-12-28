@@ -158,7 +158,7 @@ func TestClickSolidFaceByID(t *testing.T) {
 
 // TestClickAfterLabel checks that a link named with a label is the
 // first one after the place that shows the label, on the group screen
-// of an extrusion, where several links read [change].
+// of an extrusion, where the values are fields.
 func TestClickAfterLabel(t *testing.T) {
 	t.Parallel()
 	r := newUIScriptRunner(t)
@@ -172,7 +172,7 @@ func TestClickAfterLabel(t *testing.T) {
 	tw := r.ss.TW
 	last := -1
 	for _, label := range []string{"extrude plane sketch", "draft", "color", "opacity"} {
-		row, c0, _, ok := r.twLink("[change]", 1, label)
+		row, c0, _, ok := r.twLink(anyField, 1, label)
 		if label == "extrude plane sketch" {
 			row, c0, _, ok = r.twLink("[change source]", 1, label)
 		}
@@ -187,7 +187,7 @@ func TestClickAfterLabel(t *testing.T) {
 		}
 		last = row
 	}
-	if _, _, _, ok := r.twLink("[change]", 1, "no such label"); ok {
+	if _, _, _, ok := r.twLink(anyField, 1, "no such label"); ok {
 		t.Error("a link found after a label the window does not show")
 	}
 }

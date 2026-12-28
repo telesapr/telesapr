@@ -40,10 +40,10 @@ cursor off
 shot parameters-and-units-3-dimension
 # The table's value changed: the rectangle follows.
 cursor on
-move-tw [edit] @ width
-mark-tw [edit] @ width
+move-tw <field> @ width
+mark-tw <field> @ width
 shot parameters-and-units-4-edit-link tw
-click-tw [edit] @ width
+click-tw <field> @ width
 edit 90
 menu View|Zoom To Fit
 menu View|Zoom Out
@@ -57,7 +57,7 @@ move-tw held
 mark-tw held
 shot parameters-and-units-6-held-box tw
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit thick
 view rotated
 menu View|Zoom To Fit
@@ -73,14 +73,14 @@ menu Edit|Parameters...
 click-tw [add a parameter]
 edit gap = 2
 menu Assembly|Motion Study...
-click-tw #3 [change]
+click-tw #3 <field>
 edit 110
 cursor on
-move-tw [drive another parameter with it] @ change
-mark-tw [drive another parameter with it] @ change
+move-tw [drive another parameter with it]
+mark-tw [drive another parameter with it]
 shot parameters-and-units-8-motion-study tw
 click-tw [drive another parameter with it]
-click-tw #7 [change]
+click-tw #7 <field>
 edit 4
 click-tw [run]
 cursor off

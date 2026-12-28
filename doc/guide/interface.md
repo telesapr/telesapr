@@ -104,11 +104,16 @@ before it:
 - **intersect** keeps only what both have;
 - **assemble** sets it beside the solid as a part of its own, not joined to it.
 
-Its depth and sides follow. Two rows are folded, and `[+]` opens them: **looks** (appearance,
+Its depth and sides follow. Two rows are folded, and **+** opens them: **looks** (appearance,
 density, colour, opacity) and **advanced** (switches few drawings need). Folded, a row names what
 is set in it.
 
-The first line reads "home › g003-block". The links on the
+**A value in a box is a field.** Click it, type a number or an expression, and press Enter. Esc
+leaves it as it was. Tab takes what you typed and goes on to the next field, Shift+Tab to the one
+before; a value you only pass is left alone, so a depth that is free stays free. A name in a grey
+box is a button.
+
+The first line reads "home › g003-block". The buttons on the
 "GROUP" line rename or delete the group, and make it active, hide it, or move it earlier (↑)
 or later (↓).
 
@@ -278,10 +283,10 @@ Besides the view moves above, the View menu has:
 
 Edit > Preferences shows the program's settings in the property browser, in sections: drawing and
 dimensions, mouse and view, colours and display, export, g-code, scripts and AI programs, files.
-`[+]` beside a section opens it.
+**+** beside a section opens it.
 
-To find a setting, click "[find a setting]", type a word of its name, such as "tolerance".
-The settings that have it are listed under their sections. "[show all]" goes back.
+To find a setting, click **find a setting**, type a word of its name, such as "tolerance".
+The settings that have it are listed under their sections. **show all** goes back.
 
 ## Finding a command
 

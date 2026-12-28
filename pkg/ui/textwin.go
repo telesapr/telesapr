@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -250,6 +251,8 @@ type cellMeta struct {
 	link   int
 	data   uint32
 	f, h   linkFunction
+	// field marks a value's box, which a click edits (fields.go).
+	field bool
 	// fID identifies f's code, so that links can be compared.
 	fID uintptr
 }
@@ -318,11 +321,15 @@ type textWindow struct {
 
 	edit struct {
 		showAgain bool
-		meaning   Edit
-		i         int
-		group     core.HGroup
-		request   core.HRequest
-		style     core.HStyle
+		// field is the field the editor stands over, nil for an editor
+		// opened any other way, and shown the text it opened with.
+		field   *fieldSpot
+		shown   string
+		meaning Edit
+		i       int
+		group   core.HGroup
+		request core.HRequest
+		style   core.HStyle
 	}
 
 	editControl struct {
@@ -393,6 +400,8 @@ var (
 		{'t', rgbi(34, 15, 15)},
 		{'a', rgbi(25, 25, 25)},    // Alternate : dark gray
 		{'r', rgbi(255, 255, 255)}, // Reverse   : white
+		{'e', rgbi(45, 50, 60)},    // Field     : slate
+		{'k', rgbi(55, 55, 55)},    // Button    : gray
 	}
 )
 
@@ -465,6 +474,7 @@ func (tw *textWindow) Init() {
 			ev.OnRender = tw.Paint
 			ev.OnEditing = tw.EditControlTyped
 			ev.OnEditingDone = tw.EditControlDone
+			ev.OnEditingTab = tw.EditControlTab
 			ev.OnScrollbarAdjusted = tw.ScrollbarEvent
 			tw.window.SetMinContentSize(textWindowWidth, textWindowHeight)
 		}
@@ -509,6 +519,11 @@ func (tw *textWindow) ShowEditControl(col int, str string, halfRow ...int) {
 	if len(halfRow) > 0 {
 		hr = halfRow[0]
 	}
+	tw.edit.shown = str
+	field := tw.edit.field
+	if field != nil && hr < 0 {
+		hr, col = tw.lineTop(field.row), field.c0+1
+	}
 	if hr < 0 {
 		var row int
 		row, col = tw.cellShown(tw.hoveredRow, col)
@@ -525,8 +540,11 @@ func (tw *textWindow) ShowEditControl(col int, str string, halfRow ...int) {
 		return
 	}
 	width, _ := tw.window.ContentSize()
-	tw.window.ShowEditor(float64(x), float64(y+lineHeight-2), lineHeight-4,
-		width-float64(x), true, str)
+	width -= float64(x)
+	if field != nil {
+		width = min(width, float64(max(field.c1-field.c0-1, fieldEditCols)*charWidth))
+	}
+	tw.window.ShowEditor(float64(x), float64(y+lineHeight-2), lineHeight-4, width, true, str)
 }
 
 // minEditCols is the least room an edit box is given, in characters.
@@ -638,7 +656,9 @@ func linkArg(a any) linkFunction {
 // colours (p takes the code as an argument, and z a *core.RgbaColor);
 // %Lx starts a link (p: code as an argument); %f and %h take the click
 // and hover LinkFunctions; %D the link's data; and %E ends the link and
-// the foreground colour.
+// the foreground colour. %{ starts a field and %} ends it (fields.go);
+// the link, the functions and the data after it are given to the field
+// by %;, which ends them as %E does.
 func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 	if tw.canvas == nil {
 		return
@@ -685,6 +705,7 @@ func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 	var data uint32
 	var f, h linkFunction
 
+	field, fieldEnd := -1, -1 // the cells of the last field
 	font := tw.ss.GW.bitmapFont()
 	i := 0
 	for i < len(format) {
@@ -777,6 +798,20 @@ func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 
 			case '%':
 				buf = "%"
+
+			case '{':
+				field = len(line)
+				buf = " "
+			case '}':
+				buf = strings.Repeat(" ", max(fieldCols-(len(line)-field), 1))
+				fieldEnd = len(line) + len(buf)
+			case ';':
+				for k := field; k < fieldEnd; k++ {
+					m := &line[k].meta
+					m.fg, m.bg, m.field = 'd', 'e', true
+					m.link, m.data, m.f, m.h, m.fID = link, data, f, h, funcID(f)
+				}
+				fg, link, data, f, h = 'd', notALink, 0, nil, nil
 			}
 		} else {
 			_, size := utf8.DecodeRuneInString(format[i:])
@@ -1334,6 +1369,9 @@ func (tw *textWindow) Paint() {
 				break
 			}
 			row := &tw.lines[r]
+			if a == 1 {
+				tw.paintBoxes(uiCanvas, r, (ltop-tw.scrollPos)*(lineHeight/2)+4, cols)
+			}
 
 			for c := range cols {
 				x := leftMargin + c*charWidth
@@ -1361,14 +1399,14 @@ func (tw *textWindow) Paint() {
 					}
 				} else {
 					fgRgb := colorFromTable(&fgColorTable, fg)
-					if row.text[c] != ' ' {
+					if row.text[c] != ' ' && !row.bracketOfButton(c) {
 						uiCanvas.DrawBitmapChar(row.text[c], x, y+charHeight, fgRgb, 0)
 					}
 
 					// If this is a link and it's hovered, then draw the
 					// underline
 					m := &row.meta[c]
-					if m.link != 0 && m.link != 'n' && r == tw.hoveredRow && c == tw.hoveredCol {
+					if m.link != 0 && m.link != 'n' && !m.field && r == tw.hoveredRow && c == tw.hoveredCol {
 						same := func(k int) bool {
 							o := &row.meta[k]
 							return o.link != 0 && o.fID == m.fID && o.data == m.data
@@ -1480,11 +1518,7 @@ func (tw *textWindow) MouseEvent(leftClick, leftDown bool, x, y float64) {
 
 		item := tw.lines[r].meta[c]
 		if leftClick {
-			if item.link != 0 && item.f != nil {
-				item.f(item.link, item.data)
-				tw.Show()
-				ss.GW.Invalidate(false)
-			}
+			tw.clickLink(r, c)
 		} else {
 			if item.link != 0 {
 				// A link that only lights something up, as a part's

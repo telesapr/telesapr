@@ -30,7 +30,7 @@ shot interface-3-home tw
 click-tw g003-block
 twleave
 mark 0 2 172 24 tw
-mark-tw [activate/
+mark-tw [activate]
 shot interface-4-group tw
 # Hovering the top face, then clicking it.
 cursor on

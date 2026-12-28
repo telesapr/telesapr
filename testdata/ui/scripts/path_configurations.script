@@ -27,6 +27,6 @@ click-tw [add a configuration of the table as it is] @ the table changes alone)
 edit small
 click-tw [add a configuration of the table as it is] @ delete
 edit large
-click-tw [edit] @ expression
+click-tw <field> @ expression
 edit 50
 click-tw small

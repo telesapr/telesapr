@@ -11,4 +11,4 @@ click-tw [change] @ on face
 menu View|Show|Selectable Faces
 click-face face 4 of g004-body
 click-tw [take the selection]
-click-tw activate
+click-tw [activate]

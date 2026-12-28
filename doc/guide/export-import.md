@@ -141,7 +141,7 @@ The upper box holds the mesh's chord tolerance and segments, as the Triangle Mes
 them. The lower one holds the 2d exports' settings: the scale factor, the cutter radius offset,
 whether shaded triangles are written, whether curves are written as straight pieces, whether
 white lines are written black, whether the background is written, and the canvas, fixed or sized
-by margins round what is exported. Each value has its `[change]`. Below them are the depth,
+by margins round what is exported. Each value is a field. Below them are the depth,
 passes and feeds of G-code (`ExportOptions`'s `GCode` in a script).
 
 This picture is made by [`scenarios/export-import.scenario`](scenarios/export-import.scenario).

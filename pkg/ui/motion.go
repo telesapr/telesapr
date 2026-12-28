@@ -62,14 +62,14 @@ func (tw *textWindow) ShowMotionStudy() {
 	ch := lf(tw.ScreenChangeMotion)
 	for i, d := range m.drives {
 		if len(m.drives) > 1 {
-			tw.Printf(true, "%Ba   %Ftparameter%E %s %Fl%Ln%f%D[change]%E %Fl%Lx%f%D[remove]%E", d.Param, ch, uint32(i), ch, uint32(i))
+			tw.Printf(true, "%Ba   %Ftparameter%E %{%s%}%Ln%f%D%; %Fl%Lx%f%D[remove]%E", d.Param, ch, uint32(i), ch, uint32(i))
 		} else {
-			tw.Printf(true, "%Ba   %Ftparameter%E %s %Fl%Ln%f%D[change]%E", d.Param, ch, uint32(i))
+			tw.Printf(true, "%Ba   %Ftparameter%E %{%s%}%Ln%f%D%;", d.Param, ch, uint32(i))
 		}
-		tw.Printf(false, "%Bd   %Ftfrom%E      %s %Fl%Lf%f%D[change]%E", num(d.From), ch, uint32(i))
-		tw.Printf(false, "%Ba   %Ftto%E        %s %Fl%Lt%f%D[change]%E", num(d.To), ch, uint32(i))
+		tw.Printf(false, "%Bd   %Ftfrom%E      %{%s%}%Lf%f%D%;", num(d.From), ch, uint32(i))
+		tw.Printf(false, "%Ba   %Ftto%E        %{%s%}%Lt%f%D%;", num(d.To), ch, uint32(i))
 	}
-	tw.Printf(false, "%Bd   %Ftsteps%E     %d %Fl%Ls%f[change]%E", m.steps, ch)
+	tw.Printf(false, "%Bd   %Ftsteps%E     %{%d%}%Ls%f%;", m.steps, ch)
 	if len(m.drives) < len(tw.ss.SK.Parameters) {
 		tw.Printf(false, "%Ba   %Fl%La%f[drive another parameter with it]%E", ch)
 	}

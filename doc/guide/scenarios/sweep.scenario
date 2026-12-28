@@ -37,10 +37,10 @@ menu View|Zoom Out
 shot sweep-5-elbow
 # twist [change] on the duct's screen.
 cursor on
-move-tw [change] @ twist
-mark-tw [change] @ twist
+move-tw <field> @ twist
+mark-tw <field> @ twist
 shot sweep-6-twist-link tw
-click-tw [change] @ twist
+click-tw <field> @ twist
 edit 90
 cursor off
 shot sweep-7-twisted

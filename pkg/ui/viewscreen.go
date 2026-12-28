@@ -15,13 +15,13 @@ func (tw *textWindow) ShowEditView() {
 	tw.Printf(true, "%Ft3D VIEW PARAMETERS%E")
 
 	tw.Printf(true, "%Bd %Ftoverall scale factor%E")
-	tw.Printf(false, "%Ba   %# px/%s %Fl%Ll%f[edit]%E",
+	tw.Printf(false, "%Ba   %{%# px/%s%}%Ll%f%;",
 		view.Scale*ss.MmPerUnit(), ss.UnitName(), lf(tw.ScreenChangeViewScale))
 	tw.Printf(false, "%Bd   %Fl%Ll%fset to full scale%E", lf(tw.ScreenChangeViewToFullScale))
 	tw.Printf(false, "")
 
 	tw.Printf(false, "%Bd %Ftorigin (maps to center of screen)%E")
-	tw.Printf(false, "%Ba   (%s, %s, %s) %Fl%Ll%f[edit]%E",
+	tw.Printf(false, "%Ba   %{%s, %s, %s%}%Ll%f%;",
 		ss.MmToString(-view.Offset.X, false),
 		ss.MmToString(-view.Offset.Y, false),
 		ss.MmToString(-view.Offset.Z, false),
@@ -30,14 +30,14 @@ func (tw *textWindow) ShowEditView() {
 
 	n := view.ProjRight.Cross(view.ProjUp)
 	tw.Printf(false, "%Bd %Ftprojection onto screen%E")
-	tw.Printf(false, "%Ba   %Ftright%E (%3, %3, %3) %Fl%Ll%f[edit]%E",
+	tw.Printf(false, "%Ba   %Ftright%E %{%3, %3, %3%}%Ll%f%;",
 		view.ProjRight.X, view.ProjRight.Y, view.ProjRight.Z, lf(tw.ScreenChangeViewProjection))
 	tw.Printf(false, "%Bd   %Ftup%E    (%3, %3, %3)", view.ProjUp.X, view.ProjUp.Y, view.ProjUp.Z)
 	tw.Printf(false, "%Ba   %Ftout%E   (%3, %3, %3)", n.X, n.Y, n.Z)
 	tw.Printf(false, "")
 
 	tw.Printf(false, "%Ft perspective factor (0 for parallel)%E")
-	tw.Printf(false, "%Ba   %# %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %{%#%}%Ll%f%D%;",
 		ss.CameraTangentSetting*1000, lf(tw.ScreenChangeCameraTangent), 0)
 
 	tw.Printf(false, "")
@@ -48,17 +48,16 @@ func (tw *textWindow) ShowEditView() {
 			bg = 'd'
 		}
 		d := ss.LightDir[i]
-		tw.Printf(false, "%Bp   #%d  (%2,%2,%2)%Fl%D%f%Ll[c]%E "+
-			"%2 %Fl%D%f%Ll[c]%E",
+		tw.Printf(false, "%Bp   #%d  %{%2,%2,%2%}%D%f%Ll%; %{%2%}%D%f%Ll%;",
 			bg, i, d.X, d.Y, d.Z, i, lf(tw.ScreenChangeLightDirection),
 			ss.LightIntensity[i], i, lf(tw.ScreenChangeLightIntensity))
 	}
-	tw.Printf(false, "%Ba         ambient lighting     %2 %Fl%f%Ll[c]%E",
+	tw.Printf(false, "%Ba         ambient lighting     %{%2%}%f%Ll%;",
 		ss.AmbientIntensity, lf(tw.ScreenChangeLightAmbient))
 
 	tw.Printf(false, "")
 	tw.Printf(false, "%Ft explode distance%E")
-	tw.Printf(false, "%Ba   %s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %{%s%}%Ll%f%D%;",
 		ss.MmToString(ss.ExplodeDistance, false), lf(tw.ScreenChangeExplodeDistance), 0)
 }
 

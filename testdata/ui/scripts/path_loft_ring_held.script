@@ -7,5 +7,5 @@ menu File|Open...
 view default
 click-tw g00f-ring
 click-tw [closed] @ ring open, from the first to the last
-click-tw #2 [change] @ passed free
+click-tw #2 <field> @ passed
 edit 1

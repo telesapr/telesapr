@@ -23,7 +23,7 @@ down L 168.75 431.25
 up L 168.75 431.25
 click-tw [take the selection] @ extrude
 tw
-click-tw activate
+click-tw [activate]
 answer ok
 menu Analyze|Check Solid
 dump

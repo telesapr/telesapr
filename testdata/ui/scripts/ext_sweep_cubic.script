@@ -14,7 +14,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ twist
+click-tw <field> @ twist
 edit 90
 tw
 answer ok

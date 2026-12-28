@@ -244,9 +244,9 @@ func (tw *textWindow) ShowPasteTransformed() {
 	if paste.times == 1 {
 		plural = ""
 	}
-	tw.Printf(true, "%Ba   %Ftrepeat%E    %d time%s %Fl%Lt%f[change]%E",
+	tw.Printf(true, "%Ba   %Ftrepeat%E    %{%d time%s%}%Lt%f%;",
 		paste.times, plural, lf(tw.ScreenChangePasteTransformed))
-	tw.Printf(false, "%Bd   %Ftrotate%E    %@ degrees %Fl%Lr%f[change]%E",
+	tw.Printf(false, "%Bd   %Ftrotate%E    %{%@ degrees%}%Lr%f%;",
 		paste.theta*180/math.Pi, lf(tw.ScreenChangePasteTransformed))
 	tw.Printf(false, "%Ba   %Ftabout pt%E  (%s, %s, %s) %Fl%Lo%f[use selected]%E",
 		ss.MmToString(paste.origin.X, false),
@@ -258,7 +258,7 @@ func (tw *textWindow) ShowPasteTransformed() {
 		ss.MmToString(paste.trans.Y, false),
 		ss.MmToString(paste.trans.Z, false),
 		lf(tw.ScreenPasteTransformed))
-	tw.Printf(false, "%Ba   %Ftscale%E     %@ %Fl%Ls%f[change]%E",
+	tw.Printf(false, "%Ba   %Ftscale%E     %{%@%}%Ls%f%;",
 		math.Abs(paste.scale), lf(tw.ScreenChangePasteTransformed))
 	flip := checkFalse
 	if paste.scale < 0 {

@@ -25,9 +25,9 @@ edit w
 key x shift
 menu Assembly|Motion Study...
 tw
-click-tw [change] @ steps
+click-tw <field> @ steps
 edit 3
-click-tw [run] @ change
+click-tw [run]
 tw
 file $tmp/frame.stl
 click-tw [run, saving each step...] @ run

@@ -60,9 +60,9 @@ faces it and rolled on from there.
 The group starts raised by 1 mm. Its screen shows the face, the **height**, which takes a number
 or an expression of the parameters, and **raised** or **sunk**.
 
-To move the wrap onto another face, click "[change]" beside the face. The group before the wrap
-becomes active and the link reads "[take the selection]". Turn on View > Show > Selectable Faces,
-select the other cylinder or cone, and click the link. The sketch, the height, and raised or sunk
+To move the wrap onto another face, click **change** beside the face. The group before the wrap
+becomes active and the button reads "take the selection". Turn on View > Show > Selectable Faces,
+select the other cylinder or cone, and click the button. The sketch, the height, and raised or sunk
 stay as they are. A face the sketch cannot be wrapped onto is refused and nothing changes.
 
 Where the wall under an emboss is too thin to join the band through, or the room over an

@@ -13,7 +13,7 @@ menu File|Open...
 click-tw home
 click-tw g003-block
 click-tw [+] @ looks
-click-tw [change] @ density
+click-tw <field> @ density
 edit 7.85
 menu File|Save
 file $tmp/host.tlspr

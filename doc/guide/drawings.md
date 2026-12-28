@@ -19,7 +19,7 @@ Draw a block with one rounded edge, then give it a drawing with a section and tw
    ![The block with one rounded edge](images/drawings-1-model.png)
 
 2. Choose View > Drawing Sheet. The property browser shows the drawing's screen. Click
-   `[show it in the window]`.
+   **show it in the window**.
 
    ![The drawing's screen](images/drawings-2-screen.png)
 
@@ -29,17 +29,17 @@ Draw a block with one rounded edge, then give it a drawing with a section and tw
 
    ![The sheet in the window](images/drawings-3-sheet.png)
 
-4. Click `[change]` beside **title** and type BLOCK. Click `[add a section]` and type `top 8`:
+4. Click the field beside **title** and type BLOCK. Click **add a section** and type `top 8`:
    a section through the top view, 8 mm toward the viewer from the middle.
-5. While the sheet is shown, the mouse picks nothing in the model. Click `[show the model]`.
-   Click the rounded face, then `[dimension the selected edges or faces]`, and type
+5. While the sheet is shown, the mouse picks nothing in the model. Click **show the model**.
+   Click the rounded face, then **dimension the selected edges or faces**, and type
    `top radius`. Click the edge where the rounded face meets the top. The screen counts it as
-   "1 edge and 0 faces selected". Click `[dimension the selected edges or faces]` again and type
+   "1 edge and 0 faces selected". Click **dimension the selected edges or faces** again and type
    `front length 12`, which draws the dimension 12 mm out from the edge.
 
    ![The edge picked for a dimension](images/drawings-4-edge.png)
 
-6. Click `[show it in the window]` again. The sheet has the title, SECTION A-A with its cut face
+6. Click **show it in the window** again. The sheet has the title, SECTION A-A with its cut face
    hatched beside the views, R 10 on the top view and 26 on the front view. The cutting plane is
    drawn dashed across the front and right views, with an A past each end, clear of the
    dimension and of the views' names.
@@ -52,11 +52,11 @@ These pictures are made by [`scenarios/drawings.scenario`](scenarios/drawings.sc
 
 View > Drawing Sheet opens the drawing's screen in the property browser. It has these rows:
 
-- **sheet**: A4 up to A0, Letter or Tabloid, in landscape or portrait. `[next]` steps through
+- **sheet**: A4 up to A0, Letter or Tabloid, in landscape or portrait. **next** steps through
   the sizes.
 - **scale**: "fitted to the sheet" to begin with: the largest of 10:1, 5:1, 2:1, 1:1, 1:2, 1:5
   and so on at which the views, with their sections and details, fit above the title block.
-  `[change]` takes one, as `1:2`, `2:1` or a plain number.
+  Click it to type one, as `1:2`, `2:1` or a plain number.
 - **projection**: third angle (the top view above the front view, the right view on its right),
   or first angle as ISO has it (the top view below, the left view on the right).
 - **hidden edges, dashed**: draws the edges behind the material, dashed, in the orthographic
@@ -64,8 +64,8 @@ View > Drawing Sheet opens the drawing's screen in the property browser. It has 
 - **threads as modelled, not by convention**: how a screw thread (Features > Screw Thread) is
   drawn. Unticked, the thread is drawn the way drafting convention shows it. Ticked, the ridge is
   drawn turn by turn. In a script this is `d.ModelledThreads`.
-- **views**: the standard views, placed automatically. `[choose and place them]` lets you tick
-  which views the sheet shows and `[move]` each one. `[back to the standard ones]` undoes that.
+- **views**: the standard views, placed automatically. **choose and place them** lets you tick
+  which views the sheet shows and **move** each one. **back to the standard ones** undoes that.
 - **sections and details**, see below.
 - **dimensions**, see below.
 - the **title block**: title, drawn by, drawing no., revision, material and company. The scale,
@@ -83,21 +83,21 @@ face reaches the crest and is hatched up to it, with the root a thin line on it.
 
 ### Sections and details
 
-- `[add a section]` asks for a view and an offset, as `top 0`. The solid is cut by the plane
+- **add a section** asks for a view and an offset, as `top 0`. The solid is cut by the plane
   square to that view, through the solid's middle, moved the offset in mm toward the viewer.
   The half beyond the plane is drawn, its cut face hatched, labelled SECTION A-A. The cutting
   plane is drawn dashed on the views that see it edge on, with a letter at each end. The plane
   must cut the solid: an offset that puts it on the solid's outermost face, or beyond, is
   refused.
-- `[add a detail]` asks for a view, the point to enlarge (mm right and up from the view's
+- **add a detail** asks for a view, the point to enlarge (mm right and up from the view's
   middle), a radius and how many times larger, as `front 10 5 8 2`. What lies within that circle
   is drawn enlarged, labelled DETAIL B with its scale, and the circle is drawn dashed on the
   view. The point must lie within the solid's outline on the view.
 
 Sections are lettered first, then details, each in the order added. So a section added after a
 detail takes the detail's letter, and the detail moves on, its dimensions with it. They are
-placed in columns right of the views, unless `[place]` on their row (or a script's `X` and `Y`)
-puts them elsewhere. `[delete]` takes one away, unless a dimension is on it; the letters after
+placed in columns right of the views, unless **place** on their row (or a script's `X` and `Y`)
+puts them elsewhere. **delete** takes one away, unless a dimension is on it; the letters after
 it move back.
 
 ### Dimensions
@@ -105,7 +105,7 @@ it move back.
 With the drawing's screen shown, select one or two edges or faces of the solid in the model.
 The screen stays open and counts what is selected. Where a sketch line lies along an edge, a
 click picks the line, which the count leaves out: click the edge where no line is drawn, or
-pick a face. Then click `[dimension the selected edges or faces]` and type the view and the
+pick a face. Then click **dimension the selected edges or faces** and type the view and the
 kind, as `front length`, or `front distance 15` with how far out to draw it, in mm. The view is
 front, back, top, bottom, left, right or iso, or a section or detail by its letter, as
 `A diameter`.
@@ -129,8 +129,8 @@ parallel, says why and is not drawn.
 
 ## Seeing the sheet in the window
 
-View > Show Drawing Sheet, or `[show it in the window]` on the drawing's screen, shows the sheet
-in the window in place of the model, fitted to it. Choose it again, or `[show the model]`, to go
+View > Show Drawing Sheet, or **show it in the window** on the drawing's screen, shows the sheet
+in the window in place of the model, fitted to it. Choose it again, or **show the model**, to go
 back. The sheet follows each change made on the drawing's screen and to the model. While it is
 shown, the mouse picks nothing in the model. This is a view setting, not saved with the file.
 From a script, `doc.Drawing.Show(true)` shows it, and `doc.File.Render(path, w, h, "window")`
@@ -168,7 +168,7 @@ must(doc.Drawing.Export("bracket.pdf"))
 - `doc.Drawing.AddEdgeFaceDistance("top", 10, edge, face)` adds the distance from an edge to a
   face.
 - `doc.Drawing.Dimensions()` measures them all, with an error for each it can't.
-- `doc.Drawing.AddSection("top", 8)` adds a section, as `[add a section]` does, and returns its
+- `doc.Drawing.AddSection("top", 8)` adds a section, as **add a section** does, and returns its
   letter, which `AddDimension` takes as a view. `doc.Drawing.AddDetail("front", 10, 5, 8, 2)`
   adds a detail: the view, the point, the radius and how many times larger. A section that
   does not cut the solid, or a detail whose point is off it, makes the script fail.

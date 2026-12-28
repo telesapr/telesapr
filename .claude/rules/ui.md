@@ -22,11 +22,13 @@ paths:
   `path_<name>.script` and `path_<name>.go` build the same model through the interface and a
   script and must save identical files (`TestPathEquivalence`); a path script must not save.
   `TELESAPR_UI_SCRIPT=name` prints what one script shows. A script clicks a link of the property
-  browser by name, `click-tw [change] @ radius` (the first `[change]` after the word "radius";
+  browser by name, `click-tw <field> @ radius` (the first value's field after the word "radius";
   `pkg/ui/uiscript_click_test.go`), not at a pixel, so that a row added above breaks no script.
   A box with no text of its own is `click-box #2 g003-block`, the second on that row.
-  `type TEXT` types in the browser's editor without Enter, `edit TEXT` with it. The guide's
-  scenarios mark and scroll by name too: `mark-tw`, `scroll-tw`.
+  `type TEXT` types in the browser's editor without Enter, `edit TEXT` with it, `tab TEXT` and
+  `backtab TEXT` with Tab and Shift+Tab. A row prints a value to edit as a field, `%{ %}` and
+  `%;` (`pkg/ui/fields.go`), and a button as a link in `[ ]`. The guide's scenarios mark and
+  scroll by name too: `mark-tw`, `scroll-tw`.
 - The platforms: `pkg/platform/tkgui` is the X11 window, `pkg/platform/web` the browser
   (`cmd/telesapr-web`, `doc/dev-notes/browser.md`), `pkg/platform/headless` the tests'. Tests
   that open a window run only with `TELESAPR_GUI_TESTS=1` and `DISPLAY` (`make test-gui`).

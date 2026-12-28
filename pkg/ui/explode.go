@@ -128,7 +128,7 @@ func (tw *textWindow) ShowExplode() {
 	if factor == "" {
 		factor = "1"
 	}
-	tw.Printf(true, "%Ba   %Ftfactor%E  %s %Fl%Ll%f[change]%E %Fl%Ll%f[more]%E %Fl%Ll%f[less]%E", factor,
+	tw.Printf(true, "%Ba   %Ftfactor%E  %{%s%}%Ll%f%; %Fl%Ll%f[more]%E %Fl%Ll%f[less]%E", factor,
 		lf(tw.ScreenChangeExplodeFactor), lf(tw.ScreenExplodeMore), lf(tw.ScreenExplodeLess))
 	g := sk.Group(ss.GW.activeGroupH())
 	var parts []sketch.ExplodedPart

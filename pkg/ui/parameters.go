@@ -158,8 +158,8 @@ func (tw *textWindow) ShowParameters() {
 		if i%2 == 0 {
 			bg = 'a'
 		}
-		tw.Printf(false, "%Bp   %s%s%s %Fl%Le%D%f[edit]%E %Fl%Ln%D%f[rename]%E %Fl%Lx%D%f[delete]%E",
-			bg, pad(p.Name, 13), pad(formatParameter(p.Value), 13), pad(p.Expr, 14),
+		tw.Printf(false, "%Bp   %s%s%{%s%}%Le%D%f%; %Fl%Ln%D%f[rename]%E %Fl%Lx%D%f[delete]%E",
+			bg, pad(p.Name, 13), pad(formatParameter(p.Value), 13), p.Expr,
 			i, lf(tw.ScreenChangeParameter),
 			i, lf(tw.ScreenChangeParameter),
 			i, lf(tw.ScreenChangeParameter))

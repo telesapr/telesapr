@@ -37,10 +37,10 @@ cursor off
 shot fillet-4-filleted
 caption Click the radius in the property browser and type a new one.
 cursor on
-move-tw [change] @ radius
-mark-tw [change] @ radius
+move-tw <field> @ radius
+mark-tw <field> @ radius
 shot fillet-5-radius-link tw
-click-tw [change] @ radius
+click-tw <field> @ radius
 edit 10
 cursor off
 shot fillet-6-radius-10

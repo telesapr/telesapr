@@ -526,11 +526,11 @@ func (tw *textWindow) showPartColor(g *sketch.Group) {
 		return
 	}
 	tw.Printf(false,
-		"%Bd   %Ftcolor   %E%Bz  %Bd (%@, %@, %@) %f%D%Lf%Fl[change]%E %f%Lo%Fl[part's own]%E",
+		"%Bd   %Ftcolor   %E%Bz  %Bd %{%@, %@, %@%}%f%D%Lf%; %f%Lo%Fl[part's own]%E",
 		&g.Color,
 		float64(g.Color.RedF()), float64(g.Color.GreenF()), float64(g.Color.BlueF()),
 		lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2, lf(tw.ScreenPartColors))
-	tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
+	tw.Printf(false, "%Bd   %Ftopacity%E %{%@%}%f%Lf%;",
 		float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
 }
 
@@ -577,7 +577,7 @@ func (tw *textWindow) ScreenDensity(link int, v uint32) {
 func (tw *textWindow) linkDensityRow(g *sketch.Group) {
 	m := g.LinkMaterial
 	if g.Density > 0 {
-		tw.Printf(false, "%Ba   %Ftdensity%E %s g/cm³, this link's own %f%Lf%Fl[change]%E  %f%Lx%Fl[use its file's]%E",
+		tw.Printf(false, "%Ba   %Ftdensity%E %{%s g/cm³%}, this link's own%f%Lf%;  %f%Lx%Fl[use its file's]%E",
 			strconv.FormatFloat(g.Density, 'g', -1, 64), lf(tw.ScreenDensity), lf(tw.ScreenFileDensity))
 		return
 	}
@@ -776,7 +776,7 @@ func (tw *textWindow) showExtent(g *sketch.Group) {
 	if g.Type == sketch.GroupExtrude {
 		what, val = "depth", ss.MmToString(g.MeasuredExtent(ss.SK), false)
 	}
-	tw.Printf(false, "%Bd   %Ft%s%E %s%s %Fl%Ll%f%D[change]%E  %f%D%Lh%Fd%s held%E",
+	tw.Printf(false, "%Bd   %Ft%s%E %{%s%}%s%Ll%f%D%;  %f%D%Lh%Fd%s held%E",
 		what, val, exprNote(g.ExprExtent), lf(tw.ScreenChangeGroupExtent), g.H.V,
 		lf(tw.ScreenChangeExtentHeld), g.H.V, checkMark(g.Extent != 0))
 }
@@ -952,10 +952,10 @@ func (tw *textWindow) showLoftEnds(g *sketch.Group) {
 		}
 		return "[along sides]"
 	}
-	tw.Printf(false, "%Bd   %Ftleaves the first%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D%s%E",
+	tw.Printf(false, "%Bd   %Ftleaves the first%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D%s%E",
 		end(g.ValB, g.LoftAlongSides[0]), exprNote(g.ExprB), lf(tw.ScreenChangeLoftStart), g.H.V,
 		lf(tw.ScreenLoftAlongSides), 0, sides(g.LoftAlongSides[0]))
-	tw.Printf(false, "%Ba   %Ftreaches the last%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D%s%E",
+	tw.Printf(false, "%Ba   %Ftreaches the last%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D%s%E",
 		end(g.ValC, g.LoftAlongSides[1]), exprNote(g.ExprC), lf(tw.ScreenChangeGroupDraft), g.H.V,
 		lf(tw.ScreenLoftAlongSides), 1, sides(g.LoftAlongSides[1]))
 	// Its guides: Features > Guide Loft by Selected Curves sets them.
@@ -1054,7 +1054,7 @@ func (tw *textWindow) ShowGroupInfo() {
 	// The name lights the group up while hovered, as its row in the list
 	// of groups does.
 	name, nameArgs := "%Ll%D%h%s%E", []any{g.H.V, lf(tw.ScreenHoverGroup), groupDescription(g)}
-	tw.Printf(true, "%FtGROUP  %E"+name+" [%Fl%Ll%D%frename%E/%Fl%Ll%D%fdel%E] "+actions,
+	tw.Printf(true, "%FtGROUP  %E"+name+"  %Fl%Ll%D%f[rename]%E %Fl%Ll%D%f[delete]%E  "+actions,
 		append(append(nameArgs,
 			g.H.V, lf(tw.ScreenChangeGroupName),
 			g.H.V, lf(tw.ScreenDeleteGroup)), args...)...)
@@ -1120,7 +1120,7 @@ func (tw *textWindow) ShowGroupInfo() {
 		tw.Printf(false, "%Ft pitch - length per turn%E")
 
 		if math.Abs(g.ValB) != 0.0 {
-			tw.Printf(false, "  %Ba %#%s %Fl%Ll%f%D[change]%E",
+			tw.Printf(false, "  %Ba %{%#%}%s%Ll%f%D%;",
 				g.ValB/ss.MmPerUnit(), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 		} else {
 			tw.Printf(false, "  %Ba %# %E",
@@ -1251,6 +1251,7 @@ func (tw *textWindow) showLooks(g *sketch.Group) {
 		line.WriteString("  %f%Lp%D%Fd%s " + name + "%E")
 		args = append(args, lf(tw.ScreenChangeAppearance), 'a', appearanceIndex(name), radioMark(app == name))
 	}
+	tw.Printf(false, line.String(), args...)
 	// The density, for the part's mass. A link whose file gives one has
 	// more to say.
 	fromFile := g.Type == sketch.GroupLinked && g.LinkMaterial.IsSet()
@@ -1259,21 +1260,19 @@ func (tw *textWindow) showLooks(g *sketch.Group) {
 		if g.Density > 0 {
 			density = strconv.FormatFloat(g.Density, 'g', -1, 64) + " g/cm³"
 		}
-		line.WriteString("   %Ftdensity%E %s %f%Lf%Fl[change]%E")
-		args = append(args, density, lf(tw.ScreenDensity))
+		tw.Printf(false, "%Ba   %Ftdensity%E %{%s%}%f%Lf%;", density, lf(tw.ScreenDensity))
 	}
-	tw.Printf(false, line.String(), args...)
 	if fromFile {
 		tw.linkDensityRow(g)
 	}
 
 	if g.HasColor() {
 		tw.Printf(false,
-			"%Bd   %Ftcolor   %E%Bz  %Bd (%@, %@, %@) %f%D%Lf%Fl[change]%E",
+			"%Bd   %Ftcolor   %E%Bz  %Bd %{%@, %@, %@%}%f%D%Lf%;",
 			&g.Color,
 			float64(g.Color.RedF()), float64(g.Color.GreenF()), float64(g.Color.BlueF()),
 			lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2)
-		tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
+		tw.Printf(false, "%Bd   %Ftopacity%E %{%@%}%f%Lf%;",
 			float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
 	}
 	if g.HasPartColor() {
@@ -1283,19 +1282,18 @@ func (tw *textWindow) showLooks(g *sketch.Group) {
 
 // groupActions are the group list's actions for the group whose screen
 // this is, to follow its name: make it active, show or hide it, move it
-// earlier or later in the history. They share the name's line, so the
-// screen's other lines stay where they were.
+// earlier or later in the history.
 func (tw *textWindow) groupActions(g *sketch.Group) (format string, args []any) {
-	format = "[%Fsactive%E/"
+	format = "%Fsactive%E "
 	if g.H != tw.ss.GW.activeGroupH() {
-		format = "[%Fl%La%D%factivate%E/"
+		format = "%Fl%La%D%f[activate]%E "
 		args = []any{g.H.V, lf(tw.ScreenActivateGroup)}
 	}
-	shown := "hide"
+	shown := "[hide]"
 	if !g.Visible {
-		shown = "show"
+		shown = "[show]"
 	}
-	format += "%Fl%Ls%D%f%s%E/%Fl%Lu%D%f↑%E/%Fl%Ld%D%f↓%E]"
+	format += "%Fl%Ls%D%f%s%E %Fl%Lu%D%f[↑]%E %Fl%Ld%D%f[↓]%E"
 	args = append(args, g.H.V, lf(tw.ScreenToggleGroupShown), shown,
 		g.H.V, lf(tw.ScreenMoveGroup), g.H.V, lf(tw.ScreenMoveGroup))
 	return format, args
@@ -1335,11 +1333,11 @@ func (tw *textWindow) showExtrusionInfo(g *sketch.Group) {
 			lf(tw.ScreenChangeGroupOption), radioMark(one),
 			lf(tw.ScreenChangeGroupOption), radioMark(two),
 			lf(tw.ScreenChangeGroupOption), checkMark(skew))
-		tw.Printf(false, "%Bd   %Ftdraft%E %s deg%s %Fl%Ll%f%D[change]%E",
+		tw.Printf(false, "%Bd   %Ftdraft%E %{%s deg%}%s%Ll%f%D%;",
 			fmt.Sprintf("%g", g.ValC), exprNote(g.ExprC), lf(tw.ScreenChangeGroupDraft), g.H.V)
 		if g.ValC != 0 || g.ExprC != "" {
 			// Roadmap 28.2: the plane the sides lean from, and which.
-			tw.Printf(false, "%Ba   %Ftfrom the plane%E %s along%s %Fl%Ll%f%D[change]%E",
+			tw.Printf(false, "%Ba   %Ftfrom the plane%E %{%s%} along%s%Ll%f%D%;",
 				ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 			// Which: Features > Draft Selected Sides chooses them.
 			if len(g.DraftFaces) == 0 {
@@ -1376,7 +1374,7 @@ func (tw *textWindow) showExtrusionInfo(g *sketch.Group) {
 		if times == 1 {
 			plural = ""
 		}
-		tw.Printf(false, "%Bp   %Ftrepeat%E %d time%s%s %Fl%Ll%D%f[change]%E",
+		tw.Printf(false, "%Bp   %Ftrepeat%E %{%d time%s%}%s%Ll%D%f%;",
 			bg, times, plural, exprNote(g.ExprA), g.H.V, lf(tw.ScreenChangeExprA))
 	}
 }
@@ -1404,13 +1402,13 @@ func (tw *textWindow) showChamferInfo(g *sketch.Group) {
 	ss := tw.ss
 
 	tw.Printf(true, " %Ftchamfer edges of the solid%E")
-	tw.Printf(false, "%Ba   %Ftdistance%E %s%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %Ftdistance%E %{%s%}%s%Ll%f%D%;",
 		ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 	if g.ValC == 0 && g.ExprC == "" {
-		tw.Printf(false, "%Bd   %Ftsecond distance%E the same %Fl%Ll%f%D[change]%E",
+		tw.Printf(false, "%Bd   %Ftsecond distance%E %{the same%}%Ll%f%D%;",
 			lf(tw.ScreenChangeChamferDistance2), g.H.V)
 	} else {
-		tw.Printf(false, "%Bd   %Ftsecond distance%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D[swap]%E %Fl%Ll%f%D[same]%E",
+		tw.Printf(false, "%Bd   %Ftsecond distance%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D[swap]%E %Fl%Ll%f%D[same]%E",
 			ss.MmToString(g.ValC, false), exprNote(g.ExprC), lf(tw.ScreenChangeChamferDistance2), g.H.V,
 			lf(tw.ScreenSwapChamferDistances), g.H.V, lf(tw.ScreenSameChamferDistances), g.H.V)
 	}
@@ -1447,7 +1445,7 @@ func (tw *textWindow) showLoftInfo(g *sketch.Group) {
 		if t := g.LoftProfileTangency(h); t != 0 {
 			how = fmt.Sprintf("square to it, %g", t)
 		}
-		tw.Printf(false, "%Bp   %Ft%d%E %s %Ftpassed%E %s %Fl%Ll%f%D[change]%E",
+		tw.Printf(false, "%Bp   %Ft%d%E %s %Ftpassed%E %{%s%}%Ll%f%D%;",
 			bg, i+1, sk.GroupName(h), how, lf(tw.ScreenChangeLoftProfileTangency), i-1)
 	}
 	bg := byte('a')
@@ -1523,7 +1521,7 @@ func (tw *textWindow) showFilletInfo(g *sketch.Group) {
 	ss := tw.ss
 
 	tw.Printf(true, " %Ftround edges of the solid%E")
-	tw.Printf(false, "%Ba   %Ftradius%E %s%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %Ftradius%E %{%s%}%s%Ll%f%D%;",
 		ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 	tw.showGroupEdges(g, "edges")
 }
@@ -1545,7 +1543,7 @@ func (tw *textWindow) showWrapInfo(g *sketch.Group) {
 		tw.Printf(false, "%Bd   %Fton%E no face %Fl%Ll%f%D%s%E",
 			lf(tw.ScreenChangeInputs), g.H.V, tw.changeInputsLabel(g))
 	}
-	tw.Printf(false, "%Ba   %Ftheight%E %s%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %Ftheight%E %{%s%}%s%Ll%f%D%;",
 		ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 	tw.Printf(false, "%Bd   %f%D%Lc%Fd%s raised%E  %f%D%Lc%Fd%s sunk%E",
 		lf(tw.ScreenChangeGroupOption), sketch.CombineUnion, radioMark(g.MeshCombine == sketch.CombineUnion),
@@ -1558,7 +1556,7 @@ func (tw *textWindow) showShellInfo(g *sketch.Group) {
 	sk := ss.SK
 
 	tw.Printf(true, " %Fthollow the solid to walls%E")
-	tw.Printf(false, "%Ba   %Ftthickness%E %s%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %Ftthickness%E %{%s%}%s%Ll%f%D%;",
 		ss.MmToString(g.ValB, false), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 	tw.Printf(false, "%Bd   %Ftfaces taken away%E %Fl%Ll%f%D%s%E", lf(tw.ScreenChangeInputs), g.H.V, tw.changeInputsLabel(g))
 	for i, id := range g.SolidFaces {
@@ -1616,13 +1614,13 @@ func (tw *textWindow) showSweepInfo(g *sketch.Group) {
 
 	tw.showSourceTitle(g, "sweep plane sketch along path")
 	tw.showGroupEdges(g, "path")
-	tw.Printf(false, "%Bd   %Fttwist%E %s deg%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Bd   %Fttwist%E %{%s deg%}%s%Ll%f%D%;",
 		fmt.Sprintf("%g", g.ValC), exprNote(g.ExprC), lf(tw.ScreenChangeGroupDraft), g.H.V)
 	if g.ValB == 0 && g.ExprB == "" {
 		tw.Printf(false, "%Ba   %Ftcorners%E mitred %Fl%Ll%f%D[round]%E",
 			lf(tw.ScreenChangeHelixPitch), g.H.V)
 	} else {
-		tw.Printf(false, "%Ba   %Ftcorner radius%E %s%s %Fl%Ll%f%D[change]%E",
+		tw.Printf(false, "%Ba   %Ftcorner radius%E %{%s%}%s%Ll%f%D%;",
 			tw.ss.MmToString(g.ValB, true), exprNote(g.ExprB), lf(tw.ScreenChangeHelixPitch), g.H.V)
 	}
 	up := g.SweepUp
@@ -1641,7 +1639,7 @@ func (tw *textWindow) showSweepInfo(g *sketch.Group) {
 func (tw *textWindow) showPathPatternInfo(g *sketch.Group) {
 
 	tw.showSourceTitle(g, "repeat solid along path")
-	tw.Printf(false, "%Ba   %Ftcopies%E %d%s %Fl%Ll%D%f[change]%E",
+	tw.Printf(false, "%Ba   %Ftcopies%E %{%d%}%s%Ll%D%f%;",
 		int(g.ValA), exprNote(g.ExprA), g.H.V, lf(tw.ScreenChangeExprA))
 	tw.showGroupEdges(g, "path")
 }
@@ -1652,7 +1650,7 @@ func (tw *textWindow) showLinkedInfo(g *sketch.Group) {
 	tw.showLinkFileRow(g)
 	tw.showLinkChangedOnDisk(g)
 	tw.showLinkOutOfDate(g)
-	tw.Printf(false, "%Bd   %Ftscaled by%E %#%s %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Bd   %Ftscaled by%E %{%#%}%s%Ll%f%D%;",
 		g.Scale, exprNote(g.ExprScale), lf(tw.ScreenChangeGroupScale), g.H.V)
 	if link.IsStep(g.LinkFile) {
 		tw.Printf(false, "%Ba   %Ftread as%E %f%Lm%Fd%s reference mesh%E  %f%Ls%Fd%s solid%E",
@@ -1749,7 +1747,7 @@ func (tw *textWindow) showEdgeRadius(g *sketch.Group, i int, bg byte) {
 		tw.Printf(false, "%Bp       %Fl%Ll%f%D[own radius]%E", bg, lf(tw.ScreenChangeEdgeRadius), uint32(i))
 		return
 	}
-	tw.Printf(false, "%Bp       %Ftradius%E %s%s %Fl%Ll%f%D[change]%E %Fl%Ll%f%D[the fillet's]%E", bg,
+	tw.Printf(false, "%Bp       %Ftradius%E %{%s%}%s%Ll%f%D%; %Fl%Ll%f%D[the fillet's]%E", bg,
 		tw.ss.MmToString(val, false), exprNote(expr), lf(tw.ScreenChangeEdgeRadius), uint32(i),
 		lf(tw.ScreenResetEdgeRadius), uint32(i))
 }
@@ -2062,14 +2060,14 @@ func (tw *textWindow) ShowStepDimension() {
 
 	if tw.stepDim.isDistance {
 		tw.Printf(true, "%Ba   %Ftstart%E    %s", ss.MmToString(c.ValA, false))
-		tw.Printf(false, "%Bd   %Ftfinish%E   %s %Fl%Ll%f[change]%E",
+		tw.Printf(false, "%Bd   %Ftfinish%E   %{%s%}%Ll%f%;",
 			ss.MmToString(tw.stepDim.finish, false), lf(tw.ScreenStepDimFinish))
 	} else {
 		tw.Printf(true, "%Ba   %Ftstart%E    %@", c.ValA)
-		tw.Printf(false, "%Bd   %Ftfinish%E   %@ %Fl%Ll%f[change]%E",
+		tw.Printf(false, "%Bd   %Ftfinish%E   %{%@%}%Ll%f%;",
 			tw.stepDim.finish, lf(tw.ScreenStepDimFinish))
 	}
-	tw.Printf(false, "%Ba   %Ftsteps%E    %d %Fl%Ll%f%D[change]%E",
+	tw.Printf(false, "%Ba   %Ftsteps%E    %{%d%}%Ll%f%D%;",
 		tw.stepDim.steps, lf(tw.ScreenStepDimSteps), 0)
 
 	tw.Printf(true, " %Fl%Ll%fstep dimension now%E", lf(tw.ScreenStepDimGo))
@@ -2101,7 +2099,7 @@ func (tw *textWindow) ShowTangentArc() {
 
 	tw.Printf(true, "%Ft radius of created arc%E")
 	if ss.TangentArcManual {
-		tw.Printf(false, "%Ba   %s %Fl%Lr%f[change]%E",
+		tw.Printf(false, "%Ba   %{%s%}%Lr%f%;",
 			ss.MmToString(ss.TangentArcRadius, false), lf(tw.ScreenChangeTangentArc))
 	} else {
 		tw.Printf(false, "%Ba   automatic")

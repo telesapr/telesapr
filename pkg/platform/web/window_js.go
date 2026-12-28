@@ -68,6 +68,7 @@ func (p *Platform) CreateWindow(kind platform.WindowKind, _ platform.Window) pla
 	cb.Set("scroll", p.fn(w.onScroll))
 	cb.Set("editing", p.fn(w.onEditing))
 	cb.Set("editDone", p.fn(w.onEditDone))
+	cb.Set("editTab", p.fn(w.onEditTab))
 	cb.Set("editEscape", p.fn(w.onEditEscape))
 	cb.Set("close", p.fn(func([]js.Value) any {
 		p.q.post(func() {
@@ -507,6 +508,17 @@ func (w *Window) onEditing(a []js.Value) any {
 	w.p.q.post(func() {
 		if w.events.OnEditing != nil {
 			w.events.OnEditing(text)
+		}
+	})
+	return nil
+}
+
+// onEditTab is Tab in the editor, or Shift+Tab.
+func (w *Window) onEditTab(a []js.Value) any {
+	text, back := a[0].String(), a[1].Bool()
+	w.p.q.post(func() {
+		if w.events.OnEditingTab != nil {
+			w.events.OnEditingTab(text, back)
 		}
 	})
 	return nil

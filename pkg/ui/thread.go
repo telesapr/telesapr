@@ -400,10 +400,10 @@ func (tw *textWindow) ShowThread() {
 	chamfer := fmt.Sprintf("    %%Fd%%f%%Lx%s  chamfered end%%E", checkMark(o.Chamfer))
 	if t.onFace {
 		tw.Printf(true, "%Ba   %Fton%E        %s"+chamfer, t.placeText(ss), lf(tw.ScreenChangeThread))
-		tw.Printf(false, "%Bd   %Ftthread%E    %s %Fl%Ld%f[change]%E %Fl%Lm%f[choose]%E%s",
+		tw.Printf(false, "%Bd   %Ftthread%E    %{%s%}%Ld%f%; %Fl%Lm%f[choose]%E%s",
 			t.designation, lf(tw.ScreenChangeThread), lf(tw.ScreenChangeThread), note)
 	} else {
-		tw.Printf(true, "%Ba   %Ftthread%E    %s %Fl%Ld%f[change]%E %Fl%Lm%f[choose]%E%s",
+		tw.Printf(true, "%Ba   %Ftthread%E    %{%s%}%Ld%f%; %Fl%Lm%f[choose]%E%s",
 			t.designation, lf(tw.ScreenChangeThread), lf(tw.ScreenChangeThread), note)
 	}
 	starts := ""
@@ -433,14 +433,14 @@ func (tw *textWindow) ShowThread() {
 	unit := ss.UnitName()
 	// The phase, the run-out, the class and the level starts at the
 	// ends of rows, so that the rows below stay put.
-	tw.Printf(false, "%Ba   %Ftlength%E    %s %s%s%s %Fl%Ll%f[change]%E    %Ftphase%E %s° %Fl%Lf%f[change]%E",
+	tw.Printf(false, "%Ba   %Ftlength%E    %{%s %s%}%s%s%Ll%f%;    %Ftphase%E %{%s°%}%Lf%f%;",
 		ss.MmToString(o.Length, false), unit, exprNote(o.LengthExpr), full, lf(tw.ScreenChangeThread),
 		ss.DegreeToString(o.Phase), lf(tw.ScreenChangeThread))
 	class := "none"
 	if o.Class != "" {
 		class = o.Class
 	}
-	tw.Printf(false, "%Bd   %Ftclearance%E %s %s %Fl%Lc%f[change]%E    %Ftrun-out%E %s %s %Fl%Lb%f[change]%E    %Ftclass%E %s %Fl%Lq%f[choose]%E",
+	tw.Printf(false, "%Bd   %Ftclearance%E %{%s %s%}%Lc%f%;    %Ftrun-out%E %{%s %s%}%Lb%f%;    %Ftclass%E %s %Fl%Lq%f[choose]%E",
 		ss.MmToString(t.shownClearance(), false), unit, lf(tw.ScreenChangeThread), ss.MmToString(o.RunOut, false), unit,
 		lf(tw.ScreenChangeThread), class, lf(tw.ScreenChangeThread))
 	// The crest at the end of a row, so that the rows below stay put.

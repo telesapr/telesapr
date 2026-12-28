@@ -22,11 +22,11 @@ tw
 answer ok
 menu Analyze|Check Solid
 answer ok
-click-tw [change] @ change
+click-tw [change] @ edges
 click-entity 8003001f
 click-tw [take the selection] @ edges
 tw
-click-tw activate
+click-tw [activate]
 answer ok
 menu Analyze|Check Solid
 dump

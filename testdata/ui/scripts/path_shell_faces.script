@@ -14,7 +14,7 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-face top face of g003-extrude
 menu Features|Shell Solid
@@ -23,4 +23,4 @@ click-tw [change] @ faces taken away
 view iso
 click-face side face of g003-extrude from r006-line-segment
 click-tw [take the selection] @ faces taken away
-click-tw activate
+click-tw [activate]

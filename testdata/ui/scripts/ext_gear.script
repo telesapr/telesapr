@@ -25,7 +25,7 @@ click-tw g006-rack
 tw
 click-tw c010-gear
 tw
-click-tw [edit]
+click-tw <field>
 edit 20/80
 click-tw c010-gear
 tw
@@ -34,7 +34,7 @@ tw
 key esc
 click-tw c011-rack
 click-tw reversed
-click-tw [edit]
+click-tw <field>
 edit 60
 click-tw c011-rack
 tw

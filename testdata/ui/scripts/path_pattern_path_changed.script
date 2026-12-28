@@ -37,7 +37,7 @@ key x shift
 click-entity 8003000d
 menu Features|Pattern Along Path
 answer ok
-click-tw #2 [change] @ path
+click-tw [change] @ path
 click-entity 80030016
 click-tw [take the selection] @ path
-click-tw activate
+click-tw [activate]

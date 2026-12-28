@@ -13,12 +13,12 @@ key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
 click-tw held
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # [change] the designation to a DIN 513 buttress thread.
-click-tw [change] @ thread
+click-tw <field> @ thread
 edit S20x4
 # The load flank turned back, at the end of the pitch's row.
 click-tw load flank back

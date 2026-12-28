@@ -40,9 +40,9 @@ Go, one line at a time. `help()` there lists what a script can call.
 
 **Changing what a feature is built from.** A fillet, chamfer, shell, sweep, pattern, loft,
 mirror or wrap can be given other edges, faces, a path, profiles or a plane after it is made. On
-the group's screen, [change] takes the current selection. From a script, the typed group has
+the group's screen, **change** takes the current selection. From a script, the typed group has
 `SetEdges`, `SetFaces`, `SetPath`, `SetProfiles`, `SetPlane` and `SetFace`. See
-[`examples/scripts/rework`](../../examples/scripts/rework/rework.go). [change source] makes an
+[`examples/scripts/rework`](../../examples/scripts/rework/rework.go). **change source** makes an
 extrusion from another sketch, or a mirror of another group: see
 [History](history.md#making-a-feature-from-another-group).
 

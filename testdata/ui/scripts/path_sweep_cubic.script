@@ -7,6 +7,6 @@ menu File|Open...
 view default
 click-entity 40000
 menu Features|Sweep Along Path
-click-tw [change] @ twist
+click-tw <field> @ twist
 edit 90
 click-tw held to x

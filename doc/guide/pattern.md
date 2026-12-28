@@ -27,7 +27,7 @@ Repeat a post along a line:
 
    ![Three posts along the line](images/pattern-3-patterned.png)
 
-4. Click "[change]" beside the copies and type a new number, here 5.
+4. Click the number of copies and type a new number, here 5.
 
    ![The copies row of the pattern group](images/pattern-4-copies-link.png)
 
@@ -52,8 +52,8 @@ the path, and the rest spaced evenly by length along it. Each copy is turned wit
 a sweep turns its profile. The path starts at its end nearest the solid. Copies that overlap are
 joined.
 
-The group's screen lists the path, with "[change]" to repeat along the selection instead and
-"[remove]" on each piece's row. It takes the number of copies, as a number or an expression.
+The group's screen lists the path, with **change** to repeat along the selection instead and
+**remove** on each piece's row. It takes the number of copies, as a number or an expression.
 
 The path is an ordinary sketch, often construction lines, so its dimensions drive the pattern.
 

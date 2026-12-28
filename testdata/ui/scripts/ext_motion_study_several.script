@@ -11,9 +11,9 @@ edit gap = 2
 menu Assembly|Motion Study...
 tw
 click-tw [drive another parameter with it]
-click-tw #3 [change]
+click-tw #3 <field>
 edit 110
-click-tw #7 [change]
+click-tw #7 <field>
 edit 2
 click-tw [run]
 tw

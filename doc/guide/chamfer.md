@@ -24,20 +24,20 @@ Cut two top edges of a block:
 
    ![The chamfer group and its edges](images/chamfer-2-chamfered.png)
 
-3. Click "[change]" beside the distance and type a new one, here 10.
+3. Click the distance and type a new one, here 10.
 
    ![The distance row of the chamfer group](images/chamfer-3-distance-link.png)
 
    ![The edges cut at 10 mm](images/chamfer-4-distance-10.png)
 
-4. To cut further back on one face than on the other, click "[change]" beside the second
+4. To cut further back on one face than on the other, click the second
    distance and type it, here 4. The cut now goes 10 mm down the sides and 4 mm across the top.
 
    ![The second distance row](images/chamfer-5-second-link.png)
 
    ![The edges cut at 10 and 4 mm](images/chamfer-6-two-distances.png)
 
-5. Click "[swap]" to exchange the two distances: 4 mm down the sides, 10 mm across the top.
+5. Click **swap** to exchange the two distances: 4 mm down the sides, 10 mm across the top.
 
    ![The two distances swapped](images/chamfer-7-swapped.png)
 
@@ -67,12 +67,12 @@ To take every edge round a face at once, right-click the face and choose Select 
 
 The group's screen:
 
-- The distance starts at 1 mm. "[change]" takes a number or an expression.
+- The distance starts at 1 mm. Click it to type a number or an expression.
 - Each edge has a row. Hovering it shows the edge on the model; clicking it selects the edge.
-  "[remove]" takes the edge out of the chamfer.
-- "[change]" beside the edges takes the current selection as the edges instead. With nothing
-  suitable selected, it activates the group before the chamfer, says what to pick, and the link
-  reads "[take the selection]" until you do.
+  **remove** takes the edge out of the chamfer.
+- **change** beside the edges takes the current selection as the edges instead. With nothing
+  suitable selected, it activates the group before the chamfer, says what to pick, and the button
+  reads "take the selection" until you do.
 
 A chamfer that can't be cut is a problem on the group that says why, and the solid passes
 through uncut. A result that would not be a closed solid says to make it a little smaller or
@@ -88,7 +88,7 @@ row says "the same" to begin with. Give it a distance, and that is how far the c
 each edge's second face.
 
 The first face is the one the edge's name gives first. If that turns out the wrong way round,
-*[swap]* exchanges the two distances. *[same]* makes it a chamfer of one distance again.
+**swap** exchanges the two distances. **same** makes it a chamfer of one distance again.
 
 Each distance is measured straight from the edge to where the cut meets the face, square to the
 edge. On a flat face, a cylinder or a cone's side that is also the distance along the face. On a
@@ -112,11 +112,11 @@ doc.Features.ChamferSolid([]api.SolidEdge{s.EdgeAt(api.V(15, 2, 10))}, 1, "")
 ## A distance of an edge's own
 
 One edge can have a distance of its own, and a second distance of its own, while the others
-keep the chamfer's. Under each edge on the group's screen, *[own distance]* and *[own second
-distance]* take a number or an expression. The row then shows the value with *[change]* and
-*[the chamfer's]*, which takes it off again.
+keep the chamfer's. Under each edge on the group's screen, **own distance** and **own second
+distance** take a number or an expression. The row then shows the value, a field, and
+**the chamfer's**, which takes it off again.
 
-*[swap]* swaps the edges' own distances too. *[same]* takes off their own second distances.
+**swap** swaps the edges' own distances too. **same** takes off their own second distances.
 
 In a script, edges are counted as the screen lists them, from 0: the line segments first, then
 the edges of the solid. Example:

@@ -27,9 +27,9 @@ Loft a small square down to a larger one below it:
 
    ![The loft and its screen](images/loft-3-lofted.png)
 
-4. Click "[+1]" on the "turn the second by" row. The second square is turned by one side, so
+4. Click **+1** on the "turn the second by" row. The second square is turned by one side, so
    each side of one square is joined to the next side of the other. The faces become saddles.
-   "[-1]" turns it back.
+   **-1** turns it back.
 
    ![The turn row of the loft group](images/loft-4-turn-link.png)
 
@@ -69,8 +69,8 @@ a square.
 
 The group's screen shows:
 
-- the profiles, with "[change]" to loft through the sketches of the selected entities instead;
-- "turn the second by [-1] [+1]" (for a smooth loft, "turn those after the first by"), which
+- the profiles, with **change** to loft through the sketches of the selected entities instead;
+- "turn the second by", with **-1** and **+1** (for a smooth loft, "turn those after the first by"), which
   shifts which curve of one loop is joined to which of the next. A square turned by one side
   has saddle faces. A large turn can fold the surface through itself, which Analyze > Check
   Solid reports;
@@ -119,7 +119,7 @@ The rows "leaves the first" and "reaches the last" say how the loft meets its en
 - **free**: the surface is shaped by the profiles alone;
 - **square to it, n**: the surface leaves along the profile's normal. The number is how long
   that direction is held: the slope across the end is n times the loft's length. 1 is a natural
-  curve; more holds the normal longer. "[change]" sets it, and 0 frees it again.
+  curve; more holds the normal longer. Click the number to set it; 0 frees it again.
 
 A loft of two profiles with an end set is one smooth surface, not ruled faces. Example:
 [`examples/scripts/nozzle`](../../examples/scripts/nozzle/nozzle.go), a square duct turning
@@ -133,8 +133,8 @@ loft.AsLoft().SetTangency(0, 0) // free again
 ### Along a solid's sides
 
 A profile may be drawn on a face of the solid made before the loft, along that face's edges.
-Click "[along sides]" beside that end, and the loft leaves along the solid's side faces instead
-of square to the profile ("[square]" puts it back). The side carries on into the loft without a
+Click **along sides** beside that end, and the loft leaves along the solid's side faces instead
+of square to the profile (**square** puts it back). The side carries on into the loft without a
 crease: where the sides lean, as on a drafted extrusion or a cone, the loft follows the lean.
 The number means the same as for square ends.
 
@@ -151,7 +151,7 @@ A guide is a chain of line segments, arcs and cubics, drawn in a sketch before t
 end to end. It runs from a point of the first profile through every profile to the last.
 
 Activate the loft, select the curves and choose Features > Guide Loft by Selected Curves. The
-loft's screen says how many curves guide it, and "[none]" takes them away.
+loft's screen says how many curves guide it, and **none** takes them away.
 
 - One guide moves the loft's sections across: the loft runs along the guide where it would have
   run straight.
@@ -170,7 +170,7 @@ loft.AsLoft().SetGuides(nil)                       // none again
 ## Square to a profile between the ends
 
 Each middle profile's row on a smooth loft's screen says how the loft *passed* it: free, or
-square to it by a number. "[change]" sets the number, and 0 frees it again. Held square, the
+square to it by a number. Click it to type another; 0 frees it again. Held square, the
 loft runs straight through the profile for a stretch, where free it would bend through it. A
 guided loft can hold middle profiles too. Example:
 [`examples/scripts/waist`](../../examples/scripts/waist/waist.go), a column running straight up
@@ -184,7 +184,7 @@ loft.AsLoft().SetProfileTangency(waist, 0)   // free again
 ## Closed into a ring
 
 A smooth loft of three profiles or more can go on from its last profile back to its first. Click
-"[closed]" on its screen's last row ("[open]" undoes it). The ring has no caps, and it is as
+**closed** on its screen's last row (**open** undoes it). The ring has no caps, and it is as
 smooth where it closes as anywhere else.
 
 - The profiles must go once round the ring, in their order. They may be any distance apart:

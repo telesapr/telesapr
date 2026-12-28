@@ -22,7 +22,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    has two. `g001-#references` holds the three planes and the origin. `g002-sketch-in-plane` is
    a sketch in the XY plane. The dot in the "active" column marks the group you are drawing in. The top line says "in
    plane": what you draw now lies in that plane. The lines at the top of the graphics window name
-   the first keys to press. They go once something is drawn; a click on "[hide these lines]" hides
+   the first keys to press. They go once something is drawn; a click on **hide these lines** hides
    them for good.
 
    ![A new model](images/getting-started-1-window.png)
@@ -59,7 +59,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    view: drag with the middle mouse button.
 
    The depth starts at 20 mm, near the sketch's shorter side. Set it on the group's screen (the
-   marked row): click "[change]" beside the depth, type 10 and press Enter.
+   marked row): click the depth, type 10 and press Enter.
    View > Zoom To Fit (F) fits the solid in the window.
 
    ![The plate extruded 10 mm](images/getting-started-5-extruded.png)
@@ -92,7 +92,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
 9. Press Shift+X to extrude the circle. On the group's screen, click "cut into the solid". The
    extrusion now takes material away, and its depth turns into the plate: it reads -10.00, so
    the hole goes through. (A negative depth goes against the face's normal, into the plate.) To
-   keep it there, click "[change]" beside the depth and type -10.
+   keep it there, click the depth and type -10.
 
    ![The hole cut through the plate](images/getting-started-9-cut.png)
 
@@ -101,8 +101,8 @@ The video shows steps 2 to 5, from the rectangle to the plate:
 
     ![The four top edges selected](images/getting-started-10-edges.png)
 
-11. Press Shift+F (Features > Fillet Edges). The edges are rounded at 1 mm. Click "[change]"
-    beside the radius on the fillet's screen, type 3 and press Enter. The screen lists the four
+11. Press Shift+F (Features > Fillet Edges). The edges are rounded at 1 mm. Click
+    the radius on the fillet's screen, type 3 and press Enter. The screen lists the four
     edges by name, such as "top edge of g003-extrude from r004-line-segment".
 
     ![The top edges rounded at 3 mm](images/getting-started-11-fillet.png)

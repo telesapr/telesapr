@@ -1,0 +1,24 @@
+# A value on a group's screen is a field: a click opens the editor over
+# it, Tab takes what was typed and goes on to the next field, Shift+Tab
+# back.
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+# Going past the depth leaves it free.
+click-tw <field> @ depth
+tab
+tw
+# Typed, it is held; a draft adds a row, whose field is the next.
+backtab
+tab 12
+tab 5
+tw
+tab 3
+key esc
+dump

@@ -20,8 +20,8 @@ Name a block's top, then lay two linked tiles' tops in one plane by their names:
 
    ![The top face selected, and the datums screen](images/datums-1-name-link.png)
 
-2. Click "[name the selected entity]" and type `top`. The datum is listed with
-   "[select]", "[rename]", "[delete]" and "[mate]". Save the part, and a model that links it
+2. Click **name the selected entity** and type `top`. The datum is listed with
+   **select**, **rename**, **delete** and **mate**. Save the part, and a model that links it
    finds the face as `<link>.top`.
 
    ![The top face named top](images/datums-2-named.png)
@@ -32,12 +32,12 @@ Name a block's top, then lay two linked tiles' tops in one plane by their names:
 
    ![Two tiles linked, and their datums](images/datums-3-linked.png)
 
-4. Click "[mate]" on `g003-tile.top`, then on `g004-tile.top`. The screen offers the mates of
+4. Click **mate** on `g003-tile.top`, then on `g004-tile.top`. The screen offers the mates of
    the two names.
 
    ![The mates offered for two names](images/datums-4-mate-names.png)
 
-5. Click "[flush]". The second tile moves so that its top lies in the plane of the first's.
+5. Click **flush**. The second tile moves so that its top lies in the plane of the first's.
    The first tile, named first, stays where it is.
 
    ![The two tops flush](images/datums-5-flush.png)
@@ -50,10 +50,10 @@ Edit > Datums lists the part's own datums, and the datums of each model it links
 something on the model, and the screen offers to name it:
 
 - **An entity**: a point, a workplane, a face that an entity makes, or a line, circle or arc.
-  The link is **[name the selected entity]**.
+  The link is **name the selected entity**.
 - **A face or an edge of the solid that no entity makes**, such as a fillet's face, a face a
-  Boolean left, or an edge of the solid. The link is **[name the selected face of the solid]**
-  or **[name the selected edge of the solid]**.
+  Boolean left, or an edge of the solid. The link is **name the selected face of the solid**
+  or **name the selected edge of the solid**.
 
 A face or edge of the solid is named through a workplane, added after the active group. The
 workplane follows the face or edge each time the model changes. The datums screen shows its
@@ -71,12 +71,12 @@ Where you clicked is kept as a share of the face's extent, or of the edge's leng
 workplane moves with the face or edge. A face or edge picked from a list, as on a feature's
 screen, is taken at its middle.
 
-Each datum row has **[select]**, **[rename]**, **[delete]** and **[mate]**.
+Each datum row has **select**, **rename**, **delete** and **mate**.
 
 ## Mates by name
 
-Press **[mate]** on two names, your own or a linked model's. The part named first stays where it
-is. The screen then offers **[flush]**, **[concentric]** and **[hinge]**: the same mates the
+Press **mate** on two names, your own or a linked model's. The part named first stays where it
+is. The screen then offers **flush**, **concentric** and **hinge**: the same mates the
 Assembly menu makes from a selection, made from the two names instead.
 
 Assembly > Mate Flush and Mate Concentric also take two datum workplanes, or the normals of
@@ -110,7 +110,7 @@ mate, or a model that links the saved part, finds the datum where the face is.
 
 ## Not yet
 
-- **[mate]** on the datums screen makes flush, concentric and hinge mates only. A screw mate is
+- **mate** on the datums screen makes flush, concentric and hinge mates only. A screw mate is
   made from the Assembly menu, on the rims themselves ([Mates](bill-of-materials.md#mates)).
 - A datum picked from a list rather than on the model is taken at the middle of its face or
   edge.

@@ -14,12 +14,12 @@ up L 380 330
 key esc
 key x shift
 tw
-click-tw [change] @ draft
+click-tw <field> @ draft
 edit 5
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ draft
+click-tw <field> @ draft
 edit 2*3
 tw
 answer ok
@@ -28,7 +28,7 @@ click-tw two-sided
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ draft
+click-tw <field> @ draft
 edit 60
 tw
 answer ok

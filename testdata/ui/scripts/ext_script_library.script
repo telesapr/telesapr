@@ -4,7 +4,7 @@
 # script file run from the Script menu imports it.
 click-tw preferences
 click-tw [+] @ scripts and AI programs
-click-tw [change] @ telesapr/library in the configuration folder
+click-tw <field> @ script library folder
 edit ../../testdata/ui/scriptlib/lib
 tw
 file $testdata/ui/scriptlib/gear.go

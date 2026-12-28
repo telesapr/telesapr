@@ -52,8 +52,8 @@ func (tw *textWindow) ShowClearance() {
 	ss := tw.ss
 	c := &tw.clearance
 	tw.Printf(true, "%FtCLEARANCE AND WALLS%E")
-	tw.Printf(false, "%Ba   %Ftgaps less than%E   %s %Fl%Lg%f[change]%E", ss.MmToString(c.gap, true), lf(tw.ScreenChangeClearance))
-	tw.Printf(false, "%Bd   %Ftwalls thinner than%E %s %Fl%Lw%f[change]%E", ss.MmToString(c.wall, true), lf(tw.ScreenChangeClearance))
+	tw.Printf(false, "%Ba   %Ftgaps less than%E   %{%s%}%Lg%f%;", ss.MmToString(c.gap, true), lf(tw.ScreenChangeClearance))
+	tw.Printf(false, "%Bd   %Ftwalls thinner than%E %{%s%}%Lw%f%;", ss.MmToString(c.wall, true), lf(tw.ScreenChangeClearance))
 	// The box is at the end of the row, so that the rows below stay put.
 	tw.Printf(true, "   %Fl%Lc%f[check gaps]%E   %Fl%Lt%f[check walls]%E   %Fl%Ls%f%s solids within parts%E",
 		lf(tw.ScreenChangeClearance), lf(tw.ScreenChangeClearance), lf(tw.ScreenChangeClearance), checkMark(c.bySolid))

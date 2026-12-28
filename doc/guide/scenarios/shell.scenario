@@ -22,10 +22,10 @@ menu View|Zoom To Fit
 cursor off
 shot shell-2-hollowed
 cursor on
-move-tw [change] @ thickness
-mark-tw [change] @ thickness
+move-tw <field> @ thickness
+mark-tw <field> @ thickness
 shot shell-3-thickness-link tw
-click-tw [change] @ thickness
+click-tw <field> @ thickness
 edit 4
 cursor off
 shot shell-4-thickness-4
@@ -43,7 +43,7 @@ mark-tw [take the selection] @ faces taken away
 shot shell-5-two-faces
 click-tw [take the selection] @ faces taken away
 # The extrusion is still active: make the shell active again.
-click-tw activate
+click-tw [activate]
 view rotated
 menu View|Zoom To Fit
 cursor off

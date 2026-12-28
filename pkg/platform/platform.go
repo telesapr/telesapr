@@ -207,8 +207,10 @@ type WindowEvents struct {
 	OnKeyboardEvent func(KeyboardEvent) bool
 	// OnEditing reports the editor's text as it is typed, and
 	// OnEditingDone the text Enter was pressed on.
-	OnEditing           func(string)
-	OnEditingDone       func(string)
+	OnEditing     func(string)
+	OnEditingDone func(string)
+	// OnEditingTab is Tab in the editor with its text, back with Shift.
+	OnEditingTab        func(text string, back bool)
 	OnScrollbarAdjusted func(float64)
 	OnContextLost       func()
 	// OnRender draws the window's content: the application renders a

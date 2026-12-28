@@ -64,7 +64,7 @@ func (tw *textWindow) layOut(row *textRow, line []textCell, rest cellMeta) {
 			row.meta[c] = rest
 		}
 		at += n
-		for at < len(line) && line[at].ch == ' ' {
+		for at < len(line) && line[at].ch == ' ' && !line[at].meta.field {
 			at++
 		}
 		if at >= len(line) || tw.rows >= maxRows-2 {
@@ -99,8 +99,8 @@ func lineBreak(line []textCell, n int) int {
 		if last == 0 {
 			last = c
 		}
-		if inLink(c) {
-			continue
+		if inLink(c) || line[c+1].meta.field {
+			continue // a field goes with the label before it
 		}
 		if line[c+1].ch == ' ' && c > n/2 {
 			return c

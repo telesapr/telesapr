@@ -14,12 +14,12 @@ key x shift
 tw
 click-tw held
 tw
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 25
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change] @ depth
+click-tw <field> @ depth
 edit 5*6
 tw
 answer ok

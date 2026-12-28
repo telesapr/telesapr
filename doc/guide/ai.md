@@ -164,12 +164,12 @@ in the console's own interpreter, so the variables they define are there for you
 way, the model is told not to save, export or open files unless you ask.
 
 Both settings are on the preferences screen (Edit > Preferences, or **preferences** on the home
-screen of the property browser), under "scripts and AI programs", which `[+]` opens:
+screen of the property browser), under "scripts and AI programs", which **+** opens:
 
 ![The AI settings of the preferences screen](images/ai-1-preferences.png)
 
 **ask before an AI program's script runs** is the confirmation setting. The box below it is the
-guard, and `[change]` under it edits the list of other folders, "no others" to begin with.
+guard, and the field under it is the list of other folders, "no others" to begin with.
 **script library folder** is the library the scripts may read. This picture is made by
 [`scenarios/ai.scenario`](scenarios/ai.scenario).
 

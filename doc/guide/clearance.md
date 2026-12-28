@@ -11,7 +11,7 @@ Example: [`examples/scripts/clearance`](../../examples/scripts/clearance/clearan
    ![The pin in its plate, and the hollowed box](images/clearance-1-model.png)
 
 2. Choose Analyze > Clearance and Walls... Its screen opens in the property browser. Click
-   [check gaps].
+   **check gaps**.
 
    ![The Clearance and Walls screen](images/clearance-2-screen.png)
 
@@ -21,7 +21,7 @@ Example: [`examples/scripts/clearance`](../../examples/scripts/clearance/clearan
 
    ![The gap between the pin and the plate](images/clearance-3-gaps.png)
 
-4. Click [change] beside walls thinner than, type 1.5, and click [check walls]. The screen says
+4. Click the field beside **walls thinner than**, type 1.5, and click **check walls**. The screen says
    "The thinnest wall is 1.20, in g004-walls." It is marked as a gap is, with its thickness. Thin
    red lines cross every point of the walls thinner than 1.5 mm, fainter where the wall hides
    them, so the thin walls show shaded red.
@@ -43,9 +43,9 @@ triangle mesh** ticked) are taken too.
 
 ### Gaps between parts
 
-The first row is **gaps less than** a distance, 1 mm to start with; [change] sets it.
+The first row is **gaps less than** a distance, 1 mm to start with; click it to set another.
 
-[check gaps] lists every pair of parts nearer than that, the nearest first. Each gap is marked
+**check gaps** lists every pair of parts nearer than that, the nearest first. Each gap is marked
 on the model: a red line between the two nearest points, a tick across each end and a leader to
 its size. Where a solid hides the gap, the line and leader are dashed. A gap that is the same
 along a length, as round a pin in its bore, is marked at one place.
@@ -67,7 +67,7 @@ meshes. A pin 0.05 mm clear of its bore reads 0.05 even at a coarse chord tolera
 
 The second row is **walls thinner than** a thickness, also 1 mm to start with.
 
-[check walls] measures each part's walls at many points: from each point a ray goes straight
+**check walls** measures each part's walls at many points: from each point a ray goes straight
 into the solid, to where it leaves again. The screen says:
 
 - the thinnest wall and the part it is in, marked on the model with its thickness;

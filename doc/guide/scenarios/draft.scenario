@@ -12,10 +12,10 @@ up L 380 330
 key esc
 key x shift
 cursor on
-move-tw [change] @ draft
-mark-tw [change] @ draft
+move-tw <field> @ draft
+mark-tw <field> @ draft
 shot draft-1-draft-link tw
-click-tw [change] @ draft
+click-tw <field> @ draft
 edit 15
 view rotated
 menu View|Zoom To Fit
@@ -37,9 +37,9 @@ mark-tw [all] @ sides
 shot draft-4-chosen-sides
 # The neutral plane moved half way up.
 cursor on
-move-tw [change] @ along
-mark-tw [change] @ from the plane
-click-tw [change] @ along
+move-tw <field> @ from the plane
+mark-tw <field> @ from the plane
+click-tw <field> @ from the plane
 edit 10
 cursor off
 shot draft-5-neutral-plane

@@ -11,14 +11,14 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-click-tw [change] @ draft
+click-tw <field> @ draft
 edit 5
 tw
 click-entity 80030001
 click-entity 8003001c
 menu Features|Draft Selected Sides
 tw
-click-tw [change] @ along
+click-tw <field> @ from the plane
 edit 10
 tw
 answer ok

@@ -18,4 +18,4 @@ tw
 click-tw g003-extrude
 tw
 answer ok
-click-tw del @ rename
+click-tw [delete] @ rename

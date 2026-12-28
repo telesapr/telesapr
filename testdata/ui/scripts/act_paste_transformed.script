@@ -12,13 +12,13 @@ key a ctrl
 key c ctrl
 menu Edit|Paste Transformed...
 tw
-click-tw [change] @ time
+click-tw <field> @ repeat
 dump
 edit 3
 tw
-click-tw [change] @ degrees
+click-tw <field> @ rotate
 edit 30
-click-tw [change] @ scale
+click-tw <field> @ scale
 edit 2
 click-tw flip
 tw
