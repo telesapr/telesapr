@@ -11,7 +11,7 @@ import (
 // The command search screen finds an entry of the main menu by words of
 // its label and runs it. The editor tells only when Enter is pressed,
 // so the first Enter lists what matches and the second, on the same
-// text, runs the first of them; a single match runs at once.
+// text, runs the first of them, which has then been seen.
 
 // commandEntry is a menu entry the command search can run.
 type commandEntry struct {
@@ -50,8 +50,53 @@ func (ss *Application) CommandLabels() []string {
 	return out
 }
 
-// findCommands returns the entries whose label holds every word of
-// query, ignoring case: those that can run now before those that can't,
+// commandWords are further words the search finds a command by: what
+// other programs, or the trade, call it.
+var commandWords = map[Command]string{
+	cmdGroupFillet:       "round blend radius",
+	cmdGroupChamfer:      "bevel",
+	cmdTangentArc:        "round fillet corner",
+	cmdGroupExtrude:      "pad boss pocket cut slot prism push pull",
+	cmdGroupLathe:        "turn spin rotate revolve",
+	cmdGroupRevolve:      "turn spin rotate lathe",
+	cmdGroupHole:         "drill bore counterbore countersink pocket cut",
+	cmdGroupShell:        "hollow thickness wall",
+	cmdGroupSweep:        "pipe tube",
+	cmdGroupLoft:         "blend transition",
+	cmdGroupMirror:       "reflect symmetry",
+	cmdGroupTrans:        "pattern array linear copy repeat",
+	cmdGroupRot:          "pattern array circular polar copy repeat",
+	cmdGroupPathPattern:  "array copy repeat",
+	cmdGroupThread:       "screw bolt nut tap",
+	cmdGroupWrap:         "emboss engrave",
+	cmdGroupLink:         "insert import part component",
+	cmdGroupWrkpl:        "plane sketch",
+	cmdGroupSketchOnFace: "workplane plane",
+	cmdDistanceDia:       "dimension length size diameter",
+	cmdOnEntity:          "coincident join",
+	cmdSplitCurves:       "trim cut break",
+	cmdConfiguration:     "settings options configuration",
+	cmdZoomToFit:         "fit all extents",
+	cmdSectionView:       "cut slice clip",
+	cmdBillOfMaterials:   "bom parts list",
+}
+
+// matches reports whether the command answers to w, a word in lower
+// case: a part of its label, or the start of one of its commandWords.
+func (e commandEntry) matches(w string) bool {
+	return strings.Contains(strings.ToLower(e.label), w) ||
+		slices.ContainsFunc(strings.Fields(commandWords[e.cmd]), func(s string) bool { return strings.HasPrefix(s, w) })
+}
+
+// byLabel reports whether every word is in the command's label.
+func (e commandEntry) byLabel(words []string) bool {
+	l := strings.ToLower(e.label)
+	return !slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(l, w) })
+}
+
+// findCommands returns the entries that match every word of query,
+// ignoring case: those found by their label before those found by
+// another word for them (commandWords), and among each those that can run now before those that can't,
 // and among each an entry whose own name starts with the query first,
 // then the others in the menus' order.
 func (ss *Application) findCommands(query string) []commandEntry {
@@ -62,15 +107,7 @@ func (ss *Application) findCommands(query string) []commandEntry {
 	q := strings.ToLower(strings.TrimSpace(query))
 	var found []commandEntry
 	for _, e := range ss.commandEntries() {
-		l := strings.ToLower(e.label)
-		ok := true
-		for _, w := range words {
-			if !strings.Contains(l, w) {
-				ok = false
-				break
-			}
-		}
-		if ok {
+		if !slices.ContainsFunc(words, func(w string) bool { return !e.matches(w) }) {
 			found = append(found, e)
 		}
 	}
@@ -78,10 +115,13 @@ func (ss *Application) findCommands(query string) []commandEntry {
 		l := strings.ToLower(e.label)
 		return l[strings.LastIndex(l, " > ")+3:]
 	}
-	// What can run now first, then an entry whose own name starts with
+	// What the label says first, then what can run now, then an entry whose own name starts with
 	// the query, then the menus' order.
 	rank := func(e commandEntry) int {
 		r := 0
+		if !e.byLabel(words) {
+			r += 4
+		}
 		if ss.GW.commandUnavailable(e.cmd) != "" {
 			r += 2
 		}
@@ -254,7 +294,7 @@ func (tw *textWindow) EditControlDoneForCommands(s string) bool {
 	again := strings.TrimSpace(s) == strings.TrimSpace(c.query) && len(c.found) > 0
 	c.query = s
 	c.found = tw.ss.findCommands(s)
-	if len(c.found) == 1 || (again && len(c.found) > 0) {
+	if again {
 		tw.runFound(c.found[0])
 		return true
 	}
@@ -296,6 +336,9 @@ func (tw *textWindow) ShowCommands() {
 			}
 			tw.Printf(false, "%Bp   %Fl%Lr%D%f%s%E%Fh%s%E%s", bg, uint32(i), lf(tw.ScreenRunCommand), e.label, accel, first)
 		}
+	}
+	if words := strings.Fields(strings.ToLower(c.query)); len(c.found) > 0 && !c.found[0].byLabel(words) {
+		tw.Printf(true, "   '%s' is another word for these.", strings.TrimSpace(c.query))
 	}
 	tw.Printf(true, "(%Fl%Ll%fback to the groups%E)", lf(tw.ScreenHome))
 }

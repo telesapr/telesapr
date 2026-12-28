@@ -818,6 +818,8 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 	strokeDatum.Width = 1
 	hcsDatum := canvas.InternStroke(strokeDatum)
 
+	gw.drawPrompt(canvas)
+
 	// An extra line, used to indicate the origin when rotating within the
 	// plane of the monitor.
 	if ss.GW.extraLine.Draw {

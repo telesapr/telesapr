@@ -18,7 +18,7 @@ func TestStatusLines(t *testing.T) {
 	const h = 11.5
 	msg := "the sketch g002-sketch-in-plane is not closed: a contour has an open end at " +
 		"(-20, 20, 0) (or its curves are not all of one style)"
-	lines := statusLines(msg, h, area)
+	lines := statusLines(msg, h, 0, area)
 	if len(lines) < 2 {
 		t.Fatalf("not wrapped: %v", lines)
 	}
@@ -43,7 +43,7 @@ func TestStatusLines(t *testing.T) {
 		t.Errorf("lines say %q, not %q", got, msg)
 	}
 
-	if short := statusLines("zero-length edge!", h, area); len(short) != 1 {
+	if short := statusLines("zero-length edge!", h, 0, area); len(short) != 1 {
 		t.Errorf("a short message is %d lines", len(short))
 	}
 }
@@ -107,8 +107,8 @@ func TestPolyErrorPlacement(t *testing.T) {
 	if !strings.Contains(rows.String(), "g002-sketch-in-plane") {
 		t.Fatalf("the home screen is not shown:\n%s", rows.String())
 	}
-	if strings.Contains(rows.String(), " err ") {
-		t.Errorf("the home screen says err for a line:\n%s", rows.String())
+	if strings.Contains(rows.String(), "open outline") {
+		t.Errorf("the home screen says open outline for a line:\n%s", rows.String())
 	}
 
 	camera := r.ss.GW.Camera()
@@ -143,7 +143,41 @@ func TestPolyErrorPlacement(t *testing.T) {
 	r.ss.TW.Show()
 	rows.Reset()
 	r.ss.TW.dumpRows(&rows)
-	if !strings.Contains(rows.String(), " err ") {
-		t.Errorf("the home screen says no err for an extruded line:\n%s", rows.String())
+	if !strings.Contains(rows.String(), "open outline") {
+		t.Errorf("the home screen says no open outline for an extruded line:\n%s", rows.String())
+	}
+}
+
+// TestPromptOnCanvas checks that the canvas says what a tool waits for,
+// and that a status message then goes below it.
+func TestPromptOnCanvas(t *testing.T) {
+	t.Parallel()
+	ss, _ := newTestApp(t)
+	drawn := func() string {
+		var b strings.Builder
+		rc := newRecordingCanvas(&b)
+		rc.camera = ss.GW.Camera()
+		rc.SetBitmapFont(ss.GW.bitmapFont())
+		ss.GW.Draw(rc)
+		return b.String()
+	}
+	if strings.Contains(drawn(), "Esc") {
+		t.Fatal("a prompt with no tool pending")
+	}
+	camera := ss.GW.Camera()
+	if n := len(ss.GW.promptLines(&camera)); n != 0 {
+		t.Fatalf("%d prompt lines with no tool pending", n)
+	}
+	ss.GW.MenuSketch(cmdCircle)
+	if !strings.Contains(drawn(), "click center of circle (Esc cancels)") {
+		t.Error("the canvas does not say what the circle tool waits for")
+	}
+	if n := len(ss.GW.promptLines(&camera)); n != 1 {
+		t.Errorf("%d prompt lines, want 1 for a message to go below", n)
+	}
+	// A description that says what Esc does is written as it is.
+	ss.GW.pending.description = "click next point of line, or press Esc"
+	if got := ss.GW.prompt(); got != ss.GW.pending.description {
+		t.Errorf("prompt %q", got)
 	}
 }

@@ -222,34 +222,11 @@ func (tw *textWindow) threadListRow(helix core.HGroup, members []core.HGroup, bg
 	sk := ss.SK
 	last := members[len(members)-1]
 	active := slices.Contains(members, ss.GW.activeGroupH())
-	shown, ok, warn := true, true, false
-	failed := last
+	shown := true
 	for _, h := range members {
-		g := sk.Group(h)
-		shown = shown && g.Visible
-		if !g.IsSolvedOkay() && ok {
-			ok, failed = false, h
-		}
-		warn = warn || g.Problem.Msg != "" || g.BooleanFailed || g.LinkProblem != ""
+		shown = shown && sk.Group(h).Visible
 	}
-	var fgSolve byte
-	switch {
-	case !ok:
-		fgSolve = 'x'
-	case warn:
-		fgSolve = 'm'
-	default:
-		fgSolve = 's'
-	}
-	solveText, errText := "ok ", ""
-	if !ok {
-		solveText, errText = "", "ERR"
-	}
-	// A thread after the active group that a change left as it was says
-	// so, as one group's row does.
-	if slices.ContainsFunc(members, sk.LeftAsBefore) {
-		fgSolve, solveText, errText = 'd', "old", ""
-	}
+	st, of := ss.threadState(members)
 	fgName := byte('l')
 	suffix := ""
 	switch {
@@ -281,14 +258,14 @@ func (tw *textWindow) threadListRow(helix core.HGroup, members []core.HGroup, bg
 	tw.Printf(false, "%Bp%Fd "+
 		"%Ft%Fb%D%f%Ll%s%E "+
 		"%Fb%s%D%f%Lv%s%E  "+
-		"%Fp%D%f%s%Ll%s%E "+
+		"%Fp%D%f%Ll%s%E%s "+
 		"%Fp%Ll%D%f%s%E%s %Fl%Lo%D%f%s%E"+
 		"  %Fl%Lu%D%f↑%E %Fl%Ld%D%f↓%E",
 		bgc,
 		last.V, lf(tw.ScreenActivateGroup), pick(active, " "+radioTrue+" ", " "+radioFalse+" "),
 		pick(afterActive, " - ", ""), helix.V, lf(tw.ScreenThreadAction),
 		pick(afterActive, "", pick(shown, " "+checkTrue+" ", " "+checkFalse+" ")),
-		fgSolve, failed.V, lf(tw.ScreenHowGroupSolved), solveText, errText,
+		st.color, of.V, lf(tw.ScreenGroupState), st.text, padTo(st.text, groupStateWidth),
 		fgName, helix.V, lf(tw.ScreenSelectGroup), name, suffix,
 		helix.V, lf(tw.ScreenThreadAction), fold,
 		helix.V, lf(tw.ScreenThreadAction), helix.V, lf(tw.ScreenThreadAction))

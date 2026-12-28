@@ -1,7 +1,12 @@
 package ui
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/png"
 	"os"
 	"path/filepath"
 	"slices"
@@ -20,6 +25,9 @@ import (
 
 // referenceDir holds the generated pages.
 var referenceDir = filepath.Join("..", "..", "doc", "guide", "reference")
+
+// toolbarColor is what ToolbarDraw fills the toolbar with.
+var toolbarColor = color.RGBA{R: 30, G: 30, B: 30, A: 255}
 
 // menuRow is an entry of the menu bar, with its path.
 type menuRow struct {
@@ -214,7 +222,9 @@ func TestReferencePages(t *testing.T) {
 	}
 }
 
-// copyToolbarIcons copies the toolbar's icons to doc/guide/images/icons.
+// copyToolbarIcons writes the toolbar's icons for the guide, on the
+// toolbar's own colour: their lines are white on nothing, which a white
+// page does not show.
 func copyToolbarIcons(t *testing.T) {
 	src := filepath.Join("..", "res", "data", "icons", "graphics-window")
 	dst := filepath.Join(referenceDir, "..", "images", "icons")
@@ -229,7 +239,18 @@ func copyToolbarIcons(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dst, ic.name+".png"), data, 0o644); err != nil {
+		icon, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		on := image.NewRGBA(icon.Bounds())
+		draw.Draw(on, on.Bounds(), image.NewUniform(toolbarColor), image.Point{}, draw.Src)
+		draw.Draw(on, on.Bounds(), icon, icon.Bounds().Min, draw.Over)
+		var out bytes.Buffer
+		if err := png.Encode(&out, on); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dst, ic.name+".png"), out.Bytes(), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

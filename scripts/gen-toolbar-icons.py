@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the toolbar icons of the features added after SolveSpace's set.
 
-Each is 24 x 24 RGB, white line art on black, as the icons beside them
+Each is 24 x 24 RGBA, white line art on nothing, as the icons beside them
 under pkg/res/data/icons/graphics-window. The lines are drawn on a grid
 four times as fine and averaged, so their edges are smoothed as the
 others' are. Only the standard library is used.
@@ -24,6 +24,11 @@ S = 4  # samples per pixel along each axis
 class Icon:
     def __init__(self):
         self.a = [[0.0] * (N * S) for _ in range(N * S)]
+        self.points = []
+
+    def point(self, x, y):
+        # A sketch's point, a green square, as the sketch tools' icons have.
+        self.points += [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
 
     def dot(self, x, y, w):
         # x, y in icon pixels; w the pen's width in pixels.
@@ -60,12 +65,14 @@ class Icon:
         for y in range(N):
             rows += b"\x00"
             for x in range(N):
+                if (x, y) in self.points:
+                    rows += bytes((0, 204, 0, 255))
+                    continue
                 s = sum(self.a[y * S + j][x * S + i] for j in range(S) for i in range(S))
-                v = int(round(255 * s / (S * S)))
-                rows += bytes((v, v, v))
+                rows += bytes((255, 255, 255, int(round(255 * s / (S * S)))))
         def chunk(t, d):
             return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
-        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", N, N, 8, 2, 0, 0, 0))
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", N, N, 8, 6, 0, 0, 0))
                 + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
@@ -146,10 +153,28 @@ def thread(c):
         c.line(5, y + 4, 19, y, w=1.4)
 
 
+def sketch_on_face(c):
+    # A block with a line drawn on its top.
+    c.poly([(2, 8), (12, 3), (22, 8), (12, 13)], closed=True)
+    c.poly([(2, 8), (2, 16), (12, 21), (22, 16), (22, 8)])
+    c.line(12, 13, 12, 21)
+    c.line(7, 8, 16, 8)
+    c.point(7, 8)
+    c.point(16, 8)
+
+
+def hole(c):
+    # A plate's top with a round hole, and the hole's axis.
+    c.poly([(2, 12), (12, 7), (22, 12), (12, 17)], closed=True)
+    c.poly([(2, 12), (2, 16), (12, 21), (22, 16), (22, 12)])
+    c.arc(12, 12, 4, 2, 0, 360)
+    c.line(12, 1, 12, 12, w=1.2, dash=2)
+
+
 ICONS = {
     "fillet": fillet, "chamfer": chamfer, "shell": shell, "sweep": sweep, "loft": loft,
     "mirror": mirror, "pattern": pattern, "measure": measure, "section": section,
-    "thread": thread,
+    "thread": thread, "sketch-on-face": sketch_on_face, "hole": hole,
 }
 
 

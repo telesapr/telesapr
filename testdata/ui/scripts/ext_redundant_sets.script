@@ -57,7 +57,7 @@ key l
 key esc
 tw
 dump
-click-tw ERR
+click-tw redundant
 tw
 dump
 click-tw #2 [show] @ parallel

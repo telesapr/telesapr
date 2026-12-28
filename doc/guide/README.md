@@ -30,7 +30,8 @@ Go, one line at a time. `help()` there lists what a script can call.
   drawn, **Features** makes the groups of the history, **Assembly** links and mates files,
   **Analyze** measures and checks.
 - An entry with nothing to work on is greyed out, and its key does nothing.
-- **Edit > Find Command** (Ctrl+K) finds any entry by words of its name.
+- **Edit > Find Command** (Ctrl+K) finds any entry by words of its name, or by another
+  word for it.
 - **A right click** offers what applies to what is under the pointer: Fillet Edges on an edge,
   Sketch On Face on a face, Edit Value on a dimension, and a Group submenu everywhere.
 - **The toolbar** down the left has a button for each common entry.

@@ -32,8 +32,8 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    The colours say how free each thing is: white is held, blue can still move in some ways,
    orange can move every way. Here the corner on the origin is held, the opposite corner is free, and the sides are partly
    free. The rectangle comes with its own constraints, shown as H (horizontal) and V (vertical).
-   The "dof" column of the property browser shows 2: two degrees of freedom are left, the width
-   and the height.
+   The "state" column of the property browser says "2 free": two degrees of freedom are left, the
+   width and the height.
 
    ![The rectangle, partly free](images/getting-started-2-rectangle.png)
 
@@ -44,7 +44,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    ![The width held at 40](images/getting-started-3-width.png)
 
 4. Click the right-hand side, press D, type 25 and press Enter. Everything is white now, and the
-   "dof" column says "ok": the sketch is fully held. A sketch need not be fully held to make a
+   "state" column says "held": the sketch is fully held. A sketch need not be fully held to make a
    solid, but a fully held one can't change shape by accident.
 
    A dimension's value can be changed later: double-click it and type a new one. Drag its label
@@ -83,7 +83,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
      a line give the distance between them.
    - Click the centre again, then the face's edge at the left, press D, and type 12.5.
 
-   The "dof" column says "ok" again.
+   The "state" column says "held" again.
 
    ![The hole's circle, held](images/getting-started-8-hole-sketch.png)
 
@@ -130,7 +130,8 @@ which replays the same clicks on the program (`scripts/regen-doc-images.sh`).
 
 - Click a group's name in the property browser to open its screen. Change a value there, or a
   dimension in the first sketch, and every later group follows.
-- Edit > Find Command (Ctrl+K) finds any menu entry by words of its name.
+- Edit > Find Command (Ctrl+K) finds any menu entry by words of its name, or by another
+  word for it, as "round" for Fillet Edges.
 - The [tour of the window](interface.md) lists the toolbar, the menus and the mouse keys.
 - [Parameters and units](parameters-and-units.md) names values that drive dimensions.
 - [Fillet](fillet.md) and [Chamfer](chamfer.md) say what edges can be rounded or cut.

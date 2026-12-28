@@ -391,6 +391,13 @@ func colorFromTable(t *[256][3]float32, c byte) core.RGBA {
 	return core.RGBAFromFloat(t[c][0], t[c][1], t[c][2], 1)
 }
 
+// The property browser's size when no size of it was saved, in pixels:
+// 52 characters, which most rows fit, by about 30 rows.
+const (
+	textWindowWidth  = 480
+	textWindowHeight = 600
+)
+
 // Init opens the window the first time, and resets it.
 func (tw *textWindow) Init() {
 	ss := tw.ss
@@ -437,7 +444,7 @@ func (tw *textWindow) Init() {
 			ev.OnRender = tw.Paint
 			ev.OnEditingDone = tw.EditControlDone
 			ev.OnScrollbarAdjusted = tw.ScrollbarEvent
-			tw.window.SetMinContentSize(370, 370)
+			tw.window.SetMinContentSize(textWindowWidth, textWindowHeight)
 		}
 	}
 

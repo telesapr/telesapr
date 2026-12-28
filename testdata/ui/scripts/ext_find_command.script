@@ -1,5 +1,6 @@
 # The command search (an extension): Ctrl+K opens it; Enter lists what
-# matches, Enter again runs the first; a single match runs at once.
+# matches, Enter again runs the first, a single match too. "round" is no
+# word of a menu entry, but finds what rounds things.
 key k ctrl
 tw
 edit dimensions in
@@ -8,4 +9,10 @@ edit dimensions in
 dump
 key k ctrl
 edit rectangle
+tw
+edit rectangle
 dump
+key esc
+key k ctrl
+edit round
+tw

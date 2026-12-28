@@ -49,11 +49,46 @@ func TestFindCommands(t *testing.T) {
 			"File > Export > 2d Selection (.pdf, .eps, .svg, .dxf, .plt, .ngc)...; Edit > Snap Selection to Grid") {
 		t.Errorf("sel: %s", got)
 	}
+	// Other words for a command find it, after what the label says.
+	for q, want := range map[string]string{
+		"round":        "Features > Fillet Edges",
+		"pocket":       "Features > Extrude",
+		"drill":        "Features > Hole",
+		"array polar":  "Features > Step Rotating",
+		"settings":     "Edit > Preferences...",
+		"features cut": "Features > Hole",
+	} {
+		if got := names(q); !strings.Contains(got, want) {
+			t.Errorf("%s: %s", q, got)
+		}
+	}
+	if got := names("cut"); strings.Index(got, "Edit > Cut") > strings.Index(got, "Features > Extrude") {
+		t.Errorf("cut: another word's match before the label's: %s", got)
+	}
 	if got := names("  "); got != "" {
 		t.Errorf("blank: %s", got)
 	}
 	if got := names("no such thing"); got != "" {
 		t.Errorf("nothing: %s", got)
+	}
+}
+
+// TestCommandWords checks that each further word is for a command the
+// menu has, and is written as the search looks for it.
+func TestCommandWords(t *testing.T) {
+	t.Parallel()
+	ss, _ := newTestApp(t)
+	has := map[Command]bool{}
+	for _, e := range ss.commandEntries() {
+		has[e.cmd] = true
+	}
+	for cmd, words := range commandWords {
+		if !has[cmd] {
+			t.Errorf("%q are words for command %d, which no menu has", words, cmd)
+		}
+		if words != strings.ToLower(words) {
+			t.Errorf("%q: the search looks for lower case", words)
+		}
 	}
 }
 
@@ -87,8 +122,8 @@ func TestRunCommand(t *testing.T) {
 	}
 }
 
-// The search screen: Enter lists, Enter again runs the first; a single
-// match runs at once.
+// The search screen: Enter lists, Enter again runs the first, one match
+// or many.
 func TestCommandSearchScreen(t *testing.T) {
 	t.Parallel()
 	ss, _ := newTestApp(t)
@@ -97,6 +132,11 @@ func TestCommandSearchScreen(t *testing.T) {
 	ss.MenuFindCommand()
 	if tw.shown.screen != screenCommands || !w.EditorVisible {
 		t.Fatalf("screen %d, editor %v", tw.shown.screen, w.EditorVisible)
+	}
+	w.FinishEditing("feet")
+	tw.Show()
+	if ss.MmPerUnit() == 25.4 || tw.shown.screen != screenCommands || !w.EditorVisible {
+		t.Fatalf("a single match ran before it was shown: units %v, screen %d", ss.MmPerUnit(), tw.shown.screen)
 	}
 	w.FinishEditing("feet")
 	tw.Show()

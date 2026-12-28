@@ -238,7 +238,7 @@ For example, a four-bar whose bars were all linked where their files put them:
 
 1. Here the ground, the crank, the coupler and the rocker lie on top of each other, hinged in a
    loop. Their **part** rows are still `fixed`, so each group is solved alone. The rocker's group
-   can't close the loop and shows `ERR` in the list of groups.
+   can't close the loop and says `can't solve` in the list of groups.
 
    ![Four bars on top of each other, the rocker's group not solved](images/mechanisms-8-stacked.png)
 

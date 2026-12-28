@@ -216,7 +216,8 @@ func (tw *textWindow) ShowListOfGroups() {
 	)
 
 	tw.Printf(true, "%Ft active")
-	tw.Printf(false, "%Ft    shown dof group-name%E")
+	tw.Printf(false, "%Ft    shown %s group-name%E", fmt.Sprintf("%-*s", groupStateWidth, "state"))
+	var attention []core.HGroup
 	afterActive := false
 	backgroundParity := false
 	// A thread's groups are one row, unless the list is to show them one
@@ -235,6 +236,9 @@ func (tw *textWindow) ShowListOfGroups() {
 				if backgroundParity {
 					bgc = 'd'
 				}
+				if st, h := ss.threadState(members); st.attention {
+					attention = append(attention, h)
+				}
 				tw.threadListRow(helix, members, bgc, afterActive)
 				backgroundParity = !backgroundParity
 				if !tw.threadOpen[helix] && slices.Contains(members, ss.GW.activeGroupH()) {
@@ -246,24 +250,12 @@ func (tw *textWindow) ShowListOfGroups() {
 			}
 			s = "  " + s
 		}
+		st := ss.groupState(g)
+		if _, ok := threads[hg]; st.attention && !ok {
+			attention = append(attention, hg)
+		}
 		active := g.H == ss.GW.activeGroupH()
 		shown := g.Visible
-		ok := g.IsSolvedOkay()
-		// A sketch whose contour is not good says so in its Problem,
-		// which it has only when a solid is made from it: a sweep's
-		// path or a drawing's sketch is open by design.
-		warn := ((g.Type == sketch.GroupExtrude || g.Type == sketch.GroupLathe) &&
-			sk.Group(g.OpA).PolyError.How != int(core.PolyGood)) ||
-			g.Problem.Msg != "" || g.LinkProblem != "" || len(sk.LeftOutEdgeNames(g.H)) > 0
-		dof := g.Solved.Dof
-		sdof := "ok "
-		if ok && dof > 0 {
-			if dof > 999 {
-				sdof = "###"
-			} else {
-				sdof = fmt.Sprintf("%-3d", dof)
-			}
-		}
 		suffix := ""
 		if g.ForceToMesh || g.IsTriangleMeshAssembly() {
 			suffix = " (∆)"
@@ -280,28 +272,6 @@ func (tw *textWindow) ShowListOfGroups() {
 		if backgroundParity {
 			bgc = 'd'
 		}
-		var fgSolve byte
-		switch {
-		case !ok:
-			fgSolve = 'x'
-		case warn:
-			fgSolve = 'm'
-		case dof > 0:
-			fgSolve = 'i'
-		default:
-			fgSolve = 's'
-		}
-		solveText := ""
-		if ok {
-			solveText = pick(warn && ss.CheckClosedContour, "err", sdof)
-		}
-		errText := pick(ok, "", "ERR")
-		// A group after the active one that a change before it left as
-		// it was says so, not what it said then.
-		old := sk.LeftAsBefore(g.H)
-		if old {
-			fgSolve, solveText, errText = 'd', "old", ""
-		}
 		fgName := byte('l')
 		if g.Suppress || g.SuppressedBy.V != 0 {
 			fgName = 'g'
@@ -309,7 +279,7 @@ func (tw *textWindow) ShowListOfGroups() {
 		// A group whose solid came out other than it asks (Group.Note),
 		// or whose sketch an edit turned over (Group.SolveNote), is
 		// marked, as one with a problem is coloured.
-		if !old && (g.Note != "" && g.Problem.Msg == "" || g.SolveNote != "") {
+		if st.text != "old" && (g.Note != "" && g.Problem.Msg == "" || g.SolveNote != "") {
 			suffix += " (note)"
 		}
 		// A group left out says so, and what left it out.
@@ -322,7 +292,7 @@ func (tw *textWindow) ShowListOfGroups() {
 		format := "%Bp%Fd " +
 			"%Ft%s%Fb%D%f%Ll%s%E " +
 			"%Fb%s%D%f%Ll%s%E  " +
-			"%Fp%D%f%s%Ll%s%E " +
+			"%Fp%D%f%Ll%s%E%s " +
 			"%Fp%Ll%D%f%h%s%E%s"
 		args := []any{
 			// Alternate between light and dark backgrounds, for
@@ -336,11 +306,10 @@ func (tw *textWindow) ShowListOfGroups() {
 			pick(afterActive, " - ", ""),
 			g.H.V, lf(tw.ScreenToggleGroupShown),
 			pick(afterActive, "", pick(shown, cTrue, cFalse)),
-			// Link to the errors, if a problem occurred while solving
-			fgSolve,
-			g.H.V, lf(tw.ScreenHowGroupSolved),
-			solveText,
-			errText,
+			// Link to what the state is about
+			st.color,
+			g.H.V, lf(tw.ScreenGroupState),
+			st.text, padTo(st.text, groupStateWidth),
 			// Link to a screen that gives more details on the group
 			fgName,
 			g.H.V, lf(tw.ScreenSelectGroup), lf(tw.ScreenHoverGroup), s,
@@ -359,6 +328,7 @@ func (tw *textWindow) ShowListOfGroups() {
 		backgroundParity = !backgroundParity
 	}
 
+	tw.showGroupsAttention(attention)
 	tw.Printf(true, "  %Fl%Ls%fshow all%E / %Fl%Lc%fonly unconstrained%E / %Fl%Lh%fhide all%E",
 		lf(tw.ScreenShowGroupsSpecial),
 		lf(tw.ScreenShowGroupsSpecial),

@@ -1,6 +1,9 @@
 package ui
 
 import (
+	"strings"
+
+	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/render"
 	"github.com/telesapr/telesapr/pkg/res"
@@ -23,9 +26,46 @@ type statusLine struct {
 // may be anywhere in the window; the corner is clear of it unless the
 // model is zoomed to fill the window, and is where the eye looks for it.
 func (gw *graphicsWindow) drawStatusMessage(msg string, hcs render.HStroke, canvas render.Canvas) {
+	gw.drawStatusBelow(msg, len(gw.promptLines(canvas.Camera())), hcs, canvas)
+}
+
+// drawPrompt writes what the pending tool waits for, "click center of
+// circle", where a status message goes: the property browser says it
+// too, but it is away from the pointer, and may be hidden. A status
+// message drawn at the same time goes below it.
+func (gw *graphicsWindow) drawPrompt(canvas render.Canvas) {
+	if gw.prompt() == "" {
+		return
+	}
+	stroke := gw.ss.styleStroke(hstyle(core.StyleActiveGrp))
+	stroke.Unit = render.UnitPX
+	stroke.Width = 1
+	stroke.Layer = render.LayerFront
+	gw.drawStatusBelow(gw.prompt(), 0, canvas.InternStroke(stroke), canvas)
+}
+
+// prompt is what the canvas says of the pending tool; "" with none.
+func (gw *graphicsWindow) prompt() string {
+	s := gw.pending.description
+	if s == "" || strings.Contains(s, "Esc") {
+		return s
+	}
+	return s + " (Esc cancels)"
+}
+
+// promptLines are the lines drawPrompt writes.
+func (gw *graphicsWindow) promptLines(camera *render.Camera) []statusLine {
+	if gw.prompt() == "" {
+		return nil
+	}
+	return statusLines(gw.prompt(), gw.ss.defaultTextHeight(), 0, gw.freeArea(camera))
+}
+
+// drawStatusBelow writes msg in the corner, skip lines down.
+func (gw *graphicsWindow) drawStatusBelow(msg string, skip int, hcs render.HStroke, canvas render.Canvas) {
 	camera := canvas.Camera()
 	h := gw.ss.defaultTextHeight()
-	for _, l := range statusLines(msg, h, gw.freeArea(camera)) {
+	for _, l := range statusLines(msg, h, skip, gw.freeArea(camera)) {
 		canvas.DrawVectorText(l.Text, h/camera.Scale, camera.UnProjectPoint(l.At),
 			camera.ProjRight, camera.ProjUp, hcs)
 	}
@@ -33,8 +73,8 @@ func (gw *graphicsWindow) drawStatusMessage(msg string, hcs render.HStroke, canv
 
 // statusLines breaks msg, in text of cap height h pixels, into lines
 // that fit area less its margins, and places them down from its top
-// left corner.
-func statusLines(msg string, h float64, area screenArea) []statusLine {
+// left corner, skip lines below it.
+func statusLines(msg string, h float64, skip int, area screenArea) []statusLine {
 	vf := res.BuiltinVectorFont()
 	avail := area.Width - 2*statusMargin
 	// The vector font is not monospaced: wrap at the message's mean
@@ -51,7 +91,7 @@ func statusLines(msg string, h float64, area screenArea) []statusLine {
 	for i, text := range wrapWords(msg, max(chars, 1)) {
 		lines = append(lines, statusLine{
 			Text: text,
-			At:   geom.Point2d{U: left, V: top - h - float64(i)*step},
+			At:   geom.Point2d{U: left, V: top - h - float64(skip+i)*step},
 		})
 	}
 	return lines

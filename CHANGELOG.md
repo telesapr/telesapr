@@ -9,6 +9,24 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Added
+
+- The graphics window says what a drawing tool waits for, "click center of circle", in its top left corner. Only the property browser said it, which may be hidden.
+- Buttons for Sketch On Face and Hole on the toolbar.
+- Edit > Find Command finds a command by other words for it: "round" finds Fillet Edges, "pocket" finds Extrude and Hole, "array" the step and repeat groups.
+- A line under the list of groups counts the groups that need attention, with a link to the first.
+
+### Changed
+
+- The list of groups says how each group came out in words: "held", "4 free", "open outline", "no solid", "can't solve". They were "ok", a number, "err" and "ERR".
+- Find Command lists a single match before it runs it: press Enter once more. It ran at once, and could open an error for a command not looked for.
+- At the first start the property browser is wider, 480 by 600 pixels, and opens beside the graphics window, not in the same corner. A place and size you have set are kept.
+- The newer toolbar buttons have no black box behind them.
+
+### Fixed
+
+- The guide's page of the toolbar shows the icons' white lines, which were white on a white page.
+
 ## [0.8.1] - 2026-12-26
 
 ### Fixed

@@ -29,6 +29,7 @@ var toolbar = []toolIcon{
 	{"point", cmdDatumPoint, "Sketch datum point"},
 	{"construction", cmdConstruction, "Toggle construction"},
 	{"trim", cmdSplitCurves, "Split lines / curves where they intersect"},
+	{"sketch-on-face", cmdGroupSketchOnFace, "New group sketching on selected face"},
 	{"", cmdNone, ""},
 
 	{"length", cmdDistanceDia, "Constrain distance / diameter / length"},
@@ -64,6 +65,7 @@ var toolbar = []toolIcon{
 	{"mirror", cmdGroupMirror, "Mirror in selected plane"},
 	{"pattern", cmdGroupPathPattern, "Pattern along selected path"},
 	{"thread", cmdGroupThread, "Screw thread on selected face, edge or circle"},
+	{"hole", cmdGroupHole, "Hole in the solid at selected points"},
 	{"", cmdNone, ""},
 
 	{"in3d", cmdNearestIso, "Nearest isometric view"},

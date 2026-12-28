@@ -699,10 +699,18 @@ func threadLeftOut(name, kept string) bool {
 		!strings.Contains(name, "cosmetic") && name != kept
 }
 
+// scriptMiss matches what a click by name writes when it finds nothing.
+var scriptMiss = regexp.MustCompile(`(?m)^((click|move)-tw missing|entity missing) .*$`)
+
 // compareUIScript compares a script's output with its golden, or
 // records it.
 func compareUIScript(t *testing.T, name, out string) {
 	t.Helper()
+	// A link or an entity a script names and does not find is a mistake
+	// of the script, never what a golden is to hold.
+	if m := scriptMiss.FindString(out); m != "" {
+		t.Fatalf("the script clicks what is not there: %s", m)
+	}
 	path := filepath.Join("..", "..", "testdata", "ui", "golden", name+".goui")
 	got := linkPathsFromTestdata(out)
 	if golden.Regen() {

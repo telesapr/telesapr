@@ -17,6 +17,7 @@ The buttons down the left of the graphics window, top to bottom. Hovering over a
 | ![](../images/icons/point.png) | Sketch datum point | Sketch > Datum Point | <kbd>P</kbd> |
 | ![](../images/icons/construction.png) | Toggle construction | Sketch > Toggle Construction | <kbd>G</kbd> |
 | ![](../images/icons/trim.png) | Split lines / curves where they intersect | Sketch > Split Curves at Intersection | <kbd>I</kbd> |
+| ![](../images/icons/sketch-on-face.png) | New group sketching on selected face | Features > Sketch On Face | <kbd>Shift</kbd>+<kbd>B</kbd> |
 | ![](../images/icons/length.png) | Constrain distance / diameter / length | Constrain > Distance / Diameter | <kbd>D</kbd> |
 | ![](../images/icons/angle.png) | Constrain angle | Constrain > Angle / Equal Angle | <kbd>N</kbd> |
 | ![](../images/icons/horiz.png) | Constrain to be horizontal | Constrain > Horizontal | <kbd>H</kbd> |
@@ -46,6 +47,7 @@ The buttons down the left of the graphics window, top to bottom. Hovering over a
 | ![](../images/icons/mirror.png) | Mirror in selected plane | Features > Mirror | <kbd>Shift</kbd>+<kbd>Y</kbd> |
 | ![](../images/icons/pattern.png) | Pattern along selected path | Features > Pattern Along Path |  |
 | ![](../images/icons/thread.png) | Screw thread on selected face, edge or circle | Features > Screw Thread... | <kbd>Shift</kbd>+<kbd>E</kbd> |
+| ![](../images/icons/hole.png) | Hole in the solid at selected points | Features > Hole |  |
 | ![](../images/icons/in3d.png) | Nearest isometric view | View > Nearest Isometric View | <kbd>F3</kbd> |
 | ![](../images/icons/ontoworkplane.png) | Align view to active workplane | View > Align View to Workplane | <kbd>W</kbd> |
 | ![](../images/icons/measure.png) | Measure selection | Analyze > Measure Selection | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |

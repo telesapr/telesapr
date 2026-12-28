@@ -26,15 +26,15 @@ and its key. It has five blocks, from the top:
 ![The toolbar's five blocks](images/interface-2-toolbar.png)
 
 1. **Sketch**: line segment, rectangle, circle, arc, text in a TrueType font, image, tangent arc
-   at a point, cubic Bezier spline, datum point, toggle construction, and split curves where
-   they cross.
+   at a point, cubic Bezier spline, datum point, toggle construction, split curves where they
+   cross, and sketch on the selected face.
 2. **Constrain**: distance, diameter or length; angle; horizontal; vertical; parallel or
    tangent; perpendicular; point on a line, curve, plane or point; symmetric; equal length,
    radius or angle; same orientation; other supplementary angle; and toggle reference dimension.
 3. **New groups**: extrude, lathe, helix and revolve the active sketch; step and repeat rotating
    and translating; a sketch in a new workplane; a sketch in 3d; and link or assemble a file.
 4. **Features that take a selection**: fillet and chamfer edges, shell open at faces, sweep along
-   a path, loft to profiles, mirror in a plane, pattern along a path, and screw thread.
+   a path, loft to profiles, mirror in a plane, pattern along a path, screw thread, and hole.
 5. **View and measure**: nearest isometric view, align the view to the active workplane, measure
    the selection, and section view. The measure and section buttons stay lit while they are on.
 
@@ -67,21 +67,27 @@ The home screen lists the groups in the order they are made:
   Page Up and Page Down (View > Previous Group and Next Group) go through the groups one by one,
   over those left out of the model.
 - **shown**: the box hides or shows the group. A "-" marks a group after the active one.
-- **dof**: how the group solved (the table below). Click the value to see more.
+- **state**: how the group came out (the table below). Click it to see more.
 - **group-name**: click it to open the group's screen. Hold the mouse over it, and the group's lines
   light up in the drawing. The arrows move the group earlier or later in the history.
 
-The **dof** column says:
+The **state** column says:
 
 | Value | Means |
 |---|---|
-| ok | fully held |
-| a number | the degrees of freedom left |
-| err | a problem, as a sketch whose outline is not closed under an extrusion. A sketch no solid is made from, as a sweep's path, may be open. The message is written in the top left of the graphics window, with a cross on the model where the problem is |
-| ERR | the group could not be solved |
+| held | nothing in the group can move |
+| 4 free | the degrees of freedom left |
+| open outline, bad outline | the sketch a solid is made from is not closed, or crosses itself. A sketch no solid is made from, as a sweep's path, may be open. The message is written in the top left of the graphics window, with a cross on the model where the problem is |
+| no solid | the group's solid could not be made; its screen says why |
+| edges lost, link problem | an edge the group works on, or something of a linked file, could not be found or read |
+| redundant | two constraints say the same thing |
+| can't solve | the constraints contradict each other |
 | old | a group after the active one, not made again since the last change ([History](history.md#inserting-a-group)) |
 
-Below the list, "show all" and "hide all" show or hide every group at once, and "only
+When groups need attention, a line below the list counts them, with a link to the first: often the
+others fail only because of it.
+
+Below that, "show all" and "hide all" show or hide every group at once, and "only
 unconstrained" shows only the groups with degrees of freedom left. The links "line styles",
 "view", "configuration" and "parameters" open those screens. The configuration screen is also
 Edit > Preferences.
@@ -252,8 +258,11 @@ Besides the view moves above, the View menu has:
 
 Edit > Find Command (Ctrl+K) opens a search in the property browser. Type words of a menu
 entry's name and press Enter: the entries that match are listed, with their keys. Enter again
-runs the first one, marked "(Enter)", or click any of them. If only one entry matches, it runs at
-once. Entries that can't run now are listed last, with the reason.
+runs the first one, marked "(Enter)", or click any of them. Entries that can't run now are listed
+last, with the reason.
+
+Commands also answer to other words for them: "round" finds Fillet Edges, "pocket" finds Extrude
+and Hole, "array" finds the step and repeat groups.
 
 ![The search after typing "zoom"](images/interface-11-find.png)
 

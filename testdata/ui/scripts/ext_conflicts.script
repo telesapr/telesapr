@@ -19,7 +19,7 @@ click-entity 40000
 key v
 tw
 dump
-click-tw ERR
+click-tw can't solve
 tw
 click-tw [show] @ vertical
 dump
