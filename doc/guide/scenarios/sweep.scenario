@@ -35,7 +35,7 @@ view rotated
 menu View|Zoom To Fit
 menu View|Zoom Out
 shot sweep-5-elbow
-# twist [change] on the duct's screen.
+# The twist, on the duct's screen.
 cursor on
 move-tw <field> @ twist
 mark-tw <field> @ twist

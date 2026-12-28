@@ -792,6 +792,13 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the extrusion: type %d, depth %g, dof %d", g.Type, g.Extent, g.Solved.Dof)
 		}
 	},
+	// An extrusion's depth typed and then dragged by its handle, and the
+	// same held by a script.
+	"handle_depth": func(t *testing.T, ui, _ *sketch.Sketch) {
+		if g := ui.Group(ui.Active); g.Type != sketch.GroupExtrude || g.Extent != 45 || g.ExprExtent != "" {
+			t.Errorf("the extrusion: type %d, depth %g %q", g.Type, g.Extent, g.ExprExtent)
+		}
+	},
 	// A group made with an earlier group active, from the mouse and from a
 	// script, goes into the history after that group, before the groups
 	// that follow it (roadmap 16.4).

@@ -717,7 +717,7 @@ func threadLeftOut(name, kept string) bool {
 }
 
 // scriptMiss matches what a click by name writes when it finds nothing.
-var scriptMiss = regexp.MustCompile(`(?m)^((click|move)-tw missing|entity missing) .*$`)
+var scriptMiss = regexp.MustCompile(`(?m)^((click|move)-tw missing|(entity|handle) missing) .*$`)
 
 // compareUIScript compares a script's output with its golden, or
 // records it.

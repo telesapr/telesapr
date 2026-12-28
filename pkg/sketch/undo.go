@@ -99,6 +99,19 @@ func (s *Sketch) UndoUndo() bool {
 	return true
 }
 
+// UndoCancel restores the last remembered state as UndoUndo does, but
+// keeps nothing for redo: a change given up half way, as a drag that Esc
+// ends, was never made.
+func (s *Sketch) UndoCancel() bool {
+	if s.Undo.Cnt <= 0 {
+		return false
+	}
+	s.PopOntoCurrentFrom(&s.Undo)
+	s.ClearBrokenReferences()
+	s.revision.Change++
+	return true
+}
+
 // UndoRedo restores the last undone state.
 func (s *Sketch) UndoRedo() bool {
 	if s.Redo.Cnt <= 0 {

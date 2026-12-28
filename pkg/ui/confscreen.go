@@ -125,6 +125,13 @@ func (tw *textWindow) ScreenChangeKeepDrawingTool(link int, v uint32) {
 	tw.ss.KeepDrawingTool = !tw.ss.KeepDrawingTool
 }
 
+// ScreenChangeHandles shows or hides the arrow at the active group's own
+// measure.
+func (tw *textWindow) ScreenChangeHandles(link int, v uint32) {
+	tw.ss.HideHandles = !tw.ss.HideHandles
+	tw.ss.GW.Invalidate(false)
+}
+
 // ScreenChangeStartHint shows or hides the lines an empty drawing says how
 // to begin with.
 func (tw *textWindow) ScreenChangeStartHint(link int, v uint32) {

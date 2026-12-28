@@ -19,6 +19,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Fillet Edges, Chamfer Edges, Shell Solid, Sketch On Face, Lathe, Revolve and Helix can be chosen first and their edges, faces or axis clicked after; Enter makes the feature. With nothing suitable selected they showed a message box to dismiss.
 - An empty drawing says how to begin, with the keys. A click on "hide these lines" takes the lines away for good; a box in the preferences brings them back.
 - The screen of a selected face or edge lists what can be made of it (Sketch On Face, Shell, Fillet Edges...), with the keys, and names it: "top face of g003-extrude". Only a right click showed the list.
+- The active group shows an arrow on the model with its depth, angle, radius, distance or thickness beside it. Drag the arrow to change the value, or click the value to type one. A drag stops at the last value that makes a solid. A box in the preferences turns it off.
 
 ### Changed
 

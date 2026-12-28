@@ -16,6 +16,10 @@ type screenArea struct {
 	Width, Height float64
 }
 
+// left and right are the rectangle's sides.
+func (a screenArea) left() float64  { return a.Mid.U - a.Width/2 }
+func (a screenArea) right() float64 { return a.Mid.U + a.Width/2 }
+
 // cameraArea is the whole of what camera sees.
 func cameraArea(camera *render.Camera) screenArea {
 	return screenArea{Width: camera.Width, Height: camera.Height}

@@ -87,6 +87,15 @@ func (ss *Application) pollShellJob() {
 			}
 			late := sj.late
 			sj.job, sj.late = nil, false
+			if !job.Cancelled && ss.GW.judgeHandle(job.Sketch()) {
+				// A drag took the group where it makes no solid: the last
+				// it made stays, and the next job is for where it was put
+				// back to.
+				if !ss.scheduledGenerateAll {
+					ss.startShellJobFor(ss.GW.draggingGeometry())
+				}
+				return
+			}
 			if ss.SK.Apply(job) {
 				ss.afterGenerate()
 				ss.ScheduleShowTW()

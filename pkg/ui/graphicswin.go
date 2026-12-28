@@ -846,6 +846,9 @@ func (gw *graphicsWindow) unselectAll() {
 	ss := gw.ss
 	sk := gw.sk()
 
+	if gw.cancelHandleDrag() {
+		return
+	}
 	// Esc stops the solid being made off the thread first.
 	if ss.stopShellJob() {
 		return

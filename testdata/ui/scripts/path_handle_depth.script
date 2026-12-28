@@ -1,0 +1,16 @@
+# The extrusion of path_extrude, its depth typed and then dragged by its
+# arrow to 45; the same as path_handle_depth.go makes
+# (TestPathEquivalence/handle_depth).
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+menu View|Nearest Isometric View
+click-handle depth
+edit 25
+drag-handle depth to 45

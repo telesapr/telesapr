@@ -41,7 +41,7 @@ key d
 edit 25
 key esc
 shot getting-started-4-held
-caption Shift+X extrudes it; click its depth's [change] and type 10.
+caption Shift+X extrudes it; click its depth and type 10.
 # Extruded; its depth held at 10 from the group's screen.
 key x shift
 click-tw <field> @ depth

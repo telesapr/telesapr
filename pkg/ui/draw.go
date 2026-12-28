@@ -980,6 +980,11 @@ func (gw *graphicsWindow) Paint() {
 		gw.saveScreenshot(canvas)
 	}
 
+	// The handle of the active group's measure, for which the screenshot
+	// is no place either.
+	canvas.SetCamera(camera)
+	gw.drawHandle(canvas)
+
 	// And finally the toolbar.
 	if ss.ShowToolbar {
 		canvas.SetCamera(camera)

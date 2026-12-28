@@ -613,3 +613,21 @@ func TestUndoRememberFor(t *testing.T) {
 		t.Fatal("undo kept the parameter")
 	}
 }
+
+// A change given up half way comes back as it was, with nothing to redo.
+func TestUndoCancel(t *testing.T) {
+	t.Parallel()
+	sk := NewSketch()
+	sk.NewFile()
+	sk.GenerateAll()
+	if sk.UndoCancel() {
+		t.Error("something to give up in a new drawing")
+	}
+	sk.UndoRemember()
+	if err := sk.AddParameter("w", "1"); err != nil {
+		t.Fatal(err)
+	}
+	if !sk.UndoCancel() || len(sk.Parameters) != 0 || sk.Undo.Cnt != 0 || sk.Redo.Cnt != 0 {
+		t.Errorf("given up: %d parameters, %d steps of undo, %d of redo", len(sk.Parameters), sk.Undo.Cnt, sk.Redo.Cnt)
+	}
+}

@@ -67,3 +67,17 @@ The screens themselves are described in `doc/guide/interface.md`.
 - **The canvas** says what a tool waits for and how an empty drawing begins
   (`status_message.go`, `starthint.go`), in the top left corner, where status messages go. An
   exported picture has neither.
+- **The handle of the active group's measure** (`pkg/ui/handle.go`, `handle_drag.go`,
+  `handle_draw.go`). `Sketch.MeasurePlaces` says where on the solid a value of the measure is, as
+  a function of the value; the window draws an arrow there and turns the pointer's place back into
+  a value (`measureNear`). `Sketch.DragMeasure` sets it.
+  - It is painted in `Paint`, after the screenshot is taken, and not in `Draw`, so pictures,
+    exports, thumbnails and `testdata/draw` don't have it.
+  - The arrow's head wins over what is under it. The value's box gives way to a point, an edge or
+    a dimension within 3 pixels, but not to a face, or over a solid it could never be clicked. The
+    shaft gives way to anything.
+  - A drag never drops an expression, and leaves a free depth free and a held one held. Typing
+    goes through `setGroupText`, as the value's field does.
+  - A value the kernel refuses is put back to the last that made a solid (`judgeHandle`), also
+    where the solids are made off the thread; the job of a refused value is thrown away.
+  - A threads group has no handle.

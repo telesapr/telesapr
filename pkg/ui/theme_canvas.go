@@ -49,6 +49,8 @@ type canvasColors struct {
 	// axes are x, y and z in the corner of the view, and origin the same
 	// at the model's origin, fainter.
 	axes, origin [3]core.RGBA
+	// handle are the colours of the arrow at a group's size.
+	handle [numHandleColors]core.RGBA
 }
 
 var darkCanvas = canvasColors{
@@ -60,6 +62,16 @@ var darkCanvas = canvasColors{
 	link:       rgbi(100, 200, 255),
 	axes:       [3]core.RGBA{rgbi(255, 0, 0), rgbi(0, 255, 0), rgbi(0, 0, 255)},
 	origin:     [3]core.RGBA{rgbi(100, 0, 0), rgbi(0, 100, 0), rgbi(0, 0, 100)},
+	handle: [numHandleColors]core.RGBA{
+		handleArrow:     rgbi(255, 140, 0),
+		handleArrowLit:  rgbi(255, 205, 70),
+		handleArrowHeld: rgbi(150, 150, 150),
+		handleArrowStop: rgbi(235, 50, 40),
+		handleBox:       rgbi(255, 255, 255),
+		handleBoxLit:    rgbi(255, 240, 190),
+		handleBoxLine:   rgbi(90, 90, 90),
+		handleText:      rgbi(0, 0, 0),
+	},
 }
 
 var lightCanvas = canvasColors{
@@ -91,6 +103,16 @@ var lightCanvas = canvasColors{
 	link:       rgbi(0, 92, 170),
 	axes:       [3]core.RGBA{rgbi(215, 0, 0), rgbi(0, 135, 0), rgbi(0, 0, 225)},
 	origin:     [3]core.RGBA{rgbi(225, 150, 150), rgbi(140, 195, 140), rgbi(160, 160, 230)},
+	handle: [numHandleColors]core.RGBA{
+		handleArrow:     rgbi(190, 90, 0),
+		handleArrowLit:  rgbi(110, 60, 255),
+		handleArrowHeld: rgbi(110, 110, 110),
+		handleArrowStop: rgbi(215, 0, 0),
+		handleBox:       rgbi(255, 255, 255),
+		handleBoxLit:    rgbi(235, 228, 255),
+		handleBoxLine:   rgbi(90, 90, 90),
+		handleText:      rgbi(0, 0, 0),
+	},
 }
 
 // sameColor compares two colours, not how see-through they are.

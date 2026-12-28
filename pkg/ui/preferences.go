@@ -104,6 +104,7 @@ func (tw *textWindow) mousePrefs() []prefRow {
 		tw.tick(prefMouse, "use turntable mouse navigation", ss.TurntableNav, tw.ScreenChangeTurntableNav),
 		tw.tick(prefMouse, "turntable navigation keeps Y upright, not Z", ss.TurntableY, tw.ScreenChangeTurntableY),
 		tw.tick(prefMouse, "the wheel zooms about the middle of the window", ss.ZoomAboutMiddle, tw.ScreenChangeZoomAboutMiddle),
+		tw.tick(prefMouse, "show an arrow to drag at a group's depth, angle or size", !ss.HideHandles, tw.ScreenChangeHandles),
 		tw.tick(prefMouse, "while dragging, make solids off the thread (they lag)", ss.DragSolidsLate, tw.ScreenChangeDragSolidsLate),
 		tw.value(prefMouse, "animation speed (in ms; 0 to disable)", strconv.Itoa(ss.AnimationSpeed), "", tw.ScreenChangeAnimationSpeed),
 	}

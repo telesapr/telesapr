@@ -283,6 +283,10 @@ func (ss *Application) Refresh() {
 			}
 		} else {
 			ss.SK.Refresh()
+			if ss.GW.judgeHandle(ss.SK) {
+				ss.SK.Refresh()
+				ss.scheduledGenerateAll = false
+			}
 		}
 		// What is drawn and measured is meshed as the file read back
 		// would be, once nothing is being dragged.

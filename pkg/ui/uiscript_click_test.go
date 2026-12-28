@@ -88,7 +88,7 @@ func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
 		r.replay(true, []string{"twdown", "L", xs, ys})
 		r.replay(true, []string{"twup", "L", xs, ys})
 	default:
-		return r.solidClickStep(t)
+		return r.solidClickStep(t) || r.handleStep(t)
 	}
 	return true
 }

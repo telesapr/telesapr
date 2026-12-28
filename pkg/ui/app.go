@@ -217,7 +217,8 @@ func (ss *Application) UpdateWindowTitles() {
 }
 
 // MarkDraggedParams lists the params of what the graphics window is
-// dragging: its pending points, circle and normal.
+// dragging: its pending points, circle and normal, and the measure of a
+// handle.
 func (ss *Application) MarkDraggedParams() []core.HParam {
 	sk := ss.SK
 	pd := &ss.GW.pending
@@ -240,6 +241,11 @@ func (ss *Application) MarkDraggedParams() []core.HParam {
 			case core.EntityPointIn2D:
 				dragged = append(dragged, pt.Param[0], pt.Param[1])
 			}
+		}
+	}
+	if pd.operation == pendingDraggingHandle && ss.GW.handle.watch != nil {
+		if g := sk.Group(ss.GW.handle.watch.group); g != nil {
+			dragged = append(dragged, g.MeasureParams()...)
 		}
 	}
 	if pd.circle.V != 0 {

@@ -193,6 +193,34 @@ selected.
   (`Entity.MoveBy` in a script).
 - Delete removes what is selected.
 
+## The arrow at a group's size
+
+The active group shows an arrow on the model with its value beside it: the depth of an extrusion,
+the angle of a revolve or a helix, the radius of a fillet, the distance of a chamfer, the thickness
+of a shell.
+
+![The arrow at a fillet's radius](images/interface-10-arrow.png)
+
+- Drag the arrow's head to change the value. The value goes in round steps, finer the closer you
+  zoom in. One undo takes the whole drag back, and Esc during it puts the value back.
+- Click the value to type one, or an expression. A typed value is held, as in the field on the
+  group's screen.
+- A drag stops where the solid can't be made, as with a radius wider than the face. The arrow turns
+  red and the top left corner says why.
+- A grey arrow is a value that an expression gives. It can't be dragged, which would lose the
+  expression. Click the value to type another.
+- When you look straight along the arrow, only a dot and the value are left. Turn the view to drag
+  it.
+
+An extruded depth that you drag stays free, and one that is held stays held at the new value. A
+depth that a dimension holds has no arrow: edit the dimension.
+
+The arrow is there while nothing else is going on. It is away while something is selected, while a
+tool or a feature waits for a click, in the exploded view, and while the property browser shows
+another screen. It is never in an exported picture or on a drawing sheet. To turn it off, untick
+"show an arrow to drag at a group's depth, angle or size" in the preferences, under "mouse and
+view".
+
 ## The context menu
 
 A right click (without dragging) selects what is under the pointer and opens a menu of what
@@ -258,6 +286,8 @@ The preferences have switches for the mouse, under "mouse and view":
   of the model.
 - "the wheel zooms about the middle of the window" has the wheel zoom as + and - do, wherever
   the pointer is.
+- "show an arrow to drag at a group's depth, angle or size" shows
+  [the arrow](#the-arrow-at-a-groups-size) on the model.
 
 Under "drawing and dimensions", "keep the drawing tool after a shape, until Esc" is for drawing
 many of one kind: when a line, a rectangle, a circle, an arc, a spline or a point is done, the next
@@ -307,6 +337,9 @@ menus, the dialogs, the script console and this guide. The choice is also in the
 
 - **Dark** is the look the program starts with.
 - **Light** has dark lines on a light background.
+
+  ![The window in the light theme](images/interface-11-light.png)
+
 - **As the Desktop** takes the look your desktop asks for, when the program starts and when you
   choose this entry. In a browser it follows the browser's setting, and changes with it.
 

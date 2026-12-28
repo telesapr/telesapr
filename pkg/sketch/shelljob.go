@@ -108,6 +108,10 @@ func (sk *Sketch) cloneState(st *UndoState) *UndoState {
 // Cancel asks Run to stop at the next group.
 func (j *ShellJob) Cancel() { j.cancel.Store(true) }
 
+// Sketch is the copy the job made, once Run has ended, to be read only,
+// and before Apply, which takes its groups.
+func (j *ShellJob) Sketch() *Sketch { return j.clone }
+
 // cancelledBy is a job's copy's Hooks: the sketch's own, with the job
 // answering Cancel.
 type cancelledBy struct {

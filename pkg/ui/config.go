@@ -65,6 +65,9 @@ type config struct {
 	// KeepDrawingTool begins another of the same shape when one is done,
 	// until Esc.
 	KeepDrawingTool bool
+	// HideHandles leaves out the arrow at the active group's own depth,
+	// angle or radius (handle.go).
+	HideHandles bool
 	// HideStartHint leaves out the lines an empty drawing says how to
 	// begin with (starthint.go).
 	HideStartHint bool
@@ -163,6 +166,7 @@ func (c *config) Thaw(s core.Settings) {
 	c.TurntableY = core.ThawBool(s, "TurntableY", false)
 	c.ZoomAboutMiddle = core.ThawBool(s, "ZoomAboutMiddle", false)
 	c.KeepDrawingTool = core.ThawBool(s, "KeepDrawingTool", false)
+	c.HideHandles = core.ThawBool(s, "HideHandles", false)
 	c.HideStartHint = core.ThawBool(s, "HideStartHint", false)
 	c.Theme = parseTheme(s.ThawString("Theme", string(ThemeDark)))
 	c.LabelScale = clampLabelScale(int(s.ThawInt("LabelScale", 100)))
@@ -257,6 +261,7 @@ func (c *config) Freeze(s core.Settings) {
 	core.FreezeBool(s, "TurntableY", c.TurntableY)
 	core.FreezeBool(s, "ZoomAboutMiddle", c.ZoomAboutMiddle)
 	core.FreezeBool(s, "KeepDrawingTool", c.KeepDrawingTool)
+	core.FreezeBool(s, "HideHandles", c.HideHandles)
 	core.FreezeBool(s, "HideStartHint", c.HideStartHint)
 	s.FreezeString("Theme", string(c.Theme))
 	s.FreezeInt("LabelScale", uint32(c.LabelScale))

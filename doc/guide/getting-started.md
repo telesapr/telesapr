@@ -59,7 +59,9 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    view: drag with the middle mouse button.
 
    The depth starts at 20 mm, near the sketch's shorter side. Set it on the group's screen (the
-   marked row): click the depth, type 10 and press Enter.
+   marked row): click the depth, type 10 and press Enter. Or click the value
+   beside the arrow on the model, or drag the arrow
+   ([The arrow at a group's size](interface.md#the-arrow-at-a-groups-size)).
    View > Zoom To Fit (F) fits the solid in the window.
 
    ![The plate extruded 10 mm](images/getting-started-5-extruded.png)

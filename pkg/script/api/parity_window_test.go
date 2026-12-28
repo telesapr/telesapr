@@ -513,6 +513,7 @@ var windowActions = map[string]string{
 	"ScreenChangeZoomAboutMiddle":          "- how the wheel zooms the view",
 	"ScreenChangeTheme":                    "- the window's look, which no drawing, export or picture has; an application setting",
 	"ScreenChangeStartHint":                "- a note on the empty canvas; an application setting",
+	"ScreenChangeHandles":                  "- the arrow to drag is the window's; what it changes, the group's calls set (SetDepth, SetAngle, SetRadius, SetDistance, SetThickness); an application setting",
 	"ScreenChangeKeepDrawingTool":          "- how the mouse draws; an application setting",
 	"ScreenChangeLabelScale":               "- how the window draws; an application setting",
 	"ScreenChangeDragSolidsLate":           "- how the window draws during a drag; an application setting",
@@ -701,6 +702,7 @@ var windowActions = map[string]string{
 	"dragNewArcEnd":     "Sketch.Arc",
 	"dragArc":           "Entity.BendTo",
 	"dragRadius":        "Entity.SetRadius",
+	"dragHandle":        "ExtrudeGroup.SetDepth RevolveGroup.SetAngle FilletGroup.SetRadius ChamferGroup.SetDistance ShellGroup.SetThickness",
 	"dragNormal":        "Entity.SetOrientation LinkGroup.SetOrientation",
 }
 
@@ -1039,7 +1041,7 @@ DraftNeutral     -q
 SetDraftNeutral  -script-only: the window shows no row for the neutral plane of a draft
 Depth            -q
 DepthHeld        -q
-SetDepth         ScreenChangeExtentHeld; ScreenChangeGroupExtent; editGroupExtent
+SetDepth         ScreenChangeExtentHeld; ScreenChangeGroupExtent; editGroupExtent; dragHandle
 FreeDepth        ScreenChangeExtentHeld
 `,
 	"ThreadGroup": `
@@ -1059,7 +1061,7 @@ Delete   ScreenThreadAction/x
 	"RevolveGroup": `
 Angle            -q
 AngleHeld        -q
-SetAngle         ScreenChangeExtentHeld; ScreenChangeGroupExtent; editGroupExtent
+SetAngle         ScreenChangeExtentHeld; ScreenChangeGroupExtent; editGroupExtent; dragHandle
 FreeAngle        ScreenChangeExtentHeld
 `,
 	"SweepGroup": `
@@ -1088,7 +1090,7 @@ SetPlane         ScreenChangeInputs
 `,
 	"ChamferGroup": `
 Distance           -q
-SetDistance        ScreenChangeHelixPitch; editHelixPitch
+SetDistance        ScreenChangeHelixPitch; editHelixPitch; dragHandle
 SecondDistance     -q
 SetSecondDistance  ScreenChangeChamferDistance2; editChamferDistance2; ScreenSameChamferDistances
 SwapDistances      ScreenSwapChamferDistances
@@ -1102,7 +1104,7 @@ SetEdges           ScreenChangeInputs; ScreenRemoveInput
 `,
 	"FilletGroup": `
 Radius               -q
-SetRadius            ScreenChangeHelixPitch; editHelixPitch
+SetRadius            ScreenChangeHelixPitch; editHelixPitch; dragHandle
 EdgeRadius           -q
 SetEdgeRadius        ScreenChangeEdgeRadius; editEdgeRadius
 SetEdgeRadiusExpr    ScreenChangeEdgeRadius; ScreenResetEdgeRadius
@@ -1110,7 +1112,7 @@ SetEdges             ScreenChangeInputs; ScreenRemoveInput
 `,
 	"ShellGroup": `
 Thickness     -q
-SetThickness  ScreenChangeHelixPitch; editHelixPitch
+SetThickness  ScreenChangeHelixPitch; editHelixPitch; dragHandle
 Faces         -q
 SetFaces      ScreenChangeInputs; ScreenRemoveInput
 `,

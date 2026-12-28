@@ -39,6 +39,17 @@ shot interface-5-hover gw
 click-face top face of g003-block
 shot interface-6-selected
 key esc
+# The arrow at the fillet's radius, under the pointer, and the window in
+# the light theme.
+click-tw home
+click-tw g004-rounded
+move-handle radius
+shot interface-10-arrow gw
+leave
+twleave
+menu View|Theme|Light
+shot interface-11-light
+menu View|Theme|Dark
 # The sketch made active from the home screen, seen from above, with
 # room round it.
 click-tw home

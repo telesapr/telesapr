@@ -102,6 +102,7 @@ func TestLightCanvasContrast(t *testing.T) {
 
 	lines := map[string]core.RGBA{"partly free": lightCanvas.partlyFree, "free": lightCanvas.free,
 		"conflict": lightCanvas.conflict, "link": lightCanvas.link, "mesh": lightCanvas.meshEdge,
+		"arrow": lightCanvas.handle[handleArrow], "held arrow": lightCanvas.handle[handleArrowHeld],
 		"x": lightCanvas.axes[0], "y": lightCanvas.axes[1], "z": lightCanvas.axes[2]}
 	for _, s := range core.StyleDefaults {
 		switch s.H.V {

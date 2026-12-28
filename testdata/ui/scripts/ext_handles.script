@@ -1,0 +1,61 @@
+# The handle at the active group's measure (an extension): the extrusion
+# of path_extrude shows an arrow with its depth beside it. Its head lights
+# under the pointer; dragged, it changes the depth as one step of undo, and
+# Esc puts the depth back. A click on the value types one, which holds it,
+# as in the field on its screen. An expression is not dragged. The
+# selection, a tool and the preference take the arrow away.
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+handle
+key x shift
+handle
+menu View|Nearest Isometric View
+handle
+move-handle depth
+handle
+move-handle depth label
+handle
+drag-handle depth 0 -60
+handle
+key z ctrl
+handle
+drag-handle depth 0 -60 hold
+handle
+key esc
+handle
+click-handle depth
+dump
+edit 25
+handle
+drag-handle depth to -30
+handle
+click-handle depth
+edit 5*6
+handle
+drag-handle depth 0 -60 hold
+handle
+up L 300 300
+handle
+click-entity 80030004
+handle
+key esc
+handle
+key c
+handle
+key esc
+handle
+click-tw preferences
+click-tw [+] @ mouse and view
+click-tw show an arrow to drag at a group's depth, angle or size
+click-tw home
+handle
+click-tw preferences
+click-tw show an arrow to drag at a group's depth, angle or size
+click-tw home
+handle

@@ -143,12 +143,21 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 	}
 
 	// Not passing right-button and middle-button drags to the toolbar
-	// avoids spurious hover events from trackpad pans.
-	if ss.ShowToolbar && !middleDown {
+	// avoids spurious hover events from trackpad pans. A handle is dragged
+	// on over it, not left where the toolbar starts.
+	if ss.ShowToolbar && !middleDown && gw.pending.operation != pendingDraggingHandle {
 		if gw.ToolbarMouseMoved(int(x), int(y)) {
 			gw.hover.Clear()
+			gw.setHandleHover(handleNone)
 			return
 		}
+	}
+
+	if !leftDown && gw.pending.operation == pendingDraggingHandle {
+		gw.endHandleDrag()
+	}
+	if gw.pending.operation != pendingNone && gw.pending.operation != pendingDraggingHandle {
+		gw.setHandleHover(handleNone)
 	}
 
 	if !leftDown && (gw.pending.operation == pendingDraggingPoints ||
@@ -171,6 +180,7 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 	// and rotate our view. This wins over everything else.
 	if middleDown {
 		gw.hover.Clear()
+		gw.setHandleHover(handleNone)
 
 		dx := (x - gw.orig.mouse.U) / v.Scale
 		dy := (y - gw.orig.mouse.V) / v.Scale
@@ -229,6 +239,12 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 		dm := gw.orig.mouse.DistanceTo(mp)
 		// If we're currently not doing anything, then see if we should
 		// start dragging something.
+		if leftDown && gw.handle.press != handleNone {
+			if dm > 3 {
+				gw.pullHandle(mp)
+			}
+			return
+		}
 		if leftDown && dm > 3 {
 			var e *core.Entity
 			dragEntity := gw.ChooseFromHoverToDrag().Entity
@@ -301,7 +317,12 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 			if !gw.havePainted {
 				return
 			}
+			if gw.overHandleHead(mp) {
+				gw.hoverHandle(mp)
+				return
+			}
 			gw.HitTestMakeSelection(mp)
+			gw.hoverHandle(mp)
 		}
 		return
 	}
@@ -361,6 +382,9 @@ func (gw *graphicsWindow) MouseMoved(x, y float64, leftDown, middleDown, rightDo
 
 	case pendingDraggingNormal:
 		gw.dragNormal(x, y, ctrlDown)
+
+	case pendingDraggingHandle:
+		gw.dragHandle(mp)
 
 	case pendingDraggingMarquee:
 		gw.dragMarquee(x, y)
@@ -580,7 +604,7 @@ func (gw *graphicsWindow) ClearPending(scheduleShowTW bool) {
 // back and the solid would never follow the pointer.
 func (gw *graphicsWindow) draggingGeometry() bool {
 	switch gw.pending.operation {
-	case pendingDraggingPoints, pendingDraggingRadius, pendingDraggingArc, pendingDraggingNormal:
+	case pendingDraggingPoints, pendingDraggingRadius, pendingDraggingArc, pendingDraggingNormal, pendingDraggingHandle:
 		return true
 	}
 	return false
@@ -834,6 +858,9 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	}
 	gw.orig.mouse = geom.Point2d{U: mx, V: my}
 	gw.orig.mouseOnButtonDown = gw.orig.mouse
+	if gw.pressHandle(gw.orig.mouse) {
+		return
+	}
 
 	tool, begins := gw.drawingTool(), gw.pending.operation == pendingCommand
 	var hr core.HRequest
@@ -1346,8 +1373,17 @@ func (gw *graphicsWindow) clickPlacesLinePoint(mx, my float64, suggestion sketch
 // MouseLeftUp ends a drag or a marquee.
 func (gw *graphicsWindow) MouseLeftUp(mx, my float64, shiftDown, ctrlDown bool) {
 	gw.orig.mouseDown = false
+	if gw.releaseHandle(geom.Point2d{U: mx, V: my}) {
+		return
+	}
 
 	switch gw.pending.operation {
+	case pendingDraggingHandle:
+		// Where the button went up, though no frame was painted since the
+		// move there.
+		gw.dragHandle(geom.Point2d{U: mx, V: my})
+		gw.endHandleDrag()
+
 	case pendingDraggingPoints, pendingDraggingConstraint, pendingDraggingNormal, pendingDraggingRadius, pendingDraggingArc:
 		if !gw.hoverWasSelectedOnMousedown {
 			// And then clear the selection again, since they probably
@@ -1382,6 +1418,7 @@ func (gw *graphicsWindow) MouseLeftUp(mx, my float64, shiftDown, ctrlDown bool) 
 func (gw *graphicsWindow) EditConstraint(constraint core.HConstraint) {
 	ss := gw.ss
 	gw.constraintBeingEdited = constraint
+	gw.handle.edited = core.HGroup{}
 	gw.ClearSuper()
 
 	c := gw.sk().Constraint(gw.constraintBeingEdited)
@@ -1480,6 +1517,9 @@ func (gw *graphicsWindow) EditControlDone(s string) {
 	ss := gw.ss
 	gw.window.HideEditor()
 	gw.window.Invalidate()
+	if gw.handleTyped(s) {
+		return
+	}
 
 	c := gw.sk().Constraint(gw.constraintBeingEdited)
 	if c == nil {
@@ -1529,6 +1569,7 @@ func (gw *graphicsWindow) MouseScroll(zoomMultiplyer float64) {
 func (gw *graphicsWindow) MouseLeave() {
 	if !gw.context.active {
 		gw.hover.Clear()
+		gw.setHandleHover(handleNone)
 		gw.toolbarHovered = cmdNone
 		gw.Invalidate(false)
 	}

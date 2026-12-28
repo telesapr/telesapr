@@ -239,6 +239,7 @@ const (
 	pendingDraggingNewArcStart
 	pendingDraggingNewArcEnd
 	pendingDraggingArc
+	pendingDraggingHandle
 )
 
 // showConstraintMode says which constraints are drawn.
@@ -385,6 +386,9 @@ type pendingState struct {
 type graphicsWindow struct {
 	// waiting is the command that waits for its selection (waiting.go).
 	waiting waitingState
+
+	// handle is the arrow at the active group's measure (handle.go).
+	handle handleState
 
 	// What the window draws beside the sketch: the points being
 	// traced and their paths (tracepoints.go), the naked edges Analyze found, the line a drag
