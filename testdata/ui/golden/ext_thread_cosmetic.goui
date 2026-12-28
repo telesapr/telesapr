@@ -19,47 +19,45 @@ row 12      part's end      chamfered end
  0-18 64 61 0
  19-34 64 61 120 0 1 0
  35-99 64 61 0
-row 14    thread    M20 [change] [choose]
+row 14    thread     M20      [choose]
  0-2 64 64 0
  3-8 74 64 0
- 9-16 64 64 0
- 17-24 6c 64 100 0 1 0
- 25-25 64 64 0
- 26-33 6c 64 109 0 1 0
- 34-99 64 64 0
+ 9-12 64 64 0
+ 13-21 64 65 100 0 1 0
+ 22-22 64 64 0
+ 23-30 6c 64 109 0 1 0
+ 31-99 64 64 0
 row 16              2.50 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
  39-40 64 64 0
  41-51 64 64 107 0 1 0
  52-99 64 64 0
-row 18    length    30.00 mm [change]    phase 0° [change]
+row 18    length     30.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-21 64 61 0
- 22-29 6c 61 108 0 1 0
- 30-33 64 61 0
- 34-38 74 61 0
- 39-42 64 61 0
- 43-50 6c 61 102 0 1 0
- 51-99 64 61 0
-row 20    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-22 64 65 108 0 1 0
+ 23-26 64 61 0
+ 27-31 74 61 0
+ 32-32 64 61 0
+ 33-41 64 65 102 0 1 0
+ 42-99 64 61 0
+row 20    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 22      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 24    external, on a shaft    crest  standard  truncated  rounded
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 22    external, on a shaft    crest  standard  truncated  rounded
  0-2 64 61 0
  3-22 74 61 0
  23-26 64 61 0
@@ -71,7 +69,7 @@ row 24    external, on a shaft    crest  standard  truncated  rounded
  55-55 64 61 0
  56-64 64 61 111 0 1 0
  65-99 64 61 0
-row 26      the face's full length, 80.00 mm    as  modelled
+row 24      the face's full length, 80.00 mm    as  modelled
  0-2 64 64 0
  3-37 64 64 116 0 1 0
  38-41 64 64 0
@@ -79,23 +77,23 @@ row 26      the face's full length, 80.00 mm    as  modelled
  44-44 64 64 0
  45-54 64 64 121 0 1 0
  55-99 64 64 0
-row 28       cosmetic
+row 26       cosmetic
  0-4 64 64 0
  5-14 64 64 122 0 1 0
  15-99 64 64 0
-row 30      from the face's other end
+row 28      from the face's other end
  0-2 64 61 0
  3-30 64 61 114 0 1 0
  31-99 64 61 0
-row 33  make the thread now
+row 31  make the thread now
  0-0 64 64 0
  1-19 6c 64 103 0 1 0
  20-99 64 64 0
-row 36 (or cancel operation)
+row 34 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 38 
+row 36 
  0-99 64 64 0
 row 0  home › screw thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -118,47 +116,45 @@ row 12      part's end      chamfered end
  0-18 64 61 0
  19-34 64 61 120 0 1 0
  35-99 64 61 0
-row 14    thread    M20 [change] [choose]
+row 14    thread     M20      [choose]
  0-2 64 64 0
  3-8 74 64 0
- 9-16 64 64 0
- 17-24 6c 64 100 0 1 0
- 25-25 64 64 0
- 26-33 6c 64 109 0 1 0
- 34-99 64 64 0
+ 9-12 64 64 0
+ 13-21 64 65 100 0 1 0
+ 22-22 64 64 0
+ 23-30 6c 64 109 0 1 0
+ 31-99 64 64 0
 row 16              2.50 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
  39-40 64 64 0
  41-51 64 64 107 0 1 0
  52-99 64 64 0
-row 18    length    30.00 mm [change]    phase 0° [change]
+row 18    length     30.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-21 64 61 0
- 22-29 6c 61 108 0 1 0
- 30-33 64 61 0
- 34-38 74 61 0
- 39-42 64 61 0
- 43-50 6c 61 102 0 1 0
- 51-99 64 61 0
-row 20    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-22 64 65 108 0 1 0
+ 23-26 64 61 0
+ 27-31 74 61 0
+ 32-32 64 61 0
+ 33-41 64 65 102 0 1 0
+ 42-99 64 61 0
+row 20    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 22      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 24    external, on a shaft    crest  standard  truncated  rounded
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 22    external, on a shaft    crest  standard  truncated  rounded
  0-2 64 61 0
  3-22 74 61 0
  23-26 64 61 0
@@ -170,7 +166,7 @@ row 24    external, on a shaft    crest  standard  truncated  rounded
  55-55 64 61 0
  56-64 64 61 111 0 1 0
  65-99 64 61 0
-row 26      the face's full length, 80.00 mm    as  modelled
+row 24      the face's full length, 80.00 mm    as  modelled
  0-2 64 64 0
  3-37 64 64 116 0 1 0
  38-41 64 64 0
@@ -178,23 +174,23 @@ row 26      the face's full length, 80.00 mm    as  modelled
  44-44 64 64 0
  45-54 64 64 121 0 1 0
  55-99 64 64 0
-row 28       cosmetic
+row 26       cosmetic
  0-4 64 64 0
  5-14 64 64 122 0 1 0
  15-99 64 64 0
-row 30      from the face's other end
+row 28      from the face's other end
  0-2 64 61 0
  3-30 64 61 114 0 1 0
  31-99 64 61 0
-row 33  make the thread now
+row 31  make the thread now
  0-0 64 64 0
  1-19 6c 64 103 0 1 0
  20-99 64 64 0
-row 36 (or cancel operation)
+row 34 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 38 
+row 36 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -214,22 +210,22 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g005-M20-cosmetic [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g005-M20-cosmetic  [rename] [delete]  active [hide] [↑] [↓]
  0-6 74 64 0
  7-23 64 64 108 5 0 1
  24-25 64 64 0
- 26-31 6c 64 108 5 1 0
- 32-32 64 64 0
- 33-35 6c 64 108 5 1 0
- 36-38 64 64 0
- 39-44 73 64 0
- 45-45 64 64 0
- 46-49 6c 64 115 5 1 0
- 50-50 64 64 0
- 51-51 6c 64 117 5 1 0
- 52-52 64 64 0
- 53-53 6c 64 100 5 1 0
- 54-99 64 64 0
+ 26-33 6c 64 108 5 1 0
+ 34-34 64 64 0
+ 35-42 6c 64 108 5 1 0
+ 43-44 64 64 0
+ 45-50 73 64 0
+ 51-51 64 64 0
+ 52-57 6c 64 115 5 1 0
+ 58-58 64 64 0
+ 59-61 6c 64 117 5 1 0
+ 62-62 64 64 0
+ 63-65 6c 64 100 5 1 0
+ 66-99 64 64 0
 row 10  cosmetic thread   [edit thread]
  0-0 64 64 0
  1-15 74 64 0
@@ -309,47 +305,45 @@ row 12      part's end      chamfered end
  0-18 64 61 0
  19-34 64 61 120 0 1 0
  35-99 64 61 0
-row 14    thread    M20 [change] [choose]
+row 14    thread     M20      [choose]
  0-2 64 64 0
  3-8 74 64 0
- 9-16 64 64 0
- 17-24 6c 64 100 0 1 0
- 25-25 64 64 0
- 26-33 6c 64 109 0 1 0
- 34-99 64 64 0
+ 9-12 64 64 0
+ 13-21 64 65 100 0 1 0
+ 22-22 64 64 0
+ 23-30 6c 64 109 0 1 0
+ 31-99 64 64 0
 row 16              2.50 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
  39-40 64 64 0
  41-51 64 64 107 0 1 0
  52-99 64 64 0
-row 18    length    30.00 mm [change]    phase 0° [change]
+row 18    length     30.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-21 64 61 0
- 22-29 6c 61 108 0 1 0
- 30-33 64 61 0
- 34-38 74 61 0
- 39-42 64 61 0
- 43-50 6c 61 102 0 1 0
- 51-99 64 61 0
-row 20    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-22 64 65 108 0 1 0
+ 23-26 64 61 0
+ 27-31 74 61 0
+ 32-32 64 61 0
+ 33-41 64 65 102 0 1 0
+ 42-99 64 61 0
+row 20    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 22      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 24    external, on a shaft    crest  standard  truncated  rounded
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 22    external, on a shaft    crest  standard  truncated  rounded
  0-2 64 61 0
  3-22 74 61 0
  23-26 64 61 0
@@ -361,7 +355,7 @@ row 24    external, on a shaft    crest  standard  truncated  rounded
  55-55 64 61 0
  56-64 64 61 111 0 1 0
  65-99 64 61 0
-row 26      the face's full length, 80.00 mm    as  modelled
+row 24      the face's full length, 80.00 mm    as  modelled
  0-2 64 64 0
  3-37 64 64 116 0 1 0
  38-41 64 64 0
@@ -369,19 +363,19 @@ row 26      the face's full length, 80.00 mm    as  modelled
  44-44 64 64 0
  45-54 64 64 121 0 1 0
  55-99 64 64 0
-row 28       cosmetic
+row 26       cosmetic
  0-4 64 64 0
  5-14 64 64 122 0 1 0
  15-99 64 64 0
-row 31  make the thread again now
+row 29  make the thread again now
  0-0 64 64 0
  1-25 6c 64 103 0 1 0
  26-99 64 64 0
-row 34 (or cancel operation)
+row 32 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 36 
+row 34 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -401,22 +395,22 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g008-M20-thread [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g008-M20-thread  [rename] [delete]  active [hide] [↑] [↓]
  0-6 74 64 0
  7-21 64 64 108 8 0 1
  22-23 64 64 0
- 24-29 6c 64 108 8 1 0
- 30-30 64 64 0
- 31-33 6c 64 108 8 1 0
- 34-36 64 64 0
- 37-42 73 64 0
- 43-43 64 64 0
- 44-47 6c 64 115 8 1 0
- 48-48 64 64 0
- 49-49 6c 64 117 8 1 0
- 50-50 64 64 0
- 51-51 6c 64 100 8 1 0
- 52-99 64 64 0
+ 24-31 6c 64 108 8 1 0
+ 32-32 64 64 0
+ 33-40 6c 64 108 8 1 0
+ 41-42 64 64 0
+ 43-48 73 64 0
+ 49-49 64 64 0
+ 50-55 6c 64 115 8 1 0
+ 56-56 64 64 0
+ 57-59 6c 64 117 8 1 0
+ 60-60 64 64 0
+ 61-63 6c 64 100 8 1 0
+ 64-99 64 64 0
 row 10  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0

@@ -98,10 +98,10 @@ row 23     while dragging, make solids off the thread (they lag)
 row 25  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 27    0 [change]
- 0-4 64 61 0
- 5-12 6c 61 108 0 1 0
- 13-99 64 61 0
+row 27     0
+ 0-2 64 61 0
+ 3-11 64 65 108 0 1 0
+ 12-99 64 61 0
 row 30 colours and display  [+]
  0-18 74 64 0
  19-20 64 64 0
@@ -177,10 +177,10 @@ row 23     while dragging, make solids off the thread (they lag)
 row 25  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 27    0 [change]
- 0-4 64 61 0
- 5-12 6c 61 108 0 1 0
- 13-99 64 61 0
+row 27     0
+ 0-2 64 61 0
+ 3-11 64 65 108 0 1 0
+ 12-99 64 61 0
 row 30 colours and display  [+]
  0-18 74 64 0
  19-20 64 64 0

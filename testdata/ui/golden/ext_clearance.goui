@@ -12,18 +12,18 @@ row 4
 row 7 CLEARANCE AND WALLS
  0-18 74 64 0
  19-99 64 64 0
-row 9    gaps less than   1.00 [change]
+row 9    gaps less than    1.00
  0-2 64 61 0
  3-16 74 61 0
- 17-24 64 61 0
- 25-32 6c 61 103 0 1 0
- 33-99 64 61 0
-row 11    walls thinner than 1.00 [change]
+ 17-19 64 61 0
+ 20-28 64 65 103 0 1 0
+ 29-99 64 61 0
+row 11    walls thinner than  1.00
  0-2 64 64 0
  3-20 74 64 0
- 21-26 64 64 0
- 27-34 6c 64 119 0 1 0
- 35-99 64 64 0
+ 21-21 64 64 0
+ 22-30 64 65 119 0 1 0
+ 31-99 64 64 0
 row 14    [check gaps]   [check walls]    solids within parts
  0-2 64 64 0
  3-14 6c 64 99 0 1 0
@@ -51,18 +51,18 @@ row 4
 row 7 CLEARANCE AND WALLS
  0-18 74 64 0
  19-99 64 64 0
-row 9    gaps less than   1.00 [change]
+row 9    gaps less than    1.00
  0-2 64 61 0
  3-16 74 61 0
- 17-24 64 61 0
- 25-32 6c 61 103 0 1 0
- 33-99 64 61 0
-row 11    walls thinner than 1.00 [change]
+ 17-19 64 61 0
+ 20-28 64 65 103 0 1 0
+ 29-99 64 61 0
+row 11    walls thinner than  1.00
  0-2 64 64 0
  3-20 74 64 0
- 21-26 64 64 0
- 27-34 6c 64 119 0 1 0
- 35-99 64 64 0
+ 21-21 64 64 0
+ 22-30 64 65 119 0 1 0
+ 31-99 64 64 0
 row 14    [check gaps]   [check walls]    solids within parts
  0-2 64 64 0
  3-14 6c 64 99 0 1 0
@@ -99,18 +99,18 @@ row 4
 row 7 CLEARANCE AND WALLS
  0-18 74 64 0
  19-99 64 64 0
-row 9    gaps less than   1.00 [change]
+row 9    gaps less than    1.00
  0-2 64 61 0
  3-16 74 61 0
- 17-24 64 61 0
- 25-32 6c 61 103 0 1 0
- 33-99 64 61 0
-row 11    walls thinner than 1.50 [change]
+ 17-19 64 61 0
+ 20-28 64 65 103 0 1 0
+ 29-99 64 61 0
+row 11    walls thinner than  1.50
  0-2 64 64 0
  3-20 74 64 0
- 21-26 64 64 0
- 27-34 6c 64 119 0 1 0
- 35-99 64 64 0
+ 21-21 64 64 0
+ 22-30 64 65 119 0 1 0
+ 31-99 64 64 0
 row 14    [check gaps]   [check walls]    solids within parts
  0-2 64 64 0
  3-14 6c 64 99 0 1 0
@@ -148,18 +148,18 @@ row 4
 row 7 CLEARANCE AND WALLS
  0-18 74 64 0
  19-99 64 64 0
-row 9    gaps less than   1.00 [change]
+row 9    gaps less than    1.00
  0-2 64 61 0
  3-16 74 61 0
- 17-24 64 61 0
- 25-32 6c 61 103 0 1 0
- 33-99 64 61 0
-row 11    walls thinner than 1.50 [change]
+ 17-19 64 61 0
+ 20-28 64 65 103 0 1 0
+ 29-99 64 61 0
+row 11    walls thinner than  1.50
  0-2 64 64 0
  3-20 74 64 0
- 21-26 64 64 0
- 27-34 6c 64 119 0 1 0
- 35-99 64 64 0
+ 21-21 64 64 0
+ 22-30 64 65 119 0 1 0
+ 31-99 64 64 0
 row 14    [check gaps]   [check walls]    solids within parts
  0-2 64 64 0
  3-14 6c 64 99 0 1 0

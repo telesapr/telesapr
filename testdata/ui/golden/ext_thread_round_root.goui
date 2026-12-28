@@ -11,14 +11,14 @@ row 4
 row 7 SCREW THREAD
  0-11 74 64 0
  12-99 64 64 0
-row 10    thread    1/2-16 PUSH-BUTT [change] [choose]
+row 10    thread     1/2-16 PUSH-BUTT  [choose]
  0-2 64 61 0
  3-8 74 61 0
- 9-29 64 61 0
- 30-37 6c 61 100 0 1 0
- 38-38 64 61 0
- 39-46 6c 61 109 0 1 0
- 47-99 64 61 0
+ 9-12 64 61 0
+ 13-30 64 65 100 0 1 0
+ 31-31 64 61 0
+ 32-39 6c 61 109 0 1 0
+ 40-99 64 61 0
 row 12              1.59 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
@@ -29,33 +29,31 @@ row 14                  load flank back
  0-14 64 64 0
  15-32 64 64 119 0 1 0
  33-99 64 64 0
-row 16    length    30.00 mm [change]    phase 0° [change]
+row 16    length     30.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-21 64 61 0
- 22-29 6c 61 108 0 1 0
- 30-33 64 61 0
- 34-38 74 61 0
- 39-42 64 61 0
- 43-50 6c 61 102 0 1 0
- 51-99 64 61 0
-row 18    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-22 64 65 108 0 1 0
+ 23-26 64 61 0
+ 27-31 74 61 0
+ 32-32 64 61 0
+ 33-41 64 65 102 0 1 0
+ 42-99 64 61 0
+row 18    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 20      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 22     external   internal    crest  standard  truncated
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 20     external   internal    crest  standard  truncated
  0-2 64 61 0
  3-12 64 61 101 0 1 0
  13-14 64 61 0
@@ -67,17 +65,17 @@ row 22     external   internal    crest  standard  truncated
  45-45 64 61 0
  46-56 64 61 117 0 1 0
  57-99 64 61 0
-row 24       rounded      rounded root
+row 22       rounded      rounded root
  0-4 64 61 0
  5-13 64 61 111 0 1 0
  14-17 64 61 0
  18-32 64 61 106 0 1 0
  33-99 64 61 0
-row 26      to the end of the part: turned down past the thread
+row 24      to the end of the part: turned down past the thread
  0-2 64 64 0
  3-56 64 64 116 0 1 0
  57-99 64 64 0
-row 28      as  modelled   cosmetic
+row 26      as  modelled   cosmetic
  0-4 64 64 0
  5-6 74 64 0
  7-7 64 64 0
@@ -85,23 +83,23 @@ row 28      as  modelled   cosmetic
  18-19 64 64 0
  20-29 64 64 122 0 1 0
  30-99 64 64 0
-row 30      flip the direction: run against the circle's normal
+row 28      flip the direction: run against the circle's normal
  0-2 64 61 0
  3-56 64 61 114 0 1 0
  57-99 64 61 0
-row 32        chamfered end
+row 30        chamfered end
  0-4 64 61 0
  5-20 64 61 120 0 1 0
  21-99 64 61 0
-row 35  make the thread now
+row 33  make the thread now
  0-0 64 64 0
  1-19 6c 64 103 0 1 0
  20-99 64 64 0
-row 38 (or cancel operation)
+row 36 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 40 
+row 38 
  0-99 64 64 0
 row 0  home › screw thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -116,14 +114,14 @@ row 4
 row 7 SCREW THREAD
  0-11 74 64 0
  12-99 64 64 0
-row 10    thread    1/2-16 PUSH-BUTT [change] [choose]
+row 10    thread     1/2-16 PUSH-BUTT  [choose]
  0-2 64 61 0
  3-8 74 61 0
- 9-29 64 61 0
- 30-37 6c 61 100 0 1 0
- 38-38 64 61 0
- 39-46 6c 61 109 0 1 0
- 47-99 64 61 0
+ 9-12 64 61 0
+ 13-30 64 65 100 0 1 0
+ 31-31 64 61 0
+ 32-39 6c 61 109 0 1 0
+ 40-99 64 61 0
 row 12              1.59 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
@@ -134,33 +132,31 @@ row 14                  load flank back
  0-14 64 64 0
  15-32 64 64 119 0 1 0
  33-99 64 64 0
-row 16    length    30.00 mm [change]    phase 0° [change]
+row 16    length     30.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-21 64 61 0
- 22-29 6c 61 108 0 1 0
- 30-33 64 61 0
- 34-38 74 61 0
- 39-42 64 61 0
- 43-50 6c 61 102 0 1 0
- 51-99 64 61 0
-row 18    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-22 64 65 108 0 1 0
+ 23-26 64 61 0
+ 27-31 74 61 0
+ 32-32 64 61 0
+ 33-41 64 65 102 0 1 0
+ 42-99 64 61 0
+row 18    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 20      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 22     external   internal    crest  standard  truncated
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 20     external   internal    crest  standard  truncated
  0-2 64 61 0
  3-12 64 61 101 0 1 0
  13-14 64 61 0
@@ -172,17 +168,17 @@ row 22     external   internal    crest  standard  truncated
  45-45 64 61 0
  46-56 64 61 117 0 1 0
  57-99 64 61 0
-row 24       rounded      rounded root
+row 22       rounded      rounded root
  0-4 64 61 0
  5-13 64 61 111 0 1 0
  14-17 64 61 0
  18-32 64 61 106 0 1 0
  33-99 64 61 0
-row 26      to the end of the part: turned down past the thread
+row 24      to the end of the part: turned down past the thread
  0-2 64 64 0
  3-56 64 64 116 0 1 0
  57-99 64 64 0
-row 28      as  modelled   cosmetic
+row 26      as  modelled   cosmetic
  0-4 64 64 0
  5-6 74 64 0
  7-7 64 64 0
@@ -190,23 +186,23 @@ row 28      as  modelled   cosmetic
  18-19 64 64 0
  20-29 64 64 122 0 1 0
  30-99 64 64 0
-row 30      flip the direction: run against the circle's normal
+row 28      flip the direction: run against the circle's normal
  0-2 64 61 0
  3-56 64 61 114 0 1 0
  57-99 64 61 0
-row 32        chamfered end
+row 30        chamfered end
  0-4 64 61 0
  5-20 64 61 120 0 1 0
  21-99 64 61 0
-row 35  make the thread now
+row 33  make the thread now
  0-0 64 64 0
  1-19 6c 64 103 0 1 0
  20-99 64 64 0
-row 38 (or cancel operation)
+row 36 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 40 
+row 38 
  0-99 64 64 0
 row 0  home › g007-1/2-16 BUTT-thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -218,105 +214,107 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-1/2-16 BUTT-thread [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g007-1/2-16 BUTT-thread  [rename] [delete]
  0-6 74 64 0
  7-29 64 64 108 7 0 1
  30-31 64 64 0
- 32-37 6c 64 108 7 1 0
- 38-38 64 64 0
- 39-41 6c 64 108 7 1 0
- 42-44 64 64 0
- 45-50 73 64 0
- 51-51 64 64 0
- 52-55 6c 64 115 7 1 0
- 56-56 64 64 0
- 57-57 6c 64 117 7 1 0
- 58-58 64 64 0
- 59-59 6c 64 100 7 1 0
- 60-99 64 64 0
-row 10  screw thread   [edit thread]
+ 32-39 6c 64 108 7 1 0
+ 40-40 64 64 0
+ 41-48 6c 64 108 7 1 0
+ 49-99 64 64 0
+row 9   active [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-7 73 64 0
+ 8-8 64 64 0
+ 9-14 6c 64 115 7 1 0
+ 15-15 64 64 0
+ 16-18 6c 64 117 7 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 100 7 1 0
+ 23-99 64 64 0
+row 12  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0
  13-15 64 64 0
  16-28 6c 64 101 7 1 0
  29-99 64 64 0
-row 12    1/2-16 PUSH-BUTT, 1.59 mm pitch, right-hand, 30.00 mm long,
+row 14    1/2-16 PUSH-BUTT, 1.59 mm pitch, right-hand, 30.00 mm long,
  0-99 64 61 0
-row 14      external
+row 16      external
  0-99 64 61 0
-row 16    crest standard, clearance 0.00 mm, run-out none, flipped, load
+row 18    crest standard, clearance 0.00 mm, run-out none, flipped, load
  0-99 64 64 0
-row 18      flank back, rounded root
+row 20      flank back, rounded root
  0-99 64 64 0
-row 20    4 groups [show them in the group list]   [suppress the thread]
+row 22    4 groups [show them in the group list]   [suppress the thread]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
  41-43 64 61 0
  44-64 6c 61 115 7 1 0
  65-99 64 61 0
-row 22      [delete the thread]
+row 24      [delete the thread]
  0-4 64 61 0
  5-23 6c 61 120 7 1 0
  24-99 64 61 0
-row 24    made: the solid came out sound
+row 26    made: the solid came out sound
  0-2 64 64 0
  3-32 73 64 0
  33-99 64 64 0
-row 26 
+row 28 
  0-99 64 64 0
-row 28     add material   cut into the solid
+row 30     add material   cut into the solid
  0-2 64 61 0
  3-16 64 61 99 0 1 0
  17-18 64 61 0
  19-38 64 61 99 1 1 0
  39-99 64 61 0
-row 30     intersect      assemble
+row 32     intersect      assemble
  0-2 64 61 0
  3-13 64 61 99 3 1 0
  14-18 64 61 0
  19-28 64 61 99 2 1 0
  29-99 64 61 0
-row 32  looks  plastic [+]
+row 34  looks  plastic [+]
  0-0 64 64 0
  1-5 74 64 0
  6-15 64 64 0
  16-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 34 
+row 36 
  0-99 64 64 0
-row 36    show entities from this group
+row 38    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group's solid model
+row 40    suppress this group's solid model
  0-0 64 64 0
  1-36 64 64 80 0 1 0
  37-99 64 64 0
-row 40    suppress this group and the groups that use it
+row 42    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 42  advanced  [+]
+row 44  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 44 
+row 46 
  0-99 64 64 0
-row 46  requests in group
+row 48  requests in group
  0-99 74 64 0
-row 48    (none)
+row 50    (none)
  0-99 64 61 0
-row 50 
+row 52 
  0-99 64 64 0
-row 52  constraints in group (0 DOF)
+row 54  constraints in group (0 DOF)
  0-99 74 64 0
-row 54    c02e-proj-pt-pt-distance
+row 56    c02e-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 2e 1 1
  27-99 64 61 0
-row 56 
+row 58 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

@@ -55,17 +55,17 @@ row 31     these:
  0-3 64 64 0
  4-9 64 64 108 0 1 0
  10-99 64 64 0
-row 33      no others [change]
- 0-14 64 61 0
- 15-22 6c 61 108 0 1 0
- 23-99 64 61 0
+row 33       no others
+ 0-4 64 61 0
+ 5-15 64 65 108 0 1 0
+ 16-99 64 61 0
 row 35  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 37    ../../testdata/ui/scriptlib/lib [change]
- 0-34 64 61 0
- 35-42 6c 61 108 0 1 0
- 43-99 64 61 0
+row 37     ../../testdata/ui/scriptlib/lib
+ 0-2 64 61 0
+ 3-35 64 65 108 0 1 0
+ 36-99 64 61 0
 row 40 files  [+]
  0-4 74 64 0
  5-6 64 64 0

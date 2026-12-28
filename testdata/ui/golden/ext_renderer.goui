@@ -103,10 +103,10 @@ row 28 files  [−]
 row 30  autosave interval (in minutes)
  0-30 74 64 0
  31-99 64 64 0
-row 32    5 [change]
- 0-4 64 61 0
- 5-12 6c 61 108 0 1 0
- 13-99 64 61 0
+row 32     5
+ 0-2 64 61 0
+ 3-11 64 65 108 0 1 0
+ 12-99 64 61 0
 row 34     display the full path in the title bar
  0-1 64 64 0
  2-42 64 64 108 0 1 0
@@ -166,10 +166,10 @@ row 28 files  [−]
 row 30  autosave interval (in minutes)
  0-30 74 64 0
  31-99 64 64 0
-row 32    5 [change]
- 0-4 64 61 0
- 5-12 6c 61 108 0 1 0
- 13-99 64 61 0
+row 32     5
+ 0-2 64 61 0
+ 3-11 64 65 108 0 1 0
+ 12-99 64 61 0
 row 34     display the full path in the title bar
  0-1 64 64 0
  2-42 64 64 108 0 1 0

@@ -34,61 +34,63 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g004-sketch-on-face [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g004-sketch-on-face  [rename] [delete]
  0-6 74 64 0
  7-25 64 64 108 4 0 1
  26-27 64 64 0
- 28-33 6c 64 108 4 1 0
- 34-34 64 64 0
- 35-37 6c 64 108 4 1 0
- 38-40 64 64 0
- 41-46 73 64 0
- 47-47 64 64 0
- 48-51 6c 64 115 4 1 0
- 52-52 64 64 0
- 53-53 6c 64 117 4 1 0
- 54-54 64 64 0
- 55-55 6c 64 100 4 1 0
- 56-99 64 64 0
-row 10  sketch on face
+ 28-35 6c 64 108 4 1 0
+ 36-36 64 64 0
+ 37-44 6c 64 108 4 1 0
+ 45-99 64 64 0
+row 9   active [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-7 73 64 0
+ 8-8 64 64 0
+ 9-14 6c 64 115 4 1 0
+ 15-15 64 64 0
+ 16-18 6c 64 117 4 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 100 4 1 0
+ 23-99 64 64 0
+row 12  sketch on face
  0-0 64 64 0
  1-14 74 64 0
  15-99 64 64 0
-row 12    in top face of g003-extrude
+row 14    in top face of g003-extrude
  0-2 64 61 0
  3-4 74 61 0
  5-5 64 61 0
  6-29 6c 61 108 0 1 1
  30-99 64 61 0
-row 14 
+row 16 
  0-99 64 64 0
-row 16    show entities from this group
+row 18    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 18    suppress this group and the groups that use it
+row 20    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 20  advanced  [+]
+row 22  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 22 
+row 24 
  0-99 64 64 0
-row 24  requests in group
+row 26  requests in group
  0-99 74 64 0
-row 26    (none)
+row 28    (none)
  0-99 64 61 0
-row 28 
+row 30 
  0-99 64 64 0
-row 30  constraints in group (0 DOF)
+row 32  constraints in group (0 DOF)
  0-99 74 64 0
-row 32    (none)
+row 34    (none)
  0-99 64 61 0
-row 34 
+row 36 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

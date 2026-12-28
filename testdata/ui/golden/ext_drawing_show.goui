@@ -25,12 +25,12 @@ row 12     landscape   portrait
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 14    scale       fitted to the sheet
  0-2 64 61 0
  3-7 74 61 0
- 8-33 64 61 0
- 34-41 6c 61 99 0 1 0
- 42-99 64 61 0
+ 8-13 64 61 0
+ 14-34 64 65 99 0 1 0
+ 35-99 64 61 0
 row 16     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
@@ -77,30 +77,30 @@ row 41      (type: view kind, as front length)
 row 44    title block
  0-13 74 64 0
  14-99 64 64 0
-row 46    title        - [change]
- 0-17 64 61 0
- 18-25 6c 61 49 0 1 0
- 26-99 64 61 0
-row 48    drawn by     - [change]
- 0-17 64 64 0
- 18-25 6c 64 50 0 1 0
- 26-99 64 64 0
-row 50    drawing no.  - [change]
- 0-17 64 61 0
- 18-25 6c 61 51 0 1 0
- 26-99 64 61 0
-row 52    revision     - [change]
- 0-17 64 64 0
- 18-25 6c 64 52 0 1 0
- 26-99 64 64 0
-row 54    material     - [change]
- 0-17 64 61 0
- 18-25 6c 61 53 0 1 0
- 26-99 64 61 0
-row 56    company      - [change]
- 0-17 64 64 0
- 18-25 6c 64 54 0 1 0
- 26-99 64 64 0
+row 46    title         -
+ 0-15 64 61 0
+ 16-24 64 65 49 0 1 0
+ 25-99 64 61 0
+row 48    drawn by      -
+ 0-15 64 64 0
+ 16-24 64 65 50 0 1 0
+ 25-99 64 64 0
+row 50    drawing no.   -
+ 0-15 64 61 0
+ 16-24 64 65 51 0 1 0
+ 25-99 64 61 0
+row 52    revision      -
+ 0-15 64 64 0
+ 16-24 64 65 52 0 1 0
+ 25-99 64 64 0
+row 54    material      -
+ 0-15 64 61 0
+ 16-24 64 65 53 0 1 0
+ 25-99 64 61 0
+row 56    company       -
+ 0-15 64 64 0
+ 16-24 64 65 54 0 1 0
+ 25-99 64 64 0
 row 59 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
@@ -136,12 +136,12 @@ row 14     landscape   portrait
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 16    scale      fitted to the sheet [change]
+row 16    scale       fitted to the sheet
  0-2 64 61 0
  3-7 74 61 0
- 8-33 64 61 0
- 34-41 6c 61 99 0 1 0
- 42-99 64 61 0
+ 8-13 64 61 0
+ 14-34 64 65 99 0 1 0
+ 35-99 64 61 0
 row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
@@ -188,30 +188,30 @@ row 43      (type: view kind, as front length)
 row 46    title block
  0-13 74 64 0
  14-99 64 64 0
-row 48    title        - [change]
- 0-17 64 61 0
- 18-25 6c 61 49 0 1 0
- 26-99 64 61 0
-row 50    drawn by     - [change]
- 0-17 64 64 0
- 18-25 6c 64 50 0 1 0
- 26-99 64 64 0
-row 52    drawing no.  - [change]
- 0-17 64 61 0
- 18-25 6c 61 51 0 1 0
- 26-99 64 61 0
-row 54    revision     - [change]
- 0-17 64 64 0
- 18-25 6c 64 52 0 1 0
- 26-99 64 64 0
-row 56    material     - [change]
- 0-17 64 61 0
- 18-25 6c 61 53 0 1 0
- 26-99 64 61 0
-row 58    company      - [change]
- 0-17 64 64 0
- 18-25 6c 64 54 0 1 0
- 26-99 64 64 0
+row 48    title         -
+ 0-15 64 61 0
+ 16-24 64 65 49 0 1 0
+ 25-99 64 61 0
+row 50    drawn by      -
+ 0-15 64 64 0
+ 16-24 64 65 50 0 1 0
+ 25-99 64 64 0
+row 52    drawing no.   -
+ 0-15 64 61 0
+ 16-24 64 65 51 0 1 0
+ 25-99 64 61 0
+row 54    revision      -
+ 0-15 64 64 0
+ 16-24 64 65 52 0 1 0
+ 25-99 64 64 0
+row 56    material      -
+ 0-15 64 61 0
+ 16-24 64 65 53 0 1 0
+ 25-99 64 61 0
+row 58    company       -
+ 0-15 64 64 0
+ 16-24 64 65 54 0 1 0
+ 25-99 64 64 0
 row 61 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0

@@ -167,107 +167,24 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g004-shank-sketch [rename/del] [activate/hide/↑/↓]
+row 7 GROUP  g004-shank-sketch  [rename] [delete]
  0-6 74 64 0
  7-23 64 64 108 4 0 1
  24-25 64 64 0
- 26-31 6c 64 108 4 1 0
- 32-32 64 64 0
- 33-35 6c 64 108 4 1 0
- 36-38 64 64 0
- 39-46 6c 64 97 4 1 0
- 47-47 64 64 0
- 48-51 6c 64 115 4 1 0
- 52-52 64 64 0
- 53-53 6c 64 117 4 1 0
- 54-54 64 64 0
- 55-55 6c 64 100 4 1 0
- 56-99 64 64 0
-row 10  sketch in new workplane
- 0-0 64 64 0
- 1-23 74 64 0
- 24-99 64 64 0
-row 12 
- 0-99 64 64 0
-row 14    show entities from this group
- 0-0 64 64 0
- 1-32 64 64 118 0 1 0
- 33-99 64 64 0
-row 16    suppress this group and the groups that use it
- 0-0 64 64 0
- 1-49 64 64 65 0 1 0
- 50-99 64 64 0
-row 18  advanced  [+]
- 0-0 64 64 0
- 1-8 74 64 0
- 9-10 64 64 0
- 11-13 6c 64 108 1 1 0
- 14-99 64 64 0
-row 20 
- 0-99 64 64 0
-row 22  requests in group
- 0-99 74 64 0
-row 24    r00a-circle
- 0-2 64 61 0
- 3-13 6c 61 108 a 1 1
- 14-99 64 61 0
-row 26 
- 0-99 64 64 0
-row 28  constraints in group (0 DOF)
- 0-99 74 64 0
-row 30    c013-pts-coincident
- 0-2 64 61 0
- 3-21 6c 61 108 13 1 1
- 22-99 64 61 0
-row 32    c014-diameter
- 0-2 64 64 0
- 3-15 6c 64 108 14 1 1
- 16-99 64 64 0
-row 35  deleting the group also deletes
- 0-31 74 64 0
- 32-99 64 64 0
-row 37    g005-shank
- 0-99 64 61 0
-row 39    g006-M8-blank
- 0-99 64 64 0
-row 41    g007-M8-core
- 0-99 64 61 0
-row 43    g008-M8-profile
- 0-99 64 64 0
-row 45    g009-M8-thread
- 0-99 64 61 0
-row 47 
- 0-99 64 64 0
-row 0  home › g004-shank-sketch   drawing / constraining in 3d
- 0-0 64 64 0
- 1-4 6c 64 104 0 1 0
- 5-27 64 64 0
- 28-55 74 64 0
- 56-99 64 64 0
-row 2 
- 0-99 64 64 0
-row 4 
- 0-99 64 64 0
-row 7 GROUP  g004-shank-sketch [rename/del] [activate/hide/↑/↓]
- 0-6 74 64 0
- 7-23 64 64 108 4 0 1
- 24-25 64 64 0
- 26-31 6c 64 108 4 1 0
- 32-32 64 64 0
- 33-35 6c 64 108 4 1 0
- 36-38 64 64 0
- 39-46 6c 64 97 4 1 0
- 47-47 64 64 0
- 48-51 6c 64 115 4 1 0
- 52-52 64 64 0
- 53-53 6c 64 117 4 1 0
- 54-54 64 64 0
- 55-55 6c 64 100 4 1 0
- 56-99 64 64 0
-row 9  left out of the model: suppressed
- 0-0 64 64 0
- 1-33 78 64 0
- 34-99 64 64 0
+ 26-33 6c 64 108 4 1 0
+ 34-34 64 64 0
+ 35-42 6c 64 108 4 1 0
+ 43-99 64 64 0
+row 9   [activate] [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-11 6c 64 97 4 1 0
+ 12-12 64 64 0
+ 13-18 6c 64 115 4 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 117 4 1 0
+ 23-23 64 64 0
+ 24-26 6c 64 100 4 1 0
+ 27-99 64 64 0
 row 12  sketch in new workplane
  0-0 64 64 0
  1-23 74 64 0
@@ -278,7 +195,7 @@ row 16    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 18    suppress this group and the groups that use it
+row 18    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
@@ -322,6 +239,93 @@ row 45    g008-M8-profile
 row 47    g009-M8-thread
  0-99 64 61 0
 row 49 
+ 0-99 64 64 0
+row 0  home › g004-shank-sketch   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-27 64 64 0
+ 28-55 74 64 0
+ 56-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g004-shank-sketch  [rename] [delete]
+ 0-6 74 64 0
+ 7-23 64 64 108 4 0 1
+ 24-25 64 64 0
+ 26-33 6c 64 108 4 1 0
+ 34-34 64 64 0
+ 35-42 6c 64 108 4 1 0
+ 43-99 64 64 0
+row 9   [activate] [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-11 6c 64 97 4 1 0
+ 12-12 64 64 0
+ 13-18 6c 64 115 4 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 117 4 1 0
+ 23-23 64 64 0
+ 24-26 6c 64 100 4 1 0
+ 27-99 64 64 0
+row 11  left out of the model: suppressed
+ 0-0 64 64 0
+ 1-33 78 64 0
+ 34-99 64 64 0
+row 14  sketch in new workplane
+ 0-0 64 64 0
+ 1-23 74 64 0
+ 24-99 64 64 0
+row 16 
+ 0-99 64 64 0
+row 18    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
+row 20    suppress this group and the groups that use it
+ 0-0 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 22  advanced  [+]
+ 0-0 64 64 0
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 24 
+ 0-99 64 64 0
+row 26  requests in group
+ 0-99 74 64 0
+row 28    r00a-circle
+ 0-2 64 61 0
+ 3-13 6c 61 108 a 1 1
+ 14-99 64 61 0
+row 30 
+ 0-99 64 64 0
+row 32  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 34    c013-pts-coincident
+ 0-2 64 61 0
+ 3-21 6c 61 108 13 1 1
+ 22-99 64 61 0
+row 36    c014-diameter
+ 0-2 64 64 0
+ 3-15 6c 64 108 14 1 1
+ 16-99 64 64 0
+row 39  deleting the group also deletes
+ 0-31 74 64 0
+ 32-99 64 64 0
+row 41    g005-shank
+ 0-99 64 61 0
+row 43    g006-M8-blank
+ 0-99 64 64 0
+row 45    g007-M8-core
+ 0-99 64 61 0
+row 47    g008-M8-profile
+ 0-99 64 64 0
+row 49    g009-M8-thread
+ 0-99 64 61 0
+row 51 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

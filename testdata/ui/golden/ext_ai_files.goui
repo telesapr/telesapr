@@ -55,17 +55,17 @@ row 31     these:
  0-3 64 64 0
  4-9 64 64 108 0 1 0
  10-99 64 64 0
-row 33      parts [change]
- 0-10 64 61 0
- 11-18 6c 61 108 0 1 0
- 19-99 64 61 0
+row 33       parts
+ 0-4 64 61 0
+ 5-13 64 65 108 0 1 0
+ 14-99 64 61 0
 row 35  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 37    telesapr/library in the configuration folder [change]
- 0-47 64 61 0
- 48-55 6c 61 108 0 1 0
- 56-99 64 61 0
+row 37     telesapr/library in the configuration folder
+ 0-2 64 61 0
+ 3-48 64 65 108 0 1 0
+ 49-99 64 61 0
 row 40 files  [+]
  0-4 74 64 0
  5-6 64 64 0
@@ -130,17 +130,17 @@ row 31     these:
  0-3 64 64 0
  4-9 64 64 108 0 1 0
  10-99 64 64 0
-row 33      parts [change]
- 0-10 64 61 0
- 11-18 6c 61 108 0 1 0
- 19-99 64 61 0
+row 33       parts
+ 0-4 64 61 0
+ 5-13 64 65 108 0 1 0
+ 14-99 64 61 0
 row 35  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 37    telesapr/library in the configuration folder [change]
- 0-47 64 61 0
- 48-55 6c 61 108 0 1 0
- 56-99 64 61 0
+row 37     telesapr/library in the configuration folder
+ 0-2 64 61 0
+ 3-48 64 65 108 0 1 0
+ 49-99 64 61 0
 row 40 files  [+]
  0-4 74 64 0
  5-6 64 64 0

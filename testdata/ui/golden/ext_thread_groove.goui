@@ -11,47 +11,45 @@ row 4
 row 7 SCREW THREAD
  0-11 74 64 0
  12-99 64 64 0
-row 10    thread    M6 [change] [choose]   ('M6x1' is written M6)
+row 10    thread     M6       [choose]   ('M6x1' is written M6)
  0-2 64 61 0
  3-8 74 61 0
- 9-15 64 61 0
- 16-23 6c 61 100 0 1 0
- 24-24 64 61 0
- 25-32 6c 61 109 0 1 0
- 33-99 64 61 0
+ 9-12 64 61 0
+ 13-21 64 65 100 0 1 0
+ 22-22 64 61 0
+ 23-30 6c 61 109 0 1 0
+ 31-99 64 61 0
 row 12              1.00 pitch     right-hand   left-hand
  0-26 64 64 0
  27-38 64 64 104 0 1 0
  39-40 64 64 0
  41-51 64 64 107 0 1 0
  52-99 64 64 0
-row 14    length    9.00 mm [change]    phase 0° [change]
+row 14    length     9.00 mm     phase  0°
  0-2 64 61 0
  3-8 74 61 0
- 9-20 64 61 0
- 21-28 6c 61 108 0 1 0
- 29-32 64 61 0
- 33-37 74 61 0
- 38-41 64 61 0
- 42-49 6c 61 102 0 1 0
- 50-99 64 61 0
-row 16    clearance 0.00 mm [change]    run-out 0.00 mm [change]
+ 9-12 64 61 0
+ 13-21 64 65 108 0 1 0
+ 22-25 64 61 0
+ 26-30 74 61 0
+ 31-31 64 61 0
+ 32-40 64 65 102 0 1 0
+ 41-99 64 61 0
+row 16    clearance  0.00 mm     run-out  0.00 mm     class none [choose]
  0-2 64 64 0
  3-11 74 64 0
- 12-20 64 64 0
- 21-28 6c 64 99 0 1 0
- 29-32 64 64 0
- 33-39 74 64 0
- 40-48 64 64 0
- 49-56 6c 64 98 0 1 0
- 57-99 64 64 0
-row 18      class none [choose]
- 0-4 64 64 0
- 5-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 113 0 1 0
- 24-99 64 64 0
-row 20     external   internal    crest  standard  truncated
+ 12-12 64 64 0
+ 13-21 64 65 99 0 1 0
+ 22-25 64 64 0
+ 26-32 74 64 0
+ 33-33 64 64 0
+ 34-42 64 65 98 0 1 0
+ 43-46 64 64 0
+ 47-51 74 64 0
+ 52-57 64 64 0
+ 58-65 6c 64 113 0 1 0
+ 66-99 64 64 0
+row 18     external   internal    crest  standard  truncated
  0-2 64 61 0
  3-12 64 61 101 0 1 0
  13-14 64 61 0
@@ -63,15 +61,15 @@ row 20     external   internal    crest  standard  truncated
  45-45 64 61 0
  46-56 64 61 117 0 1 0
  57-99 64 61 0
-row 22       rounded
+row 20       rounded
  0-4 64 61 0
  5-13 64 61 111 0 1 0
  14-99 64 61 0
-row 24      to the end of the part: bored on past the thread
+row 22      to the end of the part: bored on past the thread
  0-2 64 64 0
  3-53 64 64 116 0 1 0
  54-99 64 64 0
-row 26      as  modelled   cosmetic
+row 24      as  modelled   cosmetic
  0-4 64 64 0
  5-6 74 64 0
  7-7 64 64 0
@@ -79,23 +77,23 @@ row 26      as  modelled   cosmetic
  18-19 64 64 0
  20-29 64 64 122 0 1 0
  30-99 64 64 0
-row 28      flip the direction: run against the circle's normal
+row 26      flip the direction: run against the circle's normal
  0-2 64 61 0
  3-56 64 61 114 0 1 0
  57-99 64 61 0
-row 30        chamfered end
+row 28        chamfered end
  0-4 64 61 0
  5-20 64 61 120 0 1 0
  21-99 64 61 0
-row 33  make the thread now
+row 31  make the thread now
  0-0 64 64 0
  1-19 6c 64 103 0 1 0
  20-99 64 64 0
-row 36 (or cancel operation)
+row 34 (or cancel operation)
  0-3 64 64 0
  4-19 6c 64 108 0 1 0
  20-99 64 64 0
-row 38 
+row 36 
  0-99 64 64 0
 dialog 0 The part goes on 71.00 mm past the thread, so "to the end of the part" left a groove a pitch long where the thread ends.|Turn it off to end the thread at a shoulder.
 row 0  home › g007-M6-thread   drawing / constraining in 3d
@@ -108,22 +106,22 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g007-M6-thread  [rename] [delete]  active [hide] [↑] [↓]
  0-6 74 64 0
  7-20 64 64 108 7 0 1
  21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-41 73 64 0
- 42-42 64 64 0
- 43-46 6c 64 115 7 1 0
- 47-47 64 64 0
- 48-48 6c 64 117 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 100 7 1 0
- 51-99 64 64 0
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-41 64 64 0
+ 42-47 73 64 0
+ 48-48 64 64 0
+ 49-54 6c 64 115 7 1 0
+ 55-55 64 64 0
+ 56-58 6c 64 117 7 1 0
+ 59-59 64 64 0
+ 60-62 6c 64 100 7 1 0
+ 63-99 64 64 0
 row 10  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0

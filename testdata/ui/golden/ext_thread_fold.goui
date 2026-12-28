@@ -8,22 +8,22 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g007-M6-thread  [rename] [delete]  active [hide] [↑] [↓]
  0-6 74 64 0
  7-20 64 64 108 7 0 1
  21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-41 73 64 0
- 42-42 64 64 0
- 43-46 6c 64 115 7 1 0
- 47-47 64 64 0
- 48-48 6c 64 117 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 100 7 1 0
- 51-99 64 64 0
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-41 64 64 0
+ 42-47 73 64 0
+ 48-48 64 64 0
+ 49-54 6c 64 115 7 1 0
+ 55-55 64 64 0
+ 56-58 6c 64 117 7 1 0
+ 59-59 64 64 0
+ 60-62 6c 64 100 7 1 0
+ 63-99 64 64 0
 row 10  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0
@@ -475,22 +475,22 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [active/hide/↑/↓]
+row 7 GROUP  g007-M6-thread  [rename] [delete]  active [hide] [↑] [↓]
  0-6 74 64 0
  7-20 64 64 108 7 0 1
  21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-41 73 64 0
- 42-42 64 64 0
- 43-46 6c 64 115 7 1 0
- 47-47 64 64 0
- 48-48 6c 64 117 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 100 7 1 0
- 51-99 64 64 0
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-41 64 64 0
+ 42-47 73 64 0
+ 48-48 64 64 0
+ 49-54 6c 64 115 7 1 0
+ 55-55 64 64 0
+ 56-58 6c 64 117 7 1 0
+ 59-59 64 64 0
+ 60-62 6c 64 100 7 1 0
+ 63-99 64 64 0
 row 10  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0
@@ -577,101 +577,103 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [activate/hide/↑/↓]
+row 7 GROUP  g007-M6-thread  [rename] [delete]
  0-6 74 64 0
  7-20 64 64 108 7 0 1
  21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-43 6c 64 97 7 1 0
- 44-44 64 64 0
- 45-48 6c 64 115 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 117 7 1 0
- 51-51 64 64 0
- 52-52 6c 64 100 7 1 0
- 53-99 64 64 0
-row 9  left out of the model: suppressed
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-99 64 64 0
+row 9   [activate] [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-11 6c 64 97 7 1 0
+ 12-12 64 64 0
+ 13-18 6c 64 115 7 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 117 7 1 0
+ 23-23 64 64 0
+ 24-26 6c 64 100 7 1 0
+ 27-99 64 64 0
+row 11  left out of the model: suppressed
  0-0 64 64 0
  1-33 78 64 0
  34-99 64 64 0
-row 12  screw thread   [edit thread]
+row 14  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0
  13-15 64 64 0
  16-28 6c 64 101 7 1 0
  29-99 64 64 0
-row 14    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
+row 16    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
-row 16    crest standard, clearance 0.00 mm, run-out none, flipped
+row 18    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 18    4 groups [show them in the group list]
+row 20    4 groups [show them in the group list]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
  41-99 64 61 0
-row 20      [bring the thread back]   [delete the thread]
+row 22      [bring the thread back]   [delete the thread]
  0-4 64 61 0
  5-27 6c 61 115 7 1 0
  28-30 64 61 0
  31-49 6c 61 120 7 1 0
  50-99 64 61 0
-row 22 
+row 24 
  0-99 64 64 0
-row 24     add material   cut into the solid
+row 26     add material   cut into the solid
  0-2 64 61 0
  3-16 64 61 99 0 1 0
  17-18 64 61 0
  19-38 64 61 99 1 1 0
  39-99 64 61 0
-row 26     intersect      assemble
+row 28     intersect      assemble
  0-2 64 61 0
  3-13 64 61 99 3 1 0
  14-18 64 61 0
  19-28 64 61 99 2 1 0
  29-99 64 61 0
-row 28  looks  plastic [+]
+row 30  looks  plastic [+]
  0-0 64 64 0
  1-5 74 64 0
  6-15 64 64 0
  16-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 30 
+row 32 
  0-99 64 64 0
-row 32    show entities from this group
+row 34    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group's solid model
+row 36    suppress this group's solid model
  0-0 64 64 0
  1-36 64 64 80 0 1 0
  37-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 38    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38  advanced  [+]
+row 40  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 40 
+row 42 
  0-99 64 64 0
-row 42  requests in group
+row 44  requests in group
  0-99 74 64 0
-row 44    (none)
+row 46    (none)
  0-99 64 61 0
-row 46 
+row 48 
  0-99 64 64 0
-row 48  constraints in group (0 DOF)
+row 50  constraints in group (0 DOF)
  0-99 74 64 0
-row 50    c01a-proj-pt-pt-distance
+row 52    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 52 
+row 54 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -784,26 +786,132 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [activate/hide/↑/↓]
+row 7 GROUP  g007-M6-thread  [rename] [delete]
  0-6 74 64 0
  7-20 64 64 108 7 0 1
  21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-43 6c 64 97 7 1 0
- 44-44 64 64 0
- 45-48 6c 64 115 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 117 7 1 0
- 51-51 64 64 0
- 52-52 6c 64 100 7 1 0
- 53-99 64 64 0
-row 9  left out of the model: suppressed
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-99 64 64 0
+row 9   [activate] [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-11 6c 64 97 7 1 0
+ 12-12 64 64 0
+ 13-18 6c 64 115 7 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 117 7 1 0
+ 23-23 64 64 0
+ 24-26 6c 64 100 7 1 0
+ 27-99 64 64 0
+row 11  left out of the model: suppressed
  0-0 64 64 0
  1-33 78 64 0
  34-99 64 64 0
+row 14  screw thread   [edit thread]
+ 0-0 64 64 0
+ 1-12 74 64 0
+ 13-15 64 64 0
+ 16-28 6c 64 101 7 1 0
+ 29-99 64 64 0
+row 16    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
+ 0-99 64 61 0
+row 18    crest standard, clearance 0.00 mm, run-out none, flipped
+ 0-99 64 64 0
+row 20    4 groups [show them in the group list]
+ 0-11 64 61 0
+ 12-40 6c 61 111 7 1 0
+ 41-99 64 61 0
+row 22      [bring the thread back]   [delete the thread]
+ 0-4 64 61 0
+ 5-27 6c 61 115 7 1 0
+ 28-30 64 61 0
+ 31-49 6c 61 120 7 1 0
+ 50-99 64 61 0
+row 24 
+ 0-99 64 64 0
+row 26     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 28     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 30  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 32 
+ 0-99 64 64 0
+row 34    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
+row 36    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 38    suppress this group and the groups that use it
+ 0-0 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 40  advanced  [+]
+ 0-0 64 64 0
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 42 
+ 0-99 64 64 0
+row 44  requests in group
+ 0-99 74 64 0
+row 46    (none)
+ 0-99 64 61 0
+row 48 
+ 0-99 64 64 0
+row 50  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 52    c01a-proj-pt-pt-distance
+ 0-2 64 61 0
+ 3-26 6c 61 108 1a 1 1
+ 27-99 64 61 0
+row 54 
+ 0-99 64 64 0
+row 0  home › g007-M6-thread   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-24 64 64 0
+ 25-52 74 64 0
+ 53-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g007-M6-thread  [rename] [delete]
+ 0-6 74 64 0
+ 7-20 64 64 108 7 0 1
+ 21-22 64 64 0
+ 23-30 6c 64 108 7 1 0
+ 31-31 64 64 0
+ 32-39 6c 64 108 7 1 0
+ 40-99 64 64 0
+row 9   [activate] [hide] [↑] [↓]
+ 0-1 64 64 0
+ 2-11 6c 64 97 7 1 0
+ 12-12 64 64 0
+ 13-18 6c 64 115 7 1 0
+ 19-19 64 64 0
+ 20-22 6c 64 117 7 1 0
+ 23-23 64 64 0
+ 24-26 6c 64 100 7 1 0
+ 27-99 64 64 0
 row 12  screw thread   [edit thread]
  0-0 64 64 0
  1-12 74 64 0
@@ -814,16 +922,16 @@ row 14    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 16    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 18    4 groups [show them in the group list]
+row 18    4 groups [show them in the group list]   [suppress the thread]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
- 41-99 64 61 0
-row 20      [bring the thread back]   [delete the thread]
+ 41-43 64 61 0
+ 44-64 6c 61 115 7 1 0
+ 65-99 64 61 0
+row 20      [delete the thread]
  0-4 64 61 0
- 5-27 6c 61 115 7 1 0
- 28-30 64 61 0
- 31-49 6c 61 120 7 1 0
- 50-99 64 61 0
+ 5-23 6c 61 120 7 1 0
+ 24-99 64 61 0
 row 22 
  0-99 64 64 0
 row 24     add material   cut into the solid
@@ -854,7 +962,7 @@ row 34    suppress this group's solid model
  0-0 64 64 0
  1-36 64 64 80 0 1 0
  37-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
@@ -866,129 +974,27 @@ row 38  advanced  [+]
  14-99 64 64 0
 row 40 
  0-99 64 64 0
-row 42  requests in group
- 0-99 74 64 0
-row 44    (none)
- 0-99 64 61 0
-row 46 
+row 42 Not made since the last change, as it comes after
  0-99 64 64 0
-row 48  constraints in group (0 DOF)
- 0-99 74 64 0
-row 50    c01a-proj-pt-pt-distance
- 0-2 64 61 0
- 3-26 6c 61 108 1a 1 1
- 27-99 64 61 0
-row 52 
- 0-99 64 64 0
-row 0  home › g007-M6-thread   drawing / constraining in 3d
- 0-0 64 64 0
- 1-4 6c 64 104 0 1 0
- 5-24 64 64 0
- 25-52 74 64 0
- 53-99 64 64 0
-row 2 
- 0-99 64 64 0
-row 4 
- 0-99 64 64 0
-row 7 GROUP  g007-M6-thread [rename/del] [activate/hide/↑/↓]
- 0-6 74 64 0
- 7-20 64 64 108 7 0 1
- 21-22 64 64 0
- 23-28 6c 64 108 7 1 0
- 29-29 64 64 0
- 30-32 6c 64 108 7 1 0
- 33-35 64 64 0
- 36-43 6c 64 97 7 1 0
- 44-44 64 64 0
- 45-48 6c 64 115 7 1 0
- 49-49 64 64 0
- 50-50 6c 64 117 7 1 0
- 51-51 64 64 0
- 52-52 6c 64 100 7 1 0
- 53-99 64 64 0
-row 10  screw thread   [edit thread]
- 0-0 64 64 0
- 1-12 74 64 0
- 13-15 64 64 0
- 16-28 6c 64 101 7 1 0
- 29-99 64 64 0
-row 12    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
- 0-99 64 61 0
-row 14    crest standard, clearance 0.00 mm, run-out none, flipped
- 0-99 64 64 0
-row 16    4 groups [show them in the group list]   [suppress the thread]
- 0-11 64 61 0
- 12-40 6c 61 111 7 1 0
- 41-43 64 61 0
- 44-64 6c 61 115 7 1 0
- 65-99 64 61 0
-row 18      [delete the thread]
- 0-4 64 61 0
- 5-23 6c 61 120 7 1 0
- 24-99 64 61 0
-row 20 
- 0-99 64 64 0
-row 22     add material   cut into the solid
- 0-2 64 61 0
- 3-16 64 61 99 0 1 0
- 17-18 64 61 0
- 19-38 64 61 99 1 1 0
- 39-99 64 61 0
-row 24     intersect      assemble
- 0-2 64 61 0
- 3-13 64 61 99 3 1 0
- 14-18 64 61 0
- 19-28 64 61 99 2 1 0
- 29-99 64 61 0
-row 26  looks  plastic [+]
- 0-0 64 64 0
- 1-5 74 64 0
- 6-15 64 64 0
- 16-18 6c 64 108 0 1 0
- 19-99 64 64 0
-row 28 
- 0-99 64 64 0
-row 30    show entities from this group
- 0-0 64 64 0
- 1-32 64 64 118 0 1 0
- 33-99 64 64 0
-row 32    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 34    suppress this group and the groups that use it
- 0-0 64 64 0
- 1-49 64 64 65 0 1 0
- 50-99 64 64 0
-row 36  advanced  [+]
- 0-0 64 64 0
- 1-8 74 64 0
- 9-10 64 64 0
- 11-13 6c 64 108 1 1 0
- 14-99 64 64 0
-row 38 
- 0-99 64 64 0
-row 40 Not made since the last change, as it comes after
- 0-99 64 64 0
-row 42 the active group. [make it now]
+row 44 the active group. [make it now]
  0-18 64 64 0
  19-29 6c 64 109 7 1 0
  30-99 64 64 0
-row 44 
+row 46 
  0-99 64 64 0
-row 46  requests in group
+row 48  requests in group
  0-99 74 64 0
-row 48    (none)
+row 50    (none)
  0-99 64 61 0
-row 50 
+row 52 
  0-99 64 64 0
-row 52  constraints in group (0 DOF)
+row 54  constraints in group (0 DOF)
  0-99 74 64 0
-row 54    c01a-proj-pt-pt-distance
+row 56    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 56 
+row 58 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

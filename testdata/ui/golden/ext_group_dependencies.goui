@@ -14,70 +14,64 @@ row 7 PARAMETERS
 row 9    name         value        expression
  0-38 74 64 0
  39-99 64 64 0
-row 11    k            4            4
+row 11    k            4             4        [rename] [delete]
+ 0-28 64 61 0
+ 29-37 64 65 101 0 1 0
+ 38-38 64 61 0
+ 39-46 6c 61 110 0 1 0
+ 47-47 64 61 0
+ 48-55 6c 61 120 0 1 0
+ 56-99 64 61 0
+row 13      used by parameter w
  0-99 64 61 0
-row 13      [edit] [rename] [delete]
- 0-4 64 61 0
- 5-10 6c 61 101 0 1 0
- 11-11 64 61 0
- 12-19 6c 61 110 0 1 0
- 20-20 64 61 0
- 21-28 6c 61 120 0 1 0
- 29-99 64 61 0
-row 15      used by parameter w
- 0-99 64 61 0
-row 17    w            40           k*10
+row 15    w            40            k*10     [rename] [delete]
+ 0-28 64 64 0
+ 29-37 64 65 101 1 1 0
+ 38-38 64 64 0
+ 39-46 6c 64 110 1 1 0
+ 47-47 64 64 0
+ 48-55 6c 64 120 1 1 0
+ 56-99 64 64 0
+row 17      used by parameter h, constraint c009-pt-pt-distance
  0-99 64 64 0
-row 19      [edit] [rename] [delete]
- 0-4 64 64 0
- 5-10 6c 64 101 1 1 0
- 11-11 64 64 0
- 12-19 6c 64 110 1 1 0
- 20-20 64 64 0
- 21-28 6c 64 120 1 1 0
- 29-99 64 64 0
-row 21      used by parameter h, constraint c009-pt-pt-distance
- 0-99 64 64 0
-row 23    h            20           w/2
+row 19    h            20            w/2      [rename] [delete]
+ 0-28 64 61 0
+ 29-37 64 65 101 2 1 0
+ 38-38 64 61 0
+ 39-46 6c 61 110 2 1 0
+ 47-47 64 61 0
+ 48-55 6c 61 120 2 1 0
+ 56-99 64 61 0
+row 21      used by constraint c00a-pt-pt-distance
  0-99 64 61 0
-row 25      [edit] [rename] [delete]
- 0-4 64 61 0
- 5-10 6c 61 101 2 1 0
- 11-11 64 61 0
- 12-19 6c 61 110 2 1 0
- 20-20 64 61 0
- 21-28 6c 61 120 2 1 0
- 29-99 64 61 0
-row 27      used by constraint c00a-pt-pt-distance
- 0-99 64 61 0
-row 30    [add a parameter]   (type: name = expression)
+row 24    [add a parameter]   (type: name = expression)
  0-2 64 64 0
  3-19 6c 64 97 0 1 0
  20-99 64 64 0
-row 33 CONFIGURATIONS   (each a set of the expressions above; one may be
+row 27 CONFIGURATIONS   (each a set of the expressions above; one may be
  0-13 74 64 0
  14-99 64 64 0
-row 35   active)
+row 29   active)
  0-99 64 64 0
-row 37     none   (the table changes alone)
+row 31     none   (the table changes alone)
  0-2 64 61 0
  3-8 6c 61 99 0 1 0
  9-99 64 61 0
-row 39    [add a configuration of the table as it is]   (type its name)
+row 33    [add a configuration of the table as it is]   (type its name)
  0-2 64 64 0
  3-45 6c 64 65 0 1 0
  46-99 64 64 0
-row 41 
+row 35 
  0-99 64 64 0
-row 43    A parameter driving a length counts in the document's unit, mm;
+row 37    A parameter driving a length counts in the document's unit, mm;
  0-99 64 64 0
-row 45    one driving an angle, in degrees.
+row 39    one driving an angle, in degrees.
  0-99 64 64 0
-row 48 (back to the groups)
+row 42 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 50 
+row 44 
  0-99 64 64 0
 dialog 0 Group extrude\n\nBuilt on:|sketch-in-plane (operand)\nUsed by: none\nMoves with its own sources:\n    sketch-in-plane\n\nBounding box of the solid up to this group:\n    from (-22.00, -3.00, 0.00)\n    to   (18.00, 17.00, 20.00)
 pending 0 0 "" 0 0 0 0
