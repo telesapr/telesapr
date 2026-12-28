@@ -964,6 +964,9 @@ func vertexSeeds(shA *SShell, srfA, srfB *SSurface, el []SEdge) (crossing, onwar
 	}
 	onB := func(p geom.Vector) (geom.Point2d, bool) {
 		var uv geom.Point2d
+		if srfB.farFrom(p, geom.LengthEps) {
+			return uv, false
+		}
 		srfB.ClosestPointTo(p, &uv, false)
 		return uv, srfB.PointAtUv(uv).Equals(p)
 	}
@@ -1309,6 +1312,9 @@ func (s *SSurface) neighbours(sh *SShell) []*SSurface {
 // march that left a cutter's side at its foot and ran down the plane below
 // it was taken for a curve of the side.
 func offPatch(srf *SSurface, p geom.Vector, tol float64) bool {
+	if srf.farFrom(p, tol) {
+		return true
+	}
 	var uv geom.Point2d
 	srf.ClosestPointTo(p, &uv, true)
 	uv = geom.Point2d{U: min(max(uv.U, 0), 1), V: min(max(uv.V, 0), 1)}
@@ -1491,6 +1497,9 @@ func splitLoop(pts []SCurvePt, n int) [][]SCurvePt {
 // trims, as nearly as inTrim asks.
 func onBothSurfaces(a, b *SSurface, p geom.Vector) bool {
 	for _, s := range [2]*SSurface{a, b} {
+		if s.farFrom(p, lengthEps) {
+			return false
+		}
 		var uv geom.Point2d
 		s.ClosestPointTo(p, &uv, false)
 		if !(s.PointAtUv(uv).Minus(p).Magnitude() < lengthEps) {
@@ -1504,6 +1513,9 @@ func onBothSurfaces(a, b *SSurface, p geom.Vector) bool {
 // crosses no trim edge lies inside the trims of both surfaces; a curve
 // that leaves either is one the boundary-seeded marching follows.
 func inTrim(srf *SSurface, p geom.Vector) bool {
+	if srf.farFrom(p, lengthEps) {
+		return false
+	}
 	var uv geom.Point2d
 	srf.ClosestPointTo(p, &uv, false)
 	if srf.PointAtUv(uv).Minus(p).Magnitude() >= lengthEps {

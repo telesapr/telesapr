@@ -6,6 +6,8 @@ and checking the result 2026-11-18, a fillet made once where it was made twice 2
 2026-11-18 (branch `chamfer-nondeterminism`): a map's order in the kernel (Traps); a corner hole's patches solved faster 2026-11-18.
 Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections at once and kept.
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
+Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
+grids, points far from a patch, and what a third study found open (P13 to P18).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -27,6 +29,8 @@ go test -run '^$' -bench 'EditBack|UndoRedo' ./pkg/persist/tlspr
 go test -run '^$' -bench 'Drag|Paint|Frame|Hover' ./pkg/ui
 go test -run '^$' -bench Soft ./pkg/render/soft
 TELESAPR_BENCH_MODEL=/path/to/model.tlspr go test -run '^$' -bench RegenerateModel ./pkg/persist/tlspr
+echo '{"chordTolPct":0.05,"maxSegments":256}' > set.json    # what the window opens a file at
+bin/telesapr-cli run --settings set.json --report r.json copy.tlspr script.go   # loadSeconds in r.json
 cp model.tlspr /tmp/m.tlspr                           # regenerate writes the file back
 bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
 ```
@@ -38,6 +42,10 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
 - Every `telesapr-cli` command takes `--cpuprofile`, `--memprofile`, `--trace` (regions for
   loading, solving, solids and saving) and `--profile` (a JSON summary: time per model, and per
   group for solving, loops and the solid).
+- `regenerate` follows curves at a tolerance in mm, the window at one from the model's size and the
+  settings, so a gain in one may be little in the other: keeping the near-face mesher's grids took
+  41% of the processor time off a pen cap regenerated, and about 4% off its opening at 0.05%.
+  Measure an opening with `run --settings … --report`.
 - `make bench` runs every benchmark once, to keep them working; the nightly workflow runs it. It
   measures nothing.
 - `pkg/sketch`'s `BenchmarkRegenerate{Text,Translate,Fillet,Mesh}` run each model with
@@ -61,7 +69,7 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   projects (a trim's chord points in `makeCopyTrimAgainst`, `offPatch` and `onSurface` in the
   march) lie further than `ratPolyEps` off the surface, so each tries all its starts. Since
   2026-10-30 a refinement stops when its steps repeat (`closestPointNewton`), which cut the
-  steps to 27%; P10 and P11 are what is left.
+  steps to 27%; P10 is what is left.
 - Elsewhere in the kernel: the ray tree's walk and the serial part of a Boolean (`fuseVertices`,
   merge classes, the top of the union tree). The parallel speedup on 32 threads was about 3.2x
   (2026-10-20).
@@ -179,6 +187,22 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   faces' closest-point grids off on return, so the ball's feet and `dipsOn` evaluated a 20 by 20
   grid afresh for about half a million nearest points; it keeps them now: 22 s to 18 s. The
   points found are the same, and the export is byte-identical.
+- Opening a file made every solid twice where the chord tolerance of the settings isn't the default
+  0.1% (2026-12-28). Reading the file regenerates its entities (`UpgradeLegacyData`) before the
+  settings reach the sketch, which left the default's tolerance; `passOne` made the solids at it and
+  the pass after made them again. A regeneration now starts at the tolerance the model's size of the
+  one before gives by the settings as they are (`Sketch.size`, `tolAt`), so a changed setting
+  and the regeneration after an export make their solids once as well
+  (`TestOpenMakesSolidsOnce`, `TestRegenerationOnePassAtNewSettings`).
+- In the same round, by processor time: `SSurface.apart` left its copy without the grid of points a
+  projection starts from, so the near-face mesher (`triangulate_near_graded.go`) evaluated the
+  surface at 400 points for each; and a point outside the box of a curved patch's control points is
+  no longer projected on it where the question is whether it lies on the patch (`farFrom`, in
+  `onSurface`, `offPatch`, `inTrim`, `onBothSurfaces`, `vertexSeeds` and `coneHits`; P11). Planes are
+  left out: the nearest point on a plane doesn't stop at its patch's edge, and holding them to their
+  box changed two models. The fixtures' hashes and four pen models regenerate to the same bytes.
+  Opening five pen models at 0.05%, the three together: 11.9 s to 4.2, 7.9 to 2.6, 18.0 to 8.5, 4.9
+  to 2.9 and 4.3 to 2.5 s.
 
 ## Open
 
@@ -191,8 +215,13 @@ and the goldens go in a commit of their own.
 | P5 | `.tlspr` read and written as streams, numbers parsed in place | Open. `tlspr.LoadFile` reads the whole file; decoding was 15% of a mesh model's allocations. Parked in ROADMAP: no user has waited on it |
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
-| P11 | `offPatch` and `onSurface` reject a point far from the surface's control-point box before searching | Open, same bytes: a failed search leaves `Cached` alone. How many points it catches is not measured |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
+| P13 | The Boolean's retries (`retryStrips`, `retryFused`, `retryOpen`, `retryFiner`) remembered, by what the group is made from | Open. Each runs in turn after the one before failed: on one pen cap 1.9 of a cut's 3.8 s went on attempts that failed. `retryStrips` won none of 32 times on four pen caps |
+| P14 | A face's mesh kept while the face is unchanged | Open, same bytes. 14 to 72% of the faces meshed over a regeneration were meshed before, 3 to 15% of the processor time |
+| P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
+| P16 | Meshes kept on the graphics card | Open. An assembly of 219,000 triangles takes 30 ms a frame at 1080p (Radeon RX 6600), most of it building and sending the arrays again. Below 35,000 triangles a frame takes under 7 ms |
+| P17 | An assembly's running mesh shared, not copied for each group (`combineMeshes`) | Open. 35% of what the same assembly's regeneration allocates (4.9 GB at its peak) |
+| P18 | The solid a file holds shown at once when it is opened, and made again behind it | Open. The reader parses the saved mesh and shell and drops them. Unmeasured |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it
@@ -204,8 +233,12 @@ and the goldens go in a commit of their own.
 
 ## Decided against, and why
 
-- OpenGL vertex buffers kept between frames: meshes are under a tenth of a GL frame, and a kept
-  buffer needs a generation threaded through `render.Canvas`.
+- OpenGL vertex buffers kept between frames, for a part: meshes are under a tenth of its GL frame,
+  and a kept buffer needs a generation threaded through `render.Canvas`. For an assembly the meshes
+  are the most of it (P16).
+- `PointAt` and `PointAndTangentsAt` written out by coordinate and degree (2026-12-28): −5% to +1%
+  by model.
+- A mesh's own faces left out of the near-face mesher's search for crossings (2026-12-28): 2%.
 - Arenas for the mesh BSP's nodes: allocations −27%, bytes +8%, no faster. `bspScratch` keeps
   the gain within the rules; a `sync.Pool` of `bspUtil` would be package state written at run
   time.

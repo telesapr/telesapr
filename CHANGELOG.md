@@ -38,6 +38,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- A drawing opens in about half the time where the chord tolerance in the preferences is not the default. Every solid was made twice, at the default tolerance and then at yours. The same goes for changing the tolerance, and for the first regeneration after an export.
 - Edges of a solid selected are called edges, not "TWO VECTORS".
 - The guide's page of the toolbar shows the icons' white lines, which were white on a white page.
 

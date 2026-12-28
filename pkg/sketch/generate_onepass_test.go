@@ -55,6 +55,52 @@ func TestRegenerationOnePass(t *testing.T) {
 	}
 }
 
+// A regeneration makes each solid once too where the tolerance changes
+// by something other than the model's size: the chord tolerance or the
+// segments of the settings, or an export before it, which follows curves
+// at a tolerance of its own.
+func TestRegenerationOnePassAtNewSettings(t *testing.T) {
+	t.Parallel()
+	d, ex := plate(5)
+	d.With(func(sk *sketch.Sketch) {
+		sk.NoSolidCache = true
+		display := sk.Tol()
+		for _, c := range []struct {
+			name   string
+			change func()
+		}{
+			{"a finer chord tolerance", func() { sk.ChordTolPct = 0.01 }},
+			{"more segments", func() { sk.MaxSegments = 200 }},
+			{"after an export", func() {
+				sk.ChordTolPct, sk.MaxSegments = 0, 0
+				sk.Exporting = srf.Tol(0.002, 500)
+				sk.GenerateAll()
+				sk.Exporting = srf.Tolerance{}
+			}},
+		} {
+			was := sk.Tol()
+			c.change()
+			sk.Timings = &sketch.Timings{}
+			sk.GenerateAll()
+			for _, g := range sk.Timings.Groups() {
+				if g.Solids > 1 {
+					t.Errorf("%s: group %v made %d times", c.name, g.Group, g.Solids)
+				}
+			}
+			sk.Timings = nil
+			if sk.Tol() == was {
+				t.Errorf("%s: the tolerance stayed %v", c.name, was)
+			}
+			if got := sk.Group(ex.H).RunningShell.Tol; got != sk.Tol() {
+				t.Errorf("%s: the solid is made at %v, the sketch at %v", c.name, got, sk.Tol())
+			}
+		}
+		if sk.Tol() != display {
+			t.Errorf("back at the default settings the tolerance is %v, was %v", sk.Tol(), display)
+		}
+	})
+}
+
 // shellText is what a shell's surfaces and curves are, as text: two
 // shells made alike give the same.
 func shellText(sh *srf.SShell) string {

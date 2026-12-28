@@ -254,6 +254,34 @@ func (s *SSurface) AxisAlignedBounding(ptMax, ptMin *geom.Vector) {
 	}
 }
 
+// farFrom tells whether p is more than tol outside the box of s's
+// control points, which holds the patch, so that no point of the patch
+// is within tol of p: what asks whether p lies on the patch has its
+// answer without looking for the nearest point, most of whose cost is
+// in failing to find one. False says nothing. A patch of degree 1 by 1
+// is always given a false: the nearest point on a plane doesn't stop at
+// the patch's edge, so a point outside the box can lie on it. A patch
+// with a weight not above zero may leave its box.
+func (s *SSurface) farFrom(p geom.Vector, tol float64) bool {
+	if s.DegM == 1 && s.DegN == 1 {
+		return false
+	}
+	for i := 0; i <= s.DegM; i++ {
+		for j := 0; j <= s.DegN; j++ {
+			if !(s.Weight[i][j] > 0) {
+				return false
+			}
+		}
+	}
+	var hi, lo geom.Vector
+	s.AxisAlignedBounding(&hi, &lo)
+	// The last bits of a point evaluated on the patch may be outside.
+	tol += ratPolyEps
+	return p.X < lo.X-tol || p.X > hi.X+tol ||
+		p.Y < lo.Y-tol || p.Y > hi.Y+tol ||
+		p.Z < lo.Z-tol || p.Z > hi.Z+tol
+}
+
 // FromExtrusionOf builds a surface by extruding a Bezier profile
 // from t0 to t1. The degree is (deg, 1).
 func FromExtrusionOf(spc *SBezier, t0, t1 geom.Vector) SSurface {

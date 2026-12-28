@@ -276,6 +276,9 @@ func onSurface(s *SSurface, p geom.Vector) bool {
 	if s == nil {
 		return true
 	}
+	if s.farFrom(p, splitEndTol) {
+		return false
+	}
 	var u, v float64
 	s.ClosestPointToUV(p, &u, &v, true)
 	return s.PointAt(u, v).EqualsTol(p, splitEndTol)

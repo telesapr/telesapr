@@ -128,6 +128,9 @@ type Sketch struct {
 	Exporting srf.Tolerance
 	// tol is the tolerance of the last regeneration (Tol).
 	tol srf.Tolerance
+	// size is the model's largest dimension in mm, as the last
+	// regeneration that measured it found (sizeTol); 0 before one did.
+	size float64
 
 	// CheckClosedContour is whether a sketch's loops are checked for
 	// self-intersection, which is slow.

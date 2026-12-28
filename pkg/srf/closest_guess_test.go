@@ -16,19 +16,8 @@ import (
 func TestGuessGridClosestPointSame(t *testing.T) {
 	t.Parallel()
 	rng := rand.New(rand.NewPCG(3, 4))
-	k := math.Cos(math.Pi / 4)
-	quarter := SBezier{Degree: 2,
-		Ctrl:   [MaxDegree + 1]geom.Vector{{X: 1}, {X: 1, Y: 1}, {Y: 1}},
-		Weight: [MaxDegree + 1]float64{1, k, 1}}
-	cubic := SBezier{Degree: 3,
-		Ctrl:   [MaxDegree + 1]geom.Vector{{}, {X: 1, Y: 2}, {X: 2, Y: -1}, {X: 3, Z: 1}},
-		Weight: [MaxDegree + 1]float64{1, 1, 1, 1}}
 	var sh SShell
-	sh.Surface = []SSurface{
-		FromExtrusionOf(&quarter, geom.Vector{}, geom.Vector{Z: 2}),
-		FromExtrusionOf(&cubic, geom.Vector{}, geom.Vector{Y: 1, Z: 3}),
-		FromRevolutionOf(&cubic, geom.Vector{}, geom.Vector{X: 1}, 0, math.Pi/2, 0, 0),
-	}
+	sh.Surface = curvedPatches()
 	for i := range sh.Surface {
 		sh.Surface[i].noCache = true
 	}

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
+	"github.com/telesapr/telesapr/pkg/internal/fixtures"
 	"github.com/telesapr/telesapr/pkg/persist/convert"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/platform/headless"
@@ -616,5 +617,31 @@ func TestDamagedChamferScreen(t *testing.T) {
 	ss.TW.Show()
 	if !shows(ss, "The file names an edge it doesn't hold") || !shows(ss, "entity 3853 of") {
 		t.Error("the chamfer's screen doesn't say what edge is missing")
+	}
+}
+
+// TestOpenMakesSolidsOnce opens a drawing with the default chord tolerance
+// and with a finer one: reading the file finds a tolerance by the default,
+// before the settings are known, and every solid was made at that one and
+// then again at the settings'.
+func TestOpenMakesSolidsOnce(t *testing.T) {
+	t.Parallel()
+	made := func(chordTol float64) (int, float64) {
+		ss, _ := newTestApp(t)
+		ss.ChordTol = chordTol
+		if err := ss.Load(fixtures.Path("tlspr/golden/group/translate_nd/normal.tlspr")); err != nil {
+			t.Fatal(err)
+		}
+		hits, misses := ss.SK.SolidCacheStats()
+		tol := ss.SK.Tol()
+		return hits + misses, tol.ChordTolMm()
+	}
+	want, coarse := made(0.1)
+	got, fine := made(0.025)
+	if want == 0 || !(fine < coarse) {
+		t.Fatalf("%d solids at %g mm, and then a tolerance of %g mm", want, coarse, fine)
+	}
+	if got != want {
+		t.Errorf("%d solids made at a tolerance of 0.025%%, %d at the default", got, want)
 	}
 }

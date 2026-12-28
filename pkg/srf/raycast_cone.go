@@ -41,6 +41,9 @@ func (s *SSurface) coneHits(a, b geom.Vector, l *[]surfInter) {
 		if p.Minus(f.Point).Dot(f.Axis) <= 0 {
 			continue // on the cone's other half
 		}
+		if s.farFrom(p, geom.LengthEps) {
+			continue
+		}
 		var hit surfInter
 		s.ClosestPointTo(p, &hit.p, true)
 		if s.PointAtUv(hit.p).Minus(p).Magnitude() > geom.LengthEps ||

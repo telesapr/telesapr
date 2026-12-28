@@ -169,7 +169,9 @@ func (s *SShell) FollowedAt(t Tolerance) *SShell {
 }
 
 // apart is a copy of s to project on, whose guesses (forgetGuess) are
-// its own; nil for nil.
+// its own; nil for nil. A curved one has the grid ClosestPointTo starts
+// its search from (closest_guess.go), without which each projection
+// evaluated the surface at every point of it.
 func (s *SSurface) apart() *SSurface {
 	if s == nil {
 		return nil
@@ -177,6 +179,9 @@ func (s *SSurface) apart() *SSurface {
 	c := *s
 	c.forgetGuess()
 	c.guess, c.rays = nil, nil
+	if _, _, _, plane := c.planeBasis(); !plane {
+		c.guess = &guessCell{}
+	}
 	return &c
 }
 

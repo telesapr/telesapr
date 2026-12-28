@@ -37,10 +37,11 @@ const (
 	// model's size; it makes no solids.
 	passSize
 	// passOne solves, makes the loops and makes the solids, at the
-	// tolerance of the regeneration before. Where the size it finds
-	// keeps that tolerance, it is the whole regeneration: in the window,
-	// where a drag or an edit seldom moves the size across a step, one
-	// pass over the groups in place of two.
+	// tolerance the size of the regeneration before gives by the
+	// settings as they are now. Where the size it finds keeps that
+	// tolerance, it is the whole regeneration: in the window, where a
+	// drag or an edit seldom moves the size across a step, one pass over
+	// the groups in place of two.
 	passOne
 )
 
@@ -130,7 +131,12 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 	case sk.Exporting.IsSet():
 		sk.tol = sk.Exporting.WithMesher(sk.Mesher)
 	case pass == passBuild:
-		if sk.tol.IsSet() {
+		if sk.size > 0 {
+			// Not the tolerance of the regeneration before: that was the
+			// default's where a file was being read, the settings' before
+			// they were changed, or an export's, and every solid made at
+			// it would be made again.
+			sk.tol = sk.tolAt(sk.size)
 			sk.generateAll(typ, andFindFree, passOne)
 			if sk.hooks().Cancel() {
 				return
@@ -369,13 +375,19 @@ func (sk *Sketch) generateAllPruned(prev []core.Param, typ GenerateType, andFind
 	sk.generateAll(typ, andFindFree, pass)
 }
 
-// sizeTol is the tolerance the model's size, as its entities span it,
-// gives in display mode.
+// sizeTol measures the model, as its entities span it, and is the
+// tolerance that size gives in display mode.
 func (sk *Sketch) sizeTol() srf.Tolerance {
 	box := sk.CalculateEntityBBox(true)
 	size := box.MaxP.Minus(box.MinP)
-	maxSize := geom.Max(size.X, geom.Max(size.Y, size.Z))
-	return srf.Tol(tolStep(maxSize*sk.chordTolPct()/100.0), sk.SegmentLimit()).WithMesher(sk.Mesher)
+	sk.size = geom.Max(size.X, geom.Max(size.Y, size.Z))
+	return sk.tolAt(sk.size)
+}
+
+// tolAt is the tolerance a model of the given size, in mm, is drawn at
+// by the settings.
+func (sk *Sketch) tolAt(size float64) srf.Tolerance {
+	return srf.Tol(tolStep(size*sk.chordTolPct()/100.0), sk.SegmentLimit()).WithMesher(sk.Mesher)
 }
 
 // newAfterOther reports whether a regeneration of typ from the group at
