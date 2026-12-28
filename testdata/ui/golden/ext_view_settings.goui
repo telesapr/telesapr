@@ -300,117 +300,132 @@ row 60 colours and display  [−]
  19-20 64 64 0
  21-23 6c 64 108 2 1 0
  24-99 64 64 0
-row 62  user color (r, g, b)
+row 62  theme
+ 0-5 74 64 0
+ 6-99 64 64 0
+row 64     dark
+ 0-2 64 61 0
+ 3-8 64 61 108 0 1 0
+ 9-99 64 61 0
+row 66     light
+ 0-2 64 64 0
+ 3-9 64 64 108 1 1 0
+ 10-99 64 64 0
+row 68     as the desktop
+ 0-2 64 61 0
+ 3-18 64 61 108 2 1 0
+ 19-99 64 61 0
+row 70  user color (r, g, b)
  0-99 74 64 0
-row 64    #0:       0.59, 0.59, 0.59
+row 72    #0:       0.59, 0.59, 0.59
  0-7 64 61 0
  8-9 64 7a 969696ff 0
  10-11 64 61 0
  12-29 64 65 108 0 1 0
  30-99 64 61 0
-row 66    #1:       0.39, 0.39, 0.39
+row 74    #1:       0.39, 0.39, 0.39
  0-7 64 64 0
  8-9 64 7a 646464ff 0
  10-11 64 64 0
  12-29 64 65 108 1 1 0
  30-99 64 64 0
-row 68    #2:       0.12, 0.12, 0.12
+row 76    #2:       0.12, 0.12, 0.12
  0-7 64 61 0
  8-9 64 7a 1e1e1eff 0
  10-11 64 61 0
  12-29 64 65 108 2 1 0
  30-99 64 61 0
-row 70    #3:       0.59, 0.00, 0.00
+row 78    #3:       0.59, 0.00, 0.00
  0-7 64 64 0
  8-9 64 7a 960000ff 0
  10-11 64 64 0
  12-29 64 65 108 3 1 0
  30-99 64 64 0
-row 72    #4:       0.00, 0.39, 0.00
+row 80    #4:       0.00, 0.39, 0.00
  0-7 64 61 0
  8-9 64 7a 006400ff 0
  10-11 64 61 0
  12-29 64 65 108 4 1 0
  30-99 64 61 0
-row 74    #5:       0.00, 0.31, 0.31
+row 82    #5:       0.00, 0.31, 0.31
  0-7 64 64 0
  8-9 64 7a 005050ff 0
  10-11 64 64 0
  12-29 64 65 108 5 1 0
  30-99 64 64 0
-row 76    #6:       0.00, 0.00, 0.51
+row 84    #6:       0.00, 0.00, 0.51
  0-7 64 61 0
  8-9 64 7a 000082ff 0
  10-11 64 61 0
  12-29 64 65 108 6 1 0
  30-99 64 61 0
-row 78    #7:       0.31, 0.00, 0.31
+row 86    #7:       0.31, 0.00, 0.31
  0-7 64 64 0
  8-9 64 7a 500050ff 0
  10-11 64 64 0
  12-29 64 65 108 7 1 0
  30-99 64 64 0
-row 80     colour entities by constraint state
+row 88     colour entities by constraint state
  0-1 64 64 0
  2-39 64 64 108 0 1 0
  40-99 64 64 0
-row 82     shade solids by their appearance
+row 90     shade solids by their appearance
  0-1 64 64 0
  2-36 64 64 108 0 1 0
  37-99 64 64 0
-row 84     draw triangle back faces in red
+row 92     draw triangle back faces in red
  0-1 64 64 0
  2-35 64 64 108 0 1 0
  36-99 64 64 0
-row 86  chord tolerance (in percents)
+row 94  chord tolerance (in percents)
  0-29 74 64 0
  30-99 64 64 0
-row 88     0.10 %  ; 0.00 mm, 0 triangles
+row 96     0.10 %  ; 0.00 mm, 0 triangles
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 90  max piecewise linear segments
+row 98  max piecewise linear segments
  0-29 74 64 0
  30-99 64 64 0
-row 92     20
+row 100     20
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 94  size of all labels (in % of their style's)
+row 102  size of all labels (in % of their style's)
  0-42 74 64 0
  43-99 64 64 0
-row 96     150
+row 104     150
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 98     draw with OpenGL
+row 106     draw with OpenGL
  0-1 64 64 0
  2-20 64 64 108 0 1 0
  21-99 64 64 0
-row 100 (renderer)
-row 102 (renderer)
-row 104 (renderer)
-row 107 export  [+]
+row 108 (renderer)
+row 110 (renderer)
+row 112 (renderer)
+row 115 export  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 3 1 0
  11-99 64 64 0
-row 110 g-code  [+]
+row 118 g-code  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 4 1 0
  11-99 64 64 0
-row 113 scripts and AI programs  [+]
+row 121 scripts and AI programs  [+]
  0-22 74 64 0
  23-24 64 64 0
  25-27 6c 64 108 5 1 0
  28-99 64 64 0
-row 116 files  [+]
+row 124 files  [+]
  0-4 74 64 0
  5-6 64 64 0
  7-9 6c 64 108 6 1 0
  10-99 64 64 0
-row 118 
+row 126 
  0-99 64 64 0
 pending 1 157 "click center of circle, or press Esc" 0 0 0 0
 hover 0 0 0
@@ -534,117 +549,132 @@ row 60 colours and display  [−]
  19-20 64 64 0
  21-23 6c 64 108 2 1 0
  24-99 64 64 0
-row 62  user color (r, g, b)
+row 62  theme
+ 0-5 74 64 0
+ 6-99 64 64 0
+row 64     dark
+ 0-2 64 61 0
+ 3-8 64 61 108 0 1 0
+ 9-99 64 61 0
+row 66     light
+ 0-2 64 64 0
+ 3-9 64 64 108 1 1 0
+ 10-99 64 64 0
+row 68     as the desktop
+ 0-2 64 61 0
+ 3-18 64 61 108 2 1 0
+ 19-99 64 61 0
+row 70  user color (r, g, b)
  0-99 74 64 0
-row 64    #0:       0.59, 0.59, 0.59
+row 72    #0:       0.59, 0.59, 0.59
  0-7 64 61 0
  8-9 64 7a 969696ff 0
  10-11 64 61 0
  12-29 64 65 108 0 1 0
  30-99 64 61 0
-row 66    #1:       0.39, 0.39, 0.39
+row 74    #1:       0.39, 0.39, 0.39
  0-7 64 64 0
  8-9 64 7a 646464ff 0
  10-11 64 64 0
  12-29 64 65 108 1 1 0
  30-99 64 64 0
-row 68    #2:       0.12, 0.12, 0.12
+row 76    #2:       0.12, 0.12, 0.12
  0-7 64 61 0
  8-9 64 7a 1e1e1eff 0
  10-11 64 61 0
  12-29 64 65 108 2 1 0
  30-99 64 61 0
-row 70    #3:       0.59, 0.00, 0.00
+row 78    #3:       0.59, 0.00, 0.00
  0-7 64 64 0
  8-9 64 7a 960000ff 0
  10-11 64 64 0
  12-29 64 65 108 3 1 0
  30-99 64 64 0
-row 72    #4:       0.00, 0.39, 0.00
+row 80    #4:       0.00, 0.39, 0.00
  0-7 64 61 0
  8-9 64 7a 006400ff 0
  10-11 64 61 0
  12-29 64 65 108 4 1 0
  30-99 64 61 0
-row 74    #5:       0.00, 0.31, 0.31
+row 82    #5:       0.00, 0.31, 0.31
  0-7 64 64 0
  8-9 64 7a 005050ff 0
  10-11 64 64 0
  12-29 64 65 108 5 1 0
  30-99 64 64 0
-row 76    #6:       0.00, 0.00, 0.51
+row 84    #6:       0.00, 0.00, 0.51
  0-7 64 61 0
  8-9 64 7a 000082ff 0
  10-11 64 61 0
  12-29 64 65 108 6 1 0
  30-99 64 61 0
-row 78    #7:       0.31, 0.00, 0.31
+row 86    #7:       0.31, 0.00, 0.31
  0-7 64 64 0
  8-9 64 7a 500050ff 0
  10-11 64 64 0
  12-29 64 65 108 7 1 0
  30-99 64 64 0
-row 80     colour entities by constraint state
+row 88     colour entities by constraint state
  0-1 64 64 0
  2-39 64 64 108 0 1 0
  40-99 64 64 0
-row 82     shade solids by their appearance
+row 90     shade solids by their appearance
  0-1 64 64 0
  2-36 64 64 108 0 1 0
  37-99 64 64 0
-row 84     draw triangle back faces in red
+row 92     draw triangle back faces in red
  0-1 64 64 0
  2-35 64 64 108 0 1 0
  36-99 64 64 0
-row 86  chord tolerance (in percents)
+row 94  chord tolerance (in percents)
  0-29 74 64 0
  30-99 64 64 0
-row 88     0.10 %  ; 0.05 mm, 0 triangles
+row 96     0.10 %  ; 0.05 mm, 0 triangles
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 90  max piecewise linear segments
+row 98  max piecewise linear segments
  0-29 74 64 0
  30-99 64 64 0
-row 92     20
+row 100     20
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 94  size of all labels (in % of their style's)
+row 102  size of all labels (in % of their style's)
  0-42 74 64 0
  43-99 64 64 0
-row 96     150
+row 104     150
  0-2 64 61 0
  3-11 64 65 108 0 1 0
  12-99 64 61 0
-row 98     draw with OpenGL
+row 106     draw with OpenGL
  0-1 64 64 0
  2-20 64 64 108 0 1 0
  21-99 64 64 0
-row 100 (renderer)
-row 102 (renderer)
-row 104 (renderer)
-row 107 export  [+]
+row 108 (renderer)
+row 110 (renderer)
+row 112 (renderer)
+row 115 export  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 3 1 0
  11-99 64 64 0
-row 110 g-code  [+]
+row 118 g-code  [+]
  0-5 74 64 0
  6-7 64 64 0
  8-10 6c 64 108 4 1 0
  11-99 64 64 0
-row 113 scripts and AI programs  [+]
+row 121 scripts and AI programs  [+]
  0-22 74 64 0
  23-24 64 64 0
  25-27 6c 64 108 5 1 0
  28-99 64 64 0
-row 116 files  [+]
+row 124 files  [+]
  0-4 74 64 0
  5-6 64 64 0
  7-9 6c 64 108 6 1 0
  10-99 64 64 0
-row 118 
+row 126 
  0-99 64 64 0
 save
 telesapr 2

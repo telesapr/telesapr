@@ -92,6 +92,10 @@
     Dimensions in M&eters ind=2 en=1 act=0
     Dimensions in &Inches ind=2 en=1 act=0
     Dimensions in &Feet and Inches ind=2 en=1 act=0
+  The&me ind=0 en=1 act=0
+    &Dark ind=2 en=1 act=1
+    &Light ind=2 en=1 act=0
+    &As the Desktop ind=2 en=1 act=0
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=1
@@ -334,6 +338,10 @@ tw 0 unsaved 1 cursor 0 tooltip ""
     Dimensions in M&eters ind=2 en=1 act=0
     Dimensions in &Inches ind=2 en=1 act=0
     Dimensions in &Feet and Inches ind=2 en=1 act=0
+  The&me ind=0 en=1 act=0
+    &Dark ind=2 en=1 act=1
+    &Light ind=2 en=1 act=0
+    &As the Desktop ind=2 en=1 act=0
   ---
   Show &Toolbar [Ctrl+Tab] ind=1 en=1 act=1
   Show Property Bro&wser [Tab] ind=1 en=1 act=1
