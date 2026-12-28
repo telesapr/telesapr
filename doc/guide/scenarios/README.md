@@ -25,8 +25,8 @@ pictures come from the real window under an Xvfb of its own, read back from the 
 to do before its picture (open a menu, right-click in the drawing area, run a command that opens a
 dialog, open a menu's cascade with `OpenSubMenu`) and what to do after it (close the menus or
 dialogs); a picture is taken once the screen has stayed the same for half a second. The model is
-`examples/scripts/fillet` in the nearest isometric view, the graphics window 800×600 with the
-property browser 440 wide beside it, since no window manager places them. The test runs only when
+`examples/scripts/fillet` in the nearest isometric view, the main window 1240×600 with the
+property browser docked, 435 wide. The test runs only when
 the script sets `TELESAPR_DOC_WINDOW_SHOTS`, never in `make test`. Its pictures are the same bytes
 on every run: the script gives the Xvfb a fontconfig that sees only the Liberation fonts (Sans, Serif
 and Mono), so another machine with the same Liberation version makes the same bytes.

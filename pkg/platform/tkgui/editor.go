@@ -17,6 +17,25 @@ type editor struct {
 	e       *entry.Entry
 	font    string
 	visible bool
+	// at is where and how it was last shown.
+	at editorPlace
+}
+
+// editorPlace is what ShowEditor was given.
+type editorPlace struct {
+	x, y, fontHeight, minWidth float64
+	isMonospace                bool
+	text                       string
+}
+
+// editing is the open editor's place and the text typed so far, or nil.
+func (w *Window) editing() *editorPlace {
+	if !w.editorVisible() {
+		return nil
+	}
+	at := w.editor.at
+	at.text = w.editor.e.GetText()
+	return &at
 }
 
 func (w *Window) editorVisible() bool { return w.editor != nil && w.editor.visible }
@@ -70,6 +89,7 @@ func (w *Window) ShowEditor(x, y, fontHeight, minWidth float64, isMonospace bool
 		w.editor = ed
 	}
 	ed := w.editor
+	ed.at = editorPlace{x, y, fontHeight, minWidth, isMonospace, text}
 
 	// The y coordinate denotes baseline.
 	if f, err := app.FontRegistry().Get(desc); err == nil {

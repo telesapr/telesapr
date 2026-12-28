@@ -69,6 +69,9 @@ software there with the same results.
   that started the work returns. Every regeneration on the loop goes through it: an edit, Open,
   a script's. Measured (headless Chrome, CDP, machine loaded): opening `bolt_m8x30` took 15 s
   and drew 6 frames with the box counting, where before it drew none.
+- The property browser is always in the page's side column, past a splitter: the page has no other
+  place for it, so the platform's windows are no `platform.Docker` and View > Dock Property Browser
+  is left out of the menu (2026-12-28).
 - Opening, saving and exporting a file show a progress box (2026-11-15; saving 2026-11-17): `platform.ProgressShower`,
   which this platform implements in `progress_js.go` with the busy box, a bar added under its
   text. It shows at once, not after 300 ms, and its text is the group being regenerated; each

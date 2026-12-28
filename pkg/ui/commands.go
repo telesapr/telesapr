@@ -79,6 +79,7 @@ var commandWords = map[Command]string{
 	cmdZoomToFit:         "fit all extents",
 	cmdSectionView:       "cut slice clip",
 	cmdBillOfMaterials:   "bom parts list",
+	cmdDockTextWnd:       "undock float panel window separate",
 }
 
 // matches reports whether the command answers to w, a word in lower

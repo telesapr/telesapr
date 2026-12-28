@@ -3,6 +3,7 @@
 package tkgui
 
 import (
+	"image"
 	"runtime"
 	"testing"
 
@@ -177,5 +178,53 @@ func TestGLContextsFreedOnQuit(t *testing.T) {
 		} else if !d.hadWindow {
 			t.Errorf("window %d: context destroyed after its window", i)
 		}
+	}
+}
+
+// The docked window draws with a GL context of its own beside the main
+// window's, each its own frame, and leaving a place frees the one there.
+func TestGLDockedWindows(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	d := newDocked(t)
+	colors := map[*Window]core.RGBA{d.main: core.NewRGBA(200, 30, 40, 255), d.tool: core.NewRGBA(30, 200, 40, 255)}
+	renderers := map[*Window]render.ViewportCanvas{}
+	for w, color := range colors {
+		w.Events().OnRender = func() {
+			if renderers[w] == nil {
+				renderers[w] = w.CreateRenderer(true)
+			}
+			drawFace(w, renderers[w], color)
+			w.PresentFrame(renderers[w])
+		}
+	}
+	// What is on the screen in the middle of a window.
+	shows := func(w *Window) bool {
+		win := w.canvas.Win
+		at := Spot{p: d.p, win: win, x: win.Width / 2, y: win.Height / 2}.Screen()
+		img := d.p.ReadScreen(image.Rect(at.X, at.Y, at.X+1, at.Y+1))
+		c := colors[w]
+		return img != nil && [3]byte(img.Pix[:3]) == [3]byte{c.Red, c.Green, c.Blue}
+	}
+	both := func() bool { return shows(d.main) && shows(d.tool) }
+	var rec *destroyRecorder
+	runWaiting(t, d.p,
+		step{d.show, func() bool { return d.fills(700) && both() }},
+		step{func() {
+			if _, ok := renderers[d.tool].(*gl.Renderer); !ok {
+				t.Errorf("renderer %T, want OpenGL", renderers[d.tool])
+				return
+			}
+			rec = &destroyRecorder{WindowContext: d.tool.canvas.glCtx, w: d.tool}
+			d.tool.canvas.glCtx = rec
+			d.main.SetDocked(d.tool, false)
+			renderers[d.tool] = nil
+			// Off the main window's middle.
+			d.main.topWin.Display.Server.MoveWindow(d.tool.topWin.PlatformID, 850, 100)
+		}, both},
+		step{func() { d.main.SetDocked(d.tool, true); renderers[d.tool] = nil }, func() bool { return d.fills(700) && both() }},
+	)
+	if rec == nil || rec.destroyed != 1 || !rec.hadWindow {
+		t.Errorf("the panel's context as it floated: %+v, want it destroyed once, before its window", rec)
 	}
 }

@@ -434,7 +434,7 @@ func (tw *textWindow) Init() {
 	if tw.window == nil {
 		tw.window = ss.Platform.CreateWindow(platform.WindowTool, ss.GW.window)
 		if tw.window != nil {
-			tw.canvas = tw.window.CreateRenderer(ss.UseGL())
+			ss.placeTextWindow()
 
 			ev := tw.window.Events()
 			ev.OnClose = func() {

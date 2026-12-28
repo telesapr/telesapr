@@ -322,8 +322,11 @@ func (b *MenuBar) Find(path ...string) *MenuItem {
 type Window struct {
 	events platform.WindowEvents
 
-	Kind          platform.WindowKind
-	Parent        *Window
+	Kind   platform.WindowKind
+	Parent *Window
+	// DockedIn is the window a tool window is docked in, or nil. Its
+	// size stays: a test that wants another sets it.
+	DockedIn      *Window
 	Width, Height float64
 	MinWidth      float64
 	MinHeight     float64
@@ -360,7 +363,19 @@ type Window struct {
 	NoFrame bool
 }
 
-var _ platform.Window = (*Window)(nil)
+var (
+	_ platform.Window = (*Window)(nil)
+	_ platform.Docker = (*Window)(nil)
+)
+
+// SetDocked records where tool is.
+func (w *Window) SetDocked(tool platform.Window, docked bool) {
+	t := tool.(*Window)
+	t.DockedIn = nil
+	if docked {
+		t.DockedIn = w
+	}
+}
 
 func (w *Window) Events() *platform.WindowEvents { return &w.events }
 func (w *Window) PixelDensity() float64          { return w.DPI }

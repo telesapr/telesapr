@@ -70,8 +70,11 @@ type config struct {
 	HideStartHint bool
 	// LabelScale is what the text of every label is drawn at, in percent of
 	// its style's height.
-	LabelScale            int
-	ShowToolbar           bool
+	LabelScale  int
+	ShowToolbar bool
+	// DockTextWindow has the property browser in a panel of the main
+	// window rather than in a window of its own.
+	DockTextWindow        bool
 	BackgroundColor       core.RGBA
 	ExportShadedTriangles bool
 	ExportPwlCurves       bool
@@ -179,6 +182,7 @@ func (c *config) Thaw(s core.Settings) {
 	c.GCode.Feed = s.ThawFloat("GCode_Feed", 10.0)
 	c.GCode.PlungeFeed = s.ThawFloat("GCode_PlungeFeed", 10.0)
 	c.ShowToolbar = core.ThawBool(s, "ShowToolbar", true)
+	c.DockTextWindow = core.ThawBool(s, dockTextWindowKey, true)
 	c.AgentAllowed = core.ThawBool(s, "AgentAllowed", false)
 	c.AgentConfirm = core.ThawBool(s, "AgentConfirm", false)
 	c.ScriptLibrary = s.ThawString("ScriptLibrary", "")
@@ -269,6 +273,7 @@ func (c *config) Freeze(s core.Settings) {
 	s.FreezeFloat("GCode_Feed", c.GCode.Feed)
 	s.FreezeFloat("GCode_PlungeFeed", c.GCode.PlungeFeed)
 	core.FreezeBool(s, "ShowToolbar", c.ShowToolbar)
+	core.FreezeBool(s, dockTextWindowKey, c.DockTextWindow)
 	core.FreezeBool(s, "AgentAllowed", c.AgentAllowed)
 	core.FreezeBool(s, "AgentConfirm", c.AgentConfirm)
 	s.FreezeString("ScriptLibrary", c.ScriptLibrary)

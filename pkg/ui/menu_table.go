@@ -155,6 +155,7 @@ var menuTable = []menuEntry{
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "Show &Toolbar", cmdShowToolbar, ctrl | '\t', kc, mView},
 	{1, "Show Property Bro&wser", cmdShowTextWnd, '\t', kc, mView},
+	{1, "Doc&k Property Browser", cmdDockTextWnd, 0, kc, mView},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "&Full Screen", cmdFullScreen, ctrl | fnKey | 11, kc, mView},
 

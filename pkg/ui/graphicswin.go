@@ -178,6 +178,8 @@ func (gw *graphicsWindow) PopulateMainMenu() {
 				gw.showToolbarMenuItem = item
 			case cmdShowTextWnd:
 				gw.showTextWndMenuItem = item
+			case cmdDockTextWnd:
+				gw.dockTextWndMenuItem = item
 			case cmdScriptConsole:
 				gw.scriptConsoleMenuItem = item
 			case cmdScriptAgent:
@@ -304,6 +306,9 @@ func (gw *graphicsWindow) Init() {
 			ev.OnKeyboardEvent = gw.KeyboardEvent
 			ev.OnMouseEvent = gw.MouseEvent
 			ev.OnEditingDone = gw.EditControlDone
+			if gw.docker() == nil {
+				gw.ss.leaveOutDocking()
+			}
 			gw.PopulateMainMenu()
 		}
 	}
@@ -490,6 +495,8 @@ func (gw *graphicsWindow) MenuView(id Command) {
 	case cmdShowTextWnd:
 		gw.showTextWindow = !gw.showTextWindow
 		gw.EnsureValidActives()
+	case cmdDockTextWnd:
+		ss.dockTextWindow(!ss.DockTextWindow)
 	case cmdUnitsInches:
 		ss.SetDocumentUnits(core.UnitInches)
 	case cmdUnitsFeetInches:
@@ -685,6 +692,9 @@ func (gw *graphicsWindow) EnsureValidActives() {
 		ss.TW.window.SetVisible(gw.showTextWindow)
 	}
 	gw.showTextWndMenuItem.SetActive(gw.showTextWindow)
+	if gw.dockTextWndMenuItem != nil {
+		gw.dockTextWndMenuItem.SetActive(ss.DockTextWindow)
+	}
 
 	gw.showGridMenuItem.SetActive(gw.showSnapGrid)
 	gw.refreshShowMenu()

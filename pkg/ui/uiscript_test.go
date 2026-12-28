@@ -585,6 +585,13 @@ func (r *uiScriptRunner) step(line string) (ok bool) {
 		g := r.ss.SK.Group(r.ss.GW.activeGroupH())
 		fmt.Fprintf(&r.b, "polyerror %d %s %s %s\n", g.PolyError.How, v17(g.PolyError.ErrorPoint),
 			v17(g.PolyError.NotClosed.A), v17(g.PolyError.NotClosed.B))
+	case "windows":
+		// Whether the property browser is shown, and where.
+		tw, place := r.ss.TW.window.(*headless.Window), "floating"
+		if tw.DockedIn == r.gw() {
+			place = "docked"
+		}
+		fmt.Fprintf(&r.b, "property browser %s shown=%d\n", place, b2i(tw.Visible))
 	case "menus":
 		for _, m := range r.gw().MenuBar.(*headless.MenuBar).Menus {
 			dumpMenuItems(&r.b, []*headless.MenuItem{m}, 0)

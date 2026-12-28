@@ -130,9 +130,9 @@ var docWindowShots = []docWindowShot{
 // for the shot to be taken.
 const docSubMenuWait = 400 * time.Millisecond
 
-// The windows are placed side by side, since no window manager places
-// them under Xvfb: the graphics window docWindowGW wide, the property
-// browser docWindowTW, both docWindowH high.
+// The main window is docWindowH high, and the drawing in it docWindowGW
+// wide; the property browser docked at its right takes docWindowTW, the
+// divider included.
 const docWindowGW, docWindowTW, docWindowH = 800, 440, 600
 
 // docWindowRepo is the repository, fixed before the test changes
@@ -140,7 +140,7 @@ const docWindowGW, docWindowTW, docWindowH = 800, 440, 600
 var docWindowRepo = mustAbs(filepath.Join("..", ".."))
 
 // newDocWindow opens the window the guide's pictures and videos are of:
-// the two windows side by side, software rendering, the model of
+// the property browser docked, software rendering, the model of
 // interface.md's pictures in the nearest isometric view. It changes
 // the working directory to a temporary one.
 func newDocWindow(t *testing.T) (*docWindowPlatform, *tkgui.Platform) {
@@ -149,14 +149,13 @@ func newDocWindow(t *testing.T) (*docWindowPlatform, *tkgui.Platform) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for key, g := range map[string][4]uint32{
-		"GraphicsWindow": {0, 0, docWindowGW, docWindowH},
-		"TextWindow":     {docWindowGW, 0, docWindowTW, docWindowH},
+	const divider = 5
+	for key, v := range map[string]uint32{
+		"GraphicsWindow_Left": 0, "GraphicsWindow_Top": 0,
+		"GraphicsWindow_Width": docWindowGW + docWindowTW, "GraphicsWindow_Height": docWindowH,
+		"TextWindow_DockedWidth": docWindowTW - divider,
 	} {
-		p.Settings().FreezeInt(key+"_Left", g[0])
-		p.Settings().FreezeInt(key+"_Top", g[1])
-		p.Settings().FreezeInt(key+"_Width", g[2])
-		p.Settings().FreezeInt(key+"_Height", g[3])
+		p.Settings().FreezeInt(key, v)
 	}
 	s := &docWindowPlatform{Platform: p}
 	app := New(s)

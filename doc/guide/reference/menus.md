@@ -93,6 +93,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Dimension Units > Dimensions in Feet and Inches *(choice)* |  | `View.SetUnits` |
 | Show Toolbar *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | none: the window's |
 | Show Property Browser *(on/off)* | <kbd>Tab</kbd> | none: the window's |
+| Dock Property Browser *(on/off)* |  | none: the window's |
 | Full Screen *(on/off)* | <kbd>Ctrl</kbd>+<kbd>F11</kbd> | none: the window's |
 
 ## Sketch

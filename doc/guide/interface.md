@@ -7,6 +7,15 @@ The window has two parts:
   settings, what is selected. Its links are clicked like a web page's. View > Show Property
   Browser (Tab) hides and shows it.
 
+Drag the line between them to make the property browser wider or narrower. Its rows wrap to its
+width. When the window grows, the drawing gets the new room. When the window gets too narrow for
+both, the property browser gives way first.
+
+To have the property browser in a window of its own, on a second screen for example, turn off
+View > Dock Property Browser. Turn it on again to put it back. The program remembers your choice
+and the size each place had. In a web browser the property browser is always beside the drawing,
+and the entry is not there.
+
 ![The window with the fillet example](images/interface-1-window.png)
 
 The model in these pictures is made by
@@ -277,7 +286,8 @@ Besides the view moves above, the View menu has:
   lines apart instead.
 - **Show Drawing Sheet** and **Drawing Sheet...** ([Drawings](drawings.md)).
 - **Dimension Units**: millimetres, metres, inches, or feet and inches.
-- **Show Toolbar** (Ctrl+Tab), **Show Property Browser** (Tab), and **Full Screen** (Ctrl+F11).
+- **Show Toolbar** (Ctrl+Tab), **Show Property Browser** (Tab), **Dock Property Browser**, and
+  **Full Screen** (Ctrl+F11).
 
 ## The preferences
 

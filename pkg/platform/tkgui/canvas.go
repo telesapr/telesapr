@@ -103,7 +103,11 @@ func newCanvas(w *Window) *canvas {
 	disp.Bind(win.PlatformID, event.KeyPressMask|event.KeyReleaseMask, func(ev *event.Event) {
 		switch ev.Type {
 		case event.KeyPressType:
-			w.key(platform.KeyPress, ev)
+			if w.key(platform.KeyPress, ev) {
+				// takigo's Tab goes to the toplevel's next widget else,
+				// which with a docked window is the other drawing area.
+				ev.Handled = true
+			}
 		case event.KeyReleaseType:
 			w.key(platform.KeyRelease, ev)
 		}
@@ -141,6 +145,12 @@ func makeCanvasWindow(win *window.Window) {
 	d.RegisterWindow(win.PlatformID, win)
 	win.GC = d.Server.CreateGC(win.Drawable(), tkplatform.GCForeground|tkplatform.GCBackground,
 		&tkplatform.GCValues{Foreground: d.BlackPixel, Background: 0})
+}
+
+// destroy takes the drawing area away, with the GL context it has.
+func (c *canvas) destroy() {
+	c.MarkDestroyed()
+	window.DestroyWindow(c.Win)
 }
 
 func (c *canvas) pack() {
@@ -351,6 +361,16 @@ func (t *tooltip) hide(c *canvas) {
 			d.Flush()
 		}
 	}
+}
+
+// drop hides the tooltip and destroys its window, a child of the toplevel
+// the drawing area c leaves.
+func (t *tooltip) drop(c *canvas) {
+	t.hide(c)
+	if t.win != nil && !t.win.IsDestroyed() {
+		window.DestroyWindow(t.win)
+	}
+	t.win = nil
 }
 
 // font is the tooltip's font, or nil.

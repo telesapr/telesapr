@@ -32,6 +32,13 @@ type Window struct {
 	topWin  *window.Window
 	wmInfo  *wm.WmInfo
 	toolTop *toplevel.Toplevel // nil for the main window, which is the root
+	// dock is the panel of the tool window docked in this one, and
+	// dockedIn the window this tool window is docked in; its top, topWin
+	// and wmInfo are then the panel and the main window's (dock.go).
+	dock     *dock
+	dockedIn *Window
+	// minW and minH are the size SetMinContentSize asked for.
+	minW, minH int
 
 	canvas    *canvas
 	scrollbar *scrollbarAdapter
@@ -104,6 +111,10 @@ func (p *Platform) CreateWindow(kind platform.WindowKind, parent platform.Window
 			}
 		case event.UnmapType:
 			w.mapped = false
+		case event.ConfigureType:
+			if w.dock != nil {
+				w.dock.arrange()
+			}
 		}
 	})
 	w.canvas = newCanvas(w)
@@ -141,6 +152,10 @@ func (w *Window) SetVisible(v bool) {
 	if !v {
 		w.tooltip.hide(w.canvas)
 	}
+	if w.dockedIn != nil {
+		w.dockedIn.dock.setShown(v)
+		return
+	}
 	if w.toolTop != nil {
 		if v {
 			w.toolTop.Show()
@@ -163,8 +178,8 @@ func (w *Window) SetVisible(v bool) {
 // is, or the window manager would focus the one mapped first.
 func (w *Window) Focus() {
 	w.p.app.FocusManager().SetFocus(w.canvas.Win)
-	if !w.mapped {
-		w.focusPending = true
+	if s := w.shell(); !s.mapped {
+		s.focusPending = true
 		return
 	}
 	w.present()
@@ -227,7 +242,14 @@ func (w *Window) SetFullScreen(full bool) {
 
 // SetTitle sets the window title, with the application's name after
 // it as GTK's does.
-func (w *Window) SetTitle(title string) { w.wmInfo.SetTitle(prepareTitle(title)) }
+func (w *Window) SetTitle(title string) {
+	info := w.wmInfo
+	if w.toolTop != nil {
+		// A docked window's title is kept for when it floats.
+		info = w.toolTop.WmInfo
+	}
+	info.SetTitle(prepareTitle(title))
+}
 
 // SetTitleForFilename returns false: the title names the file.
 func (w *Window) SetTitleForFilename(string) bool { return false }
@@ -258,13 +280,21 @@ func (w *Window) ContentSize() (float64, float64) {
 
 // SetMinContentSize keeps the drawing area at least this big.
 func (w *Window) SetMinContentSize(width, height float64) {
-	w.canvas.Win.ReqWidth = int(width)
-	w.canvas.Win.ReqHeight = int(height)
+	w.minW, w.minH = int(width), int(height)
+	w.canvas.Win.ReqWidth = w.minW
+	w.canvas.Win.ReqHeight = w.minH
 	w.layout()
+	if w.dockedIn != nil {
+		w.dockedIn.dock.arrange()
+	}
 }
 
-// FreezePosition saves the window's geometry.
+// FreezePosition saves the window's geometry, or a docked window's width.
 func (w *Window) FreezePosition(s core.Settings, key string) {
+	if w.dockedIn != nil {
+		w.dockedIn.dock.freezeWidth(s, key)
+		return
+	}
 	if !w.visible {
 		return
 	}
@@ -288,8 +318,14 @@ func (w *Window) FreezePosition(s core.Settings, key string) {
 // ThawPosition restores the geometry FreezePosition saved. Without a
 // saved size the window keeps its natural one, the content it asked
 // for, as GTK's get_size reports for a window not yet shown; without a
-// saved position it goes to the corner, as GTK's move(0, 0) puts it.
+// saved position it goes to the corner, as GTK's move(0, 0) puts it. A
+// window with another docked in it is kept on the screen, and a docked
+// window takes the width saved.
 func (w *Window) ThawPosition(s core.Settings, key string) {
+	if w.dockedIn != nil {
+		w.dockedIn.dock.thawWidth(s, key)
+		return
+	}
 	has := func(name string) bool {
 		if h, ok := s.(interface{ Has(string) bool }); ok {
 			return h.Has(key + name)
@@ -299,9 +335,16 @@ func (w *Window) ThawPosition(s core.Settings, key string) {
 	x := int(int32(s.ThawInt(key+"_Left", 0)))
 	y := int(int32(s.ThawInt(key+"_Top", 0)))
 	geom := signed(x) + signed(y)
-	if has("_Width") && has("_Height") {
+	if saved := has("_Width") && has("_Height"); saved || w.dock != nil {
 		width := int(s.ThawInt(key+"_Width", 0))
 		height := int(s.ThawInt(key+"_Height", 0))
+		if w.dock != nil {
+			if !saved {
+				width, height = w.dock.naturalSize()
+			}
+			x, y, width, height = w.dock.onScreen(x, y, width, height)
+			geom = signed(x) + signed(y)
+		}
 		if width <= 0 || height <= 0 {
 			return
 		}
@@ -355,6 +398,32 @@ func (w *Window) PresentFrame(canvas render.ViewportCanvas) {
 		return
 	}
 	w.canvas.present(canvas.ReadFrame())
+}
+
+// shell is the window whose toplevel w is shown in: the one it is docked
+// in, or itself.
+func (w *Window) shell() *Window {
+	if w.dockedIn != nil {
+		return w.dockedIn
+	}
+	return w
+}
+
+// remake makes the drawing area, the scrollbar and the editor anew in the
+// window's top, which has changed.
+func (w *Window) remake() {
+	w.tooltip.drop(w.canvas)
+	if w.editor != nil {
+		w.editor.e.Destroy()
+		w.editor = nil
+	}
+	w.canvas.destroy()
+	w.canvas = newCanvas(w)
+	if w.minW > 0 {
+		w.canvas.Win.ReqWidth, w.canvas.Win.ReqHeight = w.minW, w.minH
+	}
+	w.scrollbar.remake()
+	w.layout()
 }
 
 // layout packs the drawing area and the scrollbar below the menu bar.
@@ -432,7 +501,7 @@ func abs(v int) int {
 // modifiers than Shift and Control are left alone.
 func (w *Window) key(typ platform.KeyboardEventType, ev *event.Event) bool {
 	// GTK's window takes its menu bar's keys before its widgets see them.
-	if typ == platform.KeyPress && w.menuBar != nil && w.menuBar.keyPress(ev) {
+	if bar := w.shell().menuBar; typ == platform.KeyPress && bar != nil && bar.keyPress(ev) {
 		return true
 	}
 	if ev.State&(tkplatform.Mod1Mask|tkplatform.Mod4Mask) != 0 {

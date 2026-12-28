@@ -213,6 +213,7 @@ const (
 	cmdGroupHole
 	cmdMateGear
 	cmdMateRack
+	cmdDockTextWnd
 )
 
 // Pending is an operation to be completed by doing something with the
@@ -440,6 +441,7 @@ type graphicsWindow struct {
 	explodeMenuItem         platform.MenuItem
 	showToolbarMenuItem     platform.MenuItem
 	showTextWndMenuItem     platform.MenuItem
+	dockTextWndMenuItem     platform.MenuItem
 	scriptConsoleMenuItem   platform.MenuItem
 	scriptAgentMenuItem     platform.MenuItem
 	showMenuItems           map[Command]platform.MenuItem // View > Show

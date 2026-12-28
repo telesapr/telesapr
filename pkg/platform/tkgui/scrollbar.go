@@ -19,9 +19,20 @@ type scrollbarAdapter struct {
 
 func newScrollbar(w *Window) *scrollbarAdapter {
 	s := &scrollbarAdapter{w: w, max: 1, pageSize: 1}
-	s.sb = scrollbar.New(w.top, w.p.newName("scroll"), scrollbar.OrientOpt(scrollbar.Vertical),
-		scrollbar.CommandOpt(s.command))
+	s.makeWidget()
 	return s
+}
+
+func (s *scrollbarAdapter) makeWidget() {
+	s.sb = scrollbar.New(s.w.top, s.w.p.newName("scroll"), scrollbar.OrientOpt(scrollbar.Vertical),
+		scrollbar.CommandOpt(s.command))
+}
+
+// remake makes the widget anew in the window's top, at the same position.
+func (s *scrollbarAdapter) remake() {
+	s.sb.Destroy()
+	s.makeWidget()
+	s.update()
 }
 
 func (s *scrollbarAdapter) pack() {
@@ -79,6 +90,9 @@ func (w *Window) SetScrollbarVisible(v bool) {
 		w.canvas.pack()
 	} else {
 		pack.Forget(s.sb)
+	}
+	if w.dockedIn != nil {
+		w.dockedIn.dock.arrange()
 	}
 }
 

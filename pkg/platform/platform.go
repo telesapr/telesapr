@@ -277,6 +277,22 @@ type Window interface {
 	PresentFrame(canvas render.ViewportCanvas)
 }
 
+// Docker is a toplevel Window that can hold a tool window as a panel at
+// its right, past a divider the user drags. A platform whose windows are
+// not Dockers has one place for a tool window and offers no other.
+type Docker interface {
+	// SetDocked docks tool in the window, or with false floats it in a
+	// window of its own, as CreateWindow made it. The tool window stays
+	// the same Window: it is shown or hidden as it was, and an open editor
+	// keeps its text. Its renderer does not survive: make it anew with
+	// CreateRenderer.
+	//
+	// A docked window has no title and no place of its own on the screen:
+	// its FreezePosition and ThawPosition keep the panel's width, apart
+	// from the place it floats at.
+	SetDocked(tool Window, docked bool)
+}
+
 // DialogType is a message dialog's icon.
 type DialogType int
 

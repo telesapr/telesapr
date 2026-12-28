@@ -24,7 +24,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A value in the property browser is a field: click the value itself and type. Tab goes on to the next field and Shift+Tab back. Each had a "[change]" link beside it. The links in square brackets are drawn as buttons.
 - The list of groups says how each group came out in words: "held", "4 free", "open outline", "no solid", "can't solve". They were "ok", a number, "err" and "ERR".
 - Find Command lists what matches as you type, and Enter runs the first. It listed only after Enter, and ran a single match unseen.
-- At the first start the property browser is wider, 480 by 600 pixels, and opens beside the graphics window, not in the same corner. A place and size you have set are kept.
+- The property browser is a panel at the right of the main window, past a line that can be dragged. It was a window of its own, which could get lost behind the drawing. View > Dock Property Browser turned off puts it in a window of its own again, where it was. Tab still hides and shows it.
+- The property browser is wider at the first start, 480 pixels. A size you have set is kept.
 - The newer toolbar buttons have no black box behind them.
 - The preferences are in sections, which "+" opens, with "find a setting" to list those with a word in their name. They were one long list. The home screen's link to them says "preferences", as the menu does; it said "configuration".
 - The property browser wraps its rows to its width, and again when it is resized. What was past the edge could not be read or clicked.

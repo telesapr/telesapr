@@ -95,6 +95,7 @@ var MenuCalls = map[string]string{
 	"View/Dimension Units/Dimensions in Feet and Inches": "View.SetUnits",
 	"View/Show Toolbar":                                  "- the window's",
 	"View/Show Property Browser":                         "- the window's",
+	"View/Dock Property Browser":                         "- the window's",
 	"View/Full Screen":                                   "- the window's",
 
 	"Sketch/In Workplane":                 "Sketch.InWorkplane",

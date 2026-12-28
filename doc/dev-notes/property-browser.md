@@ -27,6 +27,29 @@ The screens themselves are described in `doc/guide/interface.md`.
 - **One list of actions for a selection** (`pkg/ui/selectionactions.go`), which the context menu
   and the selection's screen both show. An entry added there is in both, and
   `TestEveryWindowActionHasAScriptCall` reads it from there.
+- **Docked or floating** (`pkg/ui/dock.go`, `pkg/platform/tkgui/dock.go`, 2026-12-28). Docked is the
+  default, also for a configuration from before there was a choice: its main window is widened once
+  to have room for both. The platform's part is one call, `platform.Docker.SetDocked`, on the main
+  window. takigo can't move a widget to another parent, so the drawing area, the scrollbar and the
+  editor are made anew in their new place, and the application makes the renderer anew; what is
+  shown, an edit begun and the scroll position stay. Each place keeps its own size in the settings
+  (`TextWindow_DockedWidth` beside `TextWindow_Left` to `_Height`).
+  - The panel is packed before the drawing in the main window, with a frame as divider. takigo's
+    `panedwindow` was not used: it does not unmap a pane it lets go, asks for the panes' own sizes
+    again when one changes, and its panes must be its children, so the drawing would have to be
+    made anew too.
+  - The packer resizes a toplevel to its content until the user gives it a size, so the main
+    window's size is pinned before the panel is shown or hidden (`Window.keepSize`).
+  - Each half draws with its own renderer: with OpenGL, two contexts on two child windows of one
+    toplevel. A context is freed before its window is destroyed (`TestGLDockedWindows`).
+  - The width the user dragged to is kept while a narrow window shows less of it. The least widths
+    are 360 pixels for the drawing and 240 for the panel, and below both they share.
+  - Keys go to the half last clicked, and both hand them to the same handler. A key it takes is
+    marked handled, or takigo's Tab would move on to the other half.
+  - A docked property browser has no title, so "(making the solid; Esc stops)" is in the main
+    window's.
+  - The browser's page has one place for it, a side column, so `pkg/platform/web` is no `Docker` and
+    the menu has no such entry there.
 - **Folds** (`pkg/ui/groupfolds.go`) are how the window is looked at, not part of the model or the
   settings. A folded row names what is set in it, so nothing set is out of sight.
 - **The state of a group** is one function, `groupState` (`pkg/ui/groupstate.go`), in words.

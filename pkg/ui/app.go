@@ -48,7 +48,7 @@ func (ss *Application) Init() {
 	ss.AfterNewFile()
 
 	if ss.TW.window != nil && ss.GW.window != nil {
-		ss.placeTextWindow()
+		ss.placeWindows()
 		ss.TW.window.ThawPosition(ss.Settings, "TextWindow")
 		ss.GW.window.ThawPosition(ss.Settings, "GraphicsWindow")
 		ss.TW.window.SetVisible(true)
@@ -62,23 +62,6 @@ func (ss *Application) Init() {
 			ss.Error("AI connections can't be allowed: %v", err)
 		}
 	}
-}
-
-// graphicsWindowWidth is the graphics window's width when none was
-// saved, in pixels.
-const graphicsWindowWidth = 720
-
-// placeTextWindow gives the property browser a place beside the graphics
-// window at the first start, when neither has a saved one. Both would go
-// to the screen's corner, one on top of the other.
-func (ss *Application) placeTextWindow() {
-	saved, ok := ss.Settings.(interface{ Has(key string) bool })
-	if !ok || saved.Has("TextWindow_Left") || saved.Has("GraphicsWindow_Left") {
-		return
-	}
-	const frame = 16 // room for the two windows' borders
-	ss.Settings.FreezeInt("TextWindow_Left", graphicsWindowWidth+frame)
-	ss.Settings.FreezeInt("TextWindow_Top", 0)
 }
 
 // appHooks is what the sketch tells the application and asks of it.
@@ -207,20 +190,24 @@ func (ss *Application) UpdateWindowTitles() {
 	if ss.GW.window == nil || ss.TW.window == nil {
 		return
 	}
+	making := ""
+	if ss.SK != nil && ss.SK.AnyShellsStale() {
+		making = " (making the solid; Esc stops)"
+	}
+	ss.TW.window.SetTitle("Property Browser" + making)
+	if !ss.textWindowDocked() {
+		making = ""
+	}
+	// A docked property browser has no title of its own to say it in.
 	switch {
 	case ss.SaveFile == "":
-		ss.GW.window.SetTitle("(new sketch)")
-	case !ss.GW.window.SetTitleForFilename(ss.SaveFile):
+		ss.GW.window.SetTitle("(new sketch)" + making)
+	case making != "" || !ss.GW.window.SetTitleForFilename(ss.SaveFile):
 		if ss.ShowFullFilePath {
-			ss.GW.window.SetTitle(ss.SaveFile)
+			ss.GW.window.SetTitle(ss.SaveFile + making)
 		} else {
-			ss.GW.window.SetTitle(filepath.Base(ss.SaveFile))
+			ss.GW.window.SetTitle(filepath.Base(ss.SaveFile) + making)
 		}
-	}
-	if ss.SK != nil && ss.SK.AnyShellsStale() {
-		ss.TW.window.SetTitle("Property Browser (making the solid; Esc stops)")
-	} else {
-		ss.TW.window.SetTitle("Property Browser")
 	}
 }
 

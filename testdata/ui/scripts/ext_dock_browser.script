@@ -1,0 +1,18 @@
+# View > Dock Property Browser: docked at first; turned off it floats,
+# keeping what it shows and an edit begun, and Tab hides and shows it in
+# either place. Moving it shows it when it was hidden.
+windows
+key tab
+windows
+key tab
+windows
+menu Edit|Find Command...
+type toolbar
+menu View|Dock Property Browser
+windows
+tw
+key tab
+windows
+menu View|Dock Property Browser
+windows
+menus
