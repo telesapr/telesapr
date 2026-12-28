@@ -193,48 +193,34 @@ row 16    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 18    force NURBS surfaces to triangle mesh
+row 18  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 21    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 23    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 25    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 27    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 29 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 20 
  0-99 64 64 0
-row 31  requests in group
+row 22  requests in group
  0-99 74 64 0
-row 33    r004-circle
+row 24    r004-circle
  0-2 64 61 0
  3-13 6c 61 108 4 1 1
  14-99 64 61 0
-row 35 
+row 26 
  0-99 64 64 0
-row 37  constraints in group (1 DOF)
+row 28  constraints in group (1 DOF)
  0-99 74 64 0
-row 39    c001-pts-coincident
+row 30    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 42  deleting the group also deletes
+row 33  deleting the group also deletes
  0-31 74 64 0
  32-99 64 64 0
-row 44    g003-extrude
+row 35    g003-extrude
  0-99 64 61 0
-row 46 
+row 37 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   in plane: r001-#XY
@@ -277,50 +263,36 @@ row 16    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 18    force NURBS surfaces to triangle mesh
+row 18  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 21    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 23    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 25    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 27    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 29 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 20 
  0-99 64 64 0
-row 31  requests in group
+row 22  requests in group
  0-99 74 64 0
-row 33    r004-circle
+row 24    r004-circle
  0-2 64 61 0
  3-13 6c 61 108 4 1 1
  14-99 64 61 0
-row 35 
+row 26 
  0-99 64 64 0
-row 37  constraints in group (1 DOF)
+row 28  constraints in group (1 DOF)
  0-99 74 64 0
-row 39    c001-pts-coincident
+row 30    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 42  deleting the group also deletes
+row 33  deleting the group also deletes
  0-31 74 64 0
  32-99 64 64 0
-row 44    g003-extrude
+row 35    g003-extrude
  0-99 64 61 0
-row 46 
+row 37 
  0-99 64 64 0
-row 48 
+row 39 
  0-99 64 64 0
 screen group 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -355,121 +327,85 @@ row 10  extrude plane sketch  g002-sketch-in-plane [change source]
  21-43 64 64 0
  44-58 6c 64 108 3 1 0
  59-99 64 64 0
-row 12     one-sided   two-sided   skewed   depth 10.00   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    depth 10.00 [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided   skewed
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
  27-28 64 61 0
  29-36 64 61 119 0 1 0
- 37-39 64 61 0
- 40-44 74 61 0
- 45-52 64 61 0
- 53-58 64 61 104 3 1 0
- 59-99 64 61 0
-row 14    draft 0 deg [change]
+ 37-99 64 61 0
+row 20    draft 0 deg [change]
  0-2 64 64 0
  3-7 74 64 0
  8-14 64 64 0
  15-22 6c 64 108 3 1 0
  23-99 64 64 0
-row 16 
+row 22 
  0-99 64 64 0
-row 18  solid model as
+row 24  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 20     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 22     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 24    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 26    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1a 1 0
- 41-99 64 64 0
-row 28    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 30      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 32 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 26 
  0-99 64 64 0
-row 34    show entities from this group
+row 28    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 30    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 32    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38    force NURBS surfaces to triangle mesh
+row 34  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 41    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 43    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 45    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 47    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 49 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 36 
  0-99 64 64 0
-row 51  requests in group
+row 38  requests in group
  0-99 74 64 0
-row 53    r005-datum-point
+row 40    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 55 
+row 42 
  0-99 64 64 0
-row 57  constraints in group (2 DOF)
+row 44  constraints in group (2 DOF)
  0-99 74 64 0
-row 59    c002-pt-face-distance
+row 46    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 61 
+row 48 
  0-99 64 64 0
 screen solve 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -504,123 +440,87 @@ row 10  extrude plane sketch  g002-sketch-in-plane [change source]
  21-43 64 64 0
  44-58 6c 64 108 3 1 0
  59-99 64 64 0
-row 12     one-sided   two-sided   skewed   depth 10.00   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    depth 10.00 [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided   skewed
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
  27-28 64 61 0
  29-36 64 61 119 0 1 0
- 37-39 64 61 0
- 40-44 74 61 0
- 45-52 64 61 0
- 53-58 64 61 104 3 1 0
- 59-99 64 61 0
-row 14    draft 0 deg [change]
+ 37-99 64 61 0
+row 20    draft 0 deg [change]
  0-2 64 64 0
  3-7 74 64 0
  8-14 64 64 0
  15-22 6c 64 108 3 1 0
  23-99 64 64 0
-row 16 
+row 22 
  0-99 64 64 0
-row 18  solid model as
+row 24  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 20     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 22     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 24    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 26    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1a 1 0
- 41-99 64 64 0
-row 28    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 30      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 32 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 26 
  0-99 64 64 0
-row 34    show entities from this group
+row 28    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 30    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 32    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38    force NURBS surfaces to triangle mesh
+row 34  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 41    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 43    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 45    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 47    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 49 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 36 
  0-99 64 64 0
-row 51  requests in group
+row 38  requests in group
  0-99 74 64 0
-row 53    r005-datum-point
+row 40    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 55 
+row 42 
  0-99 64 64 0
-row 57  constraints in group (2 DOF)
+row 44  constraints in group (2 DOF)
  0-99 74 64 0
-row 59    c002-pt-face-distance
+row 46    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 61 
+row 48 
  0-99 64 64 0
-row 63 
+row 50 
  0-99 64 64 0
 screen variant 3 0
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -655,103 +555,63 @@ row 10  lathe plane sketch  g002-sketch-in-plane [change source]
  19-41 64 64 0
  42-56 6c 64 108 3 1 0
  57-99 64 64 0
-row 12 
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16 
  0-99 64 64 0
-row 14  solid model as
+row 18  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 16     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 18     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 20    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 22    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 16 1 0
- 41-99 64 64 0
-row 24    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 26      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 28 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 20 
  0-99 64 64 0
-row 30    show entities from this group
+row 22    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 32    suppress this group and the groups that use it
+row 24    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 26    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 34    force NURBS surfaces to triangle mesh
+row 28  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 37    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 39    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 41    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 43    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 45 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 30 
  0-99 64 64 0
-row 47  requests in group
+row 32  requests in group
  0-99 74 64 0
-row 49    r005-datum-point
+row 34    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 51 
+row 36 
  0-99 64 64 0
-row 53  constraints in group (2 DOF)
+row 38  constraints in group (2 DOF)
  0-99 74 64 0
-row 55    c002-pt-face-distance
+row 40    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 57 
+row 42 
  0-99 64 64 0
 screen variant 3 1
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -786,113 +646,77 @@ row 10  revolve original sketch  g002-sketch-in-plane [change source]
  24-46 64 64 0
  47-61 6c 64 108 3 1 0
  62-99 64 64 0
-row 12     one-sided   two-sided   angle 0 deg   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    angle 0 deg [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
- 27-29 64 61 0
- 30-34 74 61 0
- 35-42 64 61 0
- 43-48 64 61 104 3 1 0
- 49-99 64 61 0
-row 14 
+ 27-99 64 61 0
+row 20 
  0-99 64 64 0
-row 16  solid model as
+row 22  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 18     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 20     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 22    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 24    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 18 1 0
- 41-99 64 64 0
-row 26    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 28      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 30 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 24 
  0-99 64 64 0
-row 32    show entities from this group
+row 26    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group and the groups that use it
+row 28    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 30    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 36    force NURBS surfaces to triangle mesh
+row 32  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 39    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 41    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 43    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 45    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 47 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 34 
  0-99 64 64 0
-row 49  requests in group
+row 36  requests in group
  0-99 74 64 0
-row 51    r005-datum-point
+row 38    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 53 
+row 40 
  0-99 64 64 0
-row 55  constraints in group (2 DOF)
+row 42  constraints in group (2 DOF)
  0-99 74 64 0
-row 57    c002-pt-face-distance
+row 44    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 59 
+row 46 
  0-99 64 64 0
 screen variant 3 2
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -927,127 +751,91 @@ row 10  create helical extrusion  g002-sketch-in-plane [change source]
  25-47 64 64 0
  48-62 6c 64 108 3 1 0
  63-99 64 64 0
-row 12     one-sided   two-sided   angle 0 deg   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    angle 0 deg [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
- 27-29 64 61 0
- 30-34 74 61 0
- 35-42 64 61 0
- 43-48 64 61 104 3 1 0
- 49-99 64 61 0
-row 14 
+ 27-99 64 61 0
+row 20 
  0-99 64 64 0
-row 16  pitch - length per turn
+row 22  pitch - length per turn
  0-23 74 64 0
  24-99 64 64 0
-row 18    2.500 [change]
+row 24    2.500 [change]
  0-1 64 64 0
  2-8 64 61 0
  9-16 6c 61 108 3 1 0
  17-99 64 61 0
-row 20      fixed
+row 26      fixed
  0-2 64 64 0
  3-10 64 64 80 0 1 0
  11-99 64 64 0
-row 22 
+row 28 
  0-99 64 64 0
-row 24  solid model as
+row 30  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 26     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 28     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 30    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 32    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 20 1 0
- 41-99 64 64 0
-row 34    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 36      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 38 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 32 
  0-99 64 64 0
-row 40    show entities from this group
+row 34    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 42    suppress this group and the groups that use it
+row 36    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 38    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 44    force NURBS surfaces to triangle mesh
+row 40  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 47    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 49    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 51    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 53    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 55 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 42 
  0-99 64 64 0
-row 57  requests in group
+row 44  requests in group
  0-99 74 64 0
-row 59    r005-datum-point
+row 46    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 61 
+row 48 
  0-99 64 64 0
-row 63  constraints in group (2 DOF)
+row 50  constraints in group (2 DOF)
  0-99 74 64 0
-row 65    c002-pt-face-distance
+row 52    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 67 
+row 54 
  0-99 64 64 0
 screen variant 3 3
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -1103,69 +891,49 @@ row 16    repeat 3 times [change]
  26-99 64 61 0
 row 18 
  0-99 64 64 0
-row 20    appearance   matte   plastic   glossy   metal
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-99 64 64 0
-row 22      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 24 
+row 20  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 22 
  0-99 64 64 0
-row 26    show entities from this group
+row 24    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 26    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 28    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 30    force NURBS surfaces to triangle mesh
+row 30  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 33    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 35    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 37    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 39    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 41 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 32 
  0-99 64 64 0
-row 43  requests in group
+row 34  requests in group
  0-99 74 64 0
-row 45    r005-datum-point
+row 36    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 47 
+row 38 
  0-99 64 64 0
-row 49  constraints in group (2 DOF)
+row 40  constraints in group (2 DOF)
  0-99 74 64 0
-row 51    c002-pt-face-distance
+row 42    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 53 
+row 44 
  0-99 64 64 0
 screen variant 3 4
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -1214,69 +982,49 @@ row 14    repeat 1 time [change]
  25-99 64 64 0
 row 16 
  0-99 64 64 0
-row 18    appearance   matte   plastic   glossy   metal
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-99 64 64 0
-row 20      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 22 
+row 18  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 20 
  0-99 64 64 0
-row 24    show entities from this group
+row 22    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 24    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 26    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 28    force NURBS surfaces to triangle mesh
+row 28  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 31    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 33    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 35    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 37    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 39 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 30 
  0-99 64 64 0
-row 41  requests in group
+row 32  requests in group
  0-99 74 64 0
-row 43    r005-datum-point
+row 34    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 45 
+row 36 
  0-99 64 64 0
-row 47  constraints in group (2 DOF)
+row 38  constraints in group (2 DOF)
  0-99 74 64 0
-row 49    c002-pt-face-distance
+row 40    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 51 
+row 42 
  0-99 64 64 0
 screen variant 3 5
 row 0  home › g003-extrude   in plane: r001-#XY
@@ -1311,129 +1059,93 @@ row 10  extrude plane sketch  g002-sketch-in-plane [change source]
  21-43 64 64 0
  44-58 6c 64 108 3 1 0
  59-99 64 64 0
-row 12     one-sided   two-sided   skewed   depth 10.00   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    depth 10.00 [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided   skewed
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
  27-28 64 61 0
  29-36 64 61 119 0 1 0
- 37-39 64 61 0
- 40-44 74 61 0
- 45-52 64 61 0
- 53-58 64 61 104 3 1 0
- 59-99 64 61 0
-row 14    draft 0 deg [change]
+ 37-99 64 61 0
+row 20    draft 0 deg [change]
  0-2 64 64 0
  3-7 74 64 0
  8-14 64 64 0
  15-22 6c 64 108 3 1 0
  23-99 64 64 0
-row 16 
+row 22 
  0-99 64 64 0
-row 18  solid model as
+row 24  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 20     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 22     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 24    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 26    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1a 1 0
- 41-99 64 64 0
-row 28    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 30      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 32 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 26 
  0-99 64 64 0
-row 34    show entities from this group
+row 28    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 30    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 32    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38    force NURBS surfaces to triangle mesh
+row 34  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 41    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 43    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 45    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 47    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 49 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 36 
  0-99 64 64 0
-row 51 The Boolean operation failed. It may be
+row 38 The Boolean operation failed. It may be
  0-99 64 64 0
-row 53 possible to fix the problem by choosing
+row 40 possible to fix the problem by choosing
  0-99 64 64 0
-row 55 'force NURBS surfaces to triangle mesh'.
+row 42 'force NURBS surfaces to triangle mesh'.
  0-99 64 64 0
-row 57 
+row 44 
  0-99 64 64 0
-row 59  requests in group
+row 46  requests in group
  0-99 74 64 0
-row 61    r005-datum-point
+row 48    r005-datum-point
  0-2 64 61 0
  3-18 6c 61 108 5 1 1
  19-99 64 61 0
-row 63 
+row 50 
  0-99 64 64 0
-row 65  constraints in group (2 DOF)
+row 52  constraints in group (2 DOF)
  0-99 74 64 0
-row 67    c002-pt-face-distance
+row 54    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 69 
+row 56 
  0-99 64 64 0
 screen configuration
 row 0  home › preferences   in plane: r001-#XY
@@ -1694,83 +1406,91 @@ row 131     ask before an AI program's script runs
  0-1 64 64 0
  2-42 64 64 108 0 1 0
  43-99 64 64 0
-row 133     keep an AI program's scripts to the drawing's folder and these:
+row 133     keep an AI program's scripts to the drawing's folder and
  0-1 64 64 0
- 2-67 64 64 108 0 1 0
- 68-99 64 64 0
-row 135      no others [change]
+ 2-60 64 64 108 0 1 0
+ 61-99 64 64 0
+row 135     these:
+ 0-3 64 64 0
+ 4-9 64 64 108 0 1 0
+ 10-99 64 64 0
+row 137      no others [change]
  0-14 64 61 0
  15-22 6c 61 108 0 1 0
  23-99 64 61 0
-row 137 
+row 139 
  0-99 64 64 0
-row 139  script library folder
+row 141  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 141    telesapr/library in the configuration folder [change]
+row 143    telesapr/library in the configuration folder [change]
  0-47 64 61 0
  48-55 6c 61 108 0 1 0
  56-99 64 61 0
-row 143 
+row 145 
  0-99 64 64 0
-row 145  autosave interval (in minutes)
+row 147  autosave interval (in minutes)
  0-30 74 64 0
  31-99 64 64 0
-row 147    5 [change]
+row 149    5 [change]
  0-4 64 61 0
  5-12 6c 61 108 0 1 0
  13-99 64 61 0
-row 149 
+row 151 
  0-99 64 64 0
-row 151  redundant constraint timeout (in ms)
+row 153  redundant constraint timeout (in ms)
  0-36 74 64 0
  37-99 64 64 0
-row 153    1000 [change]
+row 155    1000 [change]
  0-7 64 61 0
  8-15 6c 61 108 0 1 0
  16-99 64 61 0
-row 155 
+row 157 
  0-99 64 64 0
-row 157  animation speed (in ms; 0 to disable)
+row 159  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 159    800 [change]
+row 161    800 [change]
  0-6 64 61 0
  7-14 6c 61 108 0 1 0
  15-99 64 61 0
-row 161 
+row 163 
  0-99 64 64 0
-row 163     while dragging, make solids off the thread (they lag)
+row 165     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 165     turntable navigation keeps Y upright, not Z
+row 167     turntable navigation keeps Y upright, not Z
  0-1 64 64 0
  2-47 64 64 108 0 1 0
  48-99 64 64 0
-row 167     the wheel zooms about the middle of the window
+row 169     the wheel zooms about the middle of the window
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 169     keep the drawing tool after a shape, until Esc
+row 171     keep the drawing tool after a shape, until Esc
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 171 
+row 173     say how to begin on an empty drawing
+ 0-1 64 64 0
+ 2-40 64 64 108 0 1 0
+ 41-99 64 64 0
+row 175 
  0-99 64 64 0
-row 173  size of all labels (in % of their style's)
+row 177  size of all labels (in % of their style's)
  0-42 74 64 0
  43-99 64 64 0
-row 175    100 [change]
+row 179    100 [change]
  0-6 64 61 0
  7-14 6c 61 108 0 1 0
  15-99 64 61 0
-row 177 
+row 181 
  0-99 64 64 0
-row 179 (renderer)
-row 181 (renderer)
 row 183 (renderer)
-row 185 
+row 185 (renderer)
+row 187 (renderer)
+row 189 
  0-99 64 64 0
 screen styles
 row 0  home › line styles   in plane: r001-#XY
@@ -4033,10 +3753,12 @@ row 11 (cancel operation)
 row 13 
  0-99 64 64 0
 screen entity 10000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4092,10 +3814,12 @@ row 30 (unselect all)
 row 32 
  0-99 64 64 0
 screen entity 10001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4170,10 +3894,12 @@ row 40 (unselect all)
 row 42 
  0-99 64 64 0
 screen entity 10020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4235,10 +3961,12 @@ row 31 (unselect all)
 row 33 
  0-99 64 64 0
 screen entity 20000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4287,10 +4015,12 @@ row 25 (unselect all)
 row 27 
  0-99 64 64 0
 screen entity 20001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4358,10 +4088,12 @@ row 35 (unselect all)
 row 37 
  0-99 64 64 0
 screen entity 20020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4416,10 +4148,12 @@ row 26 (unselect all)
 row 28 
  0-99 64 64 0
 screen entity 30000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4468,10 +4202,12 @@ row 25 (unselect all)
 row 27 
  0-99 64 64 0
 screen entity 30001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4539,10 +4275,12 @@ row 35 (unselect all)
 row 37 
  0-99 64 64 0
 screen entity 30020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4597,10 +4335,12 @@ row 26 (unselect all)
 row 28 
  0-99 64 64 0
 screen entity 40000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4660,10 +4400,12 @@ row 36 (unselect all)
 row 38 
  0-99 64 64 0
 screen entity 40001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4738,10 +4480,12 @@ row 38 (unselect all)
 row 40 
  0-99 64 64 0
 screen entity 40020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4805,10 +4549,12 @@ row 31 (unselect all)
 row 33 
  0-99 64 64 0
 screen entity 40040
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4844,10 +4590,12 @@ row 22 (unselect all)
 row 24 
  0-99 64 64 0
 screen entity 50000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4900,10 +4648,12 @@ row 31    c002-pt-face-distance
 row 33 
  0-99 64 64 0
 screen entity 80020000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4949,10 +4699,12 @@ row 23 (unselect all)
 row 25 
  0-99 64 64 0
 screen entity 80020001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5002,10 +4754,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 80020002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5068,20 +4822,42 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 80030001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 CIRCLE
- 0-5 74 64 0
- 6-99 64 64 0
-row 11         center = (0.00, 0.00, 0.00)
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Fillet Edges  Shift+F
+ 0-2 64 61 0
+ 3-14 6c 61 97 0 1 0
+ 15-16 64 61 0
+ 17-23 67 61 0
+ 24-99 64 61 0
+row 13    Chamfer Edges  Shift+Q
+ 0-2 64 64 0
+ 3-15 6c 64 97 1 1 0
+ 16-17 64 64 0
+ 18-24 67 64 0
+ 25-99 64 64 0
+row 15    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 2 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 17 
+ 0-99 64 64 0
+row 20         center = (0.00, 0.00, 0.00)
  0-16 64 64 0
  17-17 64 64 108 80030002 1 1
  18-21 69 64 108 80030002 1 1
@@ -5091,38 +4867,40 @@ row 11         center = (0.00, 0.00, 0.00)
  30-33 69 64 108 80030002 1 1
  34-34 64 64 108 80030002 1 1
  35-99 64 64 0
-row 14       diameter =  10.00
+row 23       diameter =  10.00
  0-17 64 64 0
  18-99 69 64 0
-row 16         radius =  5.00
+row 25         radius =  5.00
  0-17 64 64 0
  18-99 69 64 0
-row 18  circumference =  31.42
+row 27  circumference =  31.42
  0-17 64 64 0
  18-99 69 64 0
-row 20 
+row 29 
  0-99 64 64 0
-row 22 IN GROUP      g003-extrude
+row 31 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 24 NOT LOCKED IN WORKPLANE
+row 33 NOT LOCKED IN WORKPLANE
  0-22 74 64 0
  23-99 64 64 0
-row 26 IN STYLE      none
+row 35 IN STYLE      none
  0-7 74 64 0
  8-99 64 64 0
-row 29 (unselect all)
+row 38 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 31 
+row 40 
  0-99 64 64 0
 screen entity 80030002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5183,10 +4961,12 @@ row 31 (unselect all)
 row 33 
  0-99 64 64 0
 screen entity 80030003
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5236,52 +5016,87 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 80030004
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 9 ?? ENTITY
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 13 
+ 0-99 64 64 0
+row 16 ?? ENTITY
  0-8 74 64 0
  9-99 64 64 0
-row 11 
+row 18 
  0-99 64 64 0
-row 13 IN GROUP      g003-extrude
+row 20 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 15 NOT LOCKED IN WORKPLANE
+row 22 NOT LOCKED IN WORKPLANE
  0-22 74 64 0
  23-99 64 64 0
-row 17 IN STYLE      none
+row 24 IN STYLE      none
  0-7 74 64 0
  8-99 64 64 0
-row 20 (unselect all)
+row 27 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 22 
+row 29 
  0-99 64 64 0
 screen entity 80030005
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 CIRCLE
- 0-5 74 64 0
- 6-99 64 64 0
-row 11         center = (10.00, 0.00, 0.00)
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Fillet Edges  Shift+F
+ 0-2 64 61 0
+ 3-14 6c 61 97 0 1 0
+ 15-16 64 61 0
+ 17-23 67 61 0
+ 24-99 64 61 0
+row 13    Chamfer Edges  Shift+Q
+ 0-2 64 64 0
+ 3-15 6c 64 97 1 1 0
+ 16-17 64 64 0
+ 18-24 67 64 0
+ 25-99 64 64 0
+row 15    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 2 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 17 
+ 0-99 64 64 0
+row 20         center = (10.00, 0.00, 0.00)
  0-16 64 64 0
  17-17 64 64 108 80030006 1 1
  18-22 69 64 108 80030006 1 1
@@ -5291,38 +5106,40 @@ row 11         center = (10.00, 0.00, 0.00)
  31-34 69 64 108 80030006 1 1
  35-35 64 64 108 80030006 1 1
  36-99 64 64 0
-row 14       diameter =  10.00
+row 23       diameter =  10.00
  0-17 64 64 0
  18-99 69 64 0
-row 16         radius =  5.00
+row 25         radius =  5.00
  0-17 64 64 0
  18-99 69 64 0
-row 18  circumference =  31.42
+row 27  circumference =  31.42
  0-17 64 64 0
  18-99 69 64 0
-row 20 
+row 29 
  0-99 64 64 0
-row 22 IN GROUP      g003-extrude
+row 31 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 24 NOT LOCKED IN WORKPLANE
+row 33 NOT LOCKED IN WORKPLANE
  0-22 74 64 0
  23-99 64 64 0
-row 26 IN STYLE      none
+row 35 IN STYLE      none
  0-7 74 64 0
  8-99 64 64 0
-row 29 (unselect all)
+row 38 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 31 
+row 40 
  0-99 64 64 0
 screen entity 80030006
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5363,10 +5180,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entity 80030007
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5416,75 +5235,32 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 80030008
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 9 ?? ENTITY
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 13 
+ 0-99 64 64 0
+row 16 ?? ENTITY
  0-8 74 64 0
  9-99 64 64 0
-row 11 
- 0-99 64 64 0
-row 13 IN GROUP      g003-extrude
- 0-7 74 64 0
- 8-13 64 64 0
- 14-25 6c 64 108 3 1 0
- 26-99 64 64 0
-row 15 NOT LOCKED IN WORKPLANE
- 0-22 74 64 0
- 23-99 64 64 0
-row 17 IN STYLE      none
- 0-7 74 64 0
- 8-99 64 64 0
-row 20 (unselect all)
- 0-13 6c 64 108 0 1 0
- 14-99 64 64 0
-row 22 
- 0-99 64 64 0
-screen entity 80030009
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
-row 2 
- 0-99 64 64 0
-row 4 
- 0-99 64 64 0
-row 6 
- 0-99 64 64 0
-row 8 LINE SEGMENT
- 0-11 74 64 0
- 12-99 64 64 0
-row 11    thru (10.00, 0.00, 0.00)
- 0-7 64 64 0
- 8-8 64 64 108 80030006 1 1
- 9-13 69 64 108 80030006 1 1
- 14-15 64 64 108 80030006 1 1
- 16-19 69 64 108 80030006 1 1
- 20-21 64 64 108 80030006 1 1
- 22-25 69 64 108 80030006 1 1
- 26-26 64 64 108 80030006 1 1
- 27-99 64 64 0
-row 13         (0.00, 0.00, 0.00)
- 0-7 64 64 0
- 8-8 64 64 108 80030002 1 1
- 9-12 69 64 108 80030002 1 1
- 13-14 64 64 108 80030002 1 1
- 15-18 69 64 108 80030002 1 1
- 19-20 64 64 108 80030002 1 1
- 21-24 69 64 108 80030002 1 1
- 25-25 64 64 108 80030002 1 1
- 26-99 64 64 0
-row 16    len = 10.00
- 0-8 64 64 0
- 9-13 69 64 0
- 14-99 64 64 0
 row 18 
  0-99 64 64 0
 row 20 IN GROUP      g003-extrude
@@ -5503,11 +5279,79 @@ row 27 (unselect all)
  14-99 64 64 0
 row 29 
  0-99 64 64 0
-screen entity 8003000c
-row 0         in plane: r001-#XY
+screen entity 80030009
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 6 
+ 0-99 64 64 0
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 13 
+ 0-99 64 64 0
+row 16    thru (10.00, 0.00, 0.00)
  0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+ 8-8 64 64 108 80030006 1 1
+ 9-13 69 64 108 80030006 1 1
+ 14-15 64 64 108 80030006 1 1
+ 16-19 69 64 108 80030006 1 1
+ 20-21 64 64 108 80030006 1 1
+ 22-25 69 64 108 80030006 1 1
+ 26-26 64 64 108 80030006 1 1
+ 27-99 64 64 0
+row 18         (0.00, 0.00, 0.00)
+ 0-7 64 64 0
+ 8-8 64 64 108 80030002 1 1
+ 9-12 69 64 108 80030002 1 1
+ 13-14 64 64 108 80030002 1 1
+ 15-18 69 64 108 80030002 1 1
+ 19-20 64 64 108 80030002 1 1
+ 21-24 69 64 108 80030002 1 1
+ 25-25 64 64 108 80030002 1 1
+ 26-99 64 64 0
+row 21    len = 10.00
+ 0-8 64 64 0
+ 9-13 69 64 0
+ 14-99 64 64 0
+row 23 
+ 0-99 64 64 0
+row 25 IN GROUP      g003-extrude
+ 0-7 74 64 0
+ 8-13 64 64 0
+ 14-25 6c 64 108 3 1 0
+ 26-99 64 64 0
+row 27 NOT LOCKED IN WORKPLANE
+ 0-22 74 64 0
+ 23-99 64 64 0
+row 29 IN STYLE      none
+ 0-7 74 64 0
+ 8-99 64 64 0
+row 32 (unselect all)
+ 0-13 6c 64 108 0 1 0
+ 14-99 64 64 0
+row 34 
+ 0-99 64 64 0
+screen entity 8003000c
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5557,10 +5401,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 8003000d
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5623,10 +5469,12 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 8003000e
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5676,10 +5524,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 8003000f
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5722,20 +5572,30 @@ row 23 (unselect all)
 row 25 
  0-99 64 64 0
 screen entity 80030010
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 LINE SEGMENT
- 0-11 74 64 0
- 12-99 64 64 0
-row 11    thru (10.00, 0.00, 0.00)
+row 8 EDGE  g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 13 
+ 0-99 64 64 0
+row 16    thru (10.00, 0.00, 0.00)
  0-7 64 64 0
  8-8 64 64 108 8003000f 1 1
  9-13 69 64 108 8003000f 1 1
@@ -5745,7 +5605,7 @@ row 11    thru (10.00, 0.00, 0.00)
  22-25 69 64 108 8003000f 1 1
  26-26 64 64 108 8003000f 1 1
  27-99 64 64 0
-row 13         (0.00, 0.00, 0.00)
+row 18         (0.00, 0.00, 0.00)
  0-7 64 64 0
  8-8 64 64 108 8003000d 1 1
  9-12 69 64 108 8003000d 1 1
@@ -5755,45 +5615,75 @@ row 13         (0.00, 0.00, 0.00)
  21-24 69 64 108 8003000d 1 1
  25-25 64 64 108 8003000d 1 1
  26-99 64 64 0
-row 16    len = 10.00
+row 21    len = 10.00
  0-8 64 64 0
  9-13 69 64 0
  14-99 64 64 0
-row 18 
+row 23 
  0-99 64 64 0
-row 20 IN GROUP      g003-extrude
+row 25 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 22 NOT LOCKED IN WORKPLANE
+row 27 NOT LOCKED IN WORKPLANE
  0-22 74 64 0
  23-99 64 64 0
-row 24 IN STYLE      none
+row 29 IN STYLE      none
  0-7 74 64 0
  8-99 64 64 0
-row 26 CONSTRUCTION
+row 31 CONSTRUCTION
  0-99 74 64 0
-row 29 (unselect all)
+row 34 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 31 
+row 36 
  0-99 64 64 0
 screen entity 80030011
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 PLANE FACE
- 0-9 74 64 0
- 10-99 64 64 0
-row 11    normal = ( 1.000,  0.000,  0.000)
+row 8 FACE  top face of g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Mirror in This Plane  Shift+Y
+ 0-2 64 64 0
+ 3-22 6c 64 97 1 1 0
+ 23-24 64 64 0
+ 25-31 67 64 0
+ 32-99 64 64 0
+row 15    Select Face Edges
+ 0-2 64 61 0
+ 3-19 6c 61 97 2 1 0
+ 20-99 64 61 0
+row 17    Sketch On Face  Shift+B
+ 0-2 64 64 0
+ 3-16 6c 64 97 3 1 0
+ 17-18 64 64 0
+ 19-25 67 64 0
+ 26-99 64 64 0
+row 19    Wrap Sketch Onto This Face
+ 0-2 64 61 0
+ 3-28 6c 61 97 4 1 0
+ 29-99 64 61 0
+row 21 
+ 0-99 64 64 0
+row 24    normal = ( 1.000,  0.000,  0.000)
  0-12 64 64 0
  13-18 69 64 0
  19-20 64 64 0
@@ -5801,7 +5691,7 @@ row 11    normal = ( 1.000,  0.000,  0.000)
  27-28 64 64 0
  29-34 69 64 0
  35-99 64 64 0
-row 13      thru = (10.00, 0.00, 0.00)
+row 26      thru = (10.00, 0.00, 0.00)
  0-11 64 64 0
  12-12 64 64 108 80030011 1 1
  13-17 69 64 108 80030011 1 1
@@ -5811,39 +5701,63 @@ row 13      thru = (10.00, 0.00, 0.00)
  26-29 69 64 108 80030011 1 1
  30-30 64 64 108 80030011 1 1
  31-99 64 64 0
-row 15 
+row 28 
  0-99 64 64 0
-row 17 IN GROUP      g003-extrude
+row 30 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 19 NOT LOCKED IN WORKPLANE
- 0-22 74 64 0
- 23-99 64 64 0
-row 21 IN STYLE      none
- 0-7 74 64 0
- 8-99 64 64 0
-row 24 (unselect all)
+row 33 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 35 
  0-99 64 64 0
 screen entity 80030012
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 PLANE FACE
- 0-9 74 64 0
- 10-99 64 64 0
-row 11    normal = (-1.000,  0.000,  0.000)
+row 8 FACE  bottom face of g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Mirror in This Plane  Shift+Y
+ 0-2 64 64 0
+ 3-22 6c 64 97 1 1 0
+ 23-24 64 64 0
+ 25-31 67 64 0
+ 32-99 64 64 0
+row 15    Select Face Edges
+ 0-2 64 61 0
+ 3-19 6c 61 97 2 1 0
+ 20-99 64 61 0
+row 17    Sketch On Face  Shift+B
+ 0-2 64 64 0
+ 3-16 6c 64 97 3 1 0
+ 17-18 64 64 0
+ 19-25 67 64 0
+ 26-99 64 64 0
+row 19    Wrap Sketch Onto This Face
+ 0-2 64 61 0
+ 3-28 6c 61 97 4 1 0
+ 29-99 64 61 0
+row 21 
+ 0-99 64 64 0
+row 24    normal = (-1.000,  0.000,  0.000)
  0-12 64 64 0
  13-18 69 64 0
  19-20 64 64 0
@@ -5851,7 +5765,7 @@ row 11    normal = (-1.000,  0.000,  0.000)
  27-28 64 64 0
  29-34 69 64 0
  35-99 64 64 0
-row 13      thru = (0.00, 0.00, 0.00)
+row 26      thru = (0.00, 0.00, 0.00)
  0-11 64 64 0
  12-12 64 64 108 80030012 1 1
  13-16 69 64 108 80030012 1 1
@@ -5861,36 +5775,32 @@ row 13      thru = (0.00, 0.00, 0.00)
  25-28 69 64 108 80030012 1 1
  29-29 64 64 108 80030012 1 1
  30-99 64 64 0
-row 15 
+row 28 
  0-99 64 64 0
-row 17 IN GROUP      g003-extrude
+row 30 IN GROUP      g003-extrude
  0-7 74 64 0
  8-13 64 64 0
  14-25 6c 64 108 3 1 0
  26-99 64 64 0
-row 19 NOT LOCKED IN WORKPLANE
- 0-22 74 64 0
- 23-99 64 64 0
-row 21 IN STYLE      none
- 0-7 74 64 0
- 8-99 64 64 0
-row 24 CONSTRAINED BY:
+row 33 CONSTRAINED BY:
  0-14 74 64 0
  15-99 64 64 0
-row 26    c002-pt-face-distance
+row 35    c002-pt-face-distance
  0-2 64 61 0
  3-23 6c 61 108 2 1 1
  24-99 64 61 0
-row 29 (unselect all)
+row 38 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 31 
+row 40 
  0-99 64 64 0
 screen entities 10000 10001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5906,10 +5816,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10001 10020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5925,10 +5837,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10020 20000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5944,10 +5858,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20000 20001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5963,10 +5879,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20001 20020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5982,10 +5900,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20020 30000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6001,10 +5921,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30000 30001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6020,10 +5942,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30001 30020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6039,10 +5963,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30020 40000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6058,10 +5984,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40000 40001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6105,10 +6033,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 40001 40020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6124,10 +6054,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40020 40040
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6143,10 +6075,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40040 50000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6167,10 +6101,12 @@ row 16    c002-pt-face-distance
 row 18 
  0-99 64 64 0
 screen entities 50000 80020000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6191,10 +6127,12 @@ row 16    c002-pt-face-distance
 row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6210,10 +6148,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80020001 80020002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6229,10 +6169,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80020002 80030001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6276,10 +6218,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 80030001 80030002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6323,10 +6267,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 80030002 80030003
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6342,10 +6288,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030003 80030004
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6361,29 +6309,41 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030004 80030005
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SELECTED: 2 items
- 0-8 74 64 0
- 9-99 64 64 0
-row 11 (unselect all)
- 0-13 6c 64 108 0 1 0
- 14-99 64 64 0
+row 8 2 EDGES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
 row 13 
  0-99 64 64 0
+row 16 (unselect all)
+ 0-13 6c 64 108 0 1 0
+ 14-99 64 64 0
+row 18 
+ 0-99 64 64 0
 screen entities 80030005 80030006
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6427,10 +6387,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 80030006 80030007
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6446,10 +6408,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030007 80030008
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6465,29 +6429,41 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030008 80030009
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SELECTED: 2 items
- 0-8 74 64 0
- 9-99 64 64 0
-row 11 (unselect all)
- 0-13 6c 64 108 0 1 0
- 14-99 64 64 0
+row 8 2 EDGES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 0 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
 row 13 
  0-99 64 64 0
+row 16 (unselect all)
+ 0-13 6c 64 108 0 1 0
+ 14-99 64 64 0
+row 18 
+ 0-99 64 64 0
 screen entities 80030009 8003000c
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6495,7 +6471,8 @@ row 4
 row 6 
  0-99 64 64 0
 row 8 TWO VECTORS
- 0-99 74 64 0
+ 0-10 74 64 0
+ 11-99 64 64 0
 row 11   vectorA = ( 1.000,  0.000,  0.000)
  0-11 64 64 0
  12-12 64 64 108 80030009 1 1
@@ -6530,10 +6507,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entities 8003000c 8003000d
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6549,10 +6528,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000d 8003000e
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6568,10 +6549,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000e 8003000f
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6587,10 +6570,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000f 80030010
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6644,38 +6629,67 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 80030010 80030011
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SELECTED: 2 items
- 0-8 74 64 0
- 9-99 64 64 0
-row 11 (unselect all)
+row 8 1 FACES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Select Face Edges
+ 0-2 64 64 0
+ 3-19 6c 64 97 1 1 0
+ 20-99 64 64 0
+row 15 
+ 0-99 64 64 0
+row 18 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 20 
  0-99 64 64 0
 screen entities 80030011 80030012
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 TWO PLANE FACES
- 0-99 74 64 0
-row 11  planeA normal = ( 1.000,  0.000,  0.000)
+row 8 2 FACES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Select Face Edges
+ 0-2 64 64 0
+ 3-19 6c 64 97 1 1 0
+ 20-99 64 64 0
+row 15 
+ 0-99 64 64 0
+row 18  planeA normal = ( 1.000,  0.000,  0.000)
  0-17 64 64 0
  18-23 69 64 0
  24-25 64 64 0
@@ -6683,7 +6697,7 @@ row 11  planeA normal = ( 1.000,  0.000,  0.000)
  32-33 64 64 0
  34-39 69 64 0
  40-99 64 64 0
-row 13    planeA thru = (10.00, 0.00, 0.00)
+row 20    planeA thru = (10.00, 0.00, 0.00)
  0-16 64 64 0
  17-17 64 64 108 80030011 1 1
  18-22 69 64 108 80030011 1 1
@@ -6693,7 +6707,7 @@ row 13    planeA thru = (10.00, 0.00, 0.00)
  31-34 69 64 108 80030011 1 1
  35-35 64 64 108 80030011 1 1
  36-99 64 64 0
-row 16  planeB normal = (-1.000,  0.000,  0.000)
+row 23  planeB normal = (-1.000,  0.000,  0.000)
  0-17 64 64 0
  18-23 69 64 0
  24-25 64 64 0
@@ -6701,7 +6715,7 @@ row 16  planeB normal = (-1.000,  0.000,  0.000)
  32-33 64 64 0
  34-39 69 64 0
  40-99 64 64 0
-row 18    planeB thru = (0.00, 0.00, 0.00)
+row 25    planeB thru = (0.00, 0.00, 0.00)
  0-16 64 64 0
  17-17 64 64 108 80030012 1 1
  18-21 69 64 108 80030012 1 1
@@ -6711,27 +6725,29 @@ row 18    planeB thru = (0.00, 0.00, 0.00)
  30-33 69 64 108 80030012 1 1
  34-34 64 64 108 80030012 1 1
  35-99 64 64 0
-row 21          angle =  180.00 degrees
+row 28          angle =  180.00 degrees
  0-16 64 64 0
  17-23 69 64 0
  24-99 64 64 0
-row 23       or angle =  0.00 (mod 180)
+row 30       or angle =  0.00 (mod 180)
  0-16 64 64 0
  17-21 69 64 0
  22-99 64 64 0
-row 26       distance = -10.00
+row 33       distance = -10.00
  0-16 64 64 0
  17-99 69 64 0
-row 29 (unselect all)
+row 36 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 31 
+row 38 
  0-99 64 64 0
 screen entities 10000 10001 10020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6747,10 +6763,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10001 10020 20000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6766,10 +6784,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10020 20000 20001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6785,10 +6805,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20000 20001 20020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6804,10 +6826,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20001 20020 30000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6823,10 +6847,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20020 30000 30001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6842,10 +6868,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30000 30001 30020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6861,10 +6889,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30001 30020 40000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6880,10 +6910,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30020 40000 40001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6899,10 +6931,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40000 40001 40020
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6918,10 +6952,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40001 40020 40040
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6937,10 +6973,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40020 40040 50000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6961,10 +6999,12 @@ row 16    c002-pt-face-distance
 row 18 
  0-99 64 64 0
 screen entities 40040 50000 80020000
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6985,10 +7025,12 @@ row 16    c002-pt-face-distance
 row 18 
  0-99 64 64 0
 screen entities 50000 80020000 80020001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7009,10 +7051,12 @@ row 16    c002-pt-face-distance
 row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7028,10 +7072,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80020001 80020002 80030001
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7047,10 +7093,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80020002 80030001 80030002
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7066,10 +7114,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030001 80030002 80030003
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7085,10 +7135,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030002 80030003 80030004
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7104,10 +7156,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030003 80030004 80030005
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7123,10 +7177,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030004 80030005 80030006
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7142,10 +7198,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030005 80030006 80030007
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7161,10 +7219,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030006 80030007 80030008
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7180,10 +7240,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030007 80030008 80030009
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7199,10 +7261,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030008 80030009 8003000c
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7218,10 +7282,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80030009 8003000c 8003000d
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7237,10 +7303,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000c 8003000d 8003000e
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7256,10 +7324,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000d 8003000e 8003000f
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7307,10 +7377,12 @@ row 22 (unselect all)
 row 24 
  0-99 64 64 0
 screen entities 8003000e 8003000f 80030010
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7326,48 +7398,78 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 8003000f 80030010 80030011
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SELECTED: 3 items
- 0-8 74 64 0
- 9-99 64 64 0
-row 11 (unselect all)
+row 8 1 FACES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Select Face Edges
+ 0-2 64 64 0
+ 3-19 6c 64 97 1 1 0
+ 20-99 64 64 0
+row 15 
+ 0-99 64 64 0
+row 18 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 20 
  0-99 64 64 0
 screen entities 80030010 80030011 80030012
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SELECTED: 3 items
- 0-8 74 64 0
- 9-99 64 64 0
-row 11 (unselect all)
+row 8 2 FACES of the solid
+ 0-6 74 64 0
+ 7-99 64 64 0
+row 11    Shell Solid Open Here  Shift+G
+ 0-2 64 61 0
+ 3-23 6c 61 97 0 1 0
+ 24-25 64 61 0
+ 26-32 67 61 0
+ 33-99 64 61 0
+row 13    Select Face Edges
+ 0-2 64 64 0
+ 3-19 6c 64 97 1 1 0
+ 20-99 64 64 0
+row 15 
+ 0-99 64 64 0
+row 18 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 13 
+row 20 
  0-99 64 64 0
 screen constraint 1
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7399,10 +7501,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 2
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7429,10 +7533,12 @@ row 19 (unselect all)
 row 21 
  0-99 64 64 0
 screen custom style
-row 0         in plane: r001-#XY
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: r001-#XY
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 

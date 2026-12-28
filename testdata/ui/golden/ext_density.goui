@@ -30,42 +30,49 @@ row 10  extrude plane sketch  g002-sketch-in-plane [change source]
  21-43 64 64 0
  44-58 6c 64 108 3 1 0
  59-99 64 64 0
-row 12     one-sided   two-sided   skewed   depth 20.00   held
+row 12     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 14     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 16    depth 20.00 [change]   held
+ 0-2 64 64 0
+ 3-7 74 64 0
+ 8-14 64 64 0
+ 15-22 6c 64 108 3 1 0
+ 23-24 64 64 0
+ 25-30 64 64 104 3 1 0
+ 31-99 64 64 0
+row 18     one-sided   two-sided   skewed
  0-2 64 61 0
  3-13 64 61 115 0 1 0
  14-15 64 61 0
  16-26 64 61 83 0 1 0
  27-28 64 61 0
  29-36 64 61 119 0 1 0
- 37-39 64 61 0
- 40-44 74 61 0
- 45-52 64 61 0
- 53-58 64 61 104 3 1 0
- 59-99 64 61 0
-row 14    draft 0 deg [change]
+ 37-99 64 61 0
+row 20    draft 0 deg [change]
  0-2 64 64 0
  3-7 74 64 0
  8-14 64 64 0
  15-22 6c 64 108 3 1 0
  23-99 64 64 0
-row 16 
+row 22 
  0-99 64 64 0
-row 18  solid model as
+row 24  looks  [−]
  0-0 64 64 0
- 1-99 74 64 0
-row 20     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 22     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 24    appearance   matte   plastic   glossy   metal   density 7.85 g/cm³ [change]
+ 1-5 74 64 0
+ 6-7 64 64 0
+ 8-10 6c 64 108 0 1 0
+ 11-99 64 64 0
+row 26    appearance   matte   plastic   glossy   metal
  0-2 64 64 0
  3-12 74 64 0
  13-14 64 64 0
@@ -76,71 +83,59 @@ row 24    appearance   matte   plastic   glossy   metal   density 7.
  35-42 64 64 97 2 1 0
  43-44 64 64 0
  45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-73 64 64 0
- 74-81 6c 64 102 0 1 0
- 82-99 64 64 0
-row 26    color      (0.39, 0.39, 0.39) [change]
+ 52-99 64 64 0
+row 28      density 7.85 g/cm³ [change]
+ 0-4 64 64 0
+ 5-11 74 64 0
+ 12-23 64 64 0
+ 24-31 6c 64 102 0 1 0
+ 32-99 64 64 0
+row 30    color      (0.39, 0.39, 0.39) [change]
  0-2 64 64 0
  3-10 74 64 0
  11-12 64 7a 646464ff 0
  13-32 64 64 0
- 33-40 6c 64 102 1a 1 0
+ 33-40 6c 64 102 1e 1 0
  41-99 64 64 0
-row 28    opacity 1.00 [change]
+row 32    opacity 1.00 [change]
  0-2 64 64 0
  3-9 74 64 0
  10-15 64 64 0
  16-23 6c 64 102 0 1 0
  24-99 64 64 0
-row 30      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 32 
+row 34 
  0-99 64 64 0
-row 34    show entities from this group
+row 36    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 38    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 40    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38    force NURBS surfaces to triangle mesh
+row 42  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 41    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 43    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 45    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 47    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 49 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 44 
  0-99 64 64 0
-row 51  requests in group
+row 46  requests in group
  0-99 74 64 0
-row 53    (none)
+row 48    (none)
  0-99 64 61 0
-row 55 
+row 50 
  0-99 64 64 0
-row 57  constraints in group (1 DOF)
+row 52  constraints in group (1 DOF)
  0-99 74 64 0
-row 59    (none)
+row 54    (none)
  0-99 64 61 0
-row 61 
+row 56 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|18.72 cm³\nThe volume of current group mesh is:\n\n    18.72 cm³\n\nThe mass of the model is:\n\n    147 g\n\ncentered at (-2.00, 7.00, 10.00).\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 save

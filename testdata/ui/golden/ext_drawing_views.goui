@@ -8,96 +8,106 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 DRAWING   (File > Export > Drawing writes it)  [show it in the window]
+row 7 DRAWING   (File > Export > Drawing writes it)
  0-6 74 64 0
- 7-46 64 64 0
- 47-69 6c 64 119 0 1 0
- 70-99 64 64 0
-row 10    sheet      A3, 420 x 297 mm [next]
+ 7-99 64 64 0
+row 9   [show it in the window]
+ 0-1 64 64 0
+ 2-24 6c 64 119 0 1 0
+ 25-99 64 64 0
+row 12    sheet      A3, 420 x 297 mm [next]
  0-2 64 61 0
  3-7 74 61 0
  8-30 64 61 0
  31-36 6c 61 115 0 1 0
  37-99 64 61 0
-row 12     landscape   portrait
+row 14     landscape   portrait
  0-2 64 64 0
  3-13 64 64 111 0 1 0
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 16    scale      fitted to the sheet [change]
  0-2 64 61 0
  3-7 74 61 0
  8-33 64 61 0
  34-41 6c 61 99 0 1 0
  42-99 64 61 0
-row 16     third angle   first angle
+row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
  16-17 64 64 0
  18-30 64 64 102 0 1 0
  31-99 64 64 0
-row 18     hidden edges, dashed    threads as modelled, not by convention
+row 20     hidden edges, dashed
  0-2 64 61 0
  3-24 64 61 104 0 1 0
- 25-27 64 61 0
- 28-67 64 61 84 0 1 0
- 68-99 64 61 0
-row 21    views  the standard ones, placed automatically [choose and place them]
+ 25-99 64 61 0
+row 22       threads as modelled, not by convention
+ 0-4 64 61 0
+ 5-44 64 61 84 0 1 0
+ 45-99 64 61 0
+row 25    views  the standard ones, placed automatically
  0-7 74 64 0
- 8-49 64 64 0
- 50-72 6c 64 86 0 1 0
- 73-99 64 64 0
-row 24    sections and details
+ 8-99 64 64 0
+row 27      [choose and place them]
+ 0-4 64 64 0
+ 5-27 6c 64 86 0 1 0
+ 28-99 64 64 0
+row 30    sections and details
  0-22 74 64 0
  23-99 64 64 0
-row 26    [add a section]   (type: view offset, as front 0)
+row 32    [add a section]   (type: view offset, as front 0)
  0-2 64 64 0
  3-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 28    [add a detail]   (type: view x y radius times, as front 10 5 8 2)
+row 34    [add a detail]   (type: view x y radius times, as front 10 5 8
  0-2 64 64 0
  3-16 6c 64 100 0 1 0
  17-99 64 64 0
-row 31    dimensions
+row 36      2)
+ 0-99 64 64 0
+row 39    dimensions
  0-12 74 64 0
  13-99 64 64 0
-row 33    [dimension the selected edges or faces]   (type: view kind, as front length)
+row 41    [dimension the selected edges or faces]
  0-2 64 64 0
  3-41 6c 64 109 0 1 0
  42-99 64 64 0
-row 36    title block
+row 43      (type: view kind, as front length)
+ 0-99 64 64 0
+row 46    title block
  0-13 74 64 0
  14-99 64 64 0
-row 38    title        - [change]
+row 48    title        - [change]
  0-17 64 61 0
  18-25 6c 61 49 0 1 0
  26-99 64 61 0
-row 40    drawn by     - [change]
+row 50    drawn by     - [change]
  0-17 64 64 0
  18-25 6c 64 50 0 1 0
  26-99 64 64 0
-row 42    drawing no.  - [change]
+row 52    drawing no.  - [change]
  0-17 64 61 0
  18-25 6c 61 51 0 1 0
  26-99 64 61 0
-row 44    revision     - [change]
+row 54    revision     - [change]
  0-17 64 64 0
  18-25 6c 64 52 0 1 0
  26-99 64 64 0
-row 46    material     - [change]
+row 56    material     - [change]
  0-17 64 61 0
  18-25 6c 61 53 0 1 0
  26-99 64 61 0
-row 48    company      - [change]
+row 58    company      - [change]
  0-17 64 64 0
  18-25 6c 64 54 0 1 0
  26-99 64 64 0
-row 51 (back to the groups)
+row 61 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 53 
+row 63 
  0-99 64 64 0
 row 0  home › drawing sheet   drawing / constraining in 3d
  0-0 64 64 0
@@ -109,132 +119,140 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 DRAWING   (File > Export > Drawing writes it)  [show it in the window]
+row 7 DRAWING   (File > Export > Drawing writes it)
  0-6 74 64 0
- 7-46 64 64 0
- 47-69 6c 64 119 0 1 0
- 70-99 64 64 0
-row 10    sheet      A3, 420 x 297 mm [next]
+ 7-99 64 64 0
+row 9   [show it in the window]
+ 0-1 64 64 0
+ 2-24 6c 64 119 0 1 0
+ 25-99 64 64 0
+row 12    sheet      A3, 420 x 297 mm [next]
  0-2 64 61 0
  3-7 74 61 0
  8-30 64 61 0
  31-36 6c 61 115 0 1 0
  37-99 64 61 0
-row 12     landscape   portrait
+row 14     landscape   portrait
  0-2 64 64 0
  3-13 64 64 111 0 1 0
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 16    scale      fitted to the sheet [change]
  0-2 64 61 0
  3-7 74 61 0
  8-33 64 61 0
  34-41 6c 61 99 0 1 0
  42-99 64 61 0
-row 16     third angle   first angle
+row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
  16-17 64 64 0
  18-30 64 64 102 0 1 0
  31-99 64 64 0
-row 18     hidden edges, dashed    threads as modelled, not by convention
+row 20     hidden edges, dashed
  0-2 64 61 0
  3-24 64 61 104 0 1 0
- 25-27 64 61 0
- 28-67 64 61 84 0 1 0
- 68-99 64 61 0
-row 21    views  [back to the standard ones]
+ 25-99 64 61 0
+row 22       threads as modelled, not by convention
+ 0-4 64 61 0
+ 5-44 64 61 84 0 1 0
+ 45-99 64 61 0
+row 25    views  [back to the standard ones]
  0-7 74 64 0
  8-9 64 64 0
  10-36 6c 64 78 0 1 0
  37-99 64 64 0
-row 23     front   at 157.9, 111.91 mm [move]
+row 27     front   at 157.9, 111.91 mm [move]
  0-2 64 61 0
  3-3 64 61 118 0 1 0
  4-32 64 61 0
  33-38 6c 61 77 0 1 0
  39-99 64 61 0
-row 25     back
+row 29     back
  0-2 64 64 0
  3-3 64 64 118 1 1 0
  4-99 64 64 0
-row 27     top     at 157.9, 207 mm [move]
+row 31     top     at 157.9, 207 mm [move]
  0-2 64 61 0
  3-3 64 61 118 2 1 0
  4-29 64 61 0
  30-35 6c 61 77 2 1 0
  36-99 64 61 0
-row 29     bottom
+row 33     bottom
  0-2 64 64 0
  3-3 64 64 118 3 1 0
  4-99 64 64 0
-row 31     left
+row 35     left
  0-2 64 61 0
  3-3 64 61 118 4 1 0
  4-99 64 61 0
-row 33     right   at 258.5, 111.91 mm [move]
+row 37     right   at 258.5, 111.91 mm [move]
  0-2 64 64 0
  3-3 64 64 118 5 1 0
  4-32 64 64 0
  33-38 6c 64 77 5 1 0
  39-99 64 64 0
-row 35     iso     at 258.5, 207 mm [move]
+row 39     iso     at 258.5, 207 mm [move]
  0-2 64 61 0
  3-3 64 61 118 6 1 0
  4-29 64 61 0
  30-35 6c 61 77 6 1 0
  36-99 64 61 0
-row 38    sections and details
+row 42    sections and details
  0-22 74 64 0
  23-99 64 64 0
-row 40    [add a section]   (type: view offset, as front 0)
+row 44    [add a section]   (type: view offset, as front 0)
  0-2 64 64 0
  3-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 42    [add a detail]   (type: view x y radius times, as front 10 5 8 2)
+row 46    [add a detail]   (type: view x y radius times, as front 10 5 8
  0-2 64 64 0
  3-16 6c 64 100 0 1 0
  17-99 64 64 0
-row 45    dimensions
+row 48      2)
+ 0-99 64 64 0
+row 51    dimensions
  0-12 74 64 0
  13-99 64 64 0
-row 47    [dimension the selected edges or faces]   (type: view kind, as front length)
+row 53    [dimension the selected edges or faces]
  0-2 64 64 0
  3-41 6c 64 109 0 1 0
  42-99 64 64 0
-row 50    title block
+row 55      (type: view kind, as front length)
+ 0-99 64 64 0
+row 58    title block
  0-13 74 64 0
  14-99 64 64 0
-row 52    title        - [change]
+row 60    title        - [change]
  0-17 64 61 0
  18-25 6c 61 49 0 1 0
  26-99 64 61 0
-row 54    drawn by     - [change]
+row 62    drawn by     - [change]
  0-17 64 64 0
  18-25 6c 64 50 0 1 0
  26-99 64 64 0
-row 56    drawing no.  - [change]
+row 64    drawing no.  - [change]
  0-17 64 61 0
  18-25 6c 61 51 0 1 0
  26-99 64 61 0
-row 58    revision     - [change]
+row 66    revision     - [change]
  0-17 64 64 0
  18-25 6c 64 52 0 1 0
  26-99 64 64 0
-row 60    material     - [change]
+row 68    material     - [change]
  0-17 64 61 0
  18-25 6c 61 53 0 1 0
  26-99 64 61 0
-row 62    company      - [change]
+row 70    company      - [change]
  0-17 64 64 0
  18-25 6c 64 54 0 1 0
  26-99 64 64 0
-row 65 (back to the groups)
+row 73 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 67 
+row 75 
  0-99 64 64 0
 row 0  home › drawing sheet   drawing / constraining in 3d
  0-0 64 64 0
@@ -246,132 +264,140 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 DRAWING   (File > Export > Drawing writes it)  [show it in the window]
+row 7 DRAWING   (File > Export > Drawing writes it)
  0-6 74 64 0
- 7-46 64 64 0
- 47-69 6c 64 119 0 1 0
- 70-99 64 64 0
-row 10    sheet      A3, 420 x 297 mm [next]
+ 7-99 64 64 0
+row 9   [show it in the window]
+ 0-1 64 64 0
+ 2-24 6c 64 119 0 1 0
+ 25-99 64 64 0
+row 12    sheet      A3, 420 x 297 mm [next]
  0-2 64 61 0
  3-7 74 61 0
  8-30 64 61 0
  31-36 6c 61 115 0 1 0
  37-99 64 61 0
-row 12     landscape   portrait
+row 14     landscape   portrait
  0-2 64 64 0
  3-13 64 64 111 0 1 0
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 16    scale      fitted to the sheet [change]
  0-2 64 61 0
  3-7 74 61 0
  8-33 64 61 0
  34-41 6c 61 99 0 1 0
  42-99 64 61 0
-row 16     third angle   first angle
+row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
  16-17 64 64 0
  18-30 64 64 102 0 1 0
  31-99 64 64 0
-row 18     hidden edges, dashed    threads as modelled, not by convention
+row 20     hidden edges, dashed
  0-2 64 61 0
  3-24 64 61 104 0 1 0
- 25-27 64 61 0
- 28-67 64 61 84 0 1 0
- 68-99 64 61 0
-row 21    views  [back to the standard ones]
+ 25-99 64 61 0
+row 22       threads as modelled, not by convention
+ 0-4 64 61 0
+ 5-44 64 61 84 0 1 0
+ 45-99 64 61 0
+row 25    views  [back to the standard ones]
  0-7 74 64 0
  8-9 64 64 0
  10-36 6c 64 78 0 1 0
  37-99 64 64 0
-row 23     front   at 157.9, 111.91 mm [move]
+row 27     front   at 157.9, 111.91 mm [move]
  0-2 64 61 0
  3-3 64 61 118 0 1 0
  4-32 64 61 0
  33-38 6c 61 77 0 1 0
  39-99 64 61 0
-row 25     back    at 210, 148.5 mm [move]
+row 29     back    at 210, 148.5 mm [move]
  0-2 64 64 0
  3-3 64 64 118 1 1 0
  4-29 64 64 0
  30-35 6c 64 77 1 1 0
  36-99 64 64 0
-row 27     top     at 157.9, 207 mm [move]
+row 31     top     at 157.9, 207 mm [move]
  0-2 64 61 0
  3-3 64 61 118 2 1 0
  4-29 64 61 0
  30-35 6c 61 77 2 1 0
  36-99 64 61 0
-row 29     bottom
+row 33     bottom
  0-2 64 64 0
  3-3 64 64 118 3 1 0
  4-99 64 64 0
-row 31     left
+row 35     left
  0-2 64 61 0
  3-3 64 61 118 4 1 0
  4-99 64 61 0
-row 33     right   at 258.5, 111.91 mm [move]
+row 37     right   at 258.5, 111.91 mm [move]
  0-2 64 64 0
  3-3 64 64 118 5 1 0
  4-32 64 64 0
  33-38 6c 64 77 5 1 0
  39-99 64 64 0
-row 35     iso
+row 39     iso
  0-2 64 61 0
  3-3 64 61 118 6 1 0
  4-99 64 61 0
-row 38    sections and details
+row 42    sections and details
  0-22 74 64 0
  23-99 64 64 0
-row 40    [add a section]   (type: view offset, as front 0)
+row 44    [add a section]   (type: view offset, as front 0)
  0-2 64 64 0
  3-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 42    [add a detail]   (type: view x y radius times, as front 10 5 8 2)
+row 46    [add a detail]   (type: view x y radius times, as front 10 5 8
  0-2 64 64 0
  3-16 6c 64 100 0 1 0
  17-99 64 64 0
-row 45    dimensions
+row 48      2)
+ 0-99 64 64 0
+row 51    dimensions
  0-12 74 64 0
  13-99 64 64 0
-row 47    [dimension the selected edges or faces]   (type: view kind, as front length)
+row 53    [dimension the selected edges or faces]
  0-2 64 64 0
  3-41 6c 64 109 0 1 0
  42-99 64 64 0
-row 50    title block
+row 55      (type: view kind, as front length)
+ 0-99 64 64 0
+row 58    title block
  0-13 74 64 0
  14-99 64 64 0
-row 52    title        - [change]
+row 60    title        - [change]
  0-17 64 61 0
  18-25 6c 61 49 0 1 0
  26-99 64 61 0
-row 54    drawn by     - [change]
+row 62    drawn by     - [change]
  0-17 64 64 0
  18-25 6c 64 50 0 1 0
  26-99 64 64 0
-row 56    drawing no.  - [change]
+row 64    drawing no.  - [change]
  0-17 64 61 0
  18-25 6c 61 51 0 1 0
  26-99 64 61 0
-row 58    revision     - [change]
+row 66    revision     - [change]
  0-17 64 64 0
  18-25 6c 64 52 0 1 0
  26-99 64 64 0
-row 60    material     - [change]
+row 68    material     - [change]
  0-17 64 61 0
  18-25 6c 61 53 0 1 0
  26-99 64 61 0
-row 62    company      - [change]
+row 70    company      - [change]
  0-17 64 64 0
  18-25 6c 64 54 0 1 0
  26-99 64 64 0
-row 65 (back to the groups)
+row 73 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 67 
+row 75 
  0-99 64 64 0
 row 0  home › drawing sheet   drawing / constraining in 3d
  0-0 64 64 0
@@ -383,138 +409,148 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 DRAWING   (File > Export > Drawing writes it)  [show it in the window]
+row 7 DRAWING   (File > Export > Drawing writes it)
  0-6 74 64 0
- 7-46 64 64 0
- 47-69 6c 64 119 0 1 0
- 70-99 64 64 0
-row 10    sheet      A3, 420 x 297 mm [next]
+ 7-99 64 64 0
+row 9   [show it in the window]
+ 0-1 64 64 0
+ 2-24 6c 64 119 0 1 0
+ 25-99 64 64 0
+row 12    sheet      A3, 420 x 297 mm [next]
  0-2 64 61 0
  3-7 74 61 0
  8-30 64 61 0
  31-36 6c 61 115 0 1 0
  37-99 64 61 0
-row 12     landscape   portrait
+row 14     landscape   portrait
  0-2 64 64 0
  3-13 64 64 111 0 1 0
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 16    scale      fitted to the sheet [change]
  0-2 64 61 0
  3-7 74 61 0
  8-33 64 61 0
  34-41 6c 61 99 0 1 0
  42-99 64 61 0
-row 16     third angle   first angle
+row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
  16-17 64 64 0
  18-30 64 64 102 0 1 0
  31-99 64 64 0
-row 18     hidden edges, dashed    threads as modelled, not by convention
+row 20     hidden edges, dashed
  0-2 64 61 0
  3-24 64 61 104 0 1 0
- 25-27 64 61 0
- 28-67 64 61 84 0 1 0
- 68-99 64 61 0
-row 21    views  [back to the standard ones]
+ 25-99 64 61 0
+row 22       threads as modelled, not by convention
+ 0-4 64 61 0
+ 5-44 64 61 84 0 1 0
+ 45-99 64 61 0
+row 25    views  [back to the standard ones]
  0-7 74 64 0
  8-9 64 64 0
  10-36 6c 64 78 0 1 0
  37-99 64 64 0
-row 23     front   at 50, 100 mm [move]
+row 27     front   at 50, 100 mm [move]
  0-2 64 61 0
  3-3 64 61 118 0 1 0
  4-26 64 61 0
  27-32 6c 61 77 0 1 0
  33-99 64 61 0
-row 25     back    at 210, 148.5 mm [move]
+row 29     back    at 210, 148.5 mm [move]
  0-2 64 64 0
  3-3 64 64 118 1 1 0
  4-29 64 64 0
  30-35 6c 64 77 1 1 0
  36-99 64 64 0
-row 27     top     at 157.9, 207 mm [move]
+row 31     top     at 157.9, 207 mm [move]
  0-2 64 61 0
  3-3 64 61 118 2 1 0
  4-29 64 61 0
  30-35 6c 61 77 2 1 0
  36-99 64 61 0
-row 29     bottom
+row 33     bottom
  0-2 64 64 0
  3-3 64 64 118 3 1 0
  4-99 64 64 0
-row 31     left
+row 35     left
  0-2 64 61 0
  3-3 64 61 118 4 1 0
  4-99 64 61 0
-row 33     right   at 258.5, 111.91 mm [move]
+row 37     right   at 258.5, 111.91 mm [move]
  0-2 64 64 0
  3-3 64 64 118 5 1 0
  4-32 64 64 0
  33-38 6c 64 77 5 1 0
  39-99 64 64 0
-row 35     iso
+row 39     iso
  0-2 64 61 0
  3-3 64 61 118 6 1 0
  4-99 64 61 0
-row 38    sections and details
+row 42    sections and details
  0-22 74 64 0
  23-99 64 64 0
-row 40    A: [delete] [place] section of the top view, 0 mm toward it, placed automatically
+row 44    A: [delete] [place] section of the top view, 0 mm toward it,
  0-5 64 61 0
  6-13 6c 61 120 0 1 0
  14-14 64 61 0
  15-21 6c 61 121 0 1 0
  22-99 64 61 0
-row 42    [add a section]   (type: view offset, as front 0)
+row 46      placed automatically
+ 0-99 64 61 0
+row 48    [add a section]   (type: view offset, as front 0)
  0-2 64 64 0
  3-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 44    [add a detail]   (type: view x y radius times, as front 10 5 8 2)
+row 50    [add a detail]   (type: view x y radius times, as front 10 5 8
  0-2 64 64 0
  3-16 6c 64 100 0 1 0
  17-99 64 64 0
-row 47    dimensions
+row 52      2)
+ 0-99 64 64 0
+row 55    dimensions
  0-12 74 64 0
  13-99 64 64 0
-row 49    [dimension the selected edges or faces]   (type: view kind, as front length)
+row 57    [dimension the selected edges or faces]
  0-2 64 64 0
  3-41 6c 64 109 0 1 0
  42-99 64 64 0
-row 52    title block
+row 59      (type: view kind, as front length)
+ 0-99 64 64 0
+row 62    title block
  0-13 74 64 0
  14-99 64 64 0
-row 54    title        - [change]
+row 64    title        - [change]
  0-17 64 61 0
  18-25 6c 61 49 0 1 0
  26-99 64 61 0
-row 56    drawn by     - [change]
+row 66    drawn by     - [change]
  0-17 64 64 0
  18-25 6c 64 50 0 1 0
  26-99 64 64 0
-row 58    drawing no.  - [change]
+row 68    drawing no.  - [change]
  0-17 64 61 0
  18-25 6c 61 51 0 1 0
  26-99 64 61 0
-row 60    revision     - [change]
+row 70    revision     - [change]
  0-17 64 64 0
  18-25 6c 64 52 0 1 0
  26-99 64 64 0
-row 62    material     - [change]
+row 72    material     - [change]
  0-17 64 61 0
  18-25 6c 61 53 0 1 0
  26-99 64 61 0
-row 64    company      - [change]
+row 74    company      - [change]
  0-17 64 64 0
  18-25 6c 64 54 0 1 0
  26-99 64 64 0
-row 67 (back to the groups)
+row 77 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 69 
+row 79 
  0-99 64 64 0
 row 0  home › drawing sheet   drawing / constraining in 3d
  0-0 64 64 0
@@ -526,138 +562,148 @@ row 2
  0-99 64 64 0
 row 4 
  0-99 64 64 0
-row 7 DRAWING   (File > Export > Drawing writes it)  [show it in the window]
+row 7 DRAWING   (File > Export > Drawing writes it)
  0-6 74 64 0
- 7-46 64 64 0
- 47-69 6c 64 119 0 1 0
- 70-99 64 64 0
-row 10    sheet      A3, 420 x 297 mm [next]
+ 7-99 64 64 0
+row 9   [show it in the window]
+ 0-1 64 64 0
+ 2-24 6c 64 119 0 1 0
+ 25-99 64 64 0
+row 12    sheet      A3, 420 x 297 mm [next]
  0-2 64 61 0
  3-7 74 61 0
  8-30 64 61 0
  31-36 6c 61 115 0 1 0
  37-99 64 61 0
-row 12     landscape   portrait
+row 14     landscape   portrait
  0-2 64 64 0
  3-13 64 64 111 0 1 0
  14-15 64 64 0
  16-25 64 64 79 0 1 0
  26-99 64 64 0
-row 14    scale      fitted to the sheet [change]
+row 16    scale      fitted to the sheet [change]
  0-2 64 61 0
  3-7 74 61 0
  8-33 64 61 0
  34-41 6c 61 99 0 1 0
  42-99 64 61 0
-row 16     third angle   first angle
+row 18     third angle   first angle
  0-2 64 64 0
  3-15 64 64 116 0 1 0
  16-17 64 64 0
  18-30 64 64 102 0 1 0
  31-99 64 64 0
-row 18     hidden edges, dashed    threads as modelled, not by convention
+row 20     hidden edges, dashed
  0-2 64 61 0
  3-24 64 61 104 0 1 0
- 25-27 64 61 0
- 28-67 64 61 84 0 1 0
- 68-99 64 61 0
-row 21    views  [back to the standard ones]
+ 25-99 64 61 0
+row 22       threads as modelled, not by convention
+ 0-4 64 61 0
+ 5-44 64 61 84 0 1 0
+ 45-99 64 61 0
+row 25    views  [back to the standard ones]
  0-7 74 64 0
  8-9 64 64 0
  10-36 6c 64 78 0 1 0
  37-99 64 64 0
-row 23     front   at 50, 100 mm [move]
+row 27     front   at 50, 100 mm [move]
  0-2 64 61 0
  3-3 64 61 118 0 1 0
  4-26 64 61 0
  27-32 6c 61 77 0 1 0
  33-99 64 61 0
-row 25     back    at 210, 148.5 mm [move]
+row 29     back    at 210, 148.5 mm [move]
  0-2 64 64 0
  3-3 64 64 118 1 1 0
  4-29 64 64 0
  30-35 6c 64 77 1 1 0
  36-99 64 64 0
-row 27     top     at 157.9, 207 mm [move]
+row 31     top     at 157.9, 207 mm [move]
  0-2 64 61 0
  3-3 64 61 118 2 1 0
  4-29 64 61 0
  30-35 6c 61 77 2 1 0
  36-99 64 61 0
-row 29     bottom
+row 33     bottom
  0-2 64 64 0
  3-3 64 64 118 3 1 0
  4-99 64 64 0
-row 31     left
+row 35     left
  0-2 64 61 0
  3-3 64 61 118 4 1 0
  4-99 64 61 0
-row 33     right   at 258.5, 111.91 mm [move]
+row 37     right   at 258.5, 111.91 mm [move]
  0-2 64 64 0
  3-3 64 64 118 5 1 0
  4-32 64 64 0
  33-38 6c 64 77 5 1 0
  39-99 64 64 0
-row 35     iso
+row 39     iso
  0-2 64 61 0
  3-3 64 61 118 6 1 0
  4-99 64 61 0
-row 38    sections and details
+row 42    sections and details
  0-22 74 64 0
  23-99 64 64 0
-row 40    A: [delete] [place] section of the top view, 0 mm toward it, at 300, 100 mm
+row 44    A: [delete] [place] section of the top view, 0 mm toward it, at
  0-5 64 61 0
  6-13 6c 61 120 0 1 0
  14-14 64 61 0
  15-21 6c 61 121 0 1 0
  22-99 64 61 0
-row 42    [add a section]   (type: view offset, as front 0)
+row 46      300, 100 mm
+ 0-99 64 61 0
+row 48    [add a section]   (type: view offset, as front 0)
  0-2 64 64 0
  3-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 44    [add a detail]   (type: view x y radius times, as front 10 5 8 2)
+row 50    [add a detail]   (type: view x y radius times, as front 10 5 8
  0-2 64 64 0
  3-16 6c 64 100 0 1 0
  17-99 64 64 0
-row 47    dimensions
+row 52      2)
+ 0-99 64 64 0
+row 55    dimensions
  0-12 74 64 0
  13-99 64 64 0
-row 49    [dimension the selected edges or faces]   (type: view kind, as front length)
+row 57    [dimension the selected edges or faces]
  0-2 64 64 0
  3-41 6c 64 109 0 1 0
  42-99 64 64 0
-row 52    title block
+row 59      (type: view kind, as front length)
+ 0-99 64 64 0
+row 62    title block
  0-13 74 64 0
  14-99 64 64 0
-row 54    title        - [change]
+row 64    title        - [change]
  0-17 64 61 0
  18-25 6c 61 49 0 1 0
  26-99 64 61 0
-row 56    drawn by     - [change]
+row 66    drawn by     - [change]
  0-17 64 64 0
  18-25 6c 64 50 0 1 0
  26-99 64 64 0
-row 58    drawing no.  - [change]
+row 68    drawing no.  - [change]
  0-17 64 61 0
  18-25 6c 61 51 0 1 0
  26-99 64 61 0
-row 60    revision     - [change]
+row 70    revision     - [change]
  0-17 64 64 0
  18-25 6c 64 52 0 1 0
  26-99 64 64 0
-row 62    material     - [change]
+row 72    material     - [change]
  0-17 64 61 0
  18-25 6c 61 53 0 1 0
  26-99 64 61 0
-row 64    company      - [change]
+row 74    company      - [change]
  0-17 64 64 0
  18-25 6c 64 54 0 1 0
  26-99 64 64 0
-row 67 (back to the groups)
+row 77 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 69 
+row 79 
  0-99 64 64 0
 save
 telesapr 2

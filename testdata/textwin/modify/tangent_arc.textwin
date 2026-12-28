@@ -179,95 +179,81 @@ row 16    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 18    force NURBS surfaces to triangle mesh
+row 18  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 21    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 23    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 25    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 27    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 29 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 20 
  0-99 64 64 0
-row 31  requests in group
+row 22  requests in group
  0-99 74 64 0
-row 33    r004-line-segment
+row 24    r004-line-segment
  0-2 64 61 0
  3-19 6c 61 108 4 1 1
  20-99 64 61 0
-row 35    r005-line-segment
+row 26    r005-line-segment
  0-2 64 64 0
  3-19 6c 64 108 5 1 1
  20-99 64 64 0
-row 37    r006-arc-of-circle
+row 28    r006-arc-of-circle
  0-2 64 61 0
  3-20 6c 61 108 6 1 1
  21-99 64 61 0
-row 39    r007-arc-of-circle
+row 30    r007-arc-of-circle
  0-2 64 64 0
  3-20 6c 64 108 7 1 1
  21-99 64 64 0
-row 41    r008-line-segment
+row 32    r008-line-segment
  0-2 64 61 0
  3-19 6c 61 108 8 1 1
  20-99 64 61 0
-row 43    r009-arc-of-circle
+row 34    r009-arc-of-circle
  0-2 64 64 0
  3-20 6c 64 108 9 1 1
  21-99 64 64 0
-row 45 
+row 36 
  0-99 64 64 0
-row 47  constraints in group (12 DOF)
+row 38  constraints in group (12 DOF)
  0-99 74 64 0
-row 49    c001-pts-coincident
+row 40    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 51    c002-pts-coincident
+row 42    c002-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 2 1 1
  22-99 64 64 0
-row 53    c003-pts-coincident
+row 44    c003-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 3 1 1
  22-99 64 61 0
-row 55    c004-pt-on-line
+row 46    c004-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 4 1 1
  18-99 64 64 0
-row 57    c005-arc-line-tangent
+row 48    c005-arc-line-tangent
  0-2 64 61 0
  3-23 6c 61 108 5 1 1
  24-99 64 61 0
-row 59    c006-pts-coincident
+row 50    c006-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 6 1 1
  22-99 64 64 0
-row 61    c007-pts-coincident
+row 52    c007-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 7 1 1
  22-99 64 61 0
-row 63    c008-pts-coincident
+row 54    c008-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 8 1 1
  22-99 64 64 0
-row 65    c009-curve-curve-tangent
+row 56    c009-curve-curve-tangent
  0-2 64 61 0
  3-26 6c 61 108 9 1 1
  27-99 64 61 0
-row 67 
+row 58 
  0-99 64 64 0
 screen solve 2
 row 0  home › g002-sketch-in-plane   in plane: g002-sketch-in-plane
@@ -310,97 +296,83 @@ row 16    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 18    force NURBS surfaces to triangle mesh
+row 18  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 21    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 23    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 25    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 27    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 29 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 20 
  0-99 64 64 0
-row 31  requests in group
+row 22  requests in group
  0-99 74 64 0
-row 33    r004-line-segment
+row 24    r004-line-segment
  0-2 64 61 0
  3-19 6c 61 108 4 1 1
  20-99 64 61 0
-row 35    r005-line-segment
+row 26    r005-line-segment
  0-2 64 64 0
  3-19 6c 64 108 5 1 1
  20-99 64 64 0
-row 37    r006-arc-of-circle
+row 28    r006-arc-of-circle
  0-2 64 61 0
  3-20 6c 61 108 6 1 1
  21-99 64 61 0
-row 39    r007-arc-of-circle
+row 30    r007-arc-of-circle
  0-2 64 64 0
  3-20 6c 64 108 7 1 1
  21-99 64 64 0
-row 41    r008-line-segment
+row 32    r008-line-segment
  0-2 64 61 0
  3-19 6c 61 108 8 1 1
  20-99 64 61 0
-row 43    r009-arc-of-circle
+row 34    r009-arc-of-circle
  0-2 64 64 0
  3-20 6c 64 108 9 1 1
  21-99 64 64 0
-row 45 
+row 36 
  0-99 64 64 0
-row 47  constraints in group (12 DOF)
+row 38  constraints in group (12 DOF)
  0-99 74 64 0
-row 49    c001-pts-coincident
+row 40    c001-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 1 1 1
  22-99 64 61 0
-row 51    c002-pts-coincident
+row 42    c002-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 2 1 1
  22-99 64 64 0
-row 53    c003-pts-coincident
+row 44    c003-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 3 1 1
  22-99 64 61 0
-row 55    c004-pt-on-line
+row 46    c004-pt-on-line
  0-2 64 64 0
  3-17 6c 64 108 4 1 1
  18-99 64 64 0
-row 57    c005-arc-line-tangent
+row 48    c005-arc-line-tangent
  0-2 64 61 0
  3-23 6c 61 108 5 1 1
  24-99 64 61 0
-row 59    c006-pts-coincident
+row 50    c006-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 6 1 1
  22-99 64 64 0
-row 61    c007-pts-coincident
+row 52    c007-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 7 1 1
  22-99 64 61 0
-row 63    c008-pts-coincident
+row 54    c008-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 8 1 1
  22-99 64 64 0
-row 65    c009-curve-curve-tangent
+row 56    c009-curve-curve-tangent
  0-2 64 61 0
  3-26 6c 61 108 9 1 1
  27-99 64 61 0
-row 67 
+row 58 
  0-99 64 64 0
-row 69 
+row 60 
  0-99 64 64 0
 screen configuration
 row 0  home › preferences   in plane: g002-sketch-in-plane
@@ -661,83 +633,91 @@ row 131     ask before an AI program's script runs
  0-1 64 64 0
  2-42 64 64 108 0 1 0
  43-99 64 64 0
-row 133     keep an AI program's scripts to the drawing's folder and these:
+row 133     keep an AI program's scripts to the drawing's folder and
  0-1 64 64 0
- 2-67 64 64 108 0 1 0
- 68-99 64 64 0
-row 135      no others [change]
+ 2-60 64 64 108 0 1 0
+ 61-99 64 64 0
+row 135     these:
+ 0-3 64 64 0
+ 4-9 64 64 108 0 1 0
+ 10-99 64 64 0
+row 137      no others [change]
  0-14 64 61 0
  15-22 6c 61 108 0 1 0
  23-99 64 61 0
-row 137 
+row 139 
  0-99 64 64 0
-row 139  script library folder
+row 141  script library folder
  0-21 74 64 0
  22-99 64 64 0
-row 141    telesapr/library in the configuration folder [change]
+row 143    telesapr/library in the configuration folder [change]
  0-47 64 61 0
  48-55 6c 61 108 0 1 0
  56-99 64 61 0
-row 143 
+row 145 
  0-99 64 64 0
-row 145  autosave interval (in minutes)
+row 147  autosave interval (in minutes)
  0-30 74 64 0
  31-99 64 64 0
-row 147    5 [change]
+row 149    5 [change]
  0-4 64 61 0
  5-12 6c 61 108 0 1 0
  13-99 64 61 0
-row 149 
+row 151 
  0-99 64 64 0
-row 151  redundant constraint timeout (in ms)
+row 153  redundant constraint timeout (in ms)
  0-36 74 64 0
  37-99 64 64 0
-row 153    1000 [change]
+row 155    1000 [change]
  0-7 64 61 0
  8-15 6c 61 108 0 1 0
  16-99 64 61 0
-row 155 
+row 157 
  0-99 64 64 0
-row 157  animation speed (in ms; 0 to disable)
+row 159  animation speed (in ms; 0 to disable)
  0-37 74 64 0
  38-99 64 64 0
-row 159    800 [change]
+row 161    800 [change]
  0-6 64 61 0
  7-14 6c 61 108 0 1 0
  15-99 64 61 0
-row 161 
+row 163 
  0-99 64 64 0
-row 163     while dragging, make solids off the thread (they lag)
+row 165     while dragging, make solids off the thread (they lag)
  0-1 64 64 0
  2-57 64 64 108 0 1 0
  58-99 64 64 0
-row 165     turntable navigation keeps Y upright, not Z
+row 167     turntable navigation keeps Y upright, not Z
  0-1 64 64 0
  2-47 64 64 108 0 1 0
  48-99 64 64 0
-row 167     the wheel zooms about the middle of the window
+row 169     the wheel zooms about the middle of the window
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 169     keep the drawing tool after a shape, until Esc
+row 171     keep the drawing tool after a shape, until Esc
  0-1 64 64 0
  2-50 64 64 108 0 1 0
  51-99 64 64 0
-row 171 
+row 173     say how to begin on an empty drawing
+ 0-1 64 64 0
+ 2-40 64 64 108 0 1 0
+ 41-99 64 64 0
+row 175 
  0-99 64 64 0
-row 173  size of all labels (in % of their style's)
+row 177  size of all labels (in % of their style's)
  0-42 74 64 0
  43-99 64 64 0
-row 175    100 [change]
+row 179    100 [change]
  0-6 64 61 0
  7-14 6c 61 108 0 1 0
  15-99 64 61 0
-row 177 
+row 181 
  0-99 64 64 0
-row 179 (renderer)
-row 181 (renderer)
 row 183 (renderer)
-row 185 
+row 185 (renderer)
+row 187 (renderer)
+row 189 
  0-99 64 64 0
 screen styles
 row 0  home › line styles   in plane: g002-sketch-in-plane
@@ -2960,10 +2940,12 @@ row 11 (cancel operation)
 row 13 
  0-99 64 64 0
 screen entity 10000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3012,10 +2994,12 @@ row 25 (unselect all)
 row 27 
  0-99 64 64 0
 screen entity 10001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3079,10 +3063,12 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 10020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3137,10 +3123,12 @@ row 26 (unselect all)
 row 28 
  0-99 64 64 0
 screen entity 20000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3189,10 +3177,12 @@ row 25 (unselect all)
 row 27 
  0-99 64 64 0
 screen entity 20001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3256,10 +3246,12 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 20020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3314,10 +3306,12 @@ row 26 (unselect all)
 row 28 
  0-99 64 64 0
 screen entity 30000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3366,10 +3360,12 @@ row 25 (unselect all)
 row 27 
  0-99 64 64 0
 screen entity 30001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3433,10 +3429,12 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 30020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3491,10 +3489,12 @@ row 26 (unselect all)
 row 28 
  0-99 64 64 0
 screen entity 40000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3552,10 +3552,12 @@ row 29 (unselect all)
 row 31 
  0-99 64 64 0
 screen entity 40001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3596,10 +3598,12 @@ row 19 (unselect all)
 row 21 
  0-99 64 64 0
 screen entity 40002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3640,10 +3644,12 @@ row 19 (unselect all)
 row 21 
  0-99 64 64 0
 screen entity 50000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3723,10 +3729,12 @@ row 45    c004-pt-on-line
 row 47 
  0-99 64 64 0
 screen entity 50001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3788,10 +3796,12 @@ row 35    c004-pt-on-line
 row 37 
  0-99 64 64 0
 screen entity 50002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3869,10 +3879,12 @@ row 43    c004-pt-on-line
 row 45 
  0-99 64 64 0
 screen entity 60000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -3962,10 +3974,12 @@ row 47 (unselect all)
 row 49 
  0-99 64 64 0
 screen entity 60001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4022,10 +4036,12 @@ row 30 (unselect all)
 row 32 
  0-99 64 64 0
 screen entity 60002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4098,10 +4114,12 @@ row 38 (unselect all)
 row 40 
  0-99 64 64 0
 screen entity 60003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4158,10 +4176,12 @@ row 30 (unselect all)
 row 32 
  0-99 64 64 0
 screen entity 60020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4227,10 +4247,12 @@ row 33 (unselect all)
 row 35 
  0-99 64 64 0
 screen entity 70000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4329,10 +4351,12 @@ row 54    c009-curve-curve-tangent
 row 56 
  0-99 64 64 0
 screen entity 70001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4380,10 +4404,12 @@ row 26    c009-curve-curve-tangent
 row 28 
  0-99 64 64 0
 screen entity 70002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4449,10 +4475,12 @@ row 37    c009-curve-curve-tangent
 row 39 
  0-99 64 64 0
 screen entity 70003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4518,10 +4546,12 @@ row 37    c009-curve-curve-tangent
 row 39 
  0-99 64 64 0
 screen entity 70020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4585,10 +4615,12 @@ row 33    c009-curve-curve-tangent
 row 35 
  0-99 64 64 0
 screen entity 80000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4672,10 +4704,12 @@ row 47    c005-arc-line-tangent
 row 49 
  0-99 64 64 0
 screen entity 80001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4745,10 +4779,12 @@ row 39    c005-arc-line-tangent
 row 41 
  0-99 64 64 0
 screen entity 80002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4810,10 +4846,12 @@ row 35    c005-arc-line-tangent
 row 37 
  0-99 64 64 0
 screen entity 90000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4910,10 +4948,12 @@ row 52    c009-curve-curve-tangent
 row 54 
  0-99 64 64 0
 screen entity 90001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -4973,10 +5013,12 @@ row 33    c009-curve-curve-tangent
 row 35 
  0-99 64 64 0
 screen entity 90002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5040,10 +5082,12 @@ row 35    c009-curve-curve-tangent
 row 37 
  0-99 64 64 0
 screen entity 90003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5103,10 +5147,12 @@ row 33    c009-curve-curve-tangent
 row 35 
  0-99 64 64 0
 screen entity 90020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5175,10 +5221,12 @@ row 36    c009-curve-curve-tangent
 row 38 
  0-99 64 64 0
 screen entity 80020000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5224,10 +5272,12 @@ row 23 (unselect all)
 row 25 
  0-99 64 64 0
 screen entity 80020001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5277,10 +5327,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entity 80020002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5339,10 +5391,12 @@ row 31 (unselect all)
 row 33 
  0-99 64 64 0
 screen entities 10000 10001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5358,10 +5412,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10001 10020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5377,10 +5433,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10020 20000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5396,10 +5454,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20000 20001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5415,10 +5475,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20001 20020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5434,10 +5496,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20020 30000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5453,10 +5517,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30000 30001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5472,10 +5538,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30001 30020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5491,10 +5559,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30020 40000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5502,7 +5572,8 @@ row 4
 row 6 
  0-99 64 64 0
 row 8 TWO VECTORS
- 0-99 74 64 0
+ 0-10 74 64 0
+ 11-99 64 64 0
 row 11   vectorA = ( 0.000,  1.000,  0.000)
  0-11 64 64 0
  12-12 64 64 108 30020 1 1
@@ -5537,10 +5608,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entities 40000 40001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5590,10 +5663,12 @@ row 22 (unselect all)
 row 24 
  0-99 64 64 0
 screen entities 40001 40002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5639,10 +5714,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entities 40002 50000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5697,10 +5774,12 @@ row 27    c004-pt-on-line
 row 29 
  0-99 64 64 0
 screen entities 50000 50001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5755,10 +5834,12 @@ row 27    c004-pt-on-line
 row 29 
  0-99 64 64 0
 screen entities 50001 50002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5809,10 +5890,12 @@ row 26    c004-pt-on-line
 row 28 
  0-99 64 64 0
 screen entities 50002 60000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5861,10 +5944,12 @@ row 29    c004-pt-on-line
 row 31 
  0-99 64 64 0
 screen entities 60000 60001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5908,10 +5993,12 @@ row 24 (unselect all)
 row 26 
  0-99 64 64 0
 screen entities 60001 60002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -5957,10 +6044,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entities 60002 60003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6006,10 +6095,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen entities 60003 60020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6025,10 +6116,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 60020 70000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6051,10 +6144,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 70000 70001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6105,10 +6200,12 @@ row 31    c009-curve-curve-tangent
 row 33 
  0-99 64 64 0
 screen entities 70001 70002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6161,10 +6258,12 @@ row 28    c009-curve-curve-tangent
 row 30 
  0-99 64 64 0
 screen entities 70002 70003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6217,10 +6316,12 @@ row 28    c009-curve-curve-tangent
 row 30 
  0-99 64 64 0
 screen entities 70003 70020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6243,10 +6344,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 70020 80000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6254,7 +6357,8 @@ row 4
 row 6 
  0-99 64 64 0
 row 8 TWO VECTORS
- 0-99 74 64 0
+ 0-10 74 64 0
+ 11-99 64 64 0
 row 11   vectorA = ( 0.000,  0.000,  1.000)
  0-11 64 64 0
  12-12 64 64 108 70020 1 1
@@ -6298,10 +6402,12 @@ row 30    c009-curve-curve-tangent
 row 32 
  0-99 64 64 0
 screen entities 80000 80001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6358,10 +6464,12 @@ row 29    c005-arc-line-tangent
 row 31 
  0-99 64 64 0
 screen entities 80001 80002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6414,10 +6522,12 @@ row 28    c005-arc-line-tangent
 row 30 
  0-99 64 64 0
 screen entities 80002 90000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6470,10 +6580,12 @@ row 33    c009-curve-curve-tangent
 row 35 
  0-99 64 64 0
 screen entities 90000 90001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6522,10 +6634,12 @@ row 29    c009-curve-curve-tangent
 row 31 
  0-99 64 64 0
 screen entities 90001 90002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6576,10 +6690,12 @@ row 26    c009-curve-curve-tangent
 row 28 
  0-99 64 64 0
 screen entities 90002 90003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6630,10 +6746,12 @@ row 26    c009-curve-curve-tangent
 row 28 
  0-99 64 64 0
 screen entities 90003 90020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6654,10 +6772,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 90020 80020000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6678,10 +6798,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 80020000 80020001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6697,10 +6819,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 80020001 80020002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6716,10 +6840,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10000 10001 10020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6735,10 +6861,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10001 10020 20000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6754,10 +6882,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 10020 20000 20001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6773,10 +6903,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20000 20001 20020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6792,10 +6924,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20001 20020 30000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6811,10 +6945,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 20020 30000 30001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6830,10 +6966,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30000 30001 30020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6849,10 +6987,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30001 30020 40000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6868,10 +7008,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 30020 40000 40001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6887,10 +7029,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 40000 40001 40002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6938,10 +7082,12 @@ row 22 (unselect all)
 row 24 
  0-99 64 64 0
 screen entities 40001 40002 50000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -6994,10 +7140,12 @@ row 27    c004-pt-on-line
 row 29 
  0-99 64 64 0
 screen entities 40002 50000 50001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7050,10 +7198,12 @@ row 27    c004-pt-on-line
 row 29 
  0-99 64 64 0
 screen entities 50000 50001 50002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7106,10 +7256,12 @@ row 27    c004-pt-on-line
 row 29 
  0-99 64 64 0
 screen entities 50001 50002 60000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7130,10 +7282,12 @@ row 16    c004-pt-on-line
 row 18 
  0-99 64 64 0
 screen entities 50002 60000 60001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7154,10 +7308,12 @@ row 16    c004-pt-on-line
 row 18 
  0-99 64 64 0
 screen entities 60000 60001 60002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7173,10 +7329,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 60001 60002 60003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7192,10 +7350,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen entities 60002 60003 60020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7243,10 +7403,12 @@ row 22 (unselect all)
 row 24 
  0-99 64 64 0
 screen entities 60003 60020 70000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7269,10 +7431,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 60020 70000 70001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7295,10 +7459,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 70000 70001 70002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7321,10 +7487,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 70001 70002 70003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7347,10 +7515,12 @@ row 18    c009-curve-curve-tangent
 row 20 
  0-99 64 64 0
 screen entities 70002 70003 70020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7405,10 +7575,12 @@ row 29    c009-curve-curve-tangent
 row 31 
  0-99 64 64 0
 screen entities 70003 70020 80000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7433,10 +7605,12 @@ row 20    c009-curve-curve-tangent
 row 22 
  0-99 64 64 0
 screen entities 70020 80000 80001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7461,10 +7635,12 @@ row 20    c009-curve-curve-tangent
 row 22 
  0-99 64 64 0
 screen entities 80000 80001 80002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7519,10 +7695,12 @@ row 29    c005-arc-line-tangent
 row 31 
  0-99 64 64 0
 screen entities 80001 80002 90000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7547,10 +7725,12 @@ row 20    c009-curve-curve-tangent
 row 22 
  0-99 64 64 0
 screen entities 80002 90000 90001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7575,10 +7755,12 @@ row 20    c009-curve-curve-tangent
 row 22 
  0-99 64 64 0
 screen entities 90000 90001 90002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7599,10 +7781,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 90001 90002 90003
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7623,10 +7807,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 90002 90003 90020
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7679,10 +7865,12 @@ row 27    c009-curve-curve-tangent
 row 29 
  0-99 64 64 0
 screen entities 90003 90020 80020000
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7703,10 +7891,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 90020 80020000 80020001
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7727,10 +7917,12 @@ row 16    c009-curve-curve-tangent
 row 18 
  0-99 64 64 0
 screen entities 80020000 80020001 80020002
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7746,10 +7938,12 @@ row 11 (unselect all)
 row 13 
  0-99 64 64 0
 screen constraint 1
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7781,10 +7975,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 2
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7816,10 +8012,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 3
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7851,10 +8049,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 4
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7886,10 +8086,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 5
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7916,10 +8118,12 @@ row 18 (unselect all)
 row 20 
  0-99 64 64 0
 screen constraint 6
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7951,10 +8155,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 7
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -7986,10 +8192,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 8
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -8021,10 +8229,12 @@ row 21 (unselect all)
 row 23 
  0-99 64 64 0
 screen constraint 9
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -8051,10 +8261,12 @@ row 18 (unselect all)
 row 20 
  0-99 64 64 0
 screen custom style
-row 0         in plane: g002-sketch-in-plane
- 0-7 64 64 0
- 8-17 74 64 0
- 18-99 64 64 0
+row 0  home › selection   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-29 74 64 0
+ 30-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -8496,7 +8708,7 @@ row 24   parameters
 row 26 
  0-99 64 64 0
 screen failed solve
-row 0  home › g002-sketch-in-plane › solve   in plane: g002-sketch-in-plane
+row 0  home › g002-sketch-in-plane › solve   in plane: g002-sketch-in-p…
  0-0 64 64 0
  1-4 6c 64 104 0 1 0
  5-38 64 64 0

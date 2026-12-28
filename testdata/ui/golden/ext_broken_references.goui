@@ -190,92 +190,78 @@ row 16    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 18    force NURBS surfaces to triangle mesh
+row 18  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 21    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 23    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 25    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 27    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 29 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 20 
  0-99 64 64 0
-row 31  requests in group
+row 22  requests in group
  0-99 74 64 0
-row 33    r008-line-segment
+row 24    r008-line-segment
  0-2 64 61 0
  3-19 6c 61 108 8 1 1
  20-99 64 61 0
-row 35    r009-line-segment
+row 26    r009-line-segment
  0-2 64 64 0
  3-19 6c 64 108 9 1 1
  20-99 64 64 0
-row 37    r00a-line-segment
+row 28    r00a-line-segment
  0-2 64 61 0
  3-19 6c 61 108 a 1 1
  20-99 64 61 0
-row 39    r00b-line-segment
+row 30    r00b-line-segment
  0-2 64 64 0
  3-19 6c 64 108 b 1 1
  20-99 64 64 0
-row 41 
+row 32 
  0-99 64 64 0
-row 43  constraints in group (4 DOF)
+row 34  constraints in group (4 DOF)
  0-99 74 64 0
-row 45    c00b-pts-coincident
+row 36    c00b-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 b 1 1
  22-99 64 61 0
-row 47    c00c-pts-coincident
+row 38    c00c-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 c 1 1
  22-99 64 64 0
-row 49    c00d-pts-coincident
+row 40    c00d-pts-coincident
  0-2 64 61 0
  3-21 6c 61 108 d 1 1
  22-99 64 61 0
-row 51    c00e-pts-coincident
+row 42    c00e-pts-coincident
  0-2 64 64 0
  3-21 6c 64 108 e 1 1
  22-99 64 64 0
-row 53    c00f-vertical
+row 44    c00f-vertical
  0-2 64 61 0
  3-15 6c 61 108 f 1 1
  16-99 64 61 0
-row 55    c010-horizontal
+row 46    c010-horizontal
  0-2 64 64 0
  3-17 6c 64 108 10 1 1
  18-99 64 64 0
-row 57    c011-vertical
+row 48    c011-vertical
  0-2 64 61 0
  3-15 6c 61 108 11 1 1
  16-99 64 61 0
-row 59    c012-horizontal
+row 50    c012-horizontal
  0-2 64 64 0
  3-17 6c 64 108 12 1 1
  18-99 64 64 0
-row 62  deleting the group also deletes
+row 53  deleting the group also deletes
  0-31 74 64 0
  32-99 64 64 0
-row 64    g005-extrude
+row 55    g005-extrude
  0-99 64 61 0
-row 66    g006-translate
+row 57    g006-translate
  0-99 64 64 0
-row 68    g007-translate
+row 59    g007-translate
  0-99 64 61 0
-row 70 
+row 61 
  0-99 64 64 0
 dialog 0 Additional sketch elements were deleted, because they depend on the element that was just deleted explicitly.|These include: \n     4 requests\n     8 constraints\n     3 groups\n\nChoose Edit -> Undo to undelete all elements.
 row 0  home   drawing / constraining in 3d

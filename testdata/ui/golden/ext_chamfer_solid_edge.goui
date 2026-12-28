@@ -15,24 +15,44 @@ camera 8.8918396200339131 -8.5923349521957704 -10.399449006287622 -12.5577908964
 counts 5 11 125 23 59
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
-row 0         drawing / constraining in 3d
- 0-7 64 64 0
- 8-35 74 64 0
- 36-99 64 64 0
+row 0  home › selection   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-47 74 64 0
+ 48-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 SOLID EDGE  edge 80030010 80050019 0 of 1
- 0-9 74 64 0
- 10-99 64 64 0
-row 11   the edge between side face of g003-block from r005-line-segment and side face of g005-slot from
+row 8 EDGE  between side face of g003-block from r005-line-segment and
+ 0-3 74 64 0
+ 4-99 64 64 0
+row 10   side face of g005-slot from r00a-line-segment
  0-99 64 64 0
-row 13     r00a-line-segment
+row 13    Fillet Edges  Shift+F
+ 0-2 64 61 0
+ 3-14 6c 61 97 0 1 0
+ 15-16 64 61 0
+ 17-23 67 61 0
+ 24-99 64 61 0
+row 15    Chamfer Edges  Shift+Q
+ 0-2 64 64 0
+ 3-15 6c 64 97 1 1 0
+ 16-17 64 64 0
+ 18-24 67 64 0
+ 25-99 64 64 0
+row 17    Sweep Along Edges  Shift+U
+ 0-2 64 61 0
+ 3-19 6c 61 97 2 1 0
+ 20-21 64 61 0
+ 22-28 67 61 0
+ 29-99 64 61 0
+row 19 
  0-99 64 64 0
-row 16   from (15.00, 0.00, 10.00)
+row 22   from (15.00, 0.00, 10.00)
  0-7 64 64 0
  8-12 69 64 0
  13-14 64 64 0
@@ -40,7 +60,7 @@ row 16   from (15.00, 0.00, 10.00)
  19-20 64 64 0
  21-25 69 64 0
  26-99 64 64 0
-row 18   to   (15.00, 0.00, 0.00)
+row 24   to   (15.00, 0.00, 0.00)
  0-7 64 64 0
  8-12 69 64 0
  13-14 64 64 0
@@ -48,14 +68,18 @@ row 18   to   (15.00, 0.00, 0.00)
  19-20 64 64 0
  21-24 69 64 0
  25-99 64 64 0
-row 21   length = 10.00
+row 27   length = 10.00
  0-10 64 64 0
  11-15 69 64 0
  16-99 64 64 0
-row 24 (unselect all)
+row 30   edge 80030010 80050019 0 of 1
+ 0-1 64 64 0
+ 2-30 68 64 0
+ 31-99 64 64 0
+row 33 (unselect all)
  0-13 6c 64 108 0 1 0
  14-99 64 64 0
-row 26 
+row 35 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -113,82 +137,66 @@ row 16    edges [change]
  8-8 64 61 0
  9-16 6c 61 108 6 1 0
  17-99 64 61 0
-row 18      the edge between side face of g003-block from r005-line-segment and side face of
+row 18      the edge between side face of g003-block from
  0-4 64 64 0
- 5-84 6c 64 108 0 1 1
- 85-99 64 64 0
-row 20        g005-slot from r00a-line-segment [remove]
+ 5-49 6c 64 108 0 1 1
+ 50-99 64 64 0
+row 20        r005-line-segment and side face of g005-slot from
  0-6 64 64 0
- 7-38 6c 64 108 0 1 1
- 39-39 64 64 0
- 40-47 6c 64 108 0 1 0
- 48-99 64 64 0
-row 22        [own distance] [own second distance]
+ 7-55 6c 64 108 0 1 1
+ 56-99 64 64 0
+row 22        r00a-line-segment [remove]
+ 0-6 64 64 0
+ 7-23 6c 64 108 0 1 1
+ 24-24 64 64 0
+ 25-32 6c 64 108 0 1 0
+ 33-99 64 64 0
+row 24        [own distance] [own second distance]
  0-6 64 64 0
  7-20 6c 64 108 0 1 0
  21-21 64 64 0
  22-42 6c 64 108 0 1 0
  43-99 64 64 0
-row 24 
+row 26 
  0-99 64 64 0
-row 26    appearance   matte   plastic   glossy   metal
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-99 64 64 0
-row 28      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
+row 28  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
 row 30 
  0-99 64 64 0
 row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group and the groups that use it
+row 34    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 36    force NURBS surfaces to triangle mesh
+row 38  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 39    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 41    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 43    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 45    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 47 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 40 
  0-99 64 64 0
-row 49  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 51    (none)
+row 44    (none)
  0-99 64 61 0
-row 53 
+row 46 
  0-99 64 64 0
-row 55  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 57    (none)
+row 50    (none)
  0-99 64 61 0
-row 59 
+row 52 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 11\nTriangles: 32\nVolume: 10 cm³\nCenter of mass: (20.00, 16.01, 5.00)\nExtent: 40.00 x 30.00 x 10.00

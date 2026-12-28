@@ -77,21 +77,24 @@ row 24    [duplicate] this part again, beside it
  14-99 64 61 0
 row 26 
  0-99 64 64 0
-row 28  solid model as
+row 28     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 30     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 32  looks  [−]
  0-0 64 64 0
- 1-99 74 64 0
-row 30     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 32     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
+ 1-5 74 64 0
+ 6-7 64 64 0
+ 8-10 6c 64 108 0 1 0
+ 11-99 64 64 0
 row 34    appearance   matte   plastic   glossy   metal
  0-2 64 64 0
  3-12 74 64 0
@@ -116,53 +119,39 @@ row 38    color    the part's own [set color]
  11-26 64 64 0
  27-37 6c 64 102 26 1 0
  38-99 64 64 0
-row 40      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44    show entities from this group
+row 42    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 44    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 48    force NURBS surfaces to triangle mesh
+row 48  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 51    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 53    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 55    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 57    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 59 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 50 
  0-99 64 64 0
-row 61  requests in group
+row 52  requests in group
  0-99 74 64 0
-row 63    (none)
+row 54    (none)
  0-99 64 61 0
-row 65 
+row 56 
  0-99 64 64 0
-row 67  constraints in group (6 DOF)
+row 58  constraints in group (6 DOF)
  0-99 74 64 0
-row 69    (none)
+row 60    (none)
  0-99 64 61 0
-row 71 
+row 62 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|1000 mm³\nThe volume of current group mesh is:\n\n    1000 mm³\n\nThe mass of the model is:\n\n    7.85 g\n\ncentered at (33.28, 33.28, 5.00).\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 row 0  home › g003-steel   drawing / constraining in 3d
@@ -241,21 +230,24 @@ row 24    [duplicate] this part again, beside it
  14-99 64 61 0
 row 26 
  0-99 64 64 0
-row 28  solid model as
+row 28     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 30     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 32  looks  [−]
  0-0 64 64 0
- 1-99 74 64 0
-row 30     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 32     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
+ 1-5 74 64 0
+ 6-7 64 64 0
+ 8-10 6c 64 108 0 1 0
+ 11-99 64 64 0
 row 34    appearance   matte   plastic   glossy   metal
  0-2 64 64 0
  3-12 74 64 0
@@ -282,53 +274,39 @@ row 38    color    the part's own [set color]
  11-26 64 64 0
  27-37 6c 64 102 26 1 0
  38-99 64 64 0
-row 40      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44    show entities from this group
+row 42    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 44    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 48    force NURBS surfaces to triangle mesh
+row 48  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 51    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 53    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 55    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 57    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 59 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 50 
  0-99 64 64 0
-row 61  requests in group
+row 52  requests in group
  0-99 74 64 0
-row 63    (none)
+row 54    (none)
  0-99 64 61 0
-row 65 
+row 56 
  0-99 64 64 0
-row 67  constraints in group (6 DOF)
+row 58  constraints in group (6 DOF)
  0-99 74 64 0
-row 69    (none)
+row 60    (none)
  0-99 64 61 0
-row 71 
+row 62 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|1000 mm³\nThe volume of current group mesh is:\n\n    1000 mm³\n\nThe mass of the model is:\n\n    2.7 g\n\ncentered at (33.28, 33.28, 5.00).\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 row 0  home › g003-steel   drawing / constraining in 3d
@@ -407,21 +385,24 @@ row 24    [duplicate] this part again, beside it
  14-99 64 61 0
 row 26 
  0-99 64 64 0
-row 28  solid model as
+row 28     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 30     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 32  looks  [−]
  0-0 64 64 0
- 1-99 74 64 0
-row 30     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 32     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
+ 1-5 74 64 0
+ 6-7 64 64 0
+ 8-10 6c 64 108 0 1 0
+ 11-99 64 64 0
 row 34    appearance   matte   plastic   glossy   metal
  0-2 64 64 0
  3-12 74 64 0
@@ -446,53 +427,39 @@ row 38    color    the part's own [set color]
  11-26 64 64 0
  27-37 6c 64 102 26 1 0
  38-99 64 64 0
-row 40      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44    show entities from this group
+row 42    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 44    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 48    force NURBS surfaces to triangle mesh
+row 48  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 51    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 53    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 55    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 57    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 59 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 50 
  0-99 64 64 0
-row 61  requests in group
+row 52  requests in group
  0-99 74 64 0
-row 63    (none)
+row 54    (none)
  0-99 64 61 0
-row 65 
+row 56 
  0-99 64 64 0
-row 67  constraints in group (6 DOF)
+row 58  constraints in group (6 DOF)
  0-99 74 64 0
-row 69    (none)
+row 60    (none)
  0-99 64 61 0
-row 71 
+row 62 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|1000 mm³\nThe volume of current group mesh is:\n\n    1000 mm³\n\nThe mass of the model is:\n\n    7.85 g\n\ncentered at (33.28, 33.28, 5.00).\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 row 0  home   drawing / constraining in 3d
@@ -730,21 +697,24 @@ row 24    [duplicate] this part again, beside it
  14-99 64 61 0
 row 26 
  0-99 64 64 0
-row 28  solid model as
+row 28     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 30     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 32  looks  [−]
  0-0 64 64 0
- 1-99 74 64 0
-row 30     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 32     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
+ 1-5 74 64 0
+ 6-7 64 64 0
+ 8-10 6c 64 108 0 1 0
+ 11-99 64 64 0
 row 34    appearance   matte   plastic   glossy   metal
  0-2 64 64 0
  3-12 74 64 0
@@ -769,53 +739,39 @@ row 38    color    the part's own [set color]
  11-26 64 64 0
  27-37 6c 64 102 26 1 0
  38-99 64 64 0
-row 40      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44    show entities from this group
+row 42    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
+row 44    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
 row 46    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 48    force NURBS surfaces to triangle mesh
+row 48  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 51    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 53    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 55    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 57    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 59 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 50 
  0-99 64 64 0
-row 61  requests in group
+row 52  requests in group
  0-99 74 64 0
-row 63    (none)
+row 54    (none)
  0-99 64 61 0
-row 65 
+row 56 
  0-99 64 64 0
-row 67  constraints in group (6 DOF)
+row 58  constraints in group (6 DOF)
  0-99 74 64 0
-row 69    (none)
+row 60    (none)
  0-99 64 61 0
-row 71 
+row 62 
  0-99 64 64 0
 dialog 0 The volume of the solid model is:|12.16 cm³\nThe volume of current group mesh is:\n\n    11.16 cm³\n\nThe mass of the model is:\n\n    39.79 g\n\ncentered at (29.27, 29.27, 13.03).\n\nThe parts:\n\n    g003-steel  7.85 g at 7.85 g/cm³\n    g004-materials  31.94 g at 2.863 (mean) g/cm³\n\nCurved surfaces have been approximated as triangles.\nThis introduces error, typically of around 1%.
 row 0  home › bill of materials   drawing / constraining in 3d

@@ -49,83 +49,65 @@ row 14    edges [change]
  8-8 64 61 0
  9-16 6c 61 108 5 1 0
  17-99 64 61 0
-row 16      side edge of g004-ramp from point 1 of r006-line-segment [remove]
+row 16      side edge of g004-ramp from point 1 of r006-line-segment
  0-4 64 64 0
  5-60 6c 64 108 8004001a 1 1
- 61-61 64 64 0
- 62-69 6c 64 108 0 1 0
- 70-99 64 64 0
-row 18        [own radius]
+ 61-99 64 64 0
+row 18        [remove]
+ 0-6 64 64 0
+ 7-14 6c 64 108 0 1 0
+ 15-99 64 64 0
+row 20        [own radius]
  0-6 64 64 0
  7-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 20      bottom edge of g004-ramp from r006-line-segment [remove]
+row 22      bottom edge of g004-ramp from r006-line-segment [remove]
  0-4 64 61 0
  5-51 6c 61 108 80040013 1 1
  52-52 64 61 0
  53-60 6c 61 108 1 1 0
  61-99 64 61 0
-row 22        [own radius]
+row 24        [own radius]
  0-6 64 61 0
  7-18 6c 61 108 1 1 0
  19-99 64 61 0
-row 24 
+row 26 
  0-99 64 64 0
-row 26    appearance   matte   plastic   glossy   metal
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-99 64 64 0
-row 28 
+row 28  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 30 
  0-99 64 64 0
-row 30    show entities from this group
+row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 32    suppress this group and the groups that use it
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 34    force NURBS surfaces to triangle mesh
+row 36  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 37    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 39    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 41    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 43    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 45 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 38 
  0-99 64 64 0
-row 47  requests in group
+row 40  requests in group
  0-99 74 64 0
-row 49    (none)
+row 42    (none)
  0-99 64 61 0
-row 51 
+row 44 
  0-99 64 64 0
-row 53  constraints in group (0 DOF)
+row 46  constraints in group (0 DOF)
  0-99 74 64 0
-row 55    (none)
+row 48    (none)
  0-99 64 61 0
-row 57 
+row 50 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 8\nTriangles: 122\nVolume: 1.75 cm³\nCenter of mass: (8.81, 5.01, 4.75)\nExtent: 20.00 x 10.00 x 10.00
 row 0  home › g005-fillet   drawing / constraining in 3d
@@ -170,82 +152,64 @@ row 14    edges [change]
  8-8 64 61 0
  9-16 6c 61 108 5 1 0
  17-99 64 61 0
-row 16      side edge of g004-ramp from point 1 of r006-line-segment [remove]
+row 16      side edge of g004-ramp from point 1 of r006-line-segment
  0-4 64 64 0
  5-60 6c 64 108 8004001a 1 1
- 61-61 64 64 0
- 62-69 6c 64 108 0 1 0
- 70-99 64 64 0
-row 18        [own radius]
+ 61-99 64 64 0
+row 18        [remove]
+ 0-6 64 64 0
+ 7-14 6c 64 108 0 1 0
+ 15-99 64 64 0
+row 20        [own radius]
  0-6 64 64 0
  7-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 20      bottom edge of g004-ramp from r006-line-segment [remove]
+row 22      bottom edge of g004-ramp from r006-line-segment [remove]
  0-4 64 61 0
  5-51 6c 61 108 80040013 1 1
  52-52 64 61 0
  53-60 6c 61 108 1 1 0
  61-99 64 61 0
-row 22        [own radius]
+row 24        [own radius]
  0-6 64 61 0
  7-18 6c 61 108 1 1 0
  19-99 64 61 0
-row 24 
+row 26 
  0-99 64 64 0
-row 26    appearance   matte   plastic   glossy   metal
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-99 64 64 0
-row 28 
+row 28  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 30 
  0-99 64 64 0
-row 30    show entities from this group
+row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 32    suppress this group and the groups that use it
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 34    force NURBS surfaces to triangle mesh
+row 36  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 37    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 39    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 41    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 43    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 45 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 38 
  0-99 64 64 0
-row 47  requests in group
+row 40  requests in group
  0-99 74 64 0
-row 49    (none)
+row 42    (none)
  0-99 64 61 0
-row 51 
+row 44 
  0-99 64 64 0
-row 53  constraints in group (0 DOF)
+row 46  constraints in group (0 DOF)
  0-99 74 64 0
-row 55    (none)
+row 48    (none)
  0-99 64 61 0
-row 57 
+row 50 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 8\nTriangles: 138\nVolume: 1.73 cm³\nCenter of mass: (8.81, 5.03, 4.72)\nExtent: 20.00 x 10.00 x 10.00

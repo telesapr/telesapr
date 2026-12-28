@@ -34,113 +34,75 @@ row 12    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 14    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 16    4 groups [show them in the group list]   [suppress the thread]   [delete the thread]
+row 16    4 groups [show them in the group list]   [suppress the thread]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
  41-43 64 61 0
  44-64 6c 61 115 7 1 0
- 65-67 64 61 0
- 68-86 6c 61 120 7 1 0
- 87-99 64 61 0
-row 18    made: the solid came out sound
+ 65-99 64 61 0
+row 18      [delete the thread]
+ 0-4 64 61 0
+ 5-23 6c 61 120 7 1 0
+ 24-99 64 61 0
+row 20    made: the solid came out sound
  0-2 64 64 0
  3-32 73 64 0
  33-99 64 64 0
-row 20 
+row 22 
  0-99 64 64 0
-row 22  solid model as
+row 24     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 26     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 28  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 24     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 26     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 28    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 30    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1e 1 0
- 41-99 64 64 0
-row 32    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 34      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 36 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 30 
  0-99 64 64 0
-row 38    show entities from this group
+row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 40    suppress this group and the groups that use it
+row 34    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 42    force NURBS surfaces to triangle mesh
+row 38  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 45    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 47    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 49    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 51    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 53 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 40 
  0-99 64 64 0
-row 55  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 57    (none)
+row 44    (none)
  0-99 64 61 0
-row 59 
+row 46 
  0-99 64 64 0
-row 61  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 63    c01a-proj-pt-pt-distance
+row 50    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 65 
+row 52 
  0-99 64 64 0
 row 0  home   drawing / constraining in 3d
  0-0 64 64 0
@@ -195,7 +157,7 @@ row 15         1 free       g003-extrude  ↑ ↓
  38-38 64 61 0
  39-39 6c 61 100 3 1 0
  40-99 64 61 0
-row 17         held         g007-M6-thread (screw thread, 4 groups) [+]  ↑ ↓
+row 17         held         g007-M6-thread (screw thread, 4 groups) [+]
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -206,12 +168,14 @@ row 17         held         g007-M6-thread (screw thread, 4 groups) [+]  �
  23-61 6c 64 108 7 1 0
  62-62 64 64 0
  63-65 6c 64 111 7 1 0
- 66-67 64 64 0
- 68-68 6c 64 117 7 1 0
- 69-69 64 64 0
- 70-70 6c 64 100 7 1 0
- 71-99 64 64 0
-row 20   show all / only unconstrained / hide all
+ 66-99 64 64 0
+row 19     ↑ ↓
+ 0-3 64 64 0
+ 4-4 6c 64 117 7 1 0
+ 5-5 64 64 0
+ 6-6 6c 64 100 7 1 0
+ 7-99 64 64 0
+row 22   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -219,7 +183,7 @@ row 20   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 23   line styles / view / configuration
+row 25   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -227,11 +191,11 @@ row 23   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 25   parameters
+row 27   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 27 
+row 29 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -294,7 +258,7 @@ row 15         1 free       g003-extrude  ↑ ↓
  38-38 64 61 0
  39-39 6c 61 100 3 1 0
  40-99 64 61 0
-row 17         held         g007-M6-thread (screw thread, 4 groups) [−]  ↑ ↓
+row 17         held         g007-M6-thread (screw thread, 4 groups) [−]
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -305,12 +269,14 @@ row 17         held         g007-M6-thread (screw thread, 4 groups) [−] 
  23-61 6c 64 108 7 1 0
  62-62 64 64 0
  63-65 6c 64 111 7 1 0
- 66-67 64 64 0
- 68-68 6c 64 117 7 1 0
- 69-69 64 64 0
- 70-70 6c 64 100 7 1 0
- 71-99 64 64 0
-row 19         held           g004-M6-blank  ↑ ↓
+ 66-99 64 64 0
+row 19     ↑ ↓
+ 0-3 64 64 0
+ 4-4 6c 64 117 7 1 0
+ 5-5 64 64 0
+ 6-6 6c 64 100 7 1 0
+ 7-99 64 64 0
+row 21         held           g004-M6-blank  ↑ ↓
  0-0 64 61 0
  1-3 62 61 108 4 1 0
  4-4 64 61 0
@@ -324,7 +290,7 @@ row 19         held           g004-M6-blank  ↑ ↓
  41-41 64 61 0
  42-42 6c 61 100 4 1 0
  43-99 64 61 0
-row 21         held           g005-M6-bore  ↑ ↓
+row 23         held           g005-M6-bore  ↑ ↓
  0-0 64 64 0
  1-3 62 64 108 5 1 0
  4-4 64 64 0
@@ -338,7 +304,7 @@ row 21         held           g005-M6-bore  ↑ ↓
  40-40 64 64 0
  41-41 6c 64 100 5 1 0
  42-99 64 64 0
-row 23         held           g006-M6-profile  ↑ ↓
+row 25         held           g006-M6-profile  ↑ ↓
  0-0 64 61 0
  1-3 62 61 108 6 1 0
  4-4 64 61 0
@@ -352,7 +318,7 @@ row 23         held           g006-M6-profile  ↑ ↓
  43-43 64 61 0
  44-44 6c 61 100 6 1 0
  45-99 64 61 0
-row 25         held           g007-M6-thread  ↑ ↓
+row 27         held           g007-M6-thread  ↑ ↓
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -366,7 +332,7 @@ row 25         held           g007-M6-thread  ↑ ↓
  42-42 64 64 0
  43-43 6c 64 100 7 1 0
  44-99 64 64 0
-row 28   show all / only unconstrained / hide all
+row 30   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -374,7 +340,7 @@ row 28   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 31   line styles / view / configuration
+row 33   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -382,11 +348,11 @@ row 31   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 33   parameters
+row 35   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 35 
+row 37 
  0-99 64 64 0
 row 0  home   drawing / constraining in 3d
  0-0 64 64 0
@@ -441,7 +407,7 @@ row 15         1 free       g003-extrude  ↑ ↓
  38-38 64 61 0
  39-39 6c 61 100 3 1 0
  40-99 64 61 0
-row 17         held         g007-M6-thread (screw thread, 4 groups) [+]  ↑ ↓
+row 17         held         g007-M6-thread (screw thread, 4 groups) [+]
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -452,12 +418,14 @@ row 17         held         g007-M6-thread (screw thread, 4 groups) [+]  �
  23-61 6c 64 108 7 1 0
  62-62 64 64 0
  63-65 6c 64 111 7 1 0
- 66-67 64 64 0
- 68-68 6c 64 117 7 1 0
- 69-69 64 64 0
- 70-70 6c 64 100 7 1 0
- 71-99 64 64 0
-row 20   show all / only unconstrained / hide all
+ 66-99 64 64 0
+row 19     ↑ ↓
+ 0-3 64 64 0
+ 4-4 6c 64 117 7 1 0
+ 5-5 64 64 0
+ 6-6 6c 64 100 7 1 0
+ 7-99 64 64 0
+row 22   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -465,7 +433,7 @@ row 20   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 23   line styles / view / configuration
+row 25   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -473,11 +441,11 @@ row 23   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 25   parameters
+row 27   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 27 
+row 29 
  0-99 64 64 0
 dialog 3 Can't move the thread:|g007-M6-thread can't move before g003-extrude, which g004-M6-blank uses (origin).
 dialog 3 g007-M6-thread is at the end already.|
@@ -533,109 +501,71 @@ row 12    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 14    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 16    4 groups [show them in the group list]   [suppress the thread]   [delete the thread]
+row 16    4 groups [show them in the group list]   [suppress the thread]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
  41-43 64 61 0
  44-64 6c 61 115 7 1 0
- 65-67 64 61 0
- 68-86 6c 61 120 7 1 0
- 87-99 64 61 0
-row 18 
+ 65-99 64 61 0
+row 18      [delete the thread]
+ 0-4 64 61 0
+ 5-23 6c 61 120 7 1 0
+ 24-99 64 61 0
+row 20 
  0-99 64 64 0
-row 20  solid model as
+row 22     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 24     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 26  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 22     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 24     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 26    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 28    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1c 1 0
- 41-99 64 64 0
-row 30    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 32      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 34 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 28 
  0-99 64 64 0
-row 36    show entities from this group
+row 30    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 32    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 36  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 43    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 45    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 49    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 51 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 38 
  0-99 64 64 0
-row 53  requests in group
+row 40  requests in group
  0-99 74 64 0
-row 55    (none)
+row 42    (none)
  0-99 64 61 0
-row 57 
+row 44 
  0-99 64 64 0
-row 59  constraints in group (0 DOF)
+row 46  constraints in group (0 DOF)
  0-99 74 64 0
-row 61    c01a-proj-pt-pt-distance
+row 48    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 63 
+row 50 
  0-99 64 64 0
 row 0  home › g007-M6-thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -677,109 +607,71 @@ row 14    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 16    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 18    4 groups [show them in the group list]   [bring the thread back]   [delete the thread]
+row 18    4 groups [show them in the group list]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
- 41-43 64 61 0
- 44-66 6c 61 115 7 1 0
- 67-69 64 61 0
- 70-88 6c 61 120 7 1 0
- 89-99 64 61 0
-row 20 
+ 41-99 64 61 0
+row 20      [bring the thread back]   [delete the thread]
+ 0-4 64 61 0
+ 5-27 6c 61 115 7 1 0
+ 28-30 64 61 0
+ 31-49 6c 61 120 7 1 0
+ 50-99 64 61 0
+row 22 
  0-99 64 64 0
-row 22  solid model as
+row 24     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 26     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 28  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 24     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 26     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 28    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 30    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1e 1 0
- 41-99 64 64 0
-row 32    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 34      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 36 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 30 
  0-99 64 64 0
-row 38    show entities from this group
+row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 40    suppress this group and the groups that use it
+row 34    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 42    force NURBS surfaces to triangle mesh
+row 38  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 45    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 47    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 49    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 51    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 53 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 40 
  0-99 64 64 0
-row 55  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 57    (none)
+row 44    (none)
  0-99 64 61 0
-row 59 
+row 46 
  0-99 64 64 0
-row 61  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 63    c01a-proj-pt-pt-distance
+row 50    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 65 
+row 52 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -842,7 +734,7 @@ row 15         1 free       g003-extrude  ↑ ↓
  38-38 64 61 0
  39-39 6c 61 100 3 1 0
  40-99 64 61 0
-row 17      -   held         g007-M6-thread (screw thread, 4 groups) (suppressed) [+]  ↑ ↓
+row 17      -   held         g007-M6-thread (screw thread, 4 groups)
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -851,14 +743,16 @@ row 17      -   held         g007-M6-thread (screw thread, 4 groups) (suppres
  10-13 73 64 108 7 1 0
  14-22 64 64 0
  23-61 67 64 108 7 1 0
- 62-75 64 64 0
- 76-78 6c 64 111 7 1 0
- 79-80 64 64 0
- 81-81 6c 64 117 7 1 0
- 82-82 64 64 0
- 83-83 6c 64 100 7 1 0
- 84-99 64 64 0
-row 20   show all / only unconstrained / hide all
+ 62-99 64 64 0
+row 19     (suppressed) [+]  ↑ ↓
+ 0-16 64 64 0
+ 17-19 6c 64 111 7 1 0
+ 20-21 64 64 0
+ 22-22 6c 64 117 7 1 0
+ 23-23 64 64 0
+ 24-24 6c 64 100 7 1 0
+ 25-99 64 64 0
+row 22   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -866,7 +760,7 @@ row 20   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 23   line styles / view / configuration
+row 25   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -874,11 +768,11 @@ row 23   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 25   parameters
+row 27   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 27 
+row 29 
  0-99 64 64 0
 row 0  home › g007-M6-thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -920,109 +814,71 @@ row 14    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 16    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 18    4 groups [show them in the group list]   [bring the thread back]   [delete the thread]
+row 18    4 groups [show them in the group list]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
- 41-43 64 61 0
- 44-66 6c 61 115 7 1 0
- 67-69 64 61 0
- 70-88 6c 61 120 7 1 0
- 89-99 64 61 0
-row 20 
+ 41-99 64 61 0
+row 20      [bring the thread back]   [delete the thread]
+ 0-4 64 61 0
+ 5-27 6c 61 115 7 1 0
+ 28-30 64 61 0
+ 31-49 6c 61 120 7 1 0
+ 50-99 64 61 0
+row 22 
  0-99 64 64 0
-row 22  solid model as
+row 24     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 26     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 28  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 24     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 26     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 28    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 30    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1e 1 0
- 41-99 64 64 0
-row 32    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 34      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 36 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 30 
  0-99 64 64 0
-row 38    show entities from this group
+row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 40    suppress this group and the groups that use it
+row 34    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 42    force NURBS surfaces to triangle mesh
+row 38  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 45    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 47    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 49    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 51    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 53 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 40 
  0-99 64 64 0
-row 55  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 57    (none)
+row 44    (none)
  0-99 64 61 0
-row 59 
+row 46 
  0-99 64 64 0
-row 61  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 63    c01a-proj-pt-pt-distance
+row 50    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 65 
+row 52 
  0-99 64 64 0
 row 0  home › g007-M6-thread   drawing / constraining in 3d
  0-0 64 64 0
@@ -1060,117 +916,79 @@ row 12    M6, 1.00 mm pitch, right-hand, 9.00 mm long, internal
  0-99 64 61 0
 row 14    crest standard, clearance 0.00 mm, run-out none, flipped
  0-99 64 64 0
-row 16    4 groups [show them in the group list]   [suppress the thread]   [delete the thread]
+row 16    4 groups [show them in the group list]   [suppress the thread]
  0-11 64 61 0
  12-40 6c 61 111 7 1 0
  41-43 64 61 0
  44-64 6c 61 115 7 1 0
- 65-67 64 61 0
- 68-86 6c 61 120 7 1 0
- 87-99 64 61 0
-row 18 
+ 65-99 64 61 0
+row 18      [delete the thread]
+ 0-4 64 61 0
+ 5-23 6c 61 120 7 1 0
+ 24-99 64 61 0
+row 20 
  0-99 64 64 0
-row 20  solid model as
+row 22     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 24     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 26  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 22     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 24     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 26    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 28    color      (0.39, 0.39, 0.39) [change]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-12 64 7a 646464ff 0
- 13-32 64 64 0
- 33-40 6c 64 102 1c 1 0
- 41-99 64 64 0
-row 30    opacity 1.00 [change]
- 0-2 64 64 0
- 3-9 74 64 0
- 10-15 64 64 0
- 16-23 6c 64 102 0 1 0
- 24-99 64 64 0
-row 32      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 34 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 28 
  0-99 64 64 0
-row 36    show entities from this group
+row 30    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 32    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40    force NURBS surfaces to triangle mesh
+row 36  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 43    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 45    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 47    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 49    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 51 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 38 
  0-99 64 64 0
-row 53 Not made since the last change, as it comes after
+row 40 Not made since the last change, as it comes after
  0-99 64 64 0
-row 55 the active group. [make it now]
+row 42 the active group. [make it now]
  0-18 64 64 0
  19-29 6c 64 109 7 1 0
  30-99 64 64 0
-row 57 
+row 44 
  0-99 64 64 0
-row 59  requests in group
+row 46  requests in group
  0-99 74 64 0
-row 61    (none)
+row 48    (none)
  0-99 64 61 0
-row 63 
+row 50 
  0-99 64 64 0
-row 65  constraints in group (0 DOF)
+row 52  constraints in group (0 DOF)
  0-99 74 64 0
-row 67    c01a-proj-pt-pt-distance
+row 54    c01a-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 1a 1 1
  27-99 64 61 0
-row 69 
+row 56 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -1316,7 +1134,7 @@ row 15         1 free       g003-extrude  ↑ ↓
  38-38 64 61 0
  39-39 6c 61 100 3 1 0
  40-99 64 61 0
-row 17      -   held         g007-M6-thread (screw thread, 4 groups) [+]  ↑ ↓
+row 17      -   held         g007-M6-thread (screw thread, 4 groups) [+]
  0-0 64 64 0
  1-3 62 64 108 7 1 0
  4-4 64 64 0
@@ -1327,12 +1145,14 @@ row 17      -   held         g007-M6-thread (screw thread, 4 groups) [+]  ↑
  23-61 6c 64 108 7 1 0
  62-62 64 64 0
  63-65 6c 64 111 7 1 0
- 66-67 64 64 0
- 68-68 6c 64 117 7 1 0
- 69-69 64 64 0
- 70-70 6c 64 100 7 1 0
- 71-99 64 64 0
-row 20   show all / only unconstrained / hide all
+ 66-99 64 64 0
+row 19     ↑ ↓
+ 0-3 64 64 0
+ 4-4 6c 64 117 7 1 0
+ 5-5 64 64 0
+ 6-6 6c 64 100 7 1 0
+ 7-99 64 64 0
+row 22   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -1340,7 +1160,7 @@ row 20   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 23   line styles / view / configuration
+row 25   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -1348,11 +1168,11 @@ row 23   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 25   parameters
+row 27   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 27 
+row 29 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

@@ -53,39 +53,25 @@ row 18    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 20    force NURBS surfaces to triangle mesh
+row 20  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 23    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 25    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 27    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 29    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 31 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 22 
  0-99 64 64 0
-row 33  requests in group
+row 24  requests in group
  0-99 74 64 0
-row 35    (none)
+row 26    (none)
  0-99 64 61 0
-row 37 
+row 28 
  0-99 64 64 0
-row 39  constraints in group (0 DOF)
+row 30  constraints in group (0 DOF)
  0-99 74 64 0
-row 41    (none)
+row 32    (none)
  0-99 64 61 0
-row 43 
+row 34 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0

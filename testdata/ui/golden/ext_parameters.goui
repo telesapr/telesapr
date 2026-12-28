@@ -11,34 +11,38 @@ row 4
 row 7 PARAMETERS
  0-9 74 64 0
  10-99 64 64 0
-row 9    (none; a dimension or a group value may name one in an expression)
+row 9    (none; a dimension or a group value may name one in an
  0-99 64 61 0
-row 12    [add a parameter]   (type: name = expression)
+row 11      expression)
+ 0-99 64 61 0
+row 14    [add a parameter]   (type: name = expression)
  0-2 64 64 0
  3-19 6c 64 97 0 1 0
  20-99 64 64 0
-row 15 CONFIGURATIONS   (each a set of the expressions above; one may be active)
+row 17 CONFIGURATIONS   (each a set of the expressions above; one may be
  0-13 74 64 0
  14-99 64 64 0
-row 17     none   (the table changes alone)
+row 19   active)
+ 0-99 64 64 0
+row 21     none   (the table changes alone)
  0-2 64 61 0
  3-8 6c 61 99 0 1 0
  9-99 64 61 0
-row 19    [add a configuration of the table as it is]   (type its name)
+row 23    [add a configuration of the table as it is]   (type its name)
  0-2 64 64 0
  3-45 6c 64 65 0 1 0
  46-99 64 64 0
-row 21 
+row 25 
  0-99 64 64 0
-row 23    A parameter driving a length counts in the document's unit, mm;
+row 27    A parameter driving a length counts in the document's unit, mm;
  0-99 64 64 0
-row 25    one driving an angle, in degrees.
+row 29    one driving an angle, in degrees.
  0-99 64 64 0
-row 28 (back to the groups)
+row 32 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 30 
+row 34 
  0-99 64 64 0
 row 0  home › parameters   in plane: g002-sketch-in-plane
  0-0 64 64 0
@@ -54,52 +58,58 @@ row 7 PARAMETERS
  0-9 74 64 0
  10-99 64 64 0
 row 9    name         value        expression
- 0-42 74 64 0
- 43-99 64 64 0
-row 11    len          20           20             [edit] [rename] [delete]
- 0-43 64 61 0
- 44-49 6c 61 101 0 1 0
- 50-50 64 61 0
- 51-58 6c 61 110 0 1 0
- 59-59 64 61 0
- 60-67 6c 61 120 0 1 0
- 68-99 64 61 0
-row 13      used by parameter w
+ 0-38 74 64 0
+ 39-99 64 64 0
+row 11    len          20           20
  0-99 64 61 0
-row 15    w            5            len/4          [edit] [rename] [delete]
- 0-43 64 64 0
- 44-49 6c 64 101 1 1 0
- 50-50 64 64 0
- 51-58 6c 64 110 1 1 0
- 59-59 64 64 0
- 60-67 6c 64 120 1 1 0
- 68-99 64 64 0
-row 18    [add a parameter]   (type: name = expression)
+row 13      [edit] [rename] [delete]
+ 0-4 64 61 0
+ 5-10 6c 61 101 0 1 0
+ 11-11 64 61 0
+ 12-19 6c 61 110 0 1 0
+ 20-20 64 61 0
+ 21-28 6c 61 120 0 1 0
+ 29-99 64 61 0
+row 15      used by parameter w
+ 0-99 64 61 0
+row 17    w            5            len/4
+ 0-99 64 64 0
+row 19      [edit] [rename] [delete]
+ 0-4 64 64 0
+ 5-10 6c 64 101 1 1 0
+ 11-11 64 64 0
+ 12-19 6c 64 110 1 1 0
+ 20-20 64 64 0
+ 21-28 6c 64 120 1 1 0
+ 29-99 64 64 0
+row 22    [add a parameter]   (type: name = expression)
  0-2 64 64 0
  3-19 6c 64 97 0 1 0
  20-99 64 64 0
-row 21 CONFIGURATIONS   (each a set of the expressions above; one may be active)
+row 25 CONFIGURATIONS   (each a set of the expressions above; one may be
  0-13 74 64 0
  14-99 64 64 0
-row 23     none   (the table changes alone)
+row 27   active)
+ 0-99 64 64 0
+row 29     none   (the table changes alone)
  0-2 64 61 0
  3-8 6c 61 99 0 1 0
  9-99 64 61 0
-row 25    [add a configuration of the table as it is]   (type its name)
+row 31    [add a configuration of the table as it is]   (type its name)
  0-2 64 64 0
  3-45 6c 64 65 0 1 0
  46-99 64 64 0
-row 27 
+row 33 
  0-99 64 64 0
-row 29    A parameter driving a length counts in the document's unit, mm;
+row 35    A parameter driving a length counts in the document's unit, mm;
  0-99 64 64 0
-row 31    one driving an angle, in degrees.
+row 37    one driving an angle, in degrees.
  0-99 64 64 0
-row 34 (back to the groups)
+row 40 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 36 
+row 42 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
@@ -159,54 +169,60 @@ row 7 PARAMETERS
  0-9 74 64 0
  10-99 64 64 0
 row 9    name         value        expression
- 0-42 74 64 0
- 43-99 64 64 0
-row 11    length       40           40             [edit] [rename] [delete]
- 0-43 64 61 0
- 44-49 6c 61 101 0 1 0
- 50-50 64 61 0
- 51-58 6c 61 110 0 1 0
- 59-59 64 61 0
- 60-67 6c 61 120 0 1 0
- 68-99 64 61 0
-row 13      used by parameter w, constraint c001-pt-pt-distance
+ 0-38 74 64 0
+ 39-99 64 64 0
+row 11    length       40           40
  0-99 64 61 0
-row 15    w            10           length/4       [edit] [rename] [delete]
- 0-43 64 64 0
- 44-49 6c 64 101 1 1 0
- 50-50 64 64 0
- 51-58 6c 64 110 1 1 0
- 59-59 64 64 0
- 60-67 6c 64 120 1 1 0
- 68-99 64 64 0
-row 17      used by constraint c001-pt-pt-distance
+row 13      [edit] [rename] [delete]
+ 0-4 64 61 0
+ 5-10 6c 61 101 0 1 0
+ 11-11 64 61 0
+ 12-19 6c 61 110 0 1 0
+ 20-20 64 61 0
+ 21-28 6c 61 120 0 1 0
+ 29-99 64 61 0
+row 15      used by parameter w, constraint c001-pt-pt-distance
+ 0-99 64 61 0
+row 17    w            10           length/4
  0-99 64 64 0
-row 20    [add a parameter]   (type: name = expression)
+row 19      [edit] [rename] [delete]
+ 0-4 64 64 0
+ 5-10 6c 64 101 1 1 0
+ 11-11 64 64 0
+ 12-19 6c 64 110 1 1 0
+ 20-20 64 64 0
+ 21-28 6c 64 120 1 1 0
+ 29-99 64 64 0
+row 21      used by constraint c001-pt-pt-distance
+ 0-99 64 64 0
+row 24    [add a parameter]   (type: name = expression)
  0-2 64 64 0
  3-19 6c 64 97 0 1 0
  20-99 64 64 0
-row 23 CONFIGURATIONS   (each a set of the expressions above; one may be active)
+row 27 CONFIGURATIONS   (each a set of the expressions above; one may be
  0-13 74 64 0
  14-99 64 64 0
-row 25     none   (the table changes alone)
+row 29   active)
+ 0-99 64 64 0
+row 31     none   (the table changes alone)
  0-2 64 61 0
  3-8 6c 61 99 0 1 0
  9-99 64 61 0
-row 27    [add a configuration of the table as it is]   (type its name)
+row 33    [add a configuration of the table as it is]   (type its name)
  0-2 64 64 0
  3-45 6c 64 65 0 1 0
  46-99 64 64 0
-row 29 
+row 35 
  0-99 64 64 0
-row 31    A parameter driving a length counts in the document's unit, mm;
+row 37    A parameter driving a length counts in the document's unit, mm;
  0-99 64 64 0
-row 33    one driving an angle, in degrees.
+row 39    one driving an angle, in degrees.
  0-99 64 64 0
-row 36 (back to the groups)
+row 42 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 38 
+row 44 
  0-99 64 64 0
 save
 telesapr 2

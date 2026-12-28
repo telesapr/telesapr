@@ -1120,19 +1120,21 @@ row 25        [show] [isolate] [fix] [open] [duplicate]
  36-36 64 61 0
  37-47 6c 61 100 5 1 0
  48-99 64 61 0
-row 27    rocker  moves in a mechanism, 1 DOF (hinge) (hidden)  changed on disk [reload]
+row 27    rocker  moves in a mechanism, 1 DOF (hinge) (hidden)
  0-2 64 64 0
  3-8 6c 64 108 6 1 1
  9-10 64 64 0
  11-45 69 64 0
- 46-56 64 64 0
- 57-71 78 64 0
- 72-72 64 64 0
- 73-80 6c 64 114 6 1 0
- 81-99 64 64 0
-row 29        'bar50.tlspr'
+ 46-99 64 64 0
+row 29      changed on disk [reload]
+ 0-4 64 64 0
+ 5-19 78 64 0
+ 20-20 64 64 0
+ 21-28 6c 64 114 6 1 0
+ 29-99 64 64 0
+row 31        'bar50.tlspr'
  0-99 64 64 0
-row 31        [show] [isolate] [fix] [open] [duplicate]
+row 33        [show] [isolate] [fix] [open] [duplicate]
  0-6 64 64 0
  7-12 6c 64 115 6 1 0
  13-13 64 64 0
@@ -1144,15 +1146,15 @@ row 31        [show] [isolate] [fix] [open] [duplicate]
  36-36 64 64 0
  37-47 6c 64 100 6 1 0
  48-99 64 64 0
-row 34   [show all parts]
+row 36   [show all parts]
  0-1 64 64 0
  2-17 6c 64 97 0 1 0
  18-99 64 64 0
-row 37 (back to the groups)
+row 39 (back to the groups)
  0-0 64 64 0
  1-18 6c 64 108 0 1 0
  19-99 64 64 0
-row 39 
+row 41 
  0-99 64 64 0
 row 0  home › parts   drawing / constraining in 3d
  0-0 64 64 0

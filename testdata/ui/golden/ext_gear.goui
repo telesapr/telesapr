@@ -85,161 +85,130 @@ row 28    [duplicate] this part again, beside it
  14-99 64 61 0
 row 30 
  0-99 64 64 0
-row 32  solid model as
+row 32     add material   cut into the solid
+ 0-2 64 61 0
+ 3-16 64 61 99 0 1 0
+ 17-18 64 61 0
+ 19-38 64 61 99 1 1 0
+ 39-99 64 61 0
+row 34     intersect      assemble
+ 0-2 64 61 0
+ 3-13 64 61 99 3 1 0
+ 14-18 64 61 0
+ 19-28 64 61 99 2 1 0
+ 29-99 64 61 0
+row 36  looks  plastic [+]
  0-0 64 64 0
- 1-99 74 64 0
-row 34     union   assemble
- 0-2 64 61 0
- 3-9 64 61 99 0 1 0
- 10-11 64 61 0
- 12-21 64 61 99 2 1 0
- 22-99 64 61 0
-row 36     difference   intersection
- 0-2 64 61 0
- 3-14 64 61 99 1 1 0
- 15-16 64 61 0
- 17-30 64 61 99 3 1 0
- 31-99 64 61 0
-row 38    appearance   matte   plastic   glossy   metal   density not set [change]
- 0-2 64 64 0
- 3-12 74 64 0
- 13-14 64 64 0
- 15-21 64 64 97 0 1 0
- 22-23 64 64 0
- 24-32 64 64 97 1 1 0
- 33-34 64 64 0
- 35-42 64 64 97 2 1 0
- 43-44 64 64 0
- 45-51 64 64 97 3 1 0
- 52-54 64 64 0
- 55-61 74 64 0
- 62-70 64 64 0
- 71-78 6c 64 102 0 1 0
- 79-99 64 64 0
-row 40    color    the part's own [set color]
- 0-2 64 64 0
- 3-10 74 64 0
- 11-26 64 64 0
- 27-37 6c 64 102 28 1 0
- 38-99 64 64 0
-row 42      suppress this group's solid model
- 0-2 64 64 0
- 3-38 64 64 80 0 1 0
- 39-99 64 64 0
-row 44 
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 38 
  0-99 64 64 0
-row 46    show entities from this group
+row 40    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 48    suppress this group and the groups that use it
+row 42    suppress this group's solid model
+ 0-0 64 64 0
+ 1-36 64 64 80 0 1 0
+ 37-99 64 64 0
+row 44    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 50    force NURBS surfaces to triangle mesh
+row 46  advanced  [+]
  0-0 64 64 0
- 1-40 64 64 102 0 1 0
- 41-99 64 64 0
-row 53    relax constraints and dimensions
- 0-0 64 64 0
- 1-35 64 64 114 0 1 0
- 36-99 64 64 0
-row 55    allow redundant constraints
- 0-0 64 64 0
- 1-30 64 64 101 0 1 0
- 31-99 64 64 0
-row 57    suppress dof calculation (improves solver performance)
- 0-0 64 64 0
- 1-57 64 64 68 0 1 0
- 58-99 64 64 0
-row 59    treat all dimensions as reference
- 0-0 64 64 0
- 1-36 64 64 100 0 1 0
- 37-99 64 64 0
-row 61 
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 48 
  0-99 64 64 0
-row 63  requests in group
+row 50  requests in group
  0-99 74 64 0
-row 65    (none)
+row 52    (none)
  0-99 64 61 0
-row 67 
+row 54 
  0-99 64 64 0
-row 69  constraints in group (0 DOF)
+row 56  constraints in group (0 DOF)
  0-99 74 64 0
-row 71    c001-parallel (implied)
+row 58    c001-parallel (implied)
  0-2 64 61 0
  3-15 6c 61 108 1 1 1
  16-99 64 61 0
-row 73    c002-proj-pt-pt-distance
+row 60    c002-proj-pt-pt-distance
  0-2 64 64 0
  3-26 6c 64 108 2 1 1
  27-99 64 64 0
-row 75    c003-proj-pt-pt-distance
+row 62    c003-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 3 1 1
  27-99 64 61 0
-row 77    c004-axis-angle
+row 64    c004-axis-angle
  0-2 64 64 0
  3-17 6c 64 108 4 1 1
  18-99 64 64 0
-row 79    c005-parallel (implied)
+row 66    c005-parallel (implied)
  0-2 64 61 0
  3-15 6c 61 108 5 1 1
  16-99 64 61 0
-row 81    c006-proj-pt-pt-distance
+row 68    c006-proj-pt-pt-distance
  0-2 64 64 0
  3-26 6c 64 108 6 1 1
  27-99 64 64 0
-row 83    c007-proj-pt-pt-distance
+row 70    c007-proj-pt-pt-distance
  0-2 64 61 0
  3-26 6c 61 108 7 1 1
  27-99 64 61 0
-row 85    c008-parallel (implied)
+row 72    c008-parallel (implied)
  0-2 64 64 0
  3-15 6c 64 108 8 1 1
  16-99 64 64 0
-row 87    c009-pt-on-line (implied)
+row 74    c009-pt-on-line (implied)
  0-2 64 61 0
  3-17 6c 61 108 9 1 1
  18-99 64 61 0
-row 89    c00a-parallel (implied)
+row 76    c00a-parallel (implied)
  0-2 64 64 0
  3-15 6c 64 108 a 1 1
  16-99 64 64 0
-row 91    c00b-pt-on-face
+row 78    c00b-pt-on-face
  0-2 64 61 0
  3-17 6c 61 108 b 1 1
  18-99 64 61 0
-row 93    c00c-parallel (implied)
+row 80    c00c-parallel (implied)
  0-2 64 64 0
  3-15 6c 64 108 c 1 1
  16-99 64 64 0
-row 95    c00d-pt-on-face
+row 82    c00d-pt-on-face
  0-2 64 61 0
  3-17 6c 61 108 d 1 1
  18-99 64 61 0
-row 97    c00e-parallel (implied)
+row 84    c00e-parallel (implied)
  0-2 64 64 0
  3-15 6c 64 108 e 1 1
  16-99 64 64 0
-row 99    c00f-pt-on-face (implied)
+row 86    c00f-pt-on-face (implied)
  0-2 64 61 0
  3-17 6c 61 108 f 1 1
  18-99 64 61 0
-row 101    c010-gear
+row 88    c010-gear
  0-2 64 64 0
  3-11 6c 64 108 10 1 1
  12-99 64 64 0
-row 103    c011-rack
+row 90    c011-rack
  0-2 64 61 0
  3-11 6c 61 108 11 1 1
  12-99 64 61 0
-row 105 
+row 92 
  0-99 64 64 0
-row 0         drawing / constraining in 3d
- 0-7 64 64 0
- 8-35 74 64 0
- 36-99 64 64 0
+row 0  home › selection   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-47 74 64 0
+ 48-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -268,10 +237,12 @@ row 21 (unselect all)
  14-99 64 64 0
 row 23 
  0-99 64 64 0
-row 0         drawing / constraining in 3d
- 0-7 64 64 0
- 8-35 74 64 0
- 36-99 64 64 0
+row 0  home › selection   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-47 74 64 0
+ 48-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -300,10 +271,12 @@ row 21 (unselect all)
  14-99 64 64 0
 row 23 
  0-99 64 64 0
-row 0         drawing / constraining in 3d
- 0-7 64 64 0
- 8-35 74 64 0
- 36-99 64 64 0
+row 0  home › selection   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-47 74 64 0
+ 48-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
@@ -332,10 +305,12 @@ row 21 (unselect all)
  14-99 64 64 0
 row 23 
  0-99 64 64 0
-row 0         drawing / constraining in 3d
- 0-7 64 64 0
- 8-35 74 64 0
- 36-99 64 64 0
+row 0  home › selection   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-19 64 64 0
+ 20-47 74 64 0
+ 48-99 64 64 0
 row 2 
  0-99 64 64 0
 row 4 
