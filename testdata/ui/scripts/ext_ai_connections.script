@@ -4,7 +4,8 @@
 # asked first. The command search finds the menu item too.
 menu Script|Allow AI Connections
 menus
-click-tw configuration
+click-tw preferences
+click-tw [+] @ colours and display
 click-tw draw with OpenGL
 tw
 click-tw draw with OpenGL

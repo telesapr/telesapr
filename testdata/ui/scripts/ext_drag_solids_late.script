@@ -2,8 +2,9 @@
 # box of the configuration screen, off by default, has a drag of the
 # geometry draw the solids a frame or more behind the pointer while
 # shell jobs make them (TestDragSolidsLate drags with it).
-click-tw configuration
+click-tw preferences
 tw
+click-tw [+] @ mouse and view
 click-tw while dragging, make solids off the thread (they lag)
 tw
 click-tw while dragging, make solids off the thread (they lag)

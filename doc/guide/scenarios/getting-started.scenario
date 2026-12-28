@@ -50,7 +50,7 @@ view rotated
 move 300 300
 menu View|Zoom To Fit
 leave
-mark 614 122 714 22
+mark-tw held @ depth
 shot getting-started-5-extruded
 caption A plate 40 x 25 x 10.
 pause 1
@@ -102,8 +102,8 @@ view rotated
 move 300 300
 menu View|Zoom To Fit
 leave
-mark 614 122 714 22
-mark 614 222 714 22
+mark-tw cut into the solid
+mark-tw held @ depth
 shot getting-started-9-cut
 # The four top edges picked and rounded at 3 mm.
 cursor on

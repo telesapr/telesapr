@@ -1,5 +1,5 @@
-# Chamfer edges (an extension): New Group > Chamfer Edges with a face
-# selected says what to select; with two top edges of the extrusion of
+# Chamfer edges (an extension): Features > Chamfer Edges with a face
+# selected says why it won't do and waits for edges, until Esc; with two top edges of the extrusion of
 # path_extrude picked, they are cut at 1 mm. The screen lists the edges
 # and takes a new distance, here an expression.
 key r
@@ -12,8 +12,8 @@ up L 380 330
 key esc
 key x shift
 click-face top face of g003-extrude
-answer ok
 menu Features|Chamfer Edges
+tw
 key esc
 click-entity 80030004
 click-entity 8003001f

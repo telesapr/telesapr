@@ -116,7 +116,7 @@ A sketch can be read and changed from Go scripts, run by an embedded interpreter
 - A script that declares an `api.Form` asks for its values in a dialog when the window runs
   it, and takes them as `--set name=value` on the command line. A field can be a length, taken in
   the drawing's unit in the dialog and in mm (or as `1.5in`) elsewhere, and have a range.
-- Packages of your own go in the script library folder (the configuration screen's, or
+- Packages of your own go in the script library folder (the preferences screen's, or
   `--lib` on the command line; by default `telesapr/library` in the user's configuration
   folder): `import "gears"` reads `<library>/gears`. See [Scripts](doc/guide/scripts.md).
 

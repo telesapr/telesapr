@@ -43,7 +43,7 @@ cursor off
 shot pattern-3-patterned
 cursor on
 move-tw [change] @ copies
-mark 28 122 160 22 tw
+mark-tw [change] @ copies
 shot pattern-4-copies-link tw
 click-tw [change] @ copies
 edit 5

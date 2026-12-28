@@ -47,7 +47,8 @@ replays the same clicks on the program (`scripts/regen-doc-images.sh`).
 ## In the window
 
 Select the edges, then choose Features > Chamfer Edges (Shift+Q), or right-click an edge and
-choose Chamfer Edges. It cuts edges of the solid built so far. A convex edge (one that sticks out) is cut away. A concave edge (one that goes in,
+choose Chamfer Edges. Or choose Chamfer Edges first, click the edges and press Enter. It cuts
+edges of the solid built so far. A convex edge (one that sticks out) is cut away. A concave edge (one that goes in,
 like the floor of a pocket) is filled instead. A chamfer carries on round edges that meet it
 smoothly, as round the corners of a rounded rectangle. You can select:
 

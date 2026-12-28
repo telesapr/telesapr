@@ -26,7 +26,7 @@ type GCodeOptions struct {
 }
 
 // ExportOptions are the settings that change what an export writes:
-// the ones the configuration screen shows. Lengths are in mm. Get them
+// the ones the preferences screen shows. Lengths are in mm. Get them
 // with File.ExportOptions, change the fields and give them back to
 // File.SetExportOptions; they stay set for the rest of the session and
 // apply to every export after, whether the script or the window asks.
@@ -68,7 +68,7 @@ type ExportOptions struct {
 }
 
 // validate says what is wrong with the options, or nil. The rules are
-// the configuration screen's, which clamps or refuses the same values.
+// the preferences screen's, which clamps or refuses the same values.
 func (o ExportOptions) validate() error {
 	finite := func(name string, v float64) error {
 		if math.IsNaN(v) || math.IsInf(v, 0) || math.Abs(v) > 1e11 {
@@ -110,7 +110,7 @@ func (o ExportOptions) validate() error {
 }
 
 // The range of a curve's pieces, display or export, as the
-// configuration screen allows.
+// preferences screen allows.
 const (
 	// MinSegments is the fewest pieces a curve can be limited to.
 	MinSegments = 7
@@ -157,7 +157,7 @@ func thawExportOptions(s core.Settings) ExportOptions {
 }
 
 // ExportOptions are the settings that change what an export writes, as
-// the configuration screen shows them; see ExportOptions. In a script
+// the preferences screen shows them; see ExportOptions. In a script
 // run without the application only the mesh export (STL, 3MF, glTF) reads
 // them, and then only ChordTol, MaxSegments and Scale.
 func (m FileMenu) ExportOptions() (o ExportOptions) {
@@ -166,7 +166,7 @@ func (m FileMenu) ExportOptions() (o ExportOptions) {
 	return o
 }
 
-// SetExportOptions replaces the export options, as the configuration
+// SetExportOptions replaces the export options, as the preferences
 // screen does one at a time, and fails, changing nothing, when one is
 // out of range (see ExportOptions). Take the options with
 // ExportOptions, change the fields wanted and give them back. In the

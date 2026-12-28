@@ -20,7 +20,7 @@ func (h *ScriptHost) SetCheckClosedContour(on bool) {
 	h.ss.applyEngineSettings()
 }
 
-// ExportOptions are the export settings, as the configuration screen
+// ExportOptions are the export settings, as the preferences screen
 // holds them.
 func (h *ScriptHost) ExportOptions() api.ExportOptions {
 	ss := h.ss

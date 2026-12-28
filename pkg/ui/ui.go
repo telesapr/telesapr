@@ -380,6 +380,9 @@ type pendingState struct {
 
 // graphicsWindow is the window with the model and the toolbar.
 type graphicsWindow struct {
+	// waiting is the command that waits for its selection (waiting.go).
+	waiting waitingState
+
 	// What the window draws beside the sketch: the points being
 	// traced and their paths (tracepoints.go), the naked edges Analyze found, the line a drag
 	// with Ctrl shows, where an export's origin was, and the centre of

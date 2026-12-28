@@ -11,7 +11,7 @@
 //
 // The script writes a 60 x 30 rectangle as a DXF file, imports it into
 // the sketch as File > Import does, extrudes it, sets the export scale
-// and page as the configuration screen would, and writes the section of
+// and page as the preferences screen would, and writes the section of
 // the plate by the plane half way up to dxfsection.svg, as File >
 // Export > 2d Section does, and the outline of its top face alone, as
 // File > Export > 2d Selection does. It also rotates a linked part a quarter, as

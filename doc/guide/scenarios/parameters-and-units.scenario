@@ -17,7 +17,7 @@ key d
 key esc
 menu Edit|Parameters...
 move-tw [add a parameter] @ a dimension or a group value may name one in an expression)
-mark 30 122 170 22 tw
+mark-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 shot parameters-and-units-1-table
 click-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 edit width = 60
@@ -41,7 +41,7 @@ shot parameters-and-units-3-dimension
 # The table's value changed: the rectangle follows.
 cursor on
 move-tw [edit] @ width
-mark 400 112 60 22 tw
+mark-tw [edit] @ width
 shot parameters-and-units-4-edit-link tw
 click-tw [edit] @ width
 edit 90
@@ -54,7 +54,7 @@ key esc
 key x shift
 cursor on
 move-tw held
-mark 479 118 66 22 tw
+mark-tw held
 shot parameters-and-units-6-held-box tw
 click-tw held
 click-tw [change] @ depth
@@ -77,17 +77,17 @@ click-tw #3 [change]
 edit 110
 cursor on
 move-tw [drive another parameter with it] @ change
-mark 28 182 350 22 tw
+mark-tw [drive another parameter with it] @ change
 shot parameters-and-units-8-motion-study tw
 click-tw [drive another parameter with it]
 click-tw #7 [change]
 edit 4
 click-tw [run]
 cursor off
-mark 28 292 250 120 tw
+mark-tw +5 volume
 shot parameters-and-units-9-two-drives tw
 click-tw #2 [remove]
 file $tmp/lid.glb
 click-tw [run, saving each step...]
-mark 412 262 82 22 tw
+mark-tw lid.glb
 shot parameters-and-units-10-gltf tw

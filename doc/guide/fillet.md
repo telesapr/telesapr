@@ -59,7 +59,8 @@ replays the same clicks on the program (`scripts/regen-doc-images.sh`).
 ## In the window
 
 Select the edges, then choose Features > Fillet Edges (Shift+F), or right-click an edge and
-choose Fillet Edges. It rounds edges of the solid built so far. You can select:
+choose Fillet Edges. Or choose Fillet Edges first: it waits, and you click the edges and press
+Enter. It rounds edges of the solid built so far. You can select:
 
 - line segments along edges between two flat faces;
 - circles where a flat face meets a cylinder or a cone, or where two such faces meet about one
@@ -71,10 +72,12 @@ each block's own line picks all of it. Otherwise a line must be a whole edge. An
 line that runs on past a rounded corner is not one, and its right-click menu has no Fillet
 Edges. Pick the solid's own edge instead ([The context menu](interface.md#the-context-menu)).
 
-To take every edge round a face, right-click the face and choose Select Face Edges. With
-nothing it can round selected, Fillet Edges says what it takes:
+To take every edge round a face, right-click the face and choose Select Face Edges.
 
-![The message of Fillet Edges with nothing selected](images/fillet-7-selection-message.png)
+While it waits, the top line of the graphics window says what to click, and the property browser
+lists the edges picked, or says why one can't be rounded. Esc cancels:
+
+![Fillet Edges waiting for its edges](images/fillet-7-waiting.png)
 
 The group's screen:
 

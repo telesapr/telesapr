@@ -172,7 +172,7 @@ func TestCommandSearchScreen(t *testing.T) {
 	}
 	ss.MenuFindCommand()
 	tw.Show()
-	if !shows(ss, "Enter again runs the first.") {
+	if !shows(ss, "Type words of a menu entry") {
 		t.Error("no help on an empty search")
 	}
 }
@@ -405,5 +405,29 @@ func TestViewShowMenu(t *testing.T) {
 	}
 	if gw.drawOccludedAs != occludedVisible || !item(cmdShowOccludedVisible) {
 		t.Errorf("occluded mode %d", gw.drawOccludedAs)
+	}
+}
+
+// TestCommandsListedAsTyped types part of a name: the matches are listed
+// with no Enter, and one Enter runs the first, since it was seen.
+func TestCommandsListedAsTyped(t *testing.T) {
+	t.Parallel()
+	r := newUIScriptRunner(t)
+	do := func(line string) {
+		t.Helper()
+		r.step(line)
+		r.settle()
+	}
+	do("menu Edit|Find Command...")
+	do("type rect")
+	if !shows(r.ss, "Sketch > Rectangle") {
+		t.Fatal("nothing is listed while typing")
+	}
+	if r.ss.GW.pending.description != "" {
+		t.Fatal("a command ran before Enter")
+	}
+	do("edit rect")
+	if !strings.Contains(r.ss.GW.pending.description, "rectangle") {
+		t.Errorf("Enter on the text listed runs %q", r.ss.GW.pending.description)
 	}
 }

@@ -9,17 +9,17 @@ view rotated
 menu View|Zoom To Fit
 cursor on
 move-tw g006-plate
-mark 128 210 100 22 tw
+mark-tw g006-plate
 shot mass-1-groups
 click-tw g006-plate
 click-tw [+] @ looks
 move-tw [change] @ density not set
-mark 495 240 258 22 tw
+mark-tw [change] @ density not set
 shot mass-2-density tw
 click-tw [change] @ density not set
 edit 2.7
 cursor off
-mark 495 240 258 22 tw
+mark-tw [change] @ density
 shot mass-3-set tw
 click-tw home
 click-tw g00a-pin

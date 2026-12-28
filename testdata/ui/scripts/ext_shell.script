@@ -1,5 +1,5 @@
-# Shell Solid (an extension): with nothing selected, New Group > Shell
-# Solid says what to select; with the top face of the extrusion of
+# Shell Solid (an extension): with nothing selected, Features > Shell
+# Solid waits for the faces; with the top face of the extrusion of
 # path_extrude picked, the solid is hollowed to walls 1 mm thick, open
 # there, and the group screen lists the face. Analyze > Check Solid
 # finds it sound; the thickness takes an expression, and one that makes
@@ -13,10 +13,11 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-answer ok
 menu Features|Shell Solid
+tw
 click-face top face of g003-extrude
-menu Features|Shell Solid
+tw
+key ret
 dump
 tw
 answer ok

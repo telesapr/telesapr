@@ -47,6 +47,9 @@ func (gw *graphicsWindow) drawPrompt(canvas render.Canvas) {
 // prompt is what the canvas says of the pending tool; "" with none.
 func (gw *graphicsWindow) prompt() string {
 	s := gw.pending.description
+	if s == "" {
+		s = gw.waitingPrompt()
+	}
 	if s == "" || strings.Contains(s, "Esc") {
 		return s
 	}

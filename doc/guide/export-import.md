@@ -131,7 +131,8 @@ err := doc.File.ExportSelection("outline.dxf")
 ```
 
 The scale, page size and margins of the 2d exports are set on the preferences screen: Edit >
-Preferences, or **configuration** on the home screen of the property browser. From a script
+Preferences, or **preferences** on the home screen of the property browser, under "export". From a
+script
 they are `ExportOptions`'s `Scale`, `Canvas` and `Margin`.
 
 ![The export settings of the preferences screen](images/export-import-1-preferences.png)

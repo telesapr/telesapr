@@ -259,7 +259,8 @@ func (ss *Application) MenuFindCommand() {
 
 // ScreenChangeCommandQuery opens the editor on the search text.
 func (tw *textWindow) ScreenChangeCommandQuery(link int, v uint32) {
-	tw.ShowEditControl(3, tw.shown.commands.query, tw.lineTop(1))
+	// Over the link, on the screen's first line below the header's three.
+	tw.ShowEditControl(17, tw.shown.commands.query, tw.lineTop(3))
 	tw.edit.meaning = editCommandQuery
 }
 
@@ -282,6 +283,20 @@ func (tw *textWindow) runFound(e commandEntry) {
 	tw.GoToScreen(screenListOfGroups)
 	tw.ss.ScheduleShowTW()
 	e.fn(tw.ss, e.cmd)
+}
+
+// EditControlTyped lists what the text typed so far finds, for the
+// searches: the commands', and the preferences'.
+func (tw *textWindow) EditControlTyped(s string) {
+	switch tw.edit.meaning {
+	case editCommandQuery:
+		tw.shown.commands = commandScreen{query: s, found: tw.ss.findCommands(s)}
+	case editPreferenceFilter:
+		tw.prefFilter = strings.TrimSpace(s)
+	default:
+		return
+	}
+	tw.ss.ScheduleShowTW()
 }
 
 // EditControlDoneForCommands takes the search text, and reports whether
@@ -312,8 +327,7 @@ func (tw *textWindow) ShowCommands() {
 	tw.Printf(false, "")
 	switch {
 	case strings.TrimSpace(c.query) == "":
-		tw.Printf(false, "   Type words of a menu entry, then Enter to list the matches;")
-		tw.Printf(false, "   Enter again runs the first.")
+		tw.Printf(false, "   Type words of a menu entry. Enter runs the first of those listed.")
 	case len(c.found) == 0:
 		tw.Printf(false, "   %FxNo command matches '%s'.%E", c.query)
 	default:

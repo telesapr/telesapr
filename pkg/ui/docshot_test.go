@@ -8,6 +8,7 @@ import (
 	"image/draw"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -82,6 +83,33 @@ func (r *uiScriptRunner) docStep(t []string) bool {
 			rc = rc.Add(image.Pt(r.gw().Frame.Bounds().Dx()+docGap, 0))
 		}
 		d.marks = append(d.marks, rc)
+	case "mark-tw":
+		// mark-tw [+N] TEXT [@ LABEL]: a box round a link of the property
+		// browser, or a text, and the N lines after it (twRowBox).
+		rest, more := strings.Join(t[1:], " "), 0
+		if n, after, ok := strings.Cut(rest, " "); ok && strings.HasPrefix(n, "+") {
+			if v, err := strconv.Atoi(n[1:]); err == nil {
+				more, rest = v, after
+			}
+		}
+		rc, ok := r.twRowBox(rest, more)
+		if !ok {
+			r.t.Errorf("mark-tw: nothing shows %q", rest)
+			return true
+		}
+		d.marks = append(d.marks, rc.Add(image.Pt(r.gw().Frame.Bounds().Dx()+docGap, 0)))
+	case "scroll-tw":
+		// scroll-tw TEXT [@ LABEL]: scrolls the row of a link to near the
+		// top of the property browser.
+		text, label, _ := strings.Cut(strings.Join(t[1:], " "), " @ ")
+		row, _, _, ok := r.twLink(text, 1, label)
+		if !ok {
+			r.t.Errorf("scroll-tw: nothing shows %q", text)
+			return true
+		}
+		tw := r.ss.TW
+		r.tw().SetScrollbarPosition(float64(max(tw.lineTop(row)-12, 0)))
+		tw.ScrollbarEvent(float64(max(tw.lineTop(row)-12, 0)))
 	case "video", "caption", "pause":
 		r.videoCommand(t)
 	case "shot":
@@ -96,6 +124,49 @@ func (r *uiScriptRunner) docStep(t []string) bool {
 		return false
 	}
 	return true
+}
+
+// twRowBox is a box round the link "TEXT [@ LABEL]" of the property
+// browser, in the window's pixels: from LABEL, where that is on the
+// link's row. Where no link is called TEXT it is round what the row shows
+// from TEXT on. With more, it is round that line and as many after it.
+func (r *uiScriptRunner) twRowBox(what string, more int) (image.Rectangle, bool) {
+	tw := r.ss.TW
+	text, label, _ := strings.Cut(what, " @ ")
+	end := func(row int) int {
+		return len([]rune(strings.TrimRight(string(tw.lines[row].text[:]), " ")))
+	}
+	row, c0, c1, ok := r.twLink(text, 1, label)
+	if !ok {
+		c0 = -1
+		for i := range tw.rows {
+			if c0 = runesIndex(tw.lines[i].text[:], []rune(text)); c0 >= 0 {
+				row = i
+				break
+			}
+		}
+		if c0 < 0 {
+			return image.Rectangle{}, false
+		}
+		c1 = end(row)
+	} else if at := runesIndex(tw.lines[row].text[:], []rune(label)); label != "" && at >= 0 && at < c0 {
+		c0 = at
+	}
+	last := row
+	if more > 0 {
+		shown := string(tw.lines[row].text[:])
+		c0 = len(shown) - len(strings.TrimLeft(shown, " "))
+		for last+1 < tw.rows && (more > 0 || tw.lines[last+1].runsOn) {
+			if last++; !tw.lines[last].runsOn {
+				more--
+			}
+		}
+		for i := row; i <= last; i++ {
+			c1 = max(c1, end(i))
+		}
+	}
+	y := func(row int) int { return (tw.lineTop(row) - tw.scrollPos) * (lineHeight / 2) }
+	return image.Rect(leftMargin+c0*charWidth-4, y(row)+2, leftMargin+c1*charWidth+4, y(last)+lineHeight+4), true
 }
 
 // noteMouse keeps where the pointer is, for the cursor of a shot.

@@ -16,7 +16,7 @@ import (
 
 // TestScriptExportOptions sets the export options and the segment limit
 // from a script, and requires that the window's export writes the same
-// file as when the configuration screen's fields hold the same values.
+// file as when the preferences screen's fields hold the same values.
 func TestScriptExportOptions(t *testing.T) {
 	t.Parallel()
 	ss, _ := newTestApp(t)

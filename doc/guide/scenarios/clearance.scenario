@@ -10,7 +10,7 @@ shot clearance-1-model gw
 cursor on
 menu Analyze|Clearance and Walls...
 move-tw [check gaps] @ change
-mark 28 140 110 22 tw
+mark-tw [check gaps] @ change
 shot clearance-2-screen tw
 click-tw [check gaps] @ change
 cursor off

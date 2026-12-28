@@ -342,7 +342,7 @@ func (tw *textWindow) ScreenMakeThread(link int, v uint32) {
 			"thread at a shoulder.", ss.MmToString(beyond, true)+" "+ss.UnitName())
 	}
 	if !res.Sound {
-		hint := "A finer chord tolerance (in the configuration screen) usually " +
+		hint := "A finer chord tolerance (in the preferences screen) usually " +
 			"puts that right; so may forcing the thread's group to a triangle mesh."
 		switch {
 		case o.RunOut > 0:

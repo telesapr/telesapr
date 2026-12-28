@@ -2,7 +2,7 @@ package export
 
 // G code: slightly complicated by our ability to generate multiple
 // passes, and to specify the feeds and depth; those parameters get set
-// in the configuration screen. Lines are cut with G01, circular arcs
+// in the preferences screen. Lines are cut with G01, circular arcs
 // with G02 (clockwise) and G03 (counter-clockwise), and every other
 // curve is fitted with arcs first (biarc.go), so that a controller cuts
 // it smoothly and at a steady feed instead of along a chain of chords.

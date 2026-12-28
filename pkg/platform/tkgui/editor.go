@@ -39,7 +39,13 @@ func (w *Window) ShowEditor(x, y, fontHeight, minWidth float64, isMonospace bool
 			w.editor.e.Destroy()
 		}
 		ed := &editor{font: desc}
-		ed.e = entry.New(w.canvas, w.p.newName("editor"), entry.FontOpt(desc), entry.BorderWidth(1))
+		ed.e = entry.New(w.canvas, w.p.newName("editor"), entry.FontOpt(desc), entry.BorderWidth(1),
+			entry.ValidateOpt("key"), entry.ValidateCmdOpt(func(text string) bool {
+				if w.events.OnEditing != nil {
+					w.events.OnEditing(text)
+				}
+				return true
+			}))
 		app.Dispatcher().Bind(ed.e.Window().PlatformID, event.KeyPressMask, func(ev *event.Event) {
 			if ev.Type != event.KeyPressType {
 				return

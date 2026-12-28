@@ -266,6 +266,12 @@ func textwinScreensFor(t testing.TB, path string) string {
 	}
 
 	showScreen("configuration", screenConfiguration)
+	folded := tw.prefOpen
+	for i := range tw.prefOpen {
+		tw.prefOpen[i] = true
+	}
+	showScreen("configuration open", screenConfiguration)
+	tw.prefOpen = folded
 	showScreen("styles", screenListOfStyles)
 	var styles []core.HStyle
 	for i := range sk.Styles {

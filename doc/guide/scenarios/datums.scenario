@@ -20,7 +20,7 @@ cursor on
 move-tw [name the selected entity] @ none)
 view rotated
 menu View|Zoom To Fit
-mark 30 122 245 22 tw
+mark-tw [name the selected entity] @ none)
 shot datums-1-name-link
 click-tw [name the selected entity] @ none)
 edit top
@@ -54,7 +54,7 @@ click-tw [mate] @ select
 click-tw #2 [mate] @ mate
 cursor on
 move-tw [flush] @ top
-mark 30 312 70 22 tw
+mark-tw [flush] @ top
 shot datums-4-mate-names tw
 click-tw [flush] @ top
 cursor off

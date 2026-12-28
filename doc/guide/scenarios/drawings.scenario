@@ -23,7 +23,7 @@ menu View|Drawing Sheet...
 size tw 760 600
 cursor on
 move-tw [show it in the window] @ Drawing writes it)
-mark 424 70 218 22 tw
+mark-tw [show it in the window]
 shot drawings-2-screen tw
 size tw 600 600
 cursor off

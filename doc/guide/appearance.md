@@ -18,8 +18,8 @@ Make a cylinder metal and see it shaded:
 
    ![The appearance row of the group's screen](images/appearance-2-metal.png)
 
-3. Choose Edit > Preferences and tick **shade solids by their appearance**, near the end of
-   the screen.
+3. Choose Edit > Preferences, click [+] beside "colours and display" and tick **shade solids by
+   their appearance**.
 
    ![The box that turns the shading on](images/appearance-3-shade.png)
 

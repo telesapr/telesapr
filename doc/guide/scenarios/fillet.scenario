@@ -38,7 +38,7 @@ shot fillet-4-filleted
 caption Click the radius in the property browser and type a new one.
 cursor on
 move-tw [change] @ radius
-mark 28 122 190 22 tw
+mark-tw [change] @ radius
 shot fillet-5-radius-link tw
 click-tw [change] @ radius
 edit 10
@@ -47,3 +47,11 @@ shot fillet-6-radius-10
 caption Rounded at 10 mm.
 pause 1
 video end
+# Fillet Edges chosen with nothing selected: it waits for the edges.
+key z ctrl
+key z ctrl
+menu Features|Fillet Edges
+cursor on
+click-entity 80030004
+shot fillet-7-waiting
+key esc

@@ -97,12 +97,15 @@ browser beside it 600×600. Coordinates are pixels from the window's top left.
 | `click-edge NAME [shift] [ctrl] [right]`, `move-edge NAME` | Clicks (or points at) an edge of the active group's solid that no entity draws, as a Boolean or a fillet makes, by its name as the interface writes it (`the edge between face 0 of g004-fillet and top face of g003-extrude`), wherever the view puts it. Prints `edge missing` or `edge unpicked` when it can't |
 | `click-face NAME [shift] [ctrl] [right]`, `move-face NAME` | The same for a face: an entity's (`top face of g003-extrude`) or one no entity names (`face 4 of g003-lathe`), at the middle of its largest triangle on the screen that picks it. Prints `face missing` or `face unpicked` |
 | `click-tw [#N] TEXT` | Clicks the property browser's link whose text is `TEXT` (its spaces and the radio button's or check box's glyph left out), the Nth such link with `#N`: `click-tw [change]`, `click-tw #2 [change]`, `click-tw held to x`. Prints `click-tw missing` when there is none |
+| `type TEXT` | Types into the property browser's field, without Enter |
 | `edit TEXT` | Types into the field the last click opened, and presses Enter |
 | `answer ok\|yes\|no`, `form k=v …`, `file PATH`, `popup LABEL` | Answers the next message dialog, form, file chooser or context menu (queue them *before* the command that opens it) |
 | `view default\|rotated\|under` | A fixed view: from above, or turned to show three sides |
 | `menu View\|Zoom To Fit`, `menu View\|Zoom Out` | Zoom To Fit fits the model (or what is selected) into the part of the window the toolbar leaves free; Zoom In and Out zoom about its middle |
 | `cursor on\|off` | Draws the pointer where the mouse last was |
 | `mark X Y W H [tw]` | An orange box round something, on the next shot only (`tw`: property browser coordinates) |
+| `mark-tw [+N] TEXT [@ LABEL]` | The same round a link of the property browser, from `LABEL` where that is on its row, or round any text of it, and the N lines after it. Use this rather than `mark … tw`, which a row added above puts in the wrong place |
+| `scroll-tw TEXT [@ LABEL]` | Scrolls the property browser to that link's row |
 | `shot NAME [gw\|tw\|both]` | Saves `images/NAME.png`: the graphics window, the property browser, or both side by side (default) |
 | `size gw\|tw W H` | Resizes a window |
 | `video start NAME [gw\|tw\|both]`, `video end` | Records the steps between them as `videos/NAME.webm`, `NAME.mp4` and `NAME.gif` (see Videos), of the graphics window, the property browser or both (default) |

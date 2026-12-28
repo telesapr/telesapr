@@ -23,7 +23,7 @@ cursor off
 shot shell-2-hollowed
 cursor on
 move-tw [change] @ thickness
-mark 28 122 217 22 tw
+mark-tw [change] @ thickness
 shot shell-3-thickness-link tw
 click-tw [change] @ thickness
 edit 4
@@ -39,7 +39,7 @@ menu View|Zoom To Fit
 cursor on
 click-face top face of g003-extrude
 click-face side face of g003-extrude from r005-line-segment
-mark 28 142 345 22 tw
+mark-tw [take the selection] @ faces taken away
 shot shell-5-two-faces
 click-tw [take the selection] @ faces taken away
 # The extrusion is still active: make the shell active again.

@@ -448,6 +448,14 @@ func (w *Window) Key(ev platform.KeyboardEvent) bool {
 	return handled
 }
 
+// Type puts text in the editor, as typing it does.
+func (w *Window) Type(text string) {
+	w.EditorText = text
+	if w.events.OnEditing != nil {
+		w.events.OnEditing(text)
+	}
+}
+
 // FinishEditing closes the editor with text, as pressing Enter does.
 func (w *Window) FinishEditing(text string) {
 	if w.events.OnEditingDone != nil {

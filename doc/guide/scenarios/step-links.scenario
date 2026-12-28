@@ -11,7 +11,7 @@ cursor off
 shot step-links-1-mesh
 cursor on
 move-tw solid
-mark 270 162 75 22 tw
+mark-tw solid
 shot step-links-2-read-as tw
 click-tw solid
 answer ok

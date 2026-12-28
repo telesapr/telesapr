@@ -50,7 +50,7 @@ that fits:
   place the point, unless it would be redundant.
 - "Nearly" means within about one degree, as for horizontal and vertical.
 - Hold Ctrl while drawing to get no offers.
-- The setting "enable automatic line constraints" on the configuration screen (Edit >
+- The setting "enable automatic line constraints" on the preferences screen (Edit >
   Preferences) turns them all off.
 
 ## Three ways to draw an arc

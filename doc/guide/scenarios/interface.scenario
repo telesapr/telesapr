@@ -29,8 +29,8 @@ shot interface-3-home tw
 # A group's screen, opened from its name in the list.
 click-tw g003-block
 twleave
-mark 0 2 160 24 tw
-mark 284 74 196 22 tw
+mark 0 2 172 24 tw
+mark-tw [activate/
 shot interface-4-group tw
 # Hovering the top face, then clicking it.
 cursor on

@@ -40,7 +40,7 @@ func TestApplyEngineSettingsReloadsLinksOnAToleranceChange(t *testing.T) {
 	}
 }
 
-// The configuration screen's time for finding the constraints to remove
+// The preferences screen's time for finding the constraints to remove
 // is what the sketch's solver is given.
 func TestApplyEngineSettingsPassesFindToFixTimeout(t *testing.T) {
 	t.Parallel()

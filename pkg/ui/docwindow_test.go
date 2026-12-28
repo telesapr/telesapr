@@ -116,13 +116,6 @@ var docWindowShots = []docWindowShot{
 			s.App().After(docSubMenuWait, func() { mb.OpenSubMenu(0, "Export") })
 		},
 		after: func(s *docWindowPlatform) { s.CloseMenus() }},
-	{name: "fillet-7-selection-message",
-		// Fillet Edges with nothing selected says what it takes.
-		before: func(s *docWindowPlatform) {
-			s.app.GW.ClearSelection()
-			_ = s.app.RunCommand("Features > Fillet Edges")
-		},
-		after: func(s *docWindowPlatform) { s.CloseDialogs() }},
 	{name: "threads-11-selection-message",
 		before: func(s *docWindowPlatform) {
 			s.app.GW.ClearSelection()

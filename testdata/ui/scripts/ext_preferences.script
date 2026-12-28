@@ -1,0 +1,11 @@
+# The preferences (an extension): sections that [+] opens, and a search
+# that lists the settings with a word in their name as it is typed.
+menu Edit|Preferences...
+tw
+click-tw [+] @ mouse and view
+tw
+click-tw [find a setting]
+type toler
+tw
+edit turntable
+tw

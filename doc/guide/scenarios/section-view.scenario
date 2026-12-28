@@ -24,7 +24,7 @@ shot section-view-1-face gw
 menu View|Section View
 # At offset 0 the plane lies on the face clicked; the screen moves it.
 move-tw [change] @ offset
-mark 158 122 82 22 tw
+mark-tw [change] @ offset
 shot section-view-2-screen tw
 click-tw [change] @ offset
 edit -13

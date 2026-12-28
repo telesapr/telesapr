@@ -14,7 +14,7 @@ view rotated
 menu View|Zoom To Fit
 cursor on
 move-tw two-sided
-mark 36 122 240 22 tw
+mark-tw two-sided
 shot two-sided-1-one-sided
 click-tw two-sided
 menu View|Zoom To Fit

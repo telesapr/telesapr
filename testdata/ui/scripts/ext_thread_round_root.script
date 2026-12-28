@@ -19,6 +19,7 @@ edit 80
 key esc
 menu Edit|Preferences...
 # [change] the chord tolerance to 0.02%.
+click-tw [+] @ colours and display
 click-tw [change] @ chord tolerance (in percents)
 edit 0.02
 click-entity 80030005

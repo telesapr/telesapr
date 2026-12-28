@@ -201,10 +201,13 @@ const (
 // WindowEvents are the callbacks a window makes into the application.
 // Unset ones are ignored.
 type WindowEvents struct {
-	OnClose             func()
-	OnFullScreen        func(bool)
-	OnMouseEvent        func(MouseEvent) bool
-	OnKeyboardEvent     func(KeyboardEvent) bool
+	OnClose         func()
+	OnFullScreen    func(bool)
+	OnMouseEvent    func(MouseEvent) bool
+	OnKeyboardEvent func(KeyboardEvent) bool
+	// OnEditing reports the editor's text as it is typed, and
+	// OnEditingDone the text Enter was pressed on.
+	OnEditing           func(string)
 	OnEditingDone       func(string)
 	OnScrollbarAdjusted func(float64)
 	OnContextLost       func()

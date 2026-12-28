@@ -25,6 +25,8 @@ paths:
   browser by name, `click-tw [change] @ radius` (the first `[change]` after the word "radius";
   `pkg/ui/uiscript_click_test.go`), not at a pixel, so that a row added above breaks no script.
   A box with no text of its own is `click-box #2 g003-block`, the second on that row.
+  `type TEXT` types in the browser's editor without Enter, `edit TEXT` with it. The guide's
+  scenarios mark and scroll by name too: `mark-tw`, `scroll-tw`.
 - The platforms: `pkg/platform/tkgui` is the X11 window, `pkg/platform/web` the browser
   (`cmd/telesapr-web`, `doc/dev-notes/browser.md`), `pkg/platform/headless` the tests'. Tests
   that open a window run only with `TELESAPR_GUI_TESTS=1` and `DISPLAY` (`make test-gui`).

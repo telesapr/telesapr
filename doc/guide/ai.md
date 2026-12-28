@@ -52,7 +52,7 @@ opened again in the middle of a conversation.
   window has made it, so it never reads the solid from before a change.
 - A long script reports how far it has got, in clients that show progress: the group being
   regenerated ("regenerating g007-plate, 3 of 12") and the last line printed.
-- With **ask before an AI program's script runs** ticked on the configuration screen, TeleSAPR
+- With **ask before an AI program's script runs** ticked on the preferences screen, TeleSAPR
   shows you each script and runs it only if you agree. Most clients also ask before they call a
   tool.
 
@@ -147,7 +147,7 @@ and examples can still be read.
 A script reads and writes files with your permissions, so the model's scripts are kept to:
 
 - the folder of the open drawing (none until it is saved);
-- the folders listed on the configuration screen under **keep an AI program's scripts to the
+- the folders listed on the preferences screen under **keep an AI program's scripts to the
   drawing's folder and these**;
 - a temporary folder of their own (where `os.CreateTemp` puts files), removed when they are done
   with, so the `export` tool doesn't write there;
@@ -163,10 +163,10 @@ The guard is on by default. Unticking it lets the model's scripts use any file y
 in the console's own interpreter, so the variables they define are there for you to use. Either
 way, the model is told not to save, export or open files unless you ask.
 
-Both settings are on the configuration screen (Edit > Preferences, or **configuration** on the
-home screen of the property browser), near its end:
+Both settings are on the preferences screen (Edit > Preferences, or **preferences** on the home
+screen of the property browser), under "scripts and AI programs", which `[+]` opens:
 
-![The AI settings of the configuration screen](images/ai-1-preferences.png)
+![The AI settings of the preferences screen](images/ai-1-preferences.png)
 
 **ask before an AI program's script runs** is the confirmation setting. The box below it is the
 guard, and `[change]` under it edits the list of other folders, "no others" to begin with.
@@ -217,7 +217,7 @@ with pictures drawn in software. Nothing is saved unless the model is asked to s
 - `--lib` names the script library, as for `telesapr-cli run`.
 
 These three flags are for `--headless` only; the window has the same settings on its
-configuration screen.
+preferences screen.
 
 ## In a browser
 

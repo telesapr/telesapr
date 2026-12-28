@@ -50,7 +50,7 @@ cursor off
 shot wrap-4-raised
 cursor on
 move-tw sunk
-mark 116 162 70 22 tw
+mark-tw sunk
 shot wrap-5-sunk-link tw
 click-tw sunk
 cursor off

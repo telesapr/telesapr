@@ -1,8 +1,9 @@
 # The renderer setting (an extension): the configuration screen's
 # "draw with OpenGL" box switches renderers. A headless window always
 # draws in software, so only the box and the setting change.
-click-tw configuration
+click-tw preferences
 tw
+click-tw [+] @ files
 click-tw display the full path in the title bar
 tw
 click-tw display the full path in the title bar

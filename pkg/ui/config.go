@@ -10,7 +10,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/geom"
 )
 
-// config is the user's configuration: what the configuration screen
+// config is the user's configuration: what the preferences screen
 // and the menus set and the settings store keeps between runs. The
 // application embeds it.
 type config struct {

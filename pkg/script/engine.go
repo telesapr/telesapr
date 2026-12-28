@@ -173,7 +173,7 @@ Files
     doc.Edit.Undo()  doc.Edit.Redo()
 
 A package of your own is imported by its path in the script library
-folder (the configuration screen's; telesapr-cli --lib): import "gears"
+folder (the preferences screen's; telesapr-cli --lib): import "gears"
 reads <library>/gears.
 
 help(x) says what a value is and what it can do: help(doc), help(doc.Sketch).

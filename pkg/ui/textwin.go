@@ -85,7 +85,7 @@ const (
 	editGroupColor    Edit = 4
 	editGroupOpacity  Edit = 5
 	editGroupDensity  Edit = 6
-	// For the configuration screen
+	// For the preferences screen
 	editLightDirection           Edit = 100
 	editLightIntensity           Edit = 101
 	editColor                    Edit = 102
@@ -153,6 +153,8 @@ const (
 	// For a chamfer's edge's own distances (an extension)
 	editEdgeDistance Edit = 808
 	editEdgeSecond   Edit = 809
+	// For a word of the preferences to show
+	editPreferenceFilter Edit = 810
 	// For the screw thread (an extension)
 	editThreadDesignation Edit = 900
 	editThreadLength      Edit = 901
@@ -309,6 +311,10 @@ type textWindow struct {
 	// foldOpen holds which folds of the groups' screens are open
 	// (groupfolds.go).
 	foldOpen [numGroupFolds]bool
+	// prefOpen holds which sections of the preferences are open, and
+	// prefFilter the word typed to find a setting (preferences.go).
+	prefOpen   [numPrefSections]bool
+	prefFilter string
 
 	edit struct {
 		showAgain bool
@@ -457,6 +463,7 @@ func (tw *textWindow) Init() {
 				ev.OnKeyboardEvent = ss.GW.window.Events().OnKeyboardEvent
 			}
 			ev.OnRender = tw.Paint
+			ev.OnEditing = tw.EditControlTyped
 			ev.OnEditingDone = tw.EditControlDone
 			ev.OnScrollbarAdjusted = tw.ScrollbarEvent
 			tw.window.SetMinContentSize(textWindowWidth, textWindowHeight)
@@ -477,6 +484,7 @@ func (tw *textWindow) ClearSuper() {
 	// The threads open in the group list stay so: it is how the list is
 	// looked at, as the window's own size.
 	*tw = textWindow{ss: tw.ss, window: tw.window, canvas: tw.canvas, buttons: tw.buttons, threadOpen: tw.threadOpen, foldOpen: tw.foldOpen,
+		prefOpen: tw.prefOpen, prefFilter: tw.prefFilter,
 		shownCols: tw.shownCols}
 
 	tw.HideEditControl()
@@ -828,6 +836,11 @@ func (tw *textWindow) Show() {
 		tw.Printf(false, "")
 		tw.Printf(false, "%s", gw.pending.description)
 		tw.Printf(true, "%Fl%f%Ll(cancel operation)%E", linkFunction(tw.ScreenUnselectAll))
+
+	case gw.waitingCommand() != cmdNone:
+		tw.HideEditControl()
+		tw.showHeader(true, " › "+waitingFeatures[gw.waitingCommand()].title)
+		tw.ShowWaiting()
 
 	case tw.selectionShown():
 		if tw.edit.meaning != editTTFText {
@@ -1392,7 +1405,8 @@ func (tw *textWindow) Paint() {
 	// The line to indicate the column of radio buttons that indicates
 	// the active group.
 	ss.GW.GroupSelection()
-	if ss.GW.pending.description == "" && tw.shown.screen == screenListOfGroups && !tw.selectionShown() {
+	if ss.GW.pending.description == "" && tw.shown.screen == screenListOfGroups &&
+		ss.GW.waitingCommand() == cmdNone && !tw.selectionShown() {
 		x, y := 29, 70+lineHeight
 		y -= tw.scrollPos * (lineHeight / 2)
 
@@ -1520,6 +1534,7 @@ func (tw *textWindow) ScrollbarEvent(newPos float64) {
 
 // GoToScreen shows another screen at the next Show.
 func (tw *textWindow) GoToScreen(screen Screen) {
+	tw.ss.GW.waiting = waitingState{}
 	tw.shown.screen = screen
 	if screen != screenGroupInfo {
 		tw.shown.inputsFor, tw.shown.sourceFor = core.HGroup{}, core.HGroup{}

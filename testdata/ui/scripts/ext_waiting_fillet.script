@@ -1,0 +1,30 @@
+# A feature chosen first (an extension): Features > Fillet Edges with
+# nothing selected waits for its edges, and the screen lists what is
+# picked. A face will not do and the screen says why; [pick again] goes
+# on without it. Enter makes the fillet, and one undo takes it back.
+# Chosen again, Esc leaves it.
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+menu Features|Fillet Edges
+tw
+click-face top face of g003-extrude
+tw
+click-tw [pick again]
+click-entity 80030004
+click-entity 8003001f
+tw
+key ret
+dump
+tw
+key z ctrl
+dump
+menu Features|Fillet Edges
+key esc
+tw

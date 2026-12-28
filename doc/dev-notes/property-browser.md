@@ -20,6 +20,16 @@ The screens themselves are described in `doc/guide/interface.md`.
   settings. A folded row names what is set in it, so nothing set is out of sight.
 - **The state of a group** is one function, `groupState` (`pkg/ui/groupstate.go`), in words.
   "old" stays as short as it is because the guide, `Group.Old` and the agent's status use it.
+- **The preferences** (`pkg/ui/preferences.go`) are a table of rows with a section and the words
+  each is found by. A new setting goes in the section it belongs to, and is found by itself.
+- **Features that wait** (`pkg/ui/waiting.go`) are a table of the check each one's selection has to
+  pass, which is the one its `New…` function makes in `pkg/sketch`. A suitable selection makes the
+  feature at once, as before, so scripts and habits hold. Where no selection would do, as with no
+  solid, the message box stays. The state is not a `pending` operation, since those stop edges and
+  faces from being hovered.
+- **Searches list as they are typed.** The platforms report the editor's text through
+  `WindowEvents.OnEditing`, and Enter through `OnEditingDone`. A command runs only from a list that
+  was seen: Enter on a text that was not listed lists it.
 - **The canvas** says what a tool waits for and how an empty drawing begins
   (`status_message.go`, `starthint.go`), in the top left corner, where status messages go. An
   exported picture has neither.

@@ -163,7 +163,7 @@ gears.Blank(doc, 24, 2, 8, 6, "gear")
 
 Where the folder is:
 
-- In the window, it is **script library folder** on the configuration screen. Left empty, it is
+- In the window, it is **script library folder** on the preferences screen. Left empty, it is
   `telesapr/library` in your configuration folder (`~/.config` on Linux, `%AppData%` on
   Windows, `~/Library/Application Support` on macOS). The console, Run File and AI connections
   all use it. A change takes effect at the next statement that uses a package.

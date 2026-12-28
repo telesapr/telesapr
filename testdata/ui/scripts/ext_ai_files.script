@@ -2,7 +2,8 @@
 # configuration screen's box keeps them to the drawing's folder and the
 # folders listed below it, on by default; the list is edited as a list
 # of paths.
-click-tw configuration
+click-tw preferences
+click-tw [+] @ scripts and AI programs
 click-tw [change] @ no others
 edit parts
 tw

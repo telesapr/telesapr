@@ -511,6 +511,9 @@ func (r *uiScriptRunner) step(line string) (ok bool) {
 			}
 		}
 		r.p.FormResponses = append(r.p.FormResponses, resp)
+	case "type":
+		// Typed in the text window's editor, with no Enter yet.
+		r.tw().Type(rest)
 	case "edit":
 		// A path typed is written as file takes it.
 		rest = r.expand(rest)

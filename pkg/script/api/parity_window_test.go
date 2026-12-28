@@ -207,6 +207,12 @@ var windowActions = map[string]string{
 	"ScreenActivateGroup":       "Doc.Activate",
 	"ScreenHowGroupSolved":      "Group.Conflicts Group.Redundancies Group.Solved",
 	"ScreenGroupState":          "- navigation: shows what is wrong with a group; Group.Solved and Group.Problem say it",
+	"ScreenMakeWaiting":         "- makes the feature the menu chose; the menu's entry names its call",
+	"ScreenTogglePreferences":   "- how the preferences are looked at",
+	"ScreenFindPreference":      "- how the preferences are looked at",
+	"ScreenAllPreferences":      "- how the preferences are looked at",
+	"editPreferenceFilter":      "- how the preferences are looked at",
+	"ScreenPickAgain":           "- clears the selection",
 	"ScreenSelectionAction":     "- the context menu's entries for a face or an edge, below",
 	"ScreenToggleGroupFold":     "- how a group's screen is looked at, not part of the model",
 	"ScreenMakeGroupNow":        "- a script's read of a group makes it first (Sketch.MakeThrough)",
@@ -482,7 +488,7 @@ var windowActions = map[string]string{
 	"ScreenChangeStyleYesNo/T":       "Style.SetTextAlign",
 	"ScreenAssignSelectionToStyle":   "Request.SetStyle Constraint.SetStyle",
 
-	// The configuration screen: what is kept with the application's
+	// The preferences screen: what is kept with the application's
 	// settings, not in the file, has no call; the export options and the
 	// tolerances have.
 	"ScreenChangeColor":                    "- the model colours of the window, an application setting",

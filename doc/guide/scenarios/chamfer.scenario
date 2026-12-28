@@ -25,7 +25,7 @@ cursor off
 shot chamfer-2-chamfered
 cursor on
 move-tw [change] @ distance
-mark 28 122 208 22 tw
+mark-tw [change] @ distance
 shot chamfer-3-distance-link tw
 click-tw [change] @ distance
 edit 10
@@ -34,7 +34,7 @@ shot chamfer-4-distance-10
 # Two distances: the second row, then [swap].
 cursor on
 move-tw [change] @ second distance the same
-mark 28 142 307 22 tw
+mark-tw [change] @ second distance the same
 shot chamfer-5-second-link tw
 click-tw [change] @ second distance the same
 edit 4

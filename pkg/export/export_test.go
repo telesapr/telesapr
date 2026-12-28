@@ -31,7 +31,7 @@ func fixture(t *testing.T, path string) *sketch.Sketch {
 }
 
 // options are the export options a test writes with: the defaults of
-// the configuration screen, every constraint shown and labelled by its
+// the preferences screen, every constraint shown and labelled by its
 // value, and warnings kept.
 func options(warnings *[]string) Options {
 	return Options{

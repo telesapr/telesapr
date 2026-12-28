@@ -83,7 +83,7 @@ menu Assembly|Mate Ball
 click-tw g004-b
 click-tw moves in a mechanism
 cursor off
-mark 28 202 600 22 tw
+mark-tw freedom:
 shot mechanisms-7-ball-freedom both
 # Parts need no start position: four bars linked on top of each other
 # and hinged in a loop, but fixed, so the loop can't close; set to move,
@@ -93,7 +93,7 @@ file $testdata/ui/mechanism/fourbar_stacked.tlspr
 menu File|Open...
 view rotated
 key f
-mark 90 212 150 22 tw
+mark-tw g006-rocker @ can't solve
 shot mechanisms-8-stacked both
 click-tw g004-crank
 click-tw moves in a mechanism
@@ -105,7 +105,7 @@ click-tw g006-rocker
 click-tw moves in a mechanism
 view rotated
 key f
-mark 28 162 760 62 tw
+mark-tw +2 moves in a mechanism
 shot mechanisms-9-assembled both
 # The lid on its driven hinge dragged open: angle follows, then stops at
 # the range's 110.
@@ -125,7 +125,7 @@ move 574.90 148.36 L
 up L 574.90 148.36
 menu Edit|Parameters...
 tw
-mark 28 112 230 22 tw
+mark-tw [edit] @ angle
 shot mechanisms-10-drag-driven both
 # Taken back, and dragged on past the range.
 key z ctrl
@@ -154,7 +154,7 @@ move 374.90 -1.64 L
 up L 374.90 -1.64
 menu Edit|Parameters...
 tw
-mark 28 112 230 22 tw
+mark-tw [edit] @ angle
 shot mechanisms-11-drag-range both
 # The four-bar's coupler turned with Ctrl held: the crank and the rocker
 # follow.

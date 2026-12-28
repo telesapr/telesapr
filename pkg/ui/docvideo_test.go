@@ -261,7 +261,7 @@ func (r *uiScriptRunner) videoStep(line string) {
 	t := strings.Fields(line)
 	dur := videoStep
 	switch t[0] {
-	case "video", "caption", "pause", "cursor", "mark", "dump", "tw", "hover", "hovergrid", "answer", "form", "file", "popup":
+	case "video", "caption", "pause", "cursor", "mark", "mark-tw", "dump", "tw", "hover", "hovergrid", "answer", "form", "file", "popup":
 		// Nothing to see, or seen already.
 		v.key, v.click = "", false
 		return

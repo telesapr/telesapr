@@ -7,7 +7,7 @@
 //	telesapr-cli run --lib examples/scripts/library/lib examples/scripts/library/library.go
 //
 // In the application: set "script library folder" in the
-// configuration screen to examples/scripts/library/lib, then
+// preferences screen to examples/scripts/library/lib, then
 // Script > Run File.
 //
 // Edit lib/gears/gears.go and run it again, or use gears in the console

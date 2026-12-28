@@ -66,6 +66,7 @@ func (p *Platform) CreateWindow(kind platform.WindowKind, _ platform.Window) pla
 	cb.Set("mouse", p.fn(w.onMouse))
 	cb.Set("resize", p.fn(w.onResize))
 	cb.Set("scroll", p.fn(w.onScroll))
+	cb.Set("editing", p.fn(w.onEditing))
 	cb.Set("editDone", p.fn(w.onEditDone))
 	cb.Set("editEscape", p.fn(w.onEditEscape))
 	cb.Set("close", p.fn(func([]js.Value) any {
@@ -498,6 +499,17 @@ func (w *Window) deliverKey(typ platform.KeyboardEventType, cands []platform.Key
 			return
 		}
 	}
+}
+
+// onEditing is a change of the editor's text.
+func (w *Window) onEditing(a []js.Value) any {
+	text := a[0].String()
+	w.p.q.post(func() {
+		if w.events.OnEditing != nil {
+			w.events.OnEditing(text)
+		}
+	})
+	return nil
 }
 
 // onEditDone is Enter in the editor.

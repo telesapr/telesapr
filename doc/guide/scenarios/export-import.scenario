@@ -11,8 +11,10 @@ up L 380 330
 key esc
 key x shift
 menu Edit|Preferences...
-# Scrolled down to the export settings.
-twscroll 300 300 -3.4
-mark 8 32 345 82 tw
-mark 8 272 390 326 tw
+click-tw [+] @ g-code
+click-tw [+] @ export
+twleave
+scroll-tw [−] @ export
+mark-tw +3 export chord tolerance (in mm)
+mark-tw +13 export scale factor
 shot export-import-1-preferences tw

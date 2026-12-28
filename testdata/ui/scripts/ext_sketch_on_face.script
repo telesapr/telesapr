@@ -1,6 +1,6 @@
 # Sketch On Face (F1): with nothing selected, Features > Sketch On Face
-# says what to select; with the top face of the extrusion of
-# path_extrude picked, it starts a sketch whose workplane lies in the
+# waits for a face; as the top face of the extrusion of
+# path_extrude is clicked, it starts a sketch whose workplane lies in the
 # face, which the group screen names. A rectangle drawn there and
 # extruded stands on the block, and Analyze > Check Solid finds the
 # whole sound.
@@ -13,10 +13,9 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-answer ok
 menu Features|Sketch On Face
+tw
 click-face top face of g003-extrude
-menu Features|Sketch On Face
 dump
 tw
 key r

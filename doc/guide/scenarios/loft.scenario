@@ -20,7 +20,7 @@ cursor off
 shot loft-3-lofted
 cursor on
 move-tw [+1] @ turn the second by
-mark 262 155 44 22 tw
+mark-tw [+1] @ turn the second by
 shot loft-4-turn-link tw
 click-tw [+1] @ turn the second by
 cursor off

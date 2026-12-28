@@ -117,7 +117,7 @@ async function putFiles(files) {
 
 // createWindow makes a window: the main one fills the page's left, a tool
 // window is a panel in the column at the right. cb has the functions
-// Go gave: mouse, resize, scroll, editDone, editEscape, close,
+// Go gave: mouse, resize, scroll, editing, editDone, editEscape, close,
 // fullscreen.
 function createWindow(isTool, cb) {
 	const wnd = { cb, visible: !isTool, minW: 0, minH: 0, tip: null, tipTimer: 0, pointer: null, frame: null, spacer: 1, sbLast: -1, lo: 0, hi: 1, page: 1 };
@@ -259,6 +259,7 @@ const windowMethods = {
 		let ed = this.editor;
 		if (!ed) {
 			ed = this.editor = h("input", "t-editor");
+			ed.addEventListener("input", () => this.cb.editing(ed.value));
 			ed.type = "text";
 			ed.spellcheck = false;
 			ed.autocomplete = "off";

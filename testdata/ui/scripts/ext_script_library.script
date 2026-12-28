@@ -2,7 +2,8 @@
 # library folder" is where a script's import of a package the program
 # doesn't have is read from. Set to a folder with the package gears, a
 # script file run from the Script menu imports it.
-click-tw configuration
+click-tw preferences
+click-tw [+] @ scripts and AI programs
 click-tw [change] @ telesapr/library in the configuration folder
 edit ../../testdata/ui/scriptlib/lib
 tw

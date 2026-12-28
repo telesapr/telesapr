@@ -1374,6 +1374,7 @@ func (gw *graphicsWindow) MouseLeftUp(mx, my float64, shiftDown, ctrlDown bool) 
 		if gw.hover.IsEmpty() && !ctrlDown {
 			gw.ClearSelection()
 		}
+		gw.waitingPicked()
 	}
 }
 

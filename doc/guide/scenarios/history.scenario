@@ -9,7 +9,7 @@ cursor off
 shot history-1-groups
 cursor off
 move-tw ↑ @ shank-sketch
-mark 292 169 32 24 tw
+mark-tw ↑ @ g004-shank-sketch
 shot history-2-arrow tw
 click-tw ↑ @ shank-sketch
 cursor off
@@ -17,7 +17,7 @@ shot history-3-moved tw
 click-tw g004-shank-sketch
 cursor on
 move-tw suppress this group and the groups that use it
-mark 10 162 452 22 tw
+mark-tw suppress this group and the groups that use it
 shot history-4-suppress-box tw
 click-tw suppress this group and the groups that use it
 cursor off
@@ -30,7 +30,7 @@ file $repo/examples/scripts/history/history.go
 menu Script|Run File...
 cursor on
 move-tw broken references (4)
-mark 18 230 200 22 tw
+mark-tw broken references (4)
 shot history-7-broken-link tw
 click-tw broken references (4)
 cursor off

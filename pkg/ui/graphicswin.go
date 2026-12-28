@@ -83,6 +83,10 @@ func (gw *graphicsWindow) KeyboardEvent(event platform.KeyboardEvent) bool {
 		return gw.nudgeSelection(event.Num, event.ShiftDown)
 	}
 	if event.Key == platform.KeyCharacter {
+		if cmd := gw.waitingCommand(); cmd != cmdNone && (event.Chr == '\r' || event.Chr == '\n') {
+			gw.ss.MenuFeatures(cmd, "")
+			return true
+		}
 		switch event.Chr {
 		case '\b':
 			// Treat backspace identically to escape.
@@ -526,7 +530,7 @@ func (gw *graphicsWindow) togglePerspective() {
 		ss.Error("The perspective factor is set to zero, so the view will " +
 			"always be a parallel projection.\n\n" +
 			"For a perspective projection, modify the perspective " +
-			"factor in the configuration screen. A value around 0.3 " +
+			"factor in the preferences screen. A value around 0.3 " +
 			"is typical.")
 	}
 }
@@ -831,6 +835,12 @@ func (gw *graphicsWindow) unselectAll() {
 
 	// Esc stops the solid being made off the thread first.
 	if ss.stopShellJob() {
+		return
+	}
+	if gw.stopWaiting() {
+		gw.ClearSelection()
+		ss.ScheduleShowTW()
+		gw.Invalidate(false)
 		return
 	}
 	gw.GroupSelection()

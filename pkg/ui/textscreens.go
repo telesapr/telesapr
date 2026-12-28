@@ -198,7 +198,7 @@ func (tw *textWindow) ScreenHowGroupSolved(link int, v uint32) {
 	tw.shown.group = core.HGroup{V: v}
 }
 
-// ScreenShowConfiguration shows the configuration.
+// ScreenShowConfiguration shows the preferences.
 func (tw *textWindow) ScreenShowConfiguration(link int, v uint32) {
 	tw.GoToScreen(screenConfiguration)
 }
@@ -345,7 +345,7 @@ func (tw *textWindow) ShowListOfGroups() {
 		lf(tw.ScreenShowGroupsSpecial))
 	tw.Printf(true, "  %Fl%Ls%fline styles%E /"+
 		" %Fl%Ls%fview%E /"+
-		" %Fl%Ls%fconfiguration%E",
+		" %Fl%Ls%fpreferences%E",
 		lf(tw.ScreenShowListOfStyles),
 		lf(tw.ScreenShowEditView),
 		lf(tw.ScreenShowConfiguration))
@@ -2299,6 +2299,9 @@ func (tw *textWindow) EditControlDone(s string) {
 
 	case editHole:
 		tw.holeDone(s)
+
+	case editPreferenceFilter:
+		tw.prefFilter = strings.TrimSpace(s)
 
 	case editGroupExtent:
 		if e := ss.exprFromString(s); e != nil {

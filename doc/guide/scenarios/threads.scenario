@@ -32,7 +32,7 @@ edit 12
 click-tw flip the direction: run against the circle's normal
 cursor on
 move-tw make the thread now
-mark 10 250 180 22 tw
+mark-tw make the thread now
 shot threads-3-filled tw
 click-tw make the thread now
 size tw 600 600
@@ -57,7 +57,7 @@ shot threads-5-metric gw
 # [edit thread], then another designation, made again.
 cursor on
 move-tw [edit thread] @ screw thread
-mark 146 102 124 22 tw
+mark-tw [edit thread] @ screw thread
 shot threads-6-edit-link tw
 click-tw [edit thread] @ screw thread
 click-tw [change] @ thread

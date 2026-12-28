@@ -89,8 +89,8 @@ others fail only because of it.
 
 Below that, "show all" and "hide all" show or hide every group at once, and "only
 unconstrained" shows only the groups with degrees of freedom left. The links "line styles",
-"view", "configuration" and "parameters" open those screens. The configuration screen is also
-Edit > Preferences.
+"view", "preferences" and "parameters" open those screens. [The preferences](#the-preferences)
+are also at Edit > Preferences.
 
 ### A group's screen
 
@@ -136,6 +136,11 @@ an entry to do it. Each further click adds to the selection. Ctrl+click takes a 
 Unselect All), clears it, and so does "home".
 
 ![The top face selected](images/interface-6-selected.png)
+
+**A feature that waits.** Fillet Edges, Chamfer Edges, Shell Solid, Sketch On Face, Lathe, Revolve
+and Helix can be chosen before anything is selected. The graphics window then says what to click,
+and the property browser lists what is picked, or why it won't do. Enter makes the feature. Those
+that take one thing, such as Sketch On Face, are made by the click itself. Esc cancels.
 
 **A box (marquee).** Drag from empty space to draw a box. It selects only in the active group.
 
@@ -231,7 +236,7 @@ right click finishes it as it is shown, and Esc cancels it.
 | Snap to the nearest isometric view | F3 (View > Nearest Isometric View) |
 | Center the view at a point | Select the point, F4 (View > Center View At Point) |
 
-The configuration screen has switches for the mouse:
+The preferences have switches for the mouse, under "mouse and view":
 
 - "use turntable mouse navigation" keeps the Z axis upright while turning. With "turntable
   navigation keeps Y upright, not Z" it is the Y axis.
@@ -239,12 +244,14 @@ The configuration screen has switches for the mouse:
   of the model.
 - "the wheel zooms about the middle of the window" has the wheel zoom as + and - do, wherever
   the pointer is.
-- "keep the drawing tool after a shape, until Esc" is for drawing many of one kind: when a line,
-  a rectangle, a circle, an arc, a spline or a point is done, the next click begins another.
 
-"Size of all labels" on the same screen makes the dimensions and other labels larger or smaller
-together, from 25% to 1000% of the height their styles give. A text whose style gives its height in
-mm is part of the drawing and keeps its size. Exported files are not changed.
+Under "drawing and dimensions", "keep the drawing tool after a shape, until Esc" is for drawing
+many of one kind: when a line, a rectangle, a circle, an arc, a spline or a point is done, the next
+click begins another.
+
+"Size of all labels", under "colours and display", makes the dimensions and other labels larger or
+smaller together, from 25% to 1000% of the height their styles give. A text whose style gives its
+height in mm is part of the drawing and keeps its size. Exported files are not changed.
 
 Zoom To Fit fits the solid, the visible sketches and their dimensions, or only what is selected. It
 gives the same view wherever the window was before. The small marks of the other constraints,
@@ -267,12 +274,21 @@ Besides the view moves above, the View menu has:
 - **Dimension Units**: millimetres, metres, inches, or feet and inches.
 - **Show Toolbar** (Ctrl+Tab), **Show Property Browser** (Tab), and **Full Screen** (Ctrl+F11).
 
+## The preferences
+
+Edit > Preferences shows the program's settings in the property browser, in sections: drawing and
+dimensions, mouse and view, colours and display, export, g-code, scripts and AI programs, files.
+`[+]` beside a section opens it.
+
+To find a setting, click "[find a setting]", type a word of its name, such as "tolerance".
+The settings that have it are listed under their sections. "[show all]" goes back.
+
 ## Finding a command
 
 Edit > Find Command (Ctrl+K) opens a search in the property browser. Type words of a menu
-entry's name and press Enter: the entries that match are listed, with their keys. Enter again
-runs the first one, marked "(Enter)", or click any of them. Entries that can't run now are listed
-last, with the reason.
+entry's name: the entries that match are listed as you type, with their keys. Enter runs the
+first one, marked "(Enter)", or click any of them. Entries that can't run now are listed last,
+with the reason.
 
 Commands also answer to other words for them: "round" finds Fillet Edges, "pocket" finds Extrude
 and Hole, "array" finds the step and repeat groups.
@@ -297,7 +313,7 @@ program's own. The next time you start TeleSAPR without naming a file, it asks w
 - **Later** leaves it, and asks again at the next start.
 
 Saving the drawing, or answering Don't Save, removes the backup. "autosave interval (in minutes)"
-on the configuration screen changes how often it is written.
+on the preferences screen changes how often it is written.
 
 The browser version does the same, and also writes the backup when you close or reload the tab. The
 backup of a tab that is still open is not offered in another. If the browser has no room for it, or

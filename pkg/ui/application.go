@@ -172,7 +172,7 @@ type Application struct {
 	// that make a group inconsistent in place of the setting,
 	// TimeoutRedundantConstr. A test that records the search's result
 	// sets it long, so that what it records does not depend on the clock
-	// and the configuration screen still shows the setting.
+	// and the preferences screen still shows the setting.
 	findToFixTimeout time.Duration
 }
 

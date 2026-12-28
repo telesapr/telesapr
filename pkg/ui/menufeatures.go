@@ -11,7 +11,6 @@ import (
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/sketch"
-	"github.com/telesapr/telesapr/pkg/srf"
 )
 
 // MenuFeatures makes a new group from the selection; linkFile is the file
@@ -23,6 +22,9 @@ func (ss *Application) MenuFeatures(id Command, linkFile string) {
 	g.LinkFile = linkFile
 
 	gw.GroupSelection()
+	if ss.waitForSelection(id) {
+		return
+	}
 
 	switch id {
 	case cmdGroup3D:
@@ -256,13 +258,8 @@ func (ss *Application) groupLatheOrRevolve(g *sketch.Group, id Command) bool {
 		ss.Error("%s operation can only be applied to planar sketches.", what)
 		return false
 	}
-	var point, vector core.HEntity
-	switch {
-	case gs.points == 1 && gs.vectors == 1 && gs.n == 2:
-		point, vector = gs.point[0], gs.vector[0]
-	case gs.lineSegments == 1 && gs.n == 1:
-		vector = gs.entity[0] // a line segment is a vector, its first end the point
-	default:
+	point, vector, ok := gs.turnAxis()
+	if !ok {
 		ss.Error("Bad selection for new %s group. This group can "+
 			"be created with:\n\n"+
 			"    * a point and a line segment or normal "+
@@ -417,13 +414,7 @@ func (ss *Application) groupShell(g *sketch.Group) bool {
 	sk := ss.SK
 	gs := &gw.gs
 
-	faces := make([]srf.FaceID, len(gs.face))
-	for i, he := range gs.face {
-		faces[i] = srf.FaceID(he.V)
-	}
-	// Faces no entity names, as a fillet's, picked on the model.
-	faces = append(faces, gs.solidFace...)
-	shg, err := sk.NewShell(faces, 1, "")
+	shg, err := sk.NewShell(gs.allFaces(), 1, "")
 	if err != nil {
 		ss.Error("Can't shell the solid. %s.\n\n"+
 			"Shell Solid hollows the solid so far to walls of one thickness, open where "+

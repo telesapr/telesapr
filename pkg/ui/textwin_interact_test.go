@@ -73,7 +73,10 @@ func TestTextWindowLinks(t *testing.T) {
 	// The configuration takes a new chord tolerance.
 	clickText(t, ss, "home")
 	tw.Show()
-	clickText(t, ss, "configuration")
+	clickText(t, ss, "preferences")
+	tw.Show()
+	tw.ScreenTogglePreferences(0, uint32(prefDisplay))
+	tw.Show()
 	clickText(t, ss, "[change]; ")
 	chordTol := ss.ChordTol
 	w.FinishEditing("0.25")

@@ -13,7 +13,7 @@ key esc
 key x shift
 cursor on
 move-tw [change] @ draft
-mark 28 142 190 22 tw
+mark-tw [change] @ draft
 shot draft-1-draft-link tw
 click-tw [change] @ draft
 edit 15
@@ -33,12 +33,12 @@ menu Features|Draft Selected Sides
 view rotated
 menu View|Zoom To Fit
 cursor off
-mark 28 182 290 22 tw
+mark-tw [all] @ sides
 shot draft-4-chosen-sides
 # The neutral plane moved half way up.
 cursor on
 move-tw [change] @ along
-mark 28 162 340 22 tw
+mark-tw [change] @ from the plane
 click-tw [change] @ along
 edit 10
 cursor off
