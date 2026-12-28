@@ -14,18 +14,10 @@ file $testdata/datums/rounded.tlspr
 menu Assembly|Link / Assemble...
 menu Edit|Datums...
 tw
-twmove 361 180
-twdown L 361 180
-twup L 361 180
-twmove 361 250
-twdown L 361 250
-twup L 361 250
+click-tw [mate] @ select
+click-tw #2 [mate] @ mate
 tw
-twmove 154 320
-twdown L 154 320
-twup L 154 320
+click-tw [concentric] @ flush
 tw
-twmove 28 10
-twdown L 28 10
-twup L 28 10
+click-tw home
 tw

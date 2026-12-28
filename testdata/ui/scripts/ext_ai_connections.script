@@ -4,16 +4,10 @@
 # asked first. The command search finds the menu item too.
 menu Script|Allow AI Connections
 menus
-twmove 217 202
-twdown L 217 202
-twup L 217 202
-twmove 28 1300
-twdown L 28 1300
-twup L 28 1300
+click-tw configuration
+click-tw draw with OpenGL
 tw
-twmove 28 1300
-twdown L 28 1300
-twup L 28 1300
+click-tw draw with OpenGL
 tw
 menu Script|Allow AI Connections
 menus

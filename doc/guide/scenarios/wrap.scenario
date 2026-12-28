@@ -49,11 +49,10 @@ menu View|Zoom Out
 cursor off
 shot wrap-4-raised
 cursor on
-twmove 125 165
+move-tw sunk
 mark 116 162 70 22 tw
 shot wrap-5-sunk-link tw
-twdown L 125 165
-twup L 125 165
+click-tw sunk
 cursor off
 shot wrap-6-sunk gw
 file $repo/examples/scripts/wrap/wrap.go

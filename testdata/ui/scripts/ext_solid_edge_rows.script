@@ -11,9 +11,8 @@ menu View|Zoom To Fit
 click-edge the edge between side face of g003-block from r005-line-segment and side face of g005-slot from r00a-line-segment
 menu Features|Chamfer Edges
 tw
-twmove 96 185
+move-tw the edge between side face of g003-block from r005-line-segment and side face of
 dump
-twdown L 96 185
-twup L 96 185
+click-tw the edge between side face of g003-block from r005-line-segment and side face of
 dump
 tw

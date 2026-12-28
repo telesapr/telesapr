@@ -8,9 +8,7 @@ view other
 click-entity 40000
 click-entity 50000
 menu Features|Sweep Along Path
-twmove 346 225
-twdown L 346 225
-twup L 346 225
+click-tw y
 tw
 menu Analyze|Check Solid
 dump

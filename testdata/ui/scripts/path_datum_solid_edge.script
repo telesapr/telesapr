@@ -8,7 +8,5 @@ menu View|Zoom To Fit
 click-edge the edge between side face of g003-block from r005-line-segment and side face of g005-slot from r00a-line-segment
 menu Edit|Datums...
 tw
-twmove 100 130
-twdown L 100 130
-twup L 100 130
+click-tw [name the selected edge of the solid] @ none)
 edit notch

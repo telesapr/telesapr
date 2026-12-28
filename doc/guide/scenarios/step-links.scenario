@@ -10,11 +10,10 @@ menu View|Zoom To Fit
 cursor off
 shot step-links-1-mesh
 cursor on
-twmove 289 172
+move-tw solid
 mark 270 162 75 22 tw
 shot step-links-2-read-as tw
-twdown L 289 172
-twup L 289 172
+click-tw solid
 answer ok
 menu Analyze|Check Solid
 cursor off

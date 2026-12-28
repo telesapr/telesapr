@@ -12,10 +12,6 @@ key esc
 key x shift
 click-face top face of g003-extrude
 menu View|Section View
-twmove 163 130
-twdown L 163 130
-twup L 163 130
+click-tw [change] @ offset
 edit -10
-twmove 37 150
-twdown L 37 150
-twup L 37 150
+click-tw keep the other side

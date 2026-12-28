@@ -10,9 +10,7 @@ up L 380 330
 key esc
 key x shift
 key esc
-twmove 19 12
-twdown L 19 12
-twup L 19 12
+click-tw home
 tw
 twmove 64 162
 twdown L 64 162
@@ -24,16 +22,10 @@ twmove 64 142
 twdown L 64 142
 twup L 64 142
 dump
-twmove 316 192
-twdown L 316 192
-twup L 316 192
+click-tw hide all
 dump
-twmove 28 192
-twdown L 28 192
-twup L 28 192
-twmove 127 192
-twdown L 127 192
-twup L 127 192
+click-tw show all
+click-tw only unconstrained
 dump
 twmove 28 142
 twdown L 28 142

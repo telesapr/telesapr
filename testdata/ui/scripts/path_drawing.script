@@ -10,17 +10,9 @@ up L 380 330
 key esc
 key x shift
 menu View|Drawing Sheet...
-twmove 307 105
-twdown L 307 105
-twup L 307 105
-twmove 325 145
-twdown L 325 145
-twup L 325 145
+click-tw [next] @ sheet
+click-tw [change] @ fitted to the sheet
 edit 1:2
-twmove 172 165
-twdown L 172 165
-twup L 172 165
-twmove 181 386
-twdown L 181 386
-twup L 181 386
+click-tw first angle
+click-tw [change] @ title
 edit PLATE

@@ -7,25 +7,16 @@ move 400 250
 down L 400 250
 up L 400 250
 key esc
-twmove 136 142
+move-tw g002-sketch-in-plane
 dump
-twdown L 136 142
-twup L 136 142
-dump
-tw
-twmove 19 12
-twdown L 19 12
-twup L 19 12
-twmove 217 202
-twdown L 217 202
-twup L 217 202
+click-tw g002-sketch-in-plane
 dump
 tw
-twmove 19 12
-twdown L 19 12
-twup L 19 12
-twmove 154 202
-twdown L 154 202
-twup L 154 202
+click-tw home
+click-tw configuration
+dump
+tw
+click-tw home
+click-tw view
 tw
 twleave

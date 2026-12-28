@@ -9,6 +9,4 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-twmove 433 245
-twdown L 433 245
-twup L 433 245
+click-tw metal

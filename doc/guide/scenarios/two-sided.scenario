@@ -13,11 +13,10 @@ key x shift
 view rotated
 menu View|Zoom To Fit
 cursor on
-twmove 186 125
+move-tw two-sided
 mark 36 122 240 22 tw
 shot two-sided-1-one-sided
-twdown L 186 125
-twup L 186 125
+click-tw two-sided
 menu View|Zoom To Fit
 cursor off
 shot two-sided-2-two-sided

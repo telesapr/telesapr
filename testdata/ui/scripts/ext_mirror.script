@@ -21,9 +21,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 276 145
-twdown L 276 145
-twup L 276 145
+click-tw reflection only
 tw
 answer ok
 menu Analyze|Check Solid

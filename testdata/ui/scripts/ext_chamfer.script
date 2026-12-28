@@ -22,9 +22,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 186 125
-twdown L 186 125
-twup L 186 125
+click-tw [change] @ distance
 edit 1+1
 tw
 answer ok

@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -18,8 +19,12 @@ import (
 //
 //	click-entity NAME [shift] [ctrl] [right]   the entity, by handle (hex) or name
 //	move-entity NAME                   the pointer over it, no click
-//	click-tw [#N] TEXT                 the text window's link showing TEXT
-//	move-tw [#N] TEXT                  the pointer over that link, no click
+//	click-tw [#N] TEXT [@ LABEL]       the text window's link showing TEXT
+//	move-tw [#N] TEXT [@ LABEL]        the pointer over that link, no click
+//
+// With a LABEL the links are counted from the first place the window
+// shows it, so "[change] @ radius" stays the radius's when a row with a
+// [change] of its own is added above.
 
 // clickStep runs a click-by-name command; false when t is not one.
 func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
@@ -48,9 +53,10 @@ func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
 				nth, text = v, strings.TrimSpace(after)
 			}
 		}
-		x, y, ok := r.twLinkPoint(text, nth)
+		text, label, _ := strings.Cut(text, " @ ")
+		x, y, ok := r.twLinkPoint(text, nth, label)
 		if !ok {
-			fmt.Fprintf(&r.b, "%s missing %s\n", t[0], text)
+			fmt.Fprintf(&r.b, "%s missing %s\n", t[0], rest)
 			return true
 		}
 		xs, ys := strconv.FormatFloat(x, 'f', 2, 64), strconv.FormatFloat(y, 'f', 2, 64)
@@ -229,13 +235,36 @@ func (r *uiScriptRunner) entityPickPoint(name string) (xs, ys string, ok bool) {
 // twLinkPoint is the middle of the nth link the text window shows whose
 // text is text: a run of cells with the same link, its spaces and the
 // glyphs of a radio button or a check box (the private use area) left
-// out. In the window's pixels.
-func (r *uiScriptRunner) twLinkPoint(text string, nth int) (x, y float64, ok bool) {
+// out. With a label only the links after the first place that shows it
+// count. In the window's pixels.
+func (r *uiScriptRunner) twLinkPoint(text string, nth int, label string) (x, y float64, ok bool) {
+	row, c0, c1, ok := r.twLink(text, nth, label)
+	if !ok {
+		return 0, 0, false
+	}
 	tw := r.ss.TW
-	found := 0
+	hh := float64(lineHeight / 2)
+	x = leftMargin + float64(c0+c1)/2*charWidth
+	y = (float64(tw.lineTop(row))+1)*hh - float64(tw.scrollPos)*hh
+	return x, y, true
+}
+
+// twLink is the row and the cells, c0 up to c1, of the link twLinkPoint
+// names.
+func (r *uiScriptRunner) twLink(text string, nth int, label string) (row, c0, c1 int, ok bool) {
+	tw := r.ss.TW
+	found, from := 0, []rune(label)
 	for row := range tw.rows {
 		line, meta := tw.lines[row].text[:], tw.lines[row].meta[:]
-		for c0 := 0; c0 < len(line); {
+		c0 := 0
+		if len(from) > 0 {
+			at := runesIndex(line, from)
+			if at < 0 {
+				continue
+			}
+			c0, from = at+len(from), nil
+		}
+		for c0 < len(line) {
 			c1 := c0 + 1
 			for c1 < len(line) && meta[c1].link == meta[c0].link && meta[c1].data == meta[c0].data {
 				c1++
@@ -243,16 +272,23 @@ func (r *uiScriptRunner) twLinkPoint(text string, nth int) (x, y float64, ok boo
 			if meta[c0].link != 0 && linkText(line[c0:c1]) == text {
 				found++
 				if found == nth {
-					hh := float64(lineHeight / 2)
-					x = leftMargin + float64(c0+c1)/2*charWidth
-					y = (float64(tw.lineTop(row))+1)*hh - float64(tw.scrollPos)*hh
-					return x, y, true
+					return row, c0, c1, true
 				}
 			}
 			c0 = c1
 		}
 	}
-	return 0, 0, false
+	return 0, 0, 0, false
+}
+
+// runesIndex is where sub first stands in line, or -1.
+func runesIndex(line, sub []rune) int {
+	for i := 0; i+len(sub) <= len(line); i++ {
+		if slices.Equal(line[i:i+len(sub)], sub) {
+			return i
+		}
+	}
+	return -1
 }
 
 // linkText is a link's text as click-tw names it.

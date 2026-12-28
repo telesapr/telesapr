@@ -16,20 +16,14 @@ click-face top face of g003-extrude
 menu Features|Mirror
 tw
 answer ok
-twmove 357 125
-twdown L 357 125
-twup L 357 125
+click-tw [change] @ extrude
 view iso
 move 168.75 431.25
 down L 168.75 431.25
 up L 168.75 431.25
-twmove 357 125
-twdown L 357 125
-twup L 357 125
+click-tw [take the selection] @ extrude
 tw
-twmove 321 75
-twdown L 321 75
-twup L 321 75
+click-tw activate
 answer ok
 menu Analyze|Check Solid
 dump

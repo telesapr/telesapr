@@ -16,14 +16,10 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 280 165
-twdown L 280 165
-twup L 280 165
+click-tw [+1] @ turn the second by
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 235 165
-twdown L 235 165
-twup L 235 165
+click-tw [-1] @ turn the second by
 answer ok
 menu Analyze|Check Solid

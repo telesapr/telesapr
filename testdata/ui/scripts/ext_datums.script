@@ -12,13 +12,9 @@ file $testdata/datums/tile.tlspr
 menu Assembly|Link / Assemble...
 menu Edit|Datums...
 tw
-twmove 276 180
-twdown L 276 180
-twup L 276 180
+click-tw [select] @ top
 tw
-twmove 276 250
-twdown L 276 250
-twup L 276 250
+click-tw #2 [select] @ mate
 menu Assembly|Mate Flush
 menu Edit|Datums...
 tw

@@ -19,11 +19,10 @@ menu View|Zoom Out
 cursor off
 shot loft-3-lofted
 cursor on
-twmove 280 165
+move-tw [+1] @ turn the second by
 mark 262 155 44 22 tw
 shot loft-4-turn-link tw
-twdown L 280 165
-twup L 280 165
+click-tw [+1] @ turn the second by
 cursor off
 shot loft-5-turned gw
 answer no

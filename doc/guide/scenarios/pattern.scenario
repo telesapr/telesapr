@@ -42,11 +42,10 @@ menu View|Zoom To Fit
 cursor off
 shot pattern-3-patterned
 cursor on
-twmove 143 125
+move-tw [change] @ copies
 mark 28 122 160 22 tw
 shot pattern-4-copies-link tw
-twdown L 143 125
-twup L 143 125
+click-tw [change] @ copies
 edit 5
 cursor off
 shot pattern-5-five-copies

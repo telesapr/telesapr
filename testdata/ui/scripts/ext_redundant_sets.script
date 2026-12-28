@@ -57,12 +57,8 @@ key l
 key esc
 tw
 dump
-twmove 105 140
-twdown L 105 140
-twup L 105 140
+click-tw ERR
 tw
 dump
-twmove 168 310
-twdown L 168 310
-twup L 168 310
+click-tw #2 [show] @ parallel
 dump

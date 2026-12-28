@@ -13,15 +13,9 @@ key x shift
 key t shift
 # Home, the extrusion's screen, and [del].
 tw
-twmove 28 10
-twdown L 28 10
-twup L 28 10
+click-tw home
 tw
-twmove 145 160
-twdown L 145 160
-twup L 145 160
+click-tw g003-extrude
 tw
 answer ok
-twmove 271 80
-twdown L 271 80
-twup L 271 80
+click-tw del @ rename

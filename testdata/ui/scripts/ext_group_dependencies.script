@@ -11,17 +11,11 @@ down L 380 330
 up L 380 330
 key esc
 menu Edit|Parameters...
-twmove 51 130
-twdown L 51 130
-twup L 51 130
+click-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 edit k = 4
-twmove 51 150
-twdown L 51 150
-twup L 51 150
+click-tw [add a parameter] @ delete
 edit w = k*10
-twmove 51 190
-twdown L 51 190
-twup L 51 190
+click-tw [add a parameter] @ delete
 edit h = w/2
 click-entity 50000
 key d

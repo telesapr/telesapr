@@ -10,10 +10,6 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 25

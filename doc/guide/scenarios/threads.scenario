@@ -13,12 +13,8 @@ key esc
 key x shift
 # The extrusion is 10 mm deep, the circle's width, short of the 12 mm
 # thread: hold its depth and make it 20.
-twmove 505 133
-twdown L 505 133
-twup L 505 133
-twmove 490 133
-twdown L 490 133
-twup L 490 133
+click-tw held
+click-tw [change] @ depth
 edit 20
 view default
 move 325 300
@@ -31,19 +27,14 @@ size tw 900 600
 cursor off
 shot threads-2-screen tw
 # The length, then flip: the top rim's normal points out of the rod.
-twmove 220 150
-twdown L 220 150
-twup L 220 150
+click-tw [change] @ length
 edit 12
-twmove 64 230
-twdown L 64 230
-twup L 64 230
+click-tw flip the direction: run against the circle's normal
 cursor on
-twmove 70 260
+move-tw make the thread now
 mark 10 250 180 22 tw
 shot threads-3-filled tw
-twdown L 70 260
-twup L 70 260
+click-tw make the thread now
 size tw 600 600
 view rotated
 menu View|Zoom To Fit
@@ -65,56 +56,31 @@ cursor off
 shot threads-5-metric gw
 # [edit thread], then another designation, made again.
 cursor on
-twmove 255 105
+move-tw [edit thread] @ screw thread
 mark 146 102 124 22 tw
 shot threads-6-edit-link tw
-twdown L 255 105
-twup L 255 105
-twmove 172 110
-twdown L 172 110
-twup L 172 110
+click-tw [edit thread] @ screw thread
+click-tw [change] @ thread
 edit Tr10x2
-twmove 70 260
-twdown L 70 260
-twup L 70 260
+click-tw make the thread again now
 cursor off
 shot threads-7-trapezoidal gw
-twmove 190 105
-twdown L 190 105
-twup L 190 105
-twmove 217 110
-twdown L 217 110
-twup L 217 110
+click-tw [edit thread] @ screw thread
+click-tw [change] @ thread
 edit S10x2
-twmove 70 260
-twdown L 70 260
-twup L 70 260
+click-tw make the thread again now
 shot threads-8-buttress gw
 # The series list, from [choose] beside the designation.
-twmove 190 105
-twdown L 190 105
-twup L 190 105
+click-tw [edit thread] @ screw thread
 size tw 900 600
-twmove 289 110
-twdown L 289 110
-twup L 289 110
+click-tw [choose] @ change
 # The metric series, its sizes and M10's pitches.
-twmove 154 135
-twdown L 154 135
-twup L 154 135
-twmove 430 185
-twdown L 430 185
-twup L 430 185
+click-tw metric
+click-tw M10
 shot threads-9-choose tw
 # Back to the thread, now M10, made cosmetic.
-twmove 55 285
-twdown L 55 285
-twup L 55 285
-twmove 694 205
-twdown L 694 205
-twup L 694 205
-twmove 70 260
-twdown L 70 260
-twup L 70 260
+click-tw back to the thread
+click-tw cosmetic
+click-tw make the thread again now
 size tw 600 600
 shot threads-10-cosmetic gw

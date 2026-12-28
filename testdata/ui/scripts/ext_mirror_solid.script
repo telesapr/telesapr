@@ -12,13 +12,9 @@ key esc
 key x shift
 click-face top face of g003-extrude
 menu Features|Mirror
-twmove 60 165
-twdown L 60 165
-twup L 60 165
+click-tw the whole solid so far
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 60 165
-twdown L 60 165
-twup L 60 165
+click-tw the whole solid so far
 tw

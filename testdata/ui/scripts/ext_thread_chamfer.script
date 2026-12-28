@@ -12,26 +12,16 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # Flip the direction: against the circle's normal, down into the part, and chamfered.
-twmove 60 230
-twdown L 60 230
-twup L 60 230
-twmove 606 230
-twdown L 606 230
-twup L 606 230
+click-tw flip the direction: run against the circle's normal
+click-tw chamfered end
 tw
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw make the thread now
 tw
 dump
 # Undo takes the thread and its chamfer away at once; redo makes them.

@@ -14,9 +14,8 @@ key x shift
 click-face top face of g003-extrude
 menu Features|Shell Solid
 tw
-twmove 96 165
+move-tw top face of g003-extrude
 dump
-twdown L 96 165
-twup L 96 165
+click-tw top face of g003-extrude
 dump
 tw

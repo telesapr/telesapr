@@ -16,15 +16,12 @@ click-entity 70000
 key d
 key esc
 menu Edit|Parameters...
-twmove 80 133
+move-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 mark 30 122 170 22 tw
 shot parameters-and-units-1-table
-twdown L 80 133
-twup L 80 133
+click-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 edit width = 60
-twmove 80 153
-twdown L 80 153
-twup L 80 153
+click-tw [add a parameter] @ delete
 edit thick = width/6
 cursor off
 shot parameters-and-units-2-parameters tw
@@ -43,11 +40,10 @@ cursor off
 shot parameters-and-units-3-dimension
 # The table's value changed: the rectangle follows.
 cursor on
-twmove 420 123
+move-tw [edit] @ width
 mark 400 112 60 22 tw
 shot parameters-and-units-4-edit-link tw
-twdown L 420 123
-twup L 420 123
+click-tw [edit] @ width
 edit 90
 menu View|Zoom To Fit
 menu View|Zoom Out
@@ -57,14 +53,11 @@ shot parameters-and-units-5-width-90
 key esc
 key x shift
 cursor on
-twmove 505 128
+move-tw held
 mark 479 118 66 22 tw
 shot parameters-and-units-6-held-box tw
-twdown L 505 128
-twup L 505 128
-twmove 510 128
-twdown L 510 128
-twup L 510 128
+click-tw held
+click-tw [change] @ depth
 edit thick
 view rotated
 menu View|Zoom To Fit
@@ -83,7 +76,7 @@ menu Assembly|Motion Study...
 click-tw #3 [change]
 edit 110
 cursor on
-twmove 150 193
+move-tw [drive another parameter with it] @ change
 mark 28 182 350 22 tw
 shot parameters-and-units-8-motion-study tw
 click-tw [drive another parameter with it]

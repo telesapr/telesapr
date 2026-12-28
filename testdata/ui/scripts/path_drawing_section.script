@@ -11,11 +11,7 @@ up L 380 330
 key esc
 key x shift
 menu View|Drawing Sheet...
-twmove 60 276
-twdown L 60 276
-twup L 60 276
+click-tw [add a section] @ sections and details
 edit top 8
-twmove 60 316
-twdown L 60 316
-twup L 60 316
+click-tw [add a detail] @ view offset, as front
 edit front 5 5 6 2

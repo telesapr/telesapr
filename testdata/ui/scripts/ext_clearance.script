@@ -9,22 +9,12 @@ file $testdata/solid/clearance.tlspr
 menu File|Open...
 menu Analyze|Clearance and Walls...
 tw
-twmove 60 145
-twdown L 60 145
-twup L 60 145
+click-tw [check gaps] @ change
 tw
-twmove 267 115
-twdown L 267 115
-twup L 267 115
+click-tw [change] @ walls thinner than
 edit 1.5
-twmove 204 145
-twdown L 204 145
-twup L 204 145
+click-tw [check walls] @ check gaps
 tw
-twmove 330 145
-twdown L 330 145
-twup L 330 145
-twmove 60 145
-twdown L 60 145
-twup L 60 145
+click-tw solids within parts
+click-tw [check gaps] @ change
 tw

@@ -16,14 +16,10 @@ click-entity 80030004
 click-entity 8003001f
 menu Features|Chamfer Edges
 tw
-twmove 95 245
-twdown L 95 245
-twup L 95 245
+click-tw [own distance] @ own second distance
 edit 2
 tw
-twmove 113 265
-twdown L 113 265
-twup L 113 265
+click-tw [own second distance] @ the chamfer's
 edit 1.5
 tw
 answer ok

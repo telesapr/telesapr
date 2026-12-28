@@ -12,7 +12,5 @@ key esc
 click-entity 70002
 menu Edit|Datums...
 tw
-twmove 78 130
-twdown L 78 130
-twup L 78 130
+click-tw [name the selected entity] @ none)
 edit corner

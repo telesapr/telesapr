@@ -12,30 +12,20 @@ up L 380 330
 key esc
 key x shift
 tw
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
 tw
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw [change] @ depth
 edit 25
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw [change] @ depth
 edit 5*6
 tw
 answer ok
 menu Analyze|Check Solid
 key z ctrl
-twmove 150 155
-twdown L 150 155
-twup L 150 155
+click-tw g003-extrude
 tw
-twmove 582 125
-twdown L 582 125
-twup L 582 125
+click-tw held
 tw

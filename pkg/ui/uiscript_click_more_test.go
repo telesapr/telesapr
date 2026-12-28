@@ -50,7 +50,7 @@ func TestClickByName(t *testing.T) {
 			}
 			if text := linkText(line[c0:c1]); meta[c0].link != 0 && text != "" {
 				seen[text]++
-				x, y, ok := r.twLinkPoint(text, seen[text])
+				x, y, ok := r.twLinkPoint(text, seen[text], "")
 				if !ok {
 					t.Errorf("link %q #%d not found", text, seen[text])
 				} else if hr, hc := twCellAt(tw, x, y); hr != row || hc < c0 || hc >= c1 {
@@ -153,5 +153,39 @@ func TestClickSolidFaceByID(t *testing.T) {
 	sel := r.ss.GW.selection
 	if len(sel) != 1 || sel[0].Face == 0 || r.ss.SK.FaceName(sel[0].Face) != name {
 		t.Errorf("click-face %s selected %+v", name, sel)
+	}
+}
+
+// TestClickAfterLabel checks that a link named with a label is the
+// first one after the place that shows the label, on the group screen
+// of an extrusion, where several links read [change].
+func TestClickAfterLabel(t *testing.T) {
+	t.Parallel()
+	r := newUIScriptRunner(t)
+	for _, line := range []string{"key r", "move 200 200", "down L 200 200", "up L 200 200", "move 380 330",
+		"down L 380 330", "up L 380 330", "key esc", "key x shift"} {
+		r.step(line)
+		r.settle()
+	}
+	tw := r.ss.TW
+	last := -1
+	for _, label := range []string{"extrude plane sketch", "draft", "color", "opacity"} {
+		row, c0, _, ok := r.twLink("[change]", 1, label)
+		if label == "extrude plane sketch" {
+			row, c0, _, ok = r.twLink("[change source]", 1, label)
+		}
+		if !ok {
+			var b strings.Builder
+			tw.dumpRows(&b)
+			t.Fatalf("no link after %q:\n%s", label, b.String())
+		}
+		at := runesIndex(tw.lines[row].text[:], []rune(label))
+		if at < 0 || at >= c0 || row <= last {
+			t.Errorf("the link after %q is at row %d col %d, the label at col %d", label, row, c0, at)
+		}
+		last = row
+	}
+	if _, _, _, ok := r.twLink("[change]", 1, "no such label"); ok {
+		t.Error("a link found after a label the window does not show")
 	}
 }

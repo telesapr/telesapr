@@ -41,17 +41,11 @@ click-entity 8003000d
 menu Features|Pattern Along Path
 tw
 answer ok
-twmove 96 145
-twdown L 96 145
-twup L 96 145
+click-tw #2 [change] @ path
 click-entity 80030016
-twmove 96 145
-twdown L 96 145
-twup L 96 145
+click-tw [take the selection] @ path
 tw
-twmove 330 75
-twdown L 330 75
-twup L 330 75
+click-tw activate
 answer ok
 menu Analyze|Check Solid
 dump

@@ -5,29 +5,19 @@ load tlspr/golden/group/translate_nd/normal.tlspr
 menu Features|Broken References...
 tw
 # The sketch on the extrusion's face, deleted from its screen.
-twmove 28 10
-twdown L 28 10
-twup L 28 10
+click-tw home
 tw
-twmove 145 180
-twdown L 145 180
-twup L 145 180
+click-tw g004-sketch-in-plane
 tw
 answer ok
-twmove 343 80
-twdown L 343 80
-twup L 343 80
+click-tw del @ rename
 tw
 dump
 # The list names the three groups that went with the sketch.
-twmove 50 260
-twdown L 50 260
-twup L 50 260
+click-tw broken references (3)
 tw
 # Cleared, the list is empty; undo brings the groups back.
-twmove 400 160
-twdown L 400 160
-twup L 400 160
+click-tw [clear the list] @ Undo the deletion to bring them back
 tw
 key z ctrl
 tw

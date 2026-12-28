@@ -36,16 +36,12 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 160 145
-twdown L 160 145
-twup L 160 145
+click-tw [change] @ height
 edit 1+1
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 140 165
-twdown L 140 165
-twup L 140 165
+click-tw sunk
 tw
 answer ok
 menu Analyze|Check Solid

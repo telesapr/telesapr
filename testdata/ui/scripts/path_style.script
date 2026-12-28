@@ -10,15 +10,9 @@ up L 380 330
 key esc
 menu Edit|Line Styles...
 tw
-twmove 60 430
-twdown L 60 430
-twup L 60 430
+click-tw create a new custom style
 tw
-twmove 100 420
-twdown L 100 420
-twup L 100 420
+click-tw s100-new-custom-style
 tw
-twmove 204 780
-twdown L 204 780
-twup L 204 780
+click-tw [change] @ Drawn at level
 edit 7

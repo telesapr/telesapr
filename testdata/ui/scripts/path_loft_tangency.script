@@ -7,11 +7,7 @@ menu File|Open...
 view default
 click-entity 50000
 menu Features|Loft To Selected Profile
-twmove 236 185
-twdown L 236 185
-twup L 236 185
+click-tw [change] @ leaves the first free
 edit 1
-twmove 236 205
-twdown L 236 205
-twup L 236 205
+click-tw [change] @ reaches the last free
 edit 0.5

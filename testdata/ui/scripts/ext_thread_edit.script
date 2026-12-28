@@ -13,56 +13,34 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 tw
 dump
 # The designation, the length, an internal thread, then make it.
-twmove 172 110
-twdown L 172 110
-twup L 172 110
+click-tw [change] @ thread
 edit M6x1
-twmove 220 150
-twdown L 220 150
-twup L 220 150
+click-tw [change] @ length
 edit 9
-twmove 181 190
-twdown L 181 190
-twup L 181 190
+click-tw internal
 tw
 # Flip the direction: against the circle's normal, down into the part.
-twmove 60 230
-twdown L 60 230
-twup L 60 230
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw flip the direction: run against the circle's normal
+click-tw make the thread now
 tw
 dump
 # The helix group's screen: edit the thread, rounded and 12 long.
-twmove 200 110
-twdown L 200 110
-twup L 200 110
+click-tw [edit thread] @ screw thread
 tw
-twmove 546 190
-twdown L 546 190
-twup L 546 190
-twmove 220 150
-twdown L 220 150
-twup L 220 150
+click-tw rounded
+click-tw [change] @ length
 edit 12
 tw
 dump
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw make the thread again now
 tw
 dump
 params

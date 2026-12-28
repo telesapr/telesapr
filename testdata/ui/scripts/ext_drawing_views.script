@@ -13,9 +13,7 @@ key esc
 key x shift
 menu View|Drawing Sheet...
 tw
-twmove 581 221
-twdown L 581 221
-twup L 581 221
+click-tw [choose and place them] @ the standard ones, placed automatically
 tw
 twmove 34 367
 twdown L 34 367
@@ -24,18 +22,12 @@ twmove 34 263
 twdown L 34 263
 twup L 34 263
 tw
-twmove 322 245
-twdown L 322 245
-twup L 322 245
+click-tw [move] @ front
 edit 50 100
-twmove 40 419
-twdown L 40 419
-twup L 40 419
+click-tw [add a section] @ sections and details
 edit top 0
 tw
-twmove 180 419
-twdown L 180 419
-twup L 180 419
+click-tw [place] @ delete
 edit 300 100
 tw
 save

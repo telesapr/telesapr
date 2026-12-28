@@ -17,23 +17,19 @@ menu View|Zoom Out
 cursor off
 shot appearance-1-shaft
 cursor on
-twmove 433 245
+move-tw metal
 mark 405 240 75 22 tw
 shot appearance-2-metal tw
-twdown L 433 245
-twup L 433 245
+click-tw metal
 # A bronze colour, so that the metal's highlight shows.
-twmove 340 265
-twdown L 340 265
-twup L 340 265
+click-tw [change] @ color
 edit 0.8, 0.55, 0.25
 menu Edit|Preferences...
 # Down to the row "shade solids by their appearance".
 twscroll 300 300 -9.7
-twmove 37 211
+move-tw shade solids by their appearance
 mark 14 201 330 22 tw
 shot appearance-3-shade tw
-twdown L 37 211
-twup L 37 211
+click-tw shade solids by their appearance
 cursor off
 shot appearance-4-shaded gw

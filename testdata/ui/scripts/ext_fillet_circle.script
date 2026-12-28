@@ -16,9 +16,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 150 125
-twdown L 150 125
-twup L 150 125
+click-tw [change] @ radius
 edit 3
 tw
 answer ok

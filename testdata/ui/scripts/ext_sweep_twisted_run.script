@@ -10,9 +10,7 @@ view other
 click-entity 40000
 click-entity 50000
 menu Features|Sweep Along Path
-twmove 154 185
-twdown L 154 185
-twup L 154 185
+click-tw [change] @ twist
 edit 90
 tw
 answer ok

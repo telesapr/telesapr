@@ -12,41 +12,25 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # Up from the top circle: no part there.
 answer ok
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw make the thread now
 # Flip the direction: against the circle's normal, down into the part. but 500 long.
-twmove 60 230
-twdown L 60 230
-twup L 60 230
-twmove 220 150
-twdown L 220 150
-twup L 220 150
+click-tw flip the direction: run against the circle's normal
+click-tw [change] @ length
 edit 500
 answer ok
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw make the thread now
 tw
 dump
 # Shorter than the part: made.
-twmove 220 150
-twdown L 220 150
-twup L 220 150
+click-tw [change] @ length
 edit 20
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw make the thread now
 tw
 dump

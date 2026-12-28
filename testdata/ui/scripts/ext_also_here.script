@@ -15,10 +15,9 @@ key esc
 click-entity 50001
 dump
 tw
-twmove 60 168
+move-tw end of r004-line-segment
 dump
-twdown L 60 168
-twup L 60 168
+click-tw end of r004-line-segment
 dump
 tw
 twleave

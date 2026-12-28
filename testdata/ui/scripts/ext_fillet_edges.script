@@ -17,24 +17,16 @@ click-entity 80030004
 click-entity 8003001f
 menu Features|Fillet Edges
 tw
-twmove 492 205
-twdown L 492 205
-twup L 492 205
+click-tw [remove] @ own radius
 tw
 answer ok
 menu Analyze|Check Solid
 answer ok
-twmove 96 145
-twdown L 96 145
-twup L 96 145
+click-tw [change] @ change
 click-entity 8003001f
-twmove 96 145
-twdown L 96 145
-twup L 96 145
+click-tw [take the selection] @ edges
 tw
-twmove 321 75
-twdown L 321 75
-twup L 321 75
+click-tw activate
 answer ok
 menu Analyze|Check Solid
 dump

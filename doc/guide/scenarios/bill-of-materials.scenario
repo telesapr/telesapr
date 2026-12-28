@@ -18,18 +18,13 @@ shot bill-of-materials-1-linked
 menu Assembly|Bill of Materials
 shot bill-of-materials-2-bill tw
 # The bracket's link group, from the list of groups.
-twmove 30 5
-twdown L 30 5
-twup L 30 5
-twmove 200 155
-twdown L 200 155
-twup L 200 155
+click-tw home
+click-tw g003-bracket
 cursor on
-twmove 676 345
+move-tw [change] @ density not set
 mark 495 340 258 22 tw
 shot bill-of-materials-3-link tw
-twdown L 676 345
-twup L 676 345
+click-tw [change] @ density not set
 edit 2.7
 cursor off
 menu Assembly|Bill of Materials

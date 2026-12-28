@@ -11,18 +11,14 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-twmove 163 145
-twdown L 163 145
-twup L 163 145
+click-tw [change] @ draft
 edit 5
 tw
 click-entity 80030001
 click-entity 8003001c
 menu Features|Draft Selected Sides
 tw
-twmove 272 165
-twdown L 272 165
-twup L 272 165
+click-tw [change] @ along
 edit 10
 tw
 answer ok

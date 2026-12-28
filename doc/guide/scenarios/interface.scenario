@@ -19,9 +19,7 @@ mark 0 399 99 106
 mark 0 508 99 80
 shot interface-2-toolbar gw
 # The home screen: the breadcrumb line and the icons above the list.
-twmove 28 14
-twdown L 28 14
-twup L 28 14
+click-tw home
 twleave
 mark 0 2 720 24 tw
 mark 14 24 200 36 tw
@@ -29,9 +27,7 @@ mark 218 24 136 36 tw
 mark 358 24 36 36 tw
 shot interface-3-home tw
 # A group's screen, opened from its name in the list.
-twmove 168 164
-twdown L 168 164
-twup L 168 164
+click-tw g003-block
 twleave
 mark 0 2 160 24 tw
 mark 284 74 196 22 tw
@@ -45,9 +41,7 @@ shot interface-6-selected
 key esc
 # The sketch made active from the home screen, seen from above, with
 # room round it.
-twmove 28 14
-twdown L 28 14
-twup L 28 14
+click-tw home
 twmove 24 144
 twdown L 24 144
 twup L 24 144

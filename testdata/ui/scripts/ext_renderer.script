@@ -1,15 +1,9 @@
 # The renderer setting (an extension): the configuration screen's
 # "draw with OpenGL" box switches renderers. A headless window always
 # draws in software, so only the box and the setting change.
-twmove 217 202
-twdown L 217 202
-twup L 217 202
+click-tw configuration
 tw
-twmove 28 1280
-twdown L 28 1280
-twup L 28 1280
+click-tw display the full path in the title bar
 tw
-twmove 28 1280
-twdown L 28 1280
-twup L 28 1280
+click-tw display the full path in the title bar
 tw

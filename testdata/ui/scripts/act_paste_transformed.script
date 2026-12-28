@@ -12,27 +12,17 @@ key a ctrl
 key c ctrl
 menu Edit|Paste Transformed...
 tw
-twmove 217 110
-twdown L 217 110
-twup L 217 110
+click-tw [change] @ time
 dump
 edit 3
 tw
-twmove 271 130
-twdown L 271 130
-twup L 271 130
+click-tw [change] @ degrees
 edit 30
-twmove 199 190
-twdown L 199 190
-twup L 199 190
+click-tw [change] @ scale
 edit 2
-twmove 127 210
-twdown L 127 210
-twup L 127 210
+click-tw flip
 tw
-twmove 55 240
-twdown L 55 240
-twup L 55 240
+click-tw paste transformed now
 dump
 tw
 save

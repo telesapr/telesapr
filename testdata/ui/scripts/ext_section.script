@@ -19,26 +19,18 @@ menu View|Section View
 menus
 tw
 dump
-twmove 163 130
-twdown L 163 130
-twup L 163 130
+click-tw [change] @ offset
 edit -10
 tw
 dump
-twmove 37 150
-twdown L 37 150
-twup L 37 150
+click-tw keep the other side
 tw
 dump
 answer ok
-twmove 190 130
-twdown L 190 130
-twup L 190 130
+click-tw [change] @ offset
 edit q
 dump
 tw
-twmove 28 180
-twdown L 28 180
-twup L 28 180
+click-tw turn the section view off
 menus
 tw

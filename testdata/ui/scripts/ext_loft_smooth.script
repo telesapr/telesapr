@@ -15,9 +15,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 334 185
-twdown L 334 185
-twup L 334 185
+click-tw [-1] @ turn those after the first by
 tw
 answer ok
 menu Analyze|Check Solid

@@ -10,18 +10,8 @@ up L 380 330
 key esc
 key x shift
 tw
-twmove 30 390
-twdown L 30 390
-twup L 30 390
-twmove 30 420
-twdown L 30 420
-twup L 30 420
-twmove 30 440
-twdown L 30 440
-twup L 30 440
-twmove 30 460
-twdown L 30 460
-twup L 30 460
-twmove 30 480
-twdown L 30 480
-twup L 30 480
+click-tw force NURBS surfaces to triangle mesh
+click-tw relax constraints and dimensions
+click-tw allow redundant constraints
+click-tw suppress dof calculation (improves solver performance)
+click-tw treat all dimensions as reference

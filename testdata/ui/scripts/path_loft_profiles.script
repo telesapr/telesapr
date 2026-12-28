@@ -9,14 +9,8 @@ click-entity 90000
 click-entity 40000
 menu Features|Loft To Selected Profile
 answer ok
-twmove 303 105
-twdown L 303 105
-twup L 303 105
+click-tw [change] @ profiles
 click-entity 90000
 click-entity 40000
-twmove 303 105
-twdown L 303 105
-twup L 303 105
-twmove 303 75
-twdown L 303 75
-twup L 303 75
+click-tw [take the selection] @ profiles
+click-tw activate

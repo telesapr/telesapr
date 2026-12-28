@@ -19,11 +19,7 @@ click-entity 40000
 key v
 tw
 dump
-twmove 105 140
-twdown L 105 140
-twup L 105 140
+click-tw ERR
 tw
-twmove 168 160
-twdown L 168 160
-twup L 168 160
+click-tw [show] @ vertical
 dump

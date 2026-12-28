@@ -21,16 +21,12 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 181 125
-twdown L 181 125
-twup L 181 125
+click-tw [change] @ thickness
 edit 1+1
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 253 125
-twdown L 253 125
-twup L 253 125
+click-tw [change] @ thickness
 edit 30
 tw
 answer ok

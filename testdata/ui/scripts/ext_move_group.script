@@ -6,19 +6,13 @@ load thread/bolt_m8x30.tlspr
 tw
 # The head can't go before the sketch it extrudes.
 answer ok
-twmove 235 160
-twdown L 235 160
-twup L 235 160
+click-tw ↑ @ head
 # The shank sketch needs only the references: up, past the head.
-twmove 307 180
-twdown L 307 180
-twup L 307 180
+click-tw ↑ @ shank-sketch
 tw
 # The shank can't go after the thread blank, which is drawn on it.
 answer ok
-twmove 262 200
-twdown L 262 200
-twup L 262 200
+click-tw #2 ↓ @ head
 # Nor the thread, the active group, before its profile; and it is last.
 answer ok
 menu Features|Move Group Earlier

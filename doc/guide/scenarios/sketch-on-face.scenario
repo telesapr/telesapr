@@ -12,12 +12,8 @@ up L 380 330
 key esc
 key x shift
 # The base's depth held at 10.
-twmove 505 128
-twdown L 505 128
-twup L 505 128
-twmove 510 128
-twdown L 510 128
-twup L 510 128
+click-tw held
+click-tw [change] @ depth
 edit 10
 click-face top face of g003-extrude
 view rotated
@@ -41,26 +37,16 @@ menu View|Zoom To Fit
 shot sketch-on-face-3-rectangle gw
 key x shift
 # The column's depth held at 30.
-twmove 505 128
-twdown L 505 128
-twup L 505 128
-twmove 510 128
-twdown L 510 128
-twup L 510 128
+click-tw held
+click-tw [change] @ depth
 edit 30
 view rotated
 menu View|Zoom To Fit
 shot sketch-on-face-4-column
-twmove 30 13
-twdown L 30 13
-twup L 30 13
+click-tw home
 # The base made 25 thick from its own screen: the column goes up.
-twmove 150 163
-twdown L 150 163
-twup L 150 163
-twmove 510 128
-twdown L 510 128
-twup L 510 128
+click-tw g003-extrude
+click-tw [change] @ depth
 edit 25
 view rotated
 menu View|Zoom To Fit

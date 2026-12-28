@@ -15,12 +15,8 @@ click-entity 130000
 click-entity 140000
 click-entity 150000
 menu Features|Guide Loft by Selected Curves
-twmove 137 420
-twdown L 137 420
-twup L 137 420
-twmove 263 170
-twdown L 263 170
-twup L 263 170
+click-tw g010-ring
+click-tw #2 [change] @ passed free
 edit 1
 tw
 answer ok

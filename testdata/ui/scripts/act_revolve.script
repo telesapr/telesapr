@@ -30,13 +30,9 @@ params
 save
 # Two-sided, as a difference, half transparent and red, from the group
 # screen.
-twmove 190 130
-twdown L 190 130
-twup L 190 130
+click-tw two-sided
 tw
-twmove 82 210
-twdown L 82 210
-twup L 82 210
+click-tw difference
 tw
 twmove 172 250
 twdown L 172 250
@@ -44,9 +40,7 @@ twup L 172 250
 dump
 edit 0.5
 tw
-twmove 334 230
-twdown L 334 230
-twup L 334 230
+click-tw glossy
 dump
 edit 1, 0, 0
 tw

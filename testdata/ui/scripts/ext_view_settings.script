@@ -2,23 +2,13 @@
 # turntable navigation about Y, the wheel zooming about the middle of the
 # window and the drawing tool kept after a shape. Each box is ticked, and
 # then two circles are drawn with one choice of the tool.
-twmove 217 202
-twdown L 217 202
-twup L 217 202
+click-tw configuration
 tw
-twmove 28 1665
-twdown L 28 1665
-twup L 28 1665
-twmove 28 1685
-twdown L 28 1685
-twup L 28 1685
-twmove 28 1705
-twdown L 28 1705
-twup L 28 1705
+click-tw turntable navigation keeps Y upright, not Z
+click-tw the wheel zooms about the middle of the window
+click-tw keep the drawing tool after a shape, until Esc
 tw
-twmove 90 1765
-twdown L 90 1765
-twup L 90 1765
+click-tw [change] @ of their style's)
 edit 150
 tw
 key c

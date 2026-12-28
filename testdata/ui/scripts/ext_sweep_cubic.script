@@ -14,22 +14,16 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 154 165
-twdown L 154 165
-twup L 154 165
+click-tw [change] @ twist
 edit 90
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 397 205
-twdown L 397 205
-twup L 397 205
+click-tw z
 answer ok
 menu Analyze|Check Solid
 tw
-twmove 235 205
-twdown L 235 205
-twup L 235 205
+click-tw held to x
 answer ok
 menu Analyze|Check Solid
 key z ctrl

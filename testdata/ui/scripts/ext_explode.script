@@ -16,25 +16,17 @@ menus
 dump
 menu View|Explode Parts
 tw
-twmove 222 110
-twdown L 222 110
-twup L 222 110
+click-tw [more] @ change
 tw
-twmove 150 110
-twdown L 150 110
-twup L 150 110
+click-tw [change] @ factor
 edit 3
 tw
 answer ok
-twmove 150 110
-twdown L 150 110
-twup L 150 110
+click-tw [change] @ factor
 edit -1
 tw
 dump
-twmove 30 330
-twdown L 30 330
-twup L 30 330
+click-tw turn the exploded view off
 menus
 tw
 dump

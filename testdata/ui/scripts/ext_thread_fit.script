@@ -11,39 +11,23 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 click-entity 80030005
 menu Features|Screw Thread...
 # The phase.
-twmove 426 150
-twdown L 426 150
-twup L 426 150
+click-tw [change] @ phase
 edit 90
 # The class's [choose] lists the classes of an external metric thread.
-twmove 687 170
-twdown L 687 170
-twup L 687 170
+click-tw [choose] @ class none
 tw
 # 6h, then back to the thread, which shows the class's clearance.
-twmove 356 140
-twdown L 356 140
-twup L 356 140
-twmove 57 190
-twdown L 57 190
-twup L 57 190
+click-tw 6h
+click-tw back to the thread
 tw
 # Flip the direction: against the circle's normal, down into the part, then made.
-twmove 60 230
-twdown L 60 230
-twup L 60 230
-twmove 37 260
-twdown L 37 260
-twup L 37 260
+click-tw flip the direction: run against the circle's normal
+click-tw make the thread now
 tw
 dump

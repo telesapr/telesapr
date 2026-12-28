@@ -23,12 +23,10 @@ click-face side face of g003-extrude from r005-line-segment
 shot section-view-1-face gw
 menu View|Section View
 # At offset 0 the plane lies on the face clicked; the screen moves it.
-twmove 190 133
+move-tw [change] @ offset
 mark 158 122 82 22 tw
 shot section-view-2-screen tw
-twmove 190 133
-twdown L 190 133
-twup L 190 133
+click-tw [change] @ offset
 edit -13
 cursor off
 shot section-view-3-axis

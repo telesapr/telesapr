@@ -16,8 +16,6 @@ menu Assembly|Link / Assemble...
 menu Assembly|Bill of Materials
 tw
 file $tmp/bom.csv
-twmove 33 245
-twdown L 33 245
-twup L 33 245
+click-tw [export to a CSV file...] @ box
 tw
 cat $tmp/bom.csv

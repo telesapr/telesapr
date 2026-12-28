@@ -16,9 +16,7 @@ click-entity 80030004
 click-entity 80030016
 menu Features|Fillet Edges
 dump
-twmove 105 225
-twdown L 105 225
-twup L 105 225
+click-tw [own radius] @ own radius
 edit 3
 tw
 answer ok

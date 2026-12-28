@@ -8,9 +8,7 @@ view other
 click-entity 40000
 click-entity 50000
 menu Features|Sweep Along Path
-twmove 186 205
-twdown L 186 205
-twup L 186 205
+click-tw [round] @ corners mitred
 edit 3
 tw
 answer ok

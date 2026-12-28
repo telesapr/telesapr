@@ -24,10 +24,9 @@ cursor off
 shot mirror-2-mirrored
 # "reflection only" leaves the block out.
 cursor on
-twmove 276 145
+move-tw reflection only
 mark 28 142 400 22 tw
-twdown L 276 145
-twup L 276 145
+click-tw reflection only
 shot mirror-3-reflection-only
 cursor off
 # The mirror example, in a new file: the whole solid so far reflected,
@@ -42,8 +41,7 @@ shot mirror-4-bracket
 # The box off: the mirror reflects its own group only, the half's
 # extrusion, and the bore is cut on one side.
 cursor on
-twmove 40 172
+move-tw the whole solid so far
 mark 28 162 250 22 tw
-twdown L 40 172
-twup L 40 172
+click-tw the whole solid so far
 shot mirror-5-source-only

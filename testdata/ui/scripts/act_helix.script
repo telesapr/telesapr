@@ -30,19 +30,13 @@ params
 save
 # Fix the pitch, change it, and make the helix two-sided, from the group
 # screen.
-twmove 37 210
-twdown L 37 210
-twup L 37 210
+click-tw fixed
 tw
-twmove 136 190
-twdown L 136 190
-twup L 136 190
+click-tw [change] @ length per turn
 dump
 edit 100
 tw
-twmove 190 130
-twdown L 190 130
-twup L 190 130
+click-tw two-sided
 tw
 dump
 save

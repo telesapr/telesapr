@@ -14,8 +14,6 @@ key x shift
 menu View|Show Drawing Sheet
 menu View|Drawing Sheet...
 tw
-twmove 455 75
-twdown L 455 75
-twup L 455 75
+click-tw [show the model] @ Drawing writes it)
 tw
 save

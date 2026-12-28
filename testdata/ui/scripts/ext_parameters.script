@@ -16,13 +16,9 @@ key esc
 menu Edit|Parameters...
 tw
 # Two parameters, the second naming the first.
-twmove 51 130
-twdown L 51 130
-twup L 51 130
+click-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 edit len = 20
-twmove 51 150
-twdown L 51 150
-twup L 51 150
+click-tw [add a parameter] @ delete
 edit w = len/4
 tw
 # The dimension takes a parameter by name, and the editor shows the
@@ -44,21 +40,15 @@ dump
 edit len+w
 dump
 # A change of the table regenerates the dimension: len+w is 50.
-twmove 420 120
-twdown L 420 120
-twup L 420 120
+click-tw [edit] @ len
 edit 40
 params
 # A rename rewrites what uses the name; a delete of a used one is
 # refused, saying what uses it.
-twmove 483 120
-twdown L 483 120
-twup L 483 120
+click-tw [rename] @ edit
 edit length
 answer ok
-twmove 555 120
-twdown L 555 120
-twup L 555 120
+click-tw [delete] @ rename
 tw
 save
 # Undo takes the rename back.

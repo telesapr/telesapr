@@ -12,8 +12,6 @@ down L 449 300
 up L 449 300
 menu Edit|Datums...
 tw
-twmove 100 130
-twdown L 100 130
-twup L 100 130
+click-tw [name the selected face of the solid] @ none)
 edit side
 tw

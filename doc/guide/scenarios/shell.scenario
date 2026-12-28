@@ -22,20 +22,17 @@ menu View|Zoom To Fit
 cursor off
 shot shell-2-hollowed
 cursor on
-twmove 200 125
+move-tw [change] @ thickness
 mark 28 122 217 22 tw
 shot shell-3-thickness-link tw
-twdown L 200 125
-twup L 200 125
+click-tw [change] @ thickness
 edit 4
 cursor off
 shot shell-4-thickness-4
 # [change] beside the faces, with nothing selected, makes the extrusion
 # active and says what to pick (a message box, answered here).
 answer ok
-twmove 210 145
-twdown L 210 145
-twup L 210 145
+click-tw [change] @ faces taken away
 # Fitted before anything is picked: Zoom To Fit fits the selection.
 view rotated
 menu View|Zoom To Fit
@@ -44,13 +41,9 @@ click-face top face of g003-extrude
 click-face side face of g003-extrude from r005-line-segment
 mark 28 142 345 22 tw
 shot shell-5-two-faces
-twmove 210 145
-twdown L 210 145
-twup L 210 145
+click-tw [take the selection] @ faces taken away
 # The extrusion is still active: make the shell active again.
-twmove 320 75
-twdown L 320 75
-twup L 320 75
+click-tw activate
 view rotated
 menu View|Zoom To Fit
 cursor off

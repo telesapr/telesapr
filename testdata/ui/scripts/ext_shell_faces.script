@@ -15,34 +15,22 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 click-face top face of g003-extrude
 menu Features|Shell Solid
 tw
 answer ok
-twmove 195 145
-twdown L 195 145
-twup L 195 145
+click-tw [change] @ faces taken away
 click-face top face of g003-extrude
 view iso
 click-face side face of g003-extrude from r006-line-segment
-twmove 195 145
-twdown L 195 145
-twup L 195 145
+click-tw [take the selection] @ faces taken away
 tw
-twmove 303 165
-twdown L 303 165
-twup L 303 165
+click-tw [remove] @ extrude
 tw
-twmove 312 75
-twdown L 312 75
-twup L 312 75
+click-tw activate
 answer ok
 menu Analyze|Check Solid
 dump

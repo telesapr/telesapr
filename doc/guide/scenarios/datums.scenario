@@ -11,23 +11,18 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-twmove 505 128
-twdown L 505 128
-twup L 505 128
-twmove 510 128
-twdown L 510 128
-twup L 510 128
+click-tw held
+click-tw [change] @ depth
 edit 10
 click-face top face of g003-extrude
 menu Edit|Datums...
 cursor on
-twmove 120 133
+move-tw [name the selected entity] @ none)
 view rotated
 menu View|Zoom To Fit
 mark 30 122 245 22 tw
 shot datums-1-name-link
-twdown L 120 133
-twup L 120 133
+click-tw [name the selected entity] @ none)
 edit top
 cursor off
 shot datums-2-named
@@ -55,17 +50,12 @@ menu View|Zoom To Fit
 menu Edit|Datums...
 cursor off
 shot datums-3-linked
-twmove 361 183
-twdown L 361 183
-twup L 361 183
-twmove 361 253
-twdown L 361 253
-twup L 361 253
+click-tw [mate] @ select
+click-tw #2 [mate] @ mate
 cursor on
-twmove 60 323
+move-tw [flush] @ top
 mark 30 312 70 22 tw
 shot datums-4-mate-names tw
-twdown L 60 323
-twup L 60 323
+click-tw [flush] @ top
 cursor off
 shot datums-5-flush

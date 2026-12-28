@@ -15,9 +15,7 @@ tw
 answer ok
 menu Analyze|Check Solid
 dump
-twmove 172 225
-twdown L 172 225
-twup L 172 225
+click-tw [none] @ curve
 tw
 answer ok
 menu Features|Guide Loft by Selected Curves

@@ -11,45 +11,27 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 menu View|Drawing Sheet...
-twmove 581 221
-twdown L 581 221
-twup L 581 221
+click-tw [choose and place them] @ the standard ones, placed automatically
 twmove 34 367
 twdown L 34 367
 twup L 34 367
 twmove 34 263
 twdown L 34 263
 twup L 34 263
-twmove 290 245
-twdown L 290 245
-twup L 290 245
+click-tw [move] @ front
 edit 50 100
-twmove 322 284
-twdown L 322 284
-twup L 322 284
+click-tw [move] @ top
 edit 50 180
-twmove 322 346
-twdown L 322 346
-twup L 322 346
+click-tw [move] @ right
 edit 130 100
-twmove 322 263
-twdown L 322 263
-twup L 322 263
+click-tw [move] @ move
 edit 210 150
-twmove 40 419
-twdown L 40 419
-twup L 40 419
+click-tw [add a section] @ sections and details
 edit top 0
-twmove 180 419
-twdown L 180 419
-twup L 180 419
+click-tw [place] @ delete
 edit 300 100
 save

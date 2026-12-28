@@ -29,15 +29,11 @@ tw
 params
 save
 # Rename the group, then delete it, from the group screen.
-twmove 199 80
-twdown L 199 80
-twup L 199 80
+click-tw rename @ lathe
 dump
 edit turned
 tw
-twmove 253 80
-twdown L 253 80
-twup L 253 80
+click-tw del @ rename
 tw
 dump
 save

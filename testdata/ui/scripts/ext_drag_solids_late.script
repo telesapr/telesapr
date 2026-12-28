@@ -2,15 +2,9 @@
 # box of the configuration screen, off by default, has a drag of the
 # geometry draw the solids a frame or more behind the pointer while
 # shell jobs make them (TestDragSolidsLate drags with it).
-twmove 217 202
-twdown L 217 202
-twup L 217 202
+click-tw configuration
 tw
-twmove 28 1645
-twdown L 28 1645
-twup L 28 1645
+click-tw while dragging, make solids off the thread (they lag)
 tw
-twmove 28 1645
-twdown L 28 1645
-twup L 28 1645
+click-tw while dragging, make solids off the thread (they lag)
 tw

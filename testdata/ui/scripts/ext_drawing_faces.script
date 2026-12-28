@@ -16,15 +16,11 @@ key x shift
 click-face top face of g003-extrude
 menu View|Drawing Sheet...
 tw
-twmove 46 336
-twdown L 46 336
-twup L 46 336
+click-tw [dimension the selected edges or faces] @ dimensions
 edit front diameter
 tw
 click-face top face of g003-extrude
-twmove 46 356
-twdown L 46 356
-twup L 46 356
+click-tw [dimension the selected edges or faces] @ delete
 answer ok
 edit front length
 tw

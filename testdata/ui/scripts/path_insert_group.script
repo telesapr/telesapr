@@ -11,9 +11,7 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
-twmove 28 10
-twdown L 28 10
-twup L 28 10
+click-tw home
 twmove 28 135
 twdown L 28 135
 twup L 28 135

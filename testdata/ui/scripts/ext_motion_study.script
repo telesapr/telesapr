@@ -10,9 +10,7 @@ down L 380 330
 up L 380 330
 key esc
 menu Edit|Parameters...
-twmove 51 130
-twdown L 51 130
-twup L 51 130
+click-tw [add a parameter] @ a dimension or a group value may name one in an expression)
 edit w = 30
 click-entity 50000
 key d
@@ -27,18 +25,12 @@ edit w
 key x shift
 menu Assembly|Motion Study...
 tw
-twmove 159 165
-twdown L 159 165
-twup L 159 165
+click-tw [change] @ steps
 edit 3
-twmove 42 195
-twdown L 42 195
-twup L 42 195
+click-tw [run] @ change
 tw
 file $tmp/frame.stl
-twmove 114 195
-twdown L 114 195
-twup L 114 195
+click-tw [run, saving each step...] @ run
 tw
 menu Edit|Parameters...
 tw

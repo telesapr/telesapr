@@ -14,32 +14,18 @@ key esc
 key x shift
 menu View|Drawing Sheet...
 tw
-twmove 307 105
-twdown L 307 105
-twup L 307 105
-twmove 325 145
-twdown L 325 145
-twup L 325 145
+click-tw [next] @ sheet
+click-tw [change] @ fitted to the sheet
 edit 1:2
-twmove 172 165
-twdown L 172 165
-twup L 172 165
-twmove 181 386
-twdown L 181 386
-twup L 181 386
+click-tw first angle
+click-tw [change] @ title
 edit PLATE
-twmove 46 266
-twdown L 46 266
-twup L 46 266
+click-tw [add a section] @ sections and details
 edit top 0
-twmove 46 306
-twdown L 46 306
-twup L 46 306
+click-tw [add a detail] @ view offset, as front
 edit front -10 0 5 2
 answer ok
-twmove 46 376
-twdown L 46 376
-twup L 46 376
+click-tw [dimension the selected edges or faces] @ dimensions
 tw
 file $tmp/sheet.svg
 menu File|Export|Drawing (.pdf, .eps, .svg, .dxf, .plt, .ngc)...

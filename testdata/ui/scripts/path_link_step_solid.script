@@ -3,6 +3,4 @@
 # (TestPathEquivalence/link_step_solid).
 file $testdata/step/shapes/box_hole.step
 menu Assembly|Link / Assemble...
-twmove 289 165
-twdown L 289 165
-twup L 289 165
+click-tw solid

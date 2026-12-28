@@ -12,20 +12,12 @@ key esc
 key x shift
 # Its depth held and typed as 80 on its screen: the model was drawn
 # for a deep part, deeper than a new extrusion of this sketch starts.
-twmove 501 125
-twdown L 501 125
-twup L 501 125
-twmove 501 125
-twdown L 501 125
-twup L 501 125
+click-tw held
+click-tw [change] @ depth
 edit 80
 view rotated
 click-face face 2 of g003-extrude
 menu Features|Screw Thread...
 # Cosmetic, then make it.
-twmove 561 230
-twdown L 561 230
-twup L 561 230
-twmove 37 280
-twdown L 37 280
-twup L 37 280
+click-tw cosmetic
+click-tw make the thread now

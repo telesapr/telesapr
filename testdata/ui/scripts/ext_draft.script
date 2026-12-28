@@ -14,29 +14,21 @@ up L 380 330
 key esc
 key x shift
 tw
-twmove 163 145
-twdown L 163 145
-twup L 163 145
+click-tw [change] @ draft
 edit 5
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 163 145
-twdown L 163 145
-twup L 163 145
+click-tw [change] @ draft
 edit 2*3
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 186 125
-twdown L 186 125
-twup L 186 125
+click-tw two-sided
 tw
 answer ok
 menu Analyze|Check Solid
-twmove 235 145
-twdown L 235 145
-twup L 235 145
+click-tw [change] @ draft
 edit 60
 tw
 answer ok

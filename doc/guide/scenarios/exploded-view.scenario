@@ -13,6 +13,6 @@ menu View|Explode Parts
 menu View|Zoom To Fit
 shot exploded-view-2-apart
 cursor on
-twmove 222 110
+move-tw [more] @ change
 mark 200 100 62 22 tw
 shot exploded-view-3-screen tw
