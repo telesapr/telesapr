@@ -194,6 +194,8 @@ func (gw *graphicsWindow) PopulateMainMenu() {
 				gw.unitsInchesMenuItem = item
 			case cmdUnitsFeetInches:
 				gw.unitsFeetInchesMenuItem = item
+			case cmdThemeDark, cmdThemeLight, cmdThemeDesktop:
+				gw.themeMenuItems[m.cmd-cmdThemeDark] = item
 			case cmdSelWorkplane:
 				gw.inWorkplaneMenuItem = item
 			case cmdFreeIn3D:
@@ -211,6 +213,7 @@ func (gw *graphicsWindow) PopulateMainMenu() {
 	}
 
 	gw.PopulateRecentFiles()
+	gw.syncThemeMenu()
 	gw.refreshEnabled()
 	gw.ss.UndoEnableMenus()
 
@@ -1346,13 +1349,13 @@ func (gw *graphicsWindow) Camera() render.Camera {
 // Lighting is the lighting from the settings.
 func (gw *graphicsWindow) Lighting() render.Lighting {
 	ss := gw.ss
-	return render.Lighting{
-		BackgroundColor:  ss.BackgroundColor,
+	return gw.canvasColors().lit(render.Lighting{
+		BackgroundColor:  gw.background(),
 		AmbientIntensity: ss.AmbientIntensity,
 		LightIntensity:   ss.LightIntensity,
 		LightDirection:   ss.LightDir,
 		Shaded:           ss.Shaded,
-	}
+	})
 }
 
 // ProjectPoint is p on the screen, in pixels from the centre.

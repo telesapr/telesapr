@@ -112,6 +112,13 @@ func (tw *textWindow) mousePrefs() []prefRow {
 func (tw *textWindow) displayPrefs() []prefRow {
 	ss := tw.ss
 	rows := []prefRow{
+		{prefDisplay, "theme: dark, light or as the desktop", func() {
+			tw.Printf(false, "%Ft theme%E")
+			for i, c := range themeChoices {
+				tw.Printf(false, "%Bp   %Fd%D%f%Ll%s %s%E", parity(i), i, lf(tw.ScreenChangeTheme),
+					radioMark(ss.Theme == c.theme), c.label)
+			}
+		}},
 		{prefDisplay, "user color (r, g, b)", func() {
 			tw.Printf(false, "%Ft user color (r, g, b)")
 			for i := range modelColors {

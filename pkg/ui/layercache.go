@@ -22,6 +22,7 @@ type layerCanvas interface {
 // flags are here too, so that a frame never depends on their changes
 // invalidating the batch.
 type persistentKey struct {
+	colors   *canvasColors
 	camera   render.Camera
 	lighting render.Lighting
 
@@ -73,6 +74,7 @@ func (gw *graphicsWindow) persistentKeyFor(canvas render.Canvas, lighting render
 		sectionOn:   sectionOn,
 		camera:      *canvas.Camera(),
 		lighting:    lighting,
+		colors:      gw.canvasColors(),
 		sketch:      gw.sk(),
 		generation:  gw.sk().Generation,
 		activeGroup: gw.activeGroupH(),

@@ -7,11 +7,12 @@ import (
 
 func hstyle(v uint32) core.HStyle { return core.HStyle{V: v} }
 
-// styleStroke is a style as a canvas stroke.
+// styleStroke is a style as a canvas stroke, in the colour it has on
+// screen.
 func (ss *Application) styleStroke(hs core.HStyle) render.Stroke {
 	s := ss.SK.StyleGet(hs)
 	st := render.Stroke{
-		Color:          s.Color,
+		Color:          ss.GW.canvasColors().styled(s.H, s.Color),
 		StipplePattern: s.StippleType,
 		StippleScale:   s.StippleScale,
 		Width:          s.Width,
@@ -27,7 +28,8 @@ func (ss *Application) styleStroke(hs core.HStyle) render.Stroke {
 
 // styleColor is a style's colour on screen.
 func (ss *Application) styleColor(hs core.HStyle) core.RGBA {
-	return ss.SK.StyleColor(hs, false, false)
+	s := ss.SK.StyleGet(hs)
+	return ss.GW.canvasColors().styled(s.H, s.Color)
 }
 
 // styleTextHeight is the height in pixels a label of a style is drawn at:

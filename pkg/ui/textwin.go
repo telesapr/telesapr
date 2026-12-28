@@ -374,53 +374,6 @@ func newTextWindow(ss *Application) *textWindow {
 	return tw
 }
 
-// The foreground and background colour codes.
-var (
-	fgColors = []struct {
-		c     byte
-		color core.RGBA
-	}{
-		{'d', rgbi(255, 255, 255)}, // Default   : white
-		{'l', rgbi(100, 200, 255)}, // links     : blue
-		{'t', rgbi(255, 200, 100)}, // tree/text : yellow
-		{'h', rgbi(90, 90, 90)},
-		{'s', rgbi(40, 255, 40)}, // Ok        : green
-		{'m', rgbi(200, 200, 0)},
-		{'r', rgbi(0, 0, 0)},       // Reverse   : black
-		{'x', rgbi(255, 20, 20)},   // Error     : red
-		{'i', rgbi(0, 255, 255)},   // Info      : cyan
-		{'g', rgbi(128, 128, 128)}, // Disabled  : gray
-		{'b', rgbi(200, 200, 200)},
-	}
-	bgColors = []struct {
-		c     byte
-		color core.RGBA
-	}{
-		{'d', rgbi(0, 0, 0)}, // Default   : black
-		{'t', rgbi(34, 15, 15)},
-		{'a', rgbi(25, 25, 25)},    // Alternate : dark gray
-		{'r', rgbi(255, 255, 255)}, // Reverse   : white
-		{'e', rgbi(45, 50, 60)},    // Field     : slate
-		{'k', rgbi(55, 55, 55)},    // Button    : gray
-	}
-)
-
-// colorTables are the foreground and background colours by code, as
-// floats; codes not in the lists are black.
-var fgColorTable, bgColorTable = func() (fg, bg [256][3]float32) {
-	for _, c := range fgColors {
-		fg[c.c] = [3]float32{c.color.RedF(), c.color.GreenF(), c.color.BlueF()}
-	}
-	for _, c := range bgColors {
-		bg[c.c] = [3]float32{c.color.RedF(), c.color.GreenF(), c.color.BlueF()}
-	}
-	return
-}()
-
-func colorFromTable(t *[256][3]float32, c byte) core.RGBA {
-	return core.RGBAFromFloat(t[c][0], t[c][1], t[c][2], 1)
-}
-
 // The property browser's size when no size of it was saved, in pixels:
 // 52 characters, which most rows fit, by about 30 rows.
 const (
@@ -981,9 +934,10 @@ func (tw *textWindow) DrawOrHitTestIcons(uiCanvas *render.UICanvas, how drawOrHi
 	x, y := 20, 33+lineHeight
 	y -= tw.scrollPos * (lineHeight / 2)
 
+	p := tw.ss.palette()
 	if how == howPaint {
 		top, bot := y-28, y+4
-		uiCanvas.DrawRect(0, int(width), top, bot, core.NewRGBA(30, 30, 30, 255), core.RGBA{}, 0)
+		uiCanvas.DrawRect(0, int(width), top, bot, p.toolbar, core.RGBA{}, 0)
 	}
 
 	oldHovered := tw.hoveredButton
@@ -994,7 +948,7 @@ func (tw *textWindow) DrawOrHitTestIcons(uiCanvas *render.UICanvas, how drawOrHi
 	var hoveredX, hoveredY float64
 	for _, button := range tw.buttons {
 		if how == howPaint {
-			button.Draw(uiCanvas, x, y, button == tw.hoveredButton)
+			button.Draw(uiCanvas, p, x, y, button == tw.hoveredButton)
 		} else if mx > float64(x-2) && mx < float64(x+26) && my < float64(y+2) && my > float64(y-26) {
 			tw.hoveredButton = button
 			hoveredX = float64(x - 2)
@@ -1182,9 +1136,10 @@ func (tw *textWindow) DrawOrHitTestColorPicker(uiCanvas *render.UICanvas, how dr
 
 	bw := 6
 	if how == howPaint {
-		uiCanvas.DrawRect(px, pxm+bw, py, pym+bw, core.NewRGBA(50, 50, 50, 255), core.RGBA{}, 1)
+		p := tw.ss.palette()
+		uiCanvas.DrawRect(px, pxm+bw, py, pym+bw, p.pickerBorder, core.RGBA{}, 1)
 		uiCanvas.DrawRect(px+(bw/2), pxm+(bw/2), py+(bw/2), pym+(bw/2),
-			core.NewRGBA(0, 0, 0, 255), core.RGBA{}, 1)
+			p.pickerGround, core.RGBA{}, 1)
 	} else if x < float64(px) || x > float64(pxm+(bw/2)) || y < float64(py) || y > float64(pym+(bw/2)) {
 		return false
 	}
@@ -1347,8 +1302,9 @@ func (tw *textWindow) Paint() {
 	camera.Offset.X = -camera.Width / 2.0
 	camera.Offset.Y = -camera.Height / 2.0
 
+	p := ss.palette()
 	var lighting render.Lighting
-	lighting.BackgroundColor = rgbi(0, 0, 0)
+	lighting.BackgroundColor = p.field.of('d')
 
 	canvas := tw.canvas
 	ss.GW.shareBitmapFont(canvas)
@@ -1389,7 +1345,7 @@ func (tw *textWindow) Paint() {
 						bh = charHeight
 						adj += 2
 					} else {
-						bgRgb = colorFromTable(&bgColorTable, bg)
+						bgRgb = p.field.of(bg)
 					}
 
 					if bg != 'd' {
@@ -1398,7 +1354,7 @@ func (tw *textWindow) Paint() {
 						uiCanvas.DrawRect(x, x+charWidth, y+adj, y+adj+bh, bgRgb, core.RGBA{}, 0)
 					}
 				} else {
-					fgRgb := colorFromTable(&fgColorTable, fg)
+					fgRgb := p.text.of(fg)
 					if row.text[c] != ' ' && !row.bracketOfButton(c) {
 						uiCanvas.DrawBitmapChar(row.text[c], x, y+charHeight, fgRgb, 0)
 					}
@@ -1431,7 +1387,7 @@ func (tw *textWindow) Paint() {
 						// in the link, so that underline is consistent
 						// color
 						fg = row.meta[cf-1].fg
-						fgRgb = colorFromTable(&fgColorTable, fg)
+						fgRgb = p.text.of(fg)
 						yp := y + charHeight
 						uiCanvas.DrawLine(leftMargin+cs*charWidth, yp, leftMargin+cf*charWidth, yp, fgRgb, 1, 0)
 					}
@@ -1448,7 +1404,7 @@ func (tw *textWindow) Paint() {
 		x, y := 29, 70+lineHeight
 		y -= tw.scrollPos * (lineHeight / 2)
 
-		color := colorFromTable(&fgColorTable, 't')
+		color := p.text.of('t')
 		uiCanvas.DrawLine(x, y, x, y+40, color, 1, 0)
 	}
 

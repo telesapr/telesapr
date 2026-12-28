@@ -11,6 +11,7 @@ type menuHandler func(ss *Application, cmd Command)
 
 var (
 	mView     menuHandler = func(ss *Application, c Command) { ss.GW.MenuView(c) }
+	mTheme    menuHandler = func(ss *Application, c Command) { ss.menuTheme(c) }
 	mEdit     menuHandler = func(ss *Application, c Command) { ss.GW.MenuEdit(c) }
 	mClip     menuHandler = func(ss *Application, c Command) { ss.GW.MenuClipboard(c) }
 	mSketch   menuHandler = func(ss *Application, c Command) { ss.GW.MenuSketch(c) }
@@ -152,6 +153,10 @@ var menuTable = []menuEntry{
 	{2, "Dimensions in M&eters", cmdUnitsMeters, 0, kr, mView},
 	{2, "Dimensions in &Inches", cmdUnitsInches, 0, kr, mView},
 	{2, "Dimensions in &Feet and Inches", cmdUnitsFeetInches, 0, kr, mView},
+	{1, "The&me", cmdNone, 0, kn, nil},
+	{2, "&Dark", cmdThemeDark, 0, kr, mTheme},
+	{2, "&Light", cmdThemeLight, 0, kr, mTheme},
+	{2, "&As the Desktop", cmdThemeDesktop, 0, kr, mTheme},
 	{1, "", cmdNone, 0, kn, nil},
 	{1, "Show &Toolbar", cmdShowToolbar, ctrl | '\t', kc, mView},
 	{1, "Show Property Bro&wser", cmdShowTextWnd, '\t', kc, mView},

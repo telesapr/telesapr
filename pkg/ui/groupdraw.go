@@ -77,13 +77,13 @@ func (gw *graphicsWindow) drawMesh(g *sketch.Group, how drawMeshAs, canvas rende
 		if mc, ok := canvas.(render.MaterialCanvas); ok && ss.Shaded {
 			mc.SetMaterials(ss.materialOf())
 		}
-		canvas.DrawMesh(mesh, hcfFront, hcfBack)
+		canvas.DrawMesh(gw.solidShown(mesh), hcfFront, hcfBack)
 
 		// Draw mesh edges, for debugging.
 		if gw.showMesh {
 			hcsTriangle := canvas.InternStroke(render.Stroke{
 				ZIndex: 1,
-				Color:  core.RGBAFromFloat(0.0, 1.0, 0.0, 1.0),
+				Color:  gw.canvasColors().meshEdge,
 				Width:  1,
 				Unit:   render.UnitPX,
 			})
@@ -157,6 +157,9 @@ func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 	ss := gw.ss
 	regenerated := g.DisplayDirty
 	g.GenerateDisplayItems(gw.sk())
+	if regenerated {
+		gw.solid = shownSolid{}
+	}
 	// Recalculate mass center if needed
 	if regenerated && ss.GW.centerOfMass.Draw && ss.GW.centerOfMass.Dirty && g.H == gw.activeGroupH() {
 		ss.UpdateCenterOfMass()
@@ -279,7 +282,7 @@ func (gw *graphicsWindow) drawFilledPaths(g *sketch.Group, canvas render.Canvas)
 		case s.Filled:
 			// This is a filled loop, where the user specified a fill
 			// color.
-			fill.Color = s.FillColor
+			fill.Color = gw.canvasColors().filledWith(s.FillColor)
 		case g.H == gw.activeGroupH() && ss.CheckClosedContour &&
 			core.PolyError(g.PolyError.How) == core.PolyGood:
 			// If this is the active group, and we are supposed to check

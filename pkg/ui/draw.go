@@ -892,6 +892,33 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 	}
 }
 
+// drawModel begins a frame and draws the 3d objects in it.
+func (gw *graphicsWindow) drawModel(canvas render.ViewportCanvas, camera render.Camera) {
+	lighting := gw.Lighting()
+	if !gw.ss.ActiveGroupsOkay() {
+		// Draw a different background whenever we're having solve
+		// problems.
+		lighting.BackgroundColor = gw.failedBackground()
+		// And show the text window, which has info to debug it
+		gw.ForceTextWindowShown()
+	}
+	gw.lighting = lighting
+	canvas.SetLighting(lighting)
+	canvas.SetCamera(camera)
+	canvas.StartFrame()
+	gw.Draw(canvas)
+	canvas.FlushFrame()
+}
+
+// saveScreenshot writes the frame drawn so far to ScreenshotFile.
+func (gw *graphicsWindow) saveScreenshot(canvas render.ViewportCanvas) {
+	ss := gw.ss
+	if err := writeFramePng(canvas.ReadFrame(), ss.ScreenshotFile); err != nil {
+		ss.Error("Couldn't write to '%s'", ss.ScreenshotFile)
+	}
+	ss.ScreenshotFile = ""
+}
+
 // Paint renders the window.
 func (gw *graphicsWindow) Paint() {
 	ss := gw.ss
@@ -910,28 +937,19 @@ func (gw *graphicsWindow) Paint() {
 	gw.syncExplodeMenu()
 
 	camera := gw.Camera()
-	lighting := gw.Lighting()
-
-	if !ss.ActiveGroupsOkay() {
-		// Draw a different background whenever we're having solve
-		// problems.
-		bgColor := ss.styleColor(hstyle(core.StyleDrawError))
-		bgColor = core.RGBAFromFloat(0.4*bgColor.RedF(), 0.4*bgColor.GreenF(), 0.4*bgColor.BlueF(), 1.0)
-		lighting.BackgroundColor = bgColor
-		// And show the text window, which has info to debug it
-		gw.ForceTextWindowShown()
-	}
-
 	canvas := gw.canvas
 	gw.shareBitmapFont(canvas)
-	gw.lighting = lighting
-	canvas.SetLighting(lighting)
-	canvas.SetCamera(camera)
-	canvas.StartFrame()
-
-	// Draw the 3d objects.
-	gw.Draw(canvas)
-	canvas.FlushFrame()
+	if ss.ScreenshotFile != "" && gw.canvasColors().styles != nil {
+		// The picture has the drawing's own colours, so it is drawn on
+		// its own, before the frame the window shows.
+		gw.plain = true
+		gw.drawModel(canvas, camera)
+		gw.plain = false
+		gw.saveScreenshot(canvas)
+		canvas.FinishFrame()
+		canvas.Clear()
+	}
+	gw.drawModel(canvas, camera)
 
 	// Draw the 2d UI overlay.
 	camera = render.CameraForPixels(camera)
@@ -959,10 +977,7 @@ func (gw *graphicsWindow) Paint() {
 	// If we've had a screenshot requested, take it now, before the UI is
 	// overlaid.
 	if ss.ScreenshotFile != "" {
-		if err := writeFramePng(canvas.ReadFrame(), ss.ScreenshotFile); err != nil {
-			ss.Error("Couldn't write to '%s'", ss.ScreenshotFile)
-		}
-		ss.ScreenshotFile = ""
+		gw.saveScreenshot(canvas)
 	}
 
 	// And finally the toolbar.

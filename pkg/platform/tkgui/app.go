@@ -27,6 +27,9 @@ type Platform struct {
 	// guide is the user's guide's window, made when first shown.
 	guide *guideWindow
 
+	// consoles are the script consoles made, for their colours.
+	consoles []*Console
+
 	// glReported is set once a GL failure has been logged.
 	glReported bool
 

@@ -70,6 +70,8 @@ func (ss *Application) writePicture(filename string, camera render.Camera) error
 	gw := ss.GW
 	canvas := soft.New()
 	gw.shareBitmapFont(canvas)
+	gw.plain = true
+	defer func() { gw.plain = false }()
 	lighting := gw.Lighting()
 	gw.lighting = lighting
 	canvas.SetLighting(lighting)

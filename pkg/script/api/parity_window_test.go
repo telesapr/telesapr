@@ -511,6 +511,7 @@ var windowActions = map[string]string{
 	"ScreenChangeUseOpenGL":                "- the window's renderer; File.Render takes its own",
 	"ScreenChangeTurntableY":               "- how the mouse turns the view",
 	"ScreenChangeZoomAboutMiddle":          "- how the wheel zooms the view",
+	"ScreenChangeTheme":                    "- the window's look, which no drawing, export or picture has; an application setting",
 	"ScreenChangeStartHint":                "- a note on the empty canvas; an application setting",
 	"ScreenChangeKeepDrawingTool":          "- how the mouse draws; an application setting",
 	"ScreenChangeLabelScale":               "- how the window draws; an application setting",

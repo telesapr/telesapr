@@ -91,6 +91,9 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Dimension Units > Dimensions in Meters *(choice)* |  | `View.SetUnits` |
 | Dimension Units > Dimensions in Inches *(choice)* |  | `View.SetUnits` |
 | Dimension Units > Dimensions in Feet and Inches *(choice)* |  | `View.SetUnits` |
+| Theme > Dark *(choice)* |  | none: the window's look |
+| Theme > Light *(choice)* |  | none: the window's look |
+| Theme > As the Desktop *(choice)* |  | none: the window's look |
 | Show Toolbar *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> | none: the window's |
 | Show Property Browser *(on/off)* | <kbd>Tab</kbd> | none: the window's |
 | Dock Property Browser *(on/off)* |  | none: the window's |

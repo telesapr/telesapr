@@ -15,6 +15,11 @@ import (
 // Init loads the settings, makes a new file and opens the windows.
 func (ss *Application) Init() {
 	ss.LoadSettings()
+	// Before the windows are made, which take the platform's look.
+	if host, ok := ss.Platform.(platform.ThemeHost); ok {
+		host.OnDesktopTheme(ss.FollowDesktopTheme)
+	}
+	ss.applyTheme()
 	// The platform's fonts, for the sketches the application edits and,
 	// through the default, for the linked parts read outside them; a
 	// platform with none, as the headless one in tests, keeps the

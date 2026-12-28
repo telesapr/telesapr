@@ -41,6 +41,10 @@ type Application struct {
 
 	// config is the user's configuration, as saved between runs.
 	config
+	// colors is the palette of the theme in use (palette), nil until one
+	// is set, and icons the pictures of the buttons in it (icon).
+	colors *palette
+	icons  map[iconKey]*res.Pixmap
 
 	// BackgroundShells has the regenerations the interface schedules
 	// make the solids off its thread (shelljob.go); the application

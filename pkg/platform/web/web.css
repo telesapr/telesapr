@@ -1,5 +1,9 @@
-/* web.css: the look of the page pkg/platform/web builds (see web.js). */
+/* web.css: the look of the page pkg/platform/web builds (see web.js). The
+   application's theme says which of the two sets of colours it has: SetDark
+   puts the class t-dark on the page's root. color-scheme gives the browser's
+   own parts, as scrollbars and form fields, the same look. */
 :root {
+	color-scheme: light;
 	--t-bg: #f2f2f2;
 	--t-panel: #fafafa;
 	--t-fg: #1c1c1c;
@@ -7,18 +11,33 @@
 	--t-line: #c8c8c8;
 	--t-accent: #2a6fdb;
 	--t-hover: #dbe7fb;
+	--t-field: #fff;
+	--t-field-fg: #000;
+	--t-tip: #ffffe0;
+	--t-tip-fg: #000;
+	--t-con-value: #0050a0;
+	--t-con-error: #c00000;
+	--t-con-info: #707070;
+	--t-con-typed: #006000;
 	--t-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-	:root {
-		--t-bg: #2b2b2b;
-		--t-panel: #333;
-		--t-fg: #e8e8e8;
-		--t-muted: #aaa;
-		--t-line: #555;
-		--t-accent: #5b9bff;
-		--t-hover: #3f5578;
-	}
+:root.t-dark {
+	color-scheme: dark;
+	--t-bg: #2b2b2b;
+	--t-panel: #333;
+	--t-fg: #e8e8e8;
+	--t-muted: #aaa;
+	--t-line: #555;
+	--t-accent: #5b9bff;
+	--t-hover: #3f5578;
+	--t-field: #1e1e1e;
+	--t-field-fg: #e8e8e8;
+	--t-tip: #3c3c3c;
+	--t-tip-fg: #e8e8e8;
+	--t-con-value: #70c0ff;
+	--t-con-error: #ff7070;
+	--t-con-info: #a0a0a0;
+	--t-con-typed: #80e080;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--t-bg); color: var(--t-fg); font: 13px/1.35 var(--t-font); }
 .t-root { display: flex; flex-direction: column; height: 100vh; }
@@ -64,8 +83,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--t-bg);
 .t-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .t-sb { width: 16px; flex: none; overflow-y: scroll; overflow-x: hidden; }
 .t-sb-spacer { width: 1px; }
-.t-editor { position: absolute; display: none; box-sizing: border-box; padding: 0 3px; border: 1px solid var(--t-accent); background: #fff; color: #000; outline: none; z-index: 5; }
-.t-tooltip { display: none; position: fixed; z-index: 3000; pointer-events: none; background: #ffffe0; color: #000; border: 1px solid #999; padding: 2px 5px; font-size: 12px; white-space: pre; }
+.t-editor { position: absolute; display: none; box-sizing: border-box; padding: 0 3px; border: 1px solid var(--t-accent); background: var(--t-field); color: var(--t-field-fg); outline: none; z-index: 5; }
+.t-tooltip { display: none; position: fixed; z-index: 3000; pointer-events: none; background: var(--t-tip); color: var(--t-tip-fg); border: 1px solid #999; padding: 2px 5px; font-size: 12px; white-space: pre; }
 
 .t-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .t-dialog { min-width: 320px; max-width: min(560px, 92vw); max-height: 90vh; overflow: auto; background: var(--t-panel); border: 1px solid var(--t-line); border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.4); padding: 0 0 12px; }
@@ -107,8 +126,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--t-bg);
 .t-con-status { flex: 1; color: var(--t-muted); }
 .t-con-out, .t-con-input { font: 12.5px/1.4 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 .t-con-out { flex: 1; margin: 0; padding: 4px 8px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; }
-.t-con-k1 { color: #0050a0; } .t-con-k2 { color: #c00000; } .t-con-k3 { color: #707070; } .t-con-k4 { color: #006000; }
-@media (prefers-color-scheme: dark) { .t-con-k1 { color: #70c0ff; } .t-con-k2 { color: #ff7070; } .t-con-k3 { color: #a0a0a0; } .t-con-k4 { color: #80e080; } }
+.t-con-k1 { color: var(--t-con-value); } .t-con-k2 { color: var(--t-con-error); } .t-con-k3 { color: var(--t-con-info); } .t-con-k4 { color: var(--t-con-typed); }
 .t-con-in { display: flex; align-items: flex-start; padding: 2px 8px 4px; border-top: 1px solid var(--t-line); flex: none; }
 .t-con-prompt { font: 12.5px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--t-muted); white-space: pre; }
 .t-con-input { flex: 1; resize: none; border: 0; outline: none; background: transparent; color: inherit; padding: 0; margin: 0; }

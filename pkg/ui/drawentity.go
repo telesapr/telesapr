@@ -318,6 +318,9 @@ func (gw *graphicsWindow) drawEntity(e *core.Entity, how entityDrawAs, canvas re
 		stroke.Layer = render.LayerFront
 		stroke.Color = ss.styleColor(hstyle(core.StyleSelected))
 	}
+	if lit := how == entityDrawHovered || how == entityDrawSelected; lit && stroke.Unit == render.UnitPX {
+		stroke.Width += gw.canvasColors().litWider
+	}
 	stroke.ZIndex = zIndex
 	hcs := canvas.InternStroke(stroke)
 
@@ -390,18 +393,17 @@ func (gw *graphicsWindow) drawEntity(e *core.Entity, how entityDrawAs, canvas re
 				// Always draw the x, y, and z axes in red, green, and
 				// blue; brighter for the ones at the bottom left of the
 				// screen, dimmer for the ones at the model origin.
-				hr := e.H.Request()
-				luma := uint8(100)
+				axes := gw.canvasColors().origin
 				if asReference {
-					luma = 255
+					axes = gw.canvasColors().axes
 				}
-				switch hr {
+				switch e.H.Request() {
 				case sketch.HRequestReferenceXY:
-					stroke.Color = rgbi(0, 0, luma)
+					stroke.Color = axes[2]
 				case sketch.HRequestReferenceYZ:
-					stroke.Color = rgbi(luma, 0, 0)
+					stroke.Color = axes[0]
 				case sketch.HRequestReferenceZX:
-					stroke.Color = rgbi(0, luma, 0)
+					stroke.Color = axes[1]
 				}
 			}
 
@@ -598,13 +600,6 @@ func (gw *graphicsWindow) drawEntity(e *core.Entity, how entityDrawAs, canvas re
 	panic("ui: unexpected entity type")
 }
 
-// The colours of entities their constraints don't fix (an extension):
-// one some of whose parameters can move, and one that nothing holds.
-var (
-	colorPartlyFree = rgbi(100, 180, 255)
-	colorFree       = rgbi(255, 160, 70)
-)
-
 // freedomColor is the colour for an entity of the active group by how
 // much of it its constraints fix, when the setting is on and the
 // entity is not fixed.
@@ -614,9 +609,9 @@ func (ss *Application) freedomColor(e *core.Entity) (core.RGBA, bool) {
 	}
 	switch ss.SK.EntityFreedom(e.H) {
 	case sketch.FreedomPartly:
-		return colorPartlyFree, true
+		return ss.GW.canvasColors().partlyFree, true
 	case sketch.FreedomFree:
-		return colorFree, true
+		return ss.GW.canvasColors().free, true
 	}
 	return core.RGBA{}, false
 }

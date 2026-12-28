@@ -92,8 +92,8 @@ func (p *Platform) CreateWindow(kind platform.WindowKind, parent platform.Window
 	setWindowIcon(w.topWin)
 	// The drawing area has no background, so what shows in the part a
 	// resize uncovers, until the next frame, is the toplevel's; make it
-	// the default scene background rather than white.
-	w.topWin.SetBackgroundPixel(0)
+	// the default scene background.
+	w.topWin.SetBackgroundPixel(p.sceneGround())
 	p.app.RegisterCloseHandler(w.topWin.PlatformID, func() {
 		// Closing the main window quits, which must wait for the
 		// operation a progress window shows to end.

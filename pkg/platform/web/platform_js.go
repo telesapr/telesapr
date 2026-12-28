@@ -62,6 +62,8 @@ type Platform struct {
 	windows []*Window
 	// The pointer's last place in the page, where a popup menu opens.
 	pointerX, pointerY float64
+	// desktop is the browser's query of the look the desktop asks for.
+	desktop js.Value
 	// keep holds the functions given to the page for good.
 	keep []js.Func
 
@@ -78,6 +80,7 @@ var (
 	_ platform.LoopPoster  = (*Platform)(nil)
 	_ platform.ConsoleHost = (*Platform)(nil)
 	_ platform.Yielder     = (*Platform)(nil)
+	_ platform.ThemeHost   = (*Platform)(nil)
 )
 
 // RenderStats are the times the windows took to draw.

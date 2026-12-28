@@ -58,6 +58,10 @@ type Console struct {
 	scroll *ttk.Scrollbar
 	prompt *ttk.Label
 	input  *text.TextWidget
+	// inputIn holds the box where the next lines are typed, and
+	// inputScroll is its scrollbar.
+	inputIn     *ttk.Frame
+	inputScroll *ttk.Scrollbar
 	// status says whether something runs, beside the buttons.
 	status *ttk.Label
 	// atEnd is whether the text shown ends at its bottom, which it
@@ -113,7 +117,6 @@ func (p *Platform) CreateConsole(platform.Window) platform.Console {
 			p.runOrHold(c.events.OnClose)
 		}
 	})
-	dark := widget.PaletteFor(p.app).Dark
 
 	body := ttk.NewFrame(c.top, p.newName("body"), ttk.FramePadding(ttk.Padding{Left: 6, Top: 6, Right: 6, Bottom: 6}))
 	_ = pack.Pack(body, pack.FillOpt(pack.FillBoth), pack.Expand(true))
@@ -151,11 +154,7 @@ func (p *Platform) CreateConsole(platform.Window) platform.Console {
 			c.atEnd = last >= 1
 		}))
 	_ = pack.Pack(c.log, pack.SideOpt(pack.Left), pack.FillOpt(pack.FillBoth), pack.Expand(true))
-	for _, t := range consoleTags {
-		if color := tagColor(t, dark); color != "" {
-			c.log.TagConfigure(t.tag, text.TagForeground(color))
-		}
-	}
+	c.colorTags()
 	_ = grid.Grid(shown, grid.Row(0), grid.Column(0), grid.Sticky(option.StickN|option.StickS|option.StickE|option.StickW))
 
 	// Below, what is being typed, after its prompt.
@@ -163,13 +162,10 @@ func (p *Platform) CreateConsole(platform.Window) platform.Console {
 	c.prompt = ttk.NewLabel(typed, p.newName("prompt"), ttk.LabelText(""), ttk.LabelFont(consoleFont),
 		ttk.LabelAnchor(option.AnchorNW), ttk.LabelPadding("0 3 0 0"))
 	_ = pack.Pack(c.prompt, pack.SideOpt(pack.Left), pack.FillOpt(pack.FillY))
-	inputScroll := ttk.NewScrollbar(typed, p.newName("inputscroll"), ttk.ScrollbarOrient(ttk.Vertical))
-	_ = pack.Pack(inputScroll, pack.SideOpt(pack.Right), pack.FillOpt(pack.FillY))
-	c.input = text.New(typed, p.newName("input"), text.Width(80), text.Height(consoleTypedLines),
-		text.FontOpt(consoleFont), text.WrapModeOpt(text.WrapChar), text.UndoOpt(true),
-		text.YScrollCommand(func(first, last float64) { inputScroll.Set(first, last) }))
-	_ = inputScroll.Configure(ttk.ScrollbarCommand(widget.ScrollY(c.input)))
-	_ = pack.Pack(c.input, pack.SideOpt(pack.Left), pack.FillOpt(pack.FillBoth), pack.Expand(true))
+	c.inputIn = typed
+	c.inputScroll = ttk.NewScrollbar(typed, p.newName("inputscroll"), ttk.ScrollbarOrient(ttk.Vertical))
+	_ = pack.Pack(c.inputScroll, pack.SideOpt(pack.Right), pack.FillOpt(pack.FillY))
+	c.makeInput()
 	_ = grid.Grid(typed, grid.Row(1), grid.Column(0), grid.Sticky(option.StickN|option.StickS|option.StickE|option.StickW),
 		grid.PadYPair(screenunit.Px(4), screenunit.Px(0)))
 
@@ -184,10 +180,50 @@ func (p *Platform) CreateConsole(platform.Window) platform.Console {
 		return false
 	})
 
+	p.consoles = append(p.consoles, c)
+	return c
+}
+
+// makeInput makes the box where the next lines are typed.
+func (c *Console) makeInput() {
+	p := c.p
+	c.input = text.New(c.inputIn, p.newName("input"), text.Width(80), text.Height(consoleTypedLines),
+		text.FontOpt(consoleFont), text.WrapModeOpt(text.WrapChar), text.UndoOpt(true),
+		text.YScrollCommand(func(first, last float64) { c.inputScroll.Set(first, last) }))
+	_ = c.inputScroll.Configure(ttk.ScrollbarCommand(widget.ScrollY(c.input)))
+	_ = pack.Pack(c.input, pack.SideOpt(pack.Left), pack.FillOpt(pack.FillBoth), pack.Expand(true))
 	// This comes before the text's own bindings, and replaces them
 	// when it says so.
 	_ = p.app.Bind().Bind(c.input.Window().PathName, "<KeyPress>", c.onKey)
-	return c
+}
+
+// colorTags gives the kinds of text shown their colours in the palette.
+func (c *Console) colorTags() {
+	dark := widget.PaletteFor(c.p.app).Dark
+	for _, t := range consoleTags {
+		if color := tagColor(t, dark); color != "" {
+			c.log.TagConfigure(t.tag, text.TagForeground(color))
+		}
+	}
+}
+
+// recolor puts the console in the application's palette. The box is made
+// again with what was typed in it, since a text keeps the colour of the
+// cursor it was made with.
+func (c *Console) recolor() {
+	pal := widget.PaletteFor(c.p.app)
+	_ = c.top.Configure(toplevel.Background(pal.Background))
+	_ = c.log.Configure(text.Background(pal.FieldBackground), text.Foreground(pal.Foreground))
+	c.colorTags()
+	typed, focused := c.typed(), c.p.app.FocusManager().FocusWindow() == c.input.Window()
+	old := c.input
+	pack.Forget(old)
+	c.makeInput()
+	old.Destroy()
+	c.setTyped(typed)
+	if focused {
+		c.p.app.FocusManager().SetFocus(c.input.Window())
+	}
 }
 
 // tagColor is a tag's colour on a dark field or a light one.

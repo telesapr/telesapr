@@ -11,6 +11,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- A light theme, and one that follows the desktop: View > Theme, or the preferences under "colours and display". It covers the drawing, the toolbar, the property browser, the menus and the dialogs, and changes nothing in saved or exported files.
 - The graphics window says what a drawing tool waits for, "click center of circle", in its top left corner. Only the property browser said it, which may be hidden.
 - Buttons for Sketch On Face and Hole on the toolbar.
 - Edit > Find Command finds a command by other words for it: "round" finds Fillet Edges, "pocket" finds Extrude and Hole, "array" the step and repeat groups.
@@ -22,6 +23,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 ### Changed
 
 - A value in the property browser is a field: click the value itself and type. Tab goes on to the next field and Shift+Tab back. Each had a "[change]" link beside it. The links in square brackets are drawn as buttons.
+- The menus, the dialogs, the script console and the guide's window are dark, as the drawing and the property browser are. They were light grey. View > Theme > Light makes everything light.
 - The list of groups says how each group came out in words: "held", "4 free", "open outline", "no solid", "can't solve". They were "ok", a number, "err" and "ERR".
 - Find Command lists what matches as you type, and Enter runs the first. It listed only after Enter, and ran a single match unseen.
 - The property browser is a panel at the right of the main window, past a line that can be dragged. It was a window of its own, which could get lost behind the drawing. View > Dock Property Browser turned off puts it in a window of its own again, where it was. Tab still hides and shows it.

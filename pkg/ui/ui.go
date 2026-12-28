@@ -5,7 +5,6 @@ import (
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/render"
-	"github.com/telesapr/telesapr/pkg/res"
 	"github.com/telesapr/telesapr/pkg/sketch"
 	"github.com/telesapr/telesapr/pkg/srf"
 	"github.com/telesapr/telesapr/pkg/topo"
@@ -214,6 +213,9 @@ const (
 	cmdMateGear
 	cmdMateRack
 	cmdDockTextWnd
+	cmdThemeDark
+	cmdThemeLight
+	cmdThemeDesktop
 )
 
 // Pending is an operation to be completed by doing something with the
@@ -435,6 +437,11 @@ type graphicsWindow struct {
 	// inPicture is set while a picture is drawn (writePicture), which
 	// has no toolbar over it to leave room for (freeArea).
 	inPicture bool
+	// plain draws the model in its own colours whatever the theme is, for
+	// a picture (canvasColors).
+	plain bool
+	// solid is the active group's solid as last recoloured (solidShown).
+	solid shownSolid
 	// sectionCap is the section view's cap, as last computed.
 	sectionCap              sectionCap
 	perspectiveProjMenuItem platform.MenuItem
@@ -453,6 +460,8 @@ type graphicsWindow struct {
 	unitsMetersMenuItem     platform.MenuItem
 	unitsInchesMenuItem     platform.MenuItem
 	unitsFeetInchesMenuItem platform.MenuItem
+
+	themeMenuItems [3]platform.MenuItem // View > Theme, as themeChoices
 
 	inWorkplaneMenuItem platform.MenuItem
 	in3dMenuItem        platform.MenuItem
@@ -516,8 +525,6 @@ type graphicsWindow struct {
 	gs        groupedSelection
 
 	toolbarHovered Command
-	// toolbarIcons are the toolbar's pictures, by name (toolbarIcon).
-	toolbarIcons map[string]*res.Pixmap
 
 	// This sets what gets displayed.
 	show sketch.Visibility

@@ -157,7 +157,7 @@ func TestStyleColoursOverFreedom(t *testing.T) {
 	}{
 		{"the construction line", 100, construction, 300, false},
 		{"the styled line", 150, magenta, 200, true},
-		{"the line in the group's style", 200, colorFree, 300, false},
+		{"the line in the group's style", 200, darkPalette.free, 300, false},
 	} {
 		// A continuous line is broken only where its end points and the
 		// axis cross it.
@@ -166,7 +166,7 @@ func TestStyleColoursOverFreedom(t *testing.T) {
 			t.Errorf("%s: %d pixels of %v in %d runs along its row", c.what, lit, c.color, runs)
 		}
 	}
-	if lit, _ := rowColor(w.Frame, 150, colorFree); lit > 20 {
+	if lit, _ := rowColor(w.Frame, 150, darkPalette.free); lit > 20 {
 		t.Errorf("the styled line has %d pixels coloured by freedom", lit)
 	}
 }

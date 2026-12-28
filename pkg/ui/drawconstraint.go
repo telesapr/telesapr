@@ -657,7 +657,7 @@ func (d *constraintDrawer) doLayout(how constraintDrawAs, labelPos *geom.Vector,
 	case constraintDrawDefault:
 		color = ss.styleColor(constraintStyle(c))
 		if ss.isConflicting(c) {
-			color = colorConflict
+			color = d.gw.canvasColors().conflict
 		}
 	case constraintDrawHovered:
 		color = ss.styleColor(hstyle(core.StyleHovered))

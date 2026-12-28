@@ -29,6 +29,9 @@ paths:
   `backtab TEXT` with Tab and Shift+Tab. A row prints a value to edit as a field, `%{ %}` and
   `%;` (`pkg/ui/fields.go`), and a button as a link in `[ ]`. The guide's scenarios mark and
   scroll by name too: `mark-tw`, `scroll-tw`.
+- No colour is written out where something is drawn: it is a letter or a field of the theme's
+  palette (`pkg/ui/theme.go`), in the dark theme and the light one, or a line style through
+  `styleColor` and `styleStroke`. `doc/dev-notes/themes.md` says why.
 - The platforms: `pkg/platform/tkgui` is the X11 window, `pkg/platform/web` the browser
   (`cmd/telesapr-web`, `doc/dev-notes/browser.md`), `pkg/platform/headless` the tests'. Tests
   that open a window run only with `TELESAPR_GUI_TESTS=1` and `DISPLAY` (`make test-gui`).

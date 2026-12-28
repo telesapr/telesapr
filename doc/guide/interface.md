@@ -128,8 +128,8 @@ or later (↓).
 
 ## Picking things
 
-**Hover.** Whatever is under the pointer is drawn in yellow before you click it. A face is
-drawn with a dotted pattern.
+**Hover.** Whatever is under the pointer is drawn in yellow before you click it, or in violet in the
+[light theme](#dark-and-light). A face is drawn with a dotted pattern.
 
 ![The top face hovered](images/interface-5-hover.png)
 
@@ -286,6 +286,7 @@ Besides the view moves above, the View menu has:
   lines apart instead.
 - **Show Drawing Sheet** and **Drawing Sheet...** ([Drawings](drawings.md)).
 - **Dimension Units**: millimetres, metres, inches, or feet and inches.
+- **Theme**: dark, light, or as the desktop ([below](#dark-and-light)).
 - **Show Toolbar** (Ctrl+Tab), **Show Property Browser** (Tab), **Dock Property Browser**, and
   **Full Screen** (Ctrl+F11).
 
@@ -297,6 +298,31 @@ dimensions, mouse and view, colours and display, export, g-code, scripts and AI 
 
 To find a setting, click **find a setting**, type a word of its name, such as "tolerance".
 The settings that have it are listed under their sections. **show all** goes back.
+
+## Dark and light
+
+View > Theme sets the look of the whole window: the drawing, the toolbar, the property browser, the
+menus, the dialogs, the script console and this guide. The choice is also in the preferences, under
+"colours and display". It applies at once and is kept for the next start.
+
+- **Dark** is the look the program starts with.
+- **Light** has dark lines on a light background.
+- **As the Desktop** takes the look your desktop asks for, when the program starts and when you
+  choose this entry. In a browser it follows the browser's setting, and changes with it.
+
+A theme changes only what you see. A drawing saves the same file in every theme, and exported files
+and pictures look the same.
+
+In the light theme:
+
+- The line styles, the background and the grey of a new solid are shown in colours made for a light
+  background, for as long as they have the colours they came with. The Line Styles screen shows the
+  colours they came with.
+- A colour you set yourself, for a style, the background or a solid, is shown as you set it. If your
+  background is dark, the lines are drawn as in the dark theme.
+- Black is the background the program comes with, so you can't choose black for the light theme.
+  Take a very dark grey instead.
+- Lines can be hard to see on a solid you gave a dark colour.
 
 ## Finding a command
 

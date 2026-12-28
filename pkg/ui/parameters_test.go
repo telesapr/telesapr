@@ -105,7 +105,7 @@ func TestColorByFreedom(t *testing.T) {
 	}
 	f := ss.SK.EntityFreedom(line.H)
 	c, ok := ss.freedomColor(line)
-	if f == sketch.FreedomFixed || !ok || (c != colorFree && c != colorPartlyFree) {
+	if f == sketch.FreedomFixed || !ok || (c != darkPalette.free && c != darkPalette.partlyFree) {
 		t.Fatalf("line is %v, colour %v %v", f, c, ok)
 	}
 	ss.ColorByFreedom = true

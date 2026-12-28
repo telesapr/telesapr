@@ -128,6 +128,9 @@ func (tw *textWindow) ShowListOfStyles() {
 
 		darkbg = !darkbg
 	}
+	if ss.GW.canvasColors().styles != nil {
+		tw.Printf(true, "%Fg A color left as it came is drawn in one that shows on a light background.")
+	}
 
 	tw.Printf(true, "  %Fl%Ll%fcreate a new custom style%E", lf(tw.ScreenCreateCustomStyle))
 

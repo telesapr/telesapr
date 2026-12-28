@@ -320,6 +320,7 @@ row adds no menu, screen or call of its own.
 | Copy and paste between windows | `TestPasteBetweenWindows` | n/a: `Edit.Copy` and `Edit.Paste` use the clipboard of the drawing they run on | n/a: two windows | `TestPasteBetweenWindows`, `TestPasteFromSystemClipboard` (browser) | n/a: a clipboard file or text, checked as it is read (`TestDecodeClipboardRefuses`) | n/a | n/a: a paste is one step as before | n/a: not in the drawing |
 | Dimensions lined up | `TestLineUpPaths` | `TestLineUpPaths` | `dimensions` | n/a: labels' offsets, as dragging them | `TestLineUpDimensions` | n/a | `TestLineUpPaths` | n/a: labels' offsets, saved as before |
 | Settings of the mouse and the labels: turntable about Y, wheel about the middle, drawing tool kept, one size for labels | `TestTurntableStaysUpright`, `TestZoomAboutMiddle`, `TestKeepDrawingTool`, `TestLabelScale` | n/a: settings of the window | n/a: a script has no mouse, and `File.Render` its own sizes | `ext_view_settings.goui` | n/a: settings | n/a | n/a: a shape is one step as before | n/a: settings |
+| The window's theme: dark, light, as the desktop (`Application.SetTheme`, `platform.ThemeHost`) | `ext_theme` | `TestThemeSwitch` (the preferences' click and the menu's entry) | n/a: the window's look, which no drawing, export or picture has | `ext_theme.goui`; contrast in `TestPaletteContrast`, `TestLightCanvasContrast`, `TestLightIcons` | n/a: no solid | n/a | n/a: a setting | `TestThemeSetting`; `TestThemeKeepsWhatIsWritten` (the same files in both themes) |
 
 ## The export options a script reaches
 

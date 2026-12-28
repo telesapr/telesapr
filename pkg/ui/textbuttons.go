@@ -5,14 +5,13 @@ package ui
 import (
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/render"
-	"github.com/telesapr/telesapr/pkg/res"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // textButton is one icon.
 type textButton interface {
 	Tooltip() string
-	Draw(uiCanvas *render.UICanvas, x, y int, asHovered bool)
+	Draw(uiCanvas *render.UICanvas, p *palette, x, y int, asHovered bool)
 	AdvanceWidth() int
 	Click()
 }
@@ -22,9 +21,9 @@ type spacerButton struct{}
 
 func (*spacerButton) Tooltip() string { return "" }
 
-func (*spacerButton) Draw(uiCanvas *render.UICanvas, x, y int, asHovered bool) {
+func (*spacerButton) Draw(uiCanvas *render.UICanvas, p *palette, x, y int, asHovered bool) {
 	// Draw a darker-grey spacer in between the groups of icons.
-	uiCanvas.DrawRect(x, x+4, y, y-24, core.NewRGBA(45, 45, 45, 255), core.RGBA{}, 0)
+	uiCanvas.DrawRect(x, x+4, y, y-24, p.separator, core.RGBA{}, 0)
 }
 
 func (*spacerButton) AdvanceWidth() int { return 12 }
@@ -36,7 +35,6 @@ type showHideButton struct {
 	variable *bool
 	tooltip  string
 	iconName string
-	icon     *res.Pixmap
 	// tooltipFn replaces the tooltip.
 	tooltipFn func() string
 }
@@ -51,20 +49,15 @@ func (b *showHideButton) Tooltip() string {
 	return "Show " + b.tooltip
 }
 
-func (b *showHideButton) Draw(uiCanvas *render.UICanvas, x, y int, asHovered bool) {
-	if b.icon == nil {
-		b.icon = res.LoadPng("icons/text-window/" + b.iconName + ".png")
-	}
-
-	uiCanvas.DrawPixmap(b.icon, x, y-24, 0)
+func (b *showHideButton) Draw(uiCanvas *render.UICanvas, p *palette, x, y int, asHovered bool) {
+	uiCanvas.DrawPixmap(b.gw.ss.icon(p, "text-window/"+b.iconName), x, y-24, 0)
 	if asHovered {
-		uiCanvas.DrawRect(x-2, x+26, y+2, y-26, core.NewRGBA(255, 255, 0, 75), core.RGBA{}, 0)
+		uiCanvas.DrawRect(x-2, x+26, y+2, y-26, p.buttonLit, core.RGBA{}, 0)
 	}
 	if !*b.variable {
 		s, f := 0, 23
-		color := core.NewRGBA(255, 0, 0, 150)
-		uiCanvas.DrawLine(x+s, y-s, x+f, y-f, color, 2, 0)
-		uiCanvas.DrawLine(x+s, y-f, x+f, y-s, color, 2, 0)
+		uiCanvas.DrawLine(x+s, y-s, x+f, y-f, p.buttonOff, 2, 0)
+		uiCanvas.DrawLine(x+s, y-f, x+f, y-s, p.buttonOff, 2, 0)
 	}
 }
 
@@ -79,7 +72,6 @@ type triStateButton struct {
 	states    [3]uint32
 	tooltips  [3]string
 	iconNames [3]string
-	icons     [3]*res.Pixmap
 }
 
 func (b *triStateButton) Tooltip() string {
@@ -91,24 +83,15 @@ func (b *triStateButton) Tooltip() string {
 	panic("ui: unexpected mode")
 }
 
-func (b *triStateButton) Draw(uiCanvas *render.UICanvas, x, y int, asHovered bool) {
-	for k := range 3 {
-		if b.icons[k] == nil {
-			b.icons[k] = res.LoadPng("icons/text-window/" + b.iconNames[k] + ".png")
-		}
-	}
-
-	var icon *res.Pixmap
+func (b *triStateButton) Draw(uiCanvas *render.UICanvas, p *palette, x, y int, asHovered bool) {
 	for k := range 3 {
 		if b.get() == b.states[k] {
-			icon = b.icons[k]
+			uiCanvas.DrawPixmap(b.ss.icon(p, "text-window/"+b.iconNames[k]), x, y-24, 0)
 			break
 		}
 	}
-
-	uiCanvas.DrawPixmap(icon, x, y-24, 0)
 	if asHovered {
-		uiCanvas.DrawRect(x-2, x+26, y+2, y-26, core.NewRGBA(255, 255, 0, 75), core.RGBA{}, 0)
+		uiCanvas.DrawRect(x-2, x+26, y+2, y-26, p.buttonLit, core.RGBA{}, 0)
 	}
 }
 

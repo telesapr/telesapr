@@ -6,7 +6,6 @@ import (
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/render"
-	"github.com/telesapr/telesapr/pkg/res"
 )
 
 // toolIcon is a toolbar button; an empty name is a spacer.
@@ -82,21 +81,6 @@ const (
 	toolbarFudge  = 8
 	toolbarTop    = 21 // the menu bar is 20 high
 )
-
-// toolbarIcon is a button's picture, loaded the first time the window
-// draws it. Each window keeps its own: the toolbar table is shared by
-// every window, which may draw at the same time.
-func (gw *graphicsWindow) toolbarIcon(name string) *res.Pixmap {
-	if pm, ok := gw.toolbarIcons[name]; ok {
-		return pm
-	}
-	if gw.toolbarIcons == nil {
-		gw.toolbarIcons = map[string]*res.Pixmap{}
-	}
-	pm := res.LoadPng("icons/graphics-window/" + name + ".png")
-	gw.toolbarIcons[name] = pm
-	return pm
-}
 
 // toolbarRows is the number of rows the toolbar's buttons take in cols
 // columns, and the number of spacers between their sections.
@@ -224,8 +208,9 @@ func (gw *graphicsWindow) toolbarDrawOrHitTest(mx, my int, canvas *render.UICanv
 		return false, cmdNone, 0, 0
 	}
 
+	p := gw.ss.palette()
 	if canvas != nil {
-		canvas.DrawRect(aleft, aright, atop, abot, core.NewRGBA(30, 30, 30, 255), core.RGBA{}, 0)
+		canvas.DrawRect(aleft, aright, atop, abot, p.toolbar, core.RGBA{}, 0)
 	}
 
 	col := 0
@@ -244,13 +229,13 @@ func (gw *graphicsWindow) toolbarDrawOrHitTest(mx, my int, canvas *render.UICanv
 				divw, divh := toolbarWidth(cols)/2-3, 2
 				mid := aright / 2
 				canvas.DrawRect(mid+divw, mid-divw, y+24+divh, y+24-divh,
-					core.NewRGBA(45, 45, 45, 255), core.RGBA{}, 0)
+					p.separator, core.RGBA{}, 0)
 			}
 			continue
 		}
 
 		if canvas != nil {
-			pm := gw.toolbarIcon(icon.name)
+			pm := gw.ss.icon(p, "graphics-window/"+icon.name)
 			canvas.DrawPixmap(pm, x-pm.Width/2, y-pm.Height/2, 0)
 
 			if gw.toolbarHovered == icon.command || gw.toolbarToggled(icon.command) ||
@@ -258,7 +243,7 @@ func (gw *graphicsWindow) toolbarDrawOrHitTest(mx, my int, canvas *render.UICanv
 				// Highlight the hovered, toggled or pending item.
 				const boxhw = 15
 				canvas.DrawRect(x+boxhw, x-boxhw, y+boxhw, y-boxhw,
-					core.NewRGBA(255, 255, 0, 75), core.RGBA{}, 0)
+					p.buttonLit, core.RGBA{}, 0)
 			}
 		} else {
 			const boxhw = 16

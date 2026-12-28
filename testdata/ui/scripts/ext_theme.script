@@ -1,0 +1,11 @@
+# The theme of the window: the preferences' choice and View > Theme set the
+# same one, at once, and a drawing made meanwhile saves as in the other.
+click-tw preferences
+click-tw [+] @ colours and display
+tw
+click-tw light
+tw
+menu View|Theme|As the Desktop
+menu View|Theme|Dark
+tw
+save

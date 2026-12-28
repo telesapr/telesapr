@@ -74,7 +74,9 @@ type config struct {
 	ShowToolbar bool
 	// DockTextWindow has the property browser in a panel of the main
 	// window rather than in a window of its own.
-	DockTextWindow        bool
+	DockTextWindow bool
+	// Theme is the look of the window (theme.go).
+	Theme                 Theme
 	BackgroundColor       core.RGBA
 	ExportShadedTriangles bool
 	ExportPwlCurves       bool
@@ -162,6 +164,7 @@ func (c *config) Thaw(s core.Settings) {
 	c.ZoomAboutMiddle = core.ThawBool(s, "ZoomAboutMiddle", false)
 	c.KeepDrawingTool = core.ThawBool(s, "KeepDrawingTool", false)
 	c.HideStartHint = core.ThawBool(s, "HideStartHint", false)
+	c.Theme = parseTheme(s.ThawString("Theme", string(ThemeDark)))
 	c.LabelScale = clampLabelScale(int(s.ThawInt("LabelScale", 100)))
 	c.ShowContourAreas = core.ThawBool(s, "ShowContourAreas", false)
 	c.ExportShadedTriangles = core.ThawBool(s, "ExportShadedTriangles", true)
@@ -255,6 +258,7 @@ func (c *config) Freeze(s core.Settings) {
 	core.FreezeBool(s, "ZoomAboutMiddle", c.ZoomAboutMiddle)
 	core.FreezeBool(s, "KeepDrawingTool", c.KeepDrawingTool)
 	core.FreezeBool(s, "HideStartHint", c.HideStartHint)
+	s.FreezeString("Theme", string(c.Theme))
 	s.FreezeInt("LabelScale", uint32(c.LabelScale))
 	core.FreezeBool(s, "ExportShadedTriangles", c.ExportShadedTriangles)
 	core.FreezeBool(s, "ExportPwlCurves", c.ExportPwlCurves)

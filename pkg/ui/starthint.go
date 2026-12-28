@@ -57,7 +57,7 @@ func (gw *graphicsWindow) drawStartHint(canvas render.Canvas) {
 	stroke.Width = 1
 	stroke.Layer = render.LayerFront
 	link := stroke
-	link.Color = colorFromTable(&fgColorTable, 'l')
+	link.Color = gw.canvasColors().link
 	h := gw.ss.defaultTextHeight()
 	for i, l := range lines {
 		hcs := canvas.InternStroke(stroke)

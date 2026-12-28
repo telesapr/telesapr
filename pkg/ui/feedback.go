@@ -14,10 +14,6 @@ import (
 // their own colour, and the list can show each one; and a measure mode
 // labels the selection's measure on the canvas.
 
-// colorConflict is the colour of a constraint the active group's
-// failed solve blames.
-var colorConflict = rgbi(255, 60, 60)
-
 // isConflicting reports whether constraint c is one the active group's
 // failed solve blames: one of those that could be removed to fix it.
 func (ss *Application) isConflicting(c *core.Constraint) bool {

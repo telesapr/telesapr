@@ -8,6 +8,7 @@ import (
 	"github.com/takigo/takigo/event"
 	"github.com/takigo/takigo/geometry/pack"
 	"github.com/takigo/takigo/option"
+	"github.com/takigo/takigo/widget"
 	"github.com/takigo/takigo/widget/frame"
 	"github.com/takigo/takigo/window"
 
@@ -101,9 +102,8 @@ func newDock(main, tool *Window) *dock {
 	d.divider = frame.New(main.top, p.newName("divider"), frame.Width(dividerWidth), frame.Relief(option.ReliefRaised),
 		frame.BorderWidth(1))
 	d.divider.Win.SetCursor(cursor.SBHDoubleArrow)
-	// Black, as the drawing areas are at first: what shows in the part a
-	// resize uncovers, until the next frame.
-	d.panel = frame.New(main.top, p.newName("panel"), frame.Background("black"))
+	d.panel = frame.New(main.top, p.newName("panel"))
+	d.recolor(widget.PaletteFor(p.app))
 	disp, id := p.app.Dispatcher(), d.divider.Win.PlatformID
 	disp.Bind(id, event.ButtonPressMask, func(ev *event.Event) {
 		if ev.Type == event.ButtonPressType && ev.Button == 1 {
@@ -125,6 +125,20 @@ func newDock(main, tool *Window) *dock {
 		}
 	})
 	return d
+}
+
+// recolor gives the divider and the panel their colours. The panel is as
+// the drawing areas are at first: what shows in the part a resize
+// uncovers, until the next frame.
+func (d *dock) recolor(pal widget.Palette) {
+	d.divider.SetBackgroundColor(pal.Background)
+	_ = d.divider.Configure()
+	ground := "black"
+	if !pal.Dark {
+		ground = lightGround
+	}
+	d.panel.SetBackgroundColor(ground)
+	_ = d.panel.Configure()
 }
 
 // asked is the panel's width before the main window has its say: the

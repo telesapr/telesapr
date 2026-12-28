@@ -31,8 +31,8 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    opposite corner up and to the right. The first click lands on the origin point, so that corner
    is held there. Press Esc to stop drawing.
 
-   The colours say how free each thing is: white is held, blue can still move in some ways,
-   orange can move every way. Here the corner on the origin is held, the opposite corner is free, and the sides are partly
+   The colours say how free each thing is: white is held (black in the light
+   theme), blue can still move in some ways, orange can move every way. Here the corner on the origin is held, the opposite corner is free, and the sides are partly
    free. The rectangle comes with its own constraints, shown as H (horizontal) and V (vertical).
    The "state" column of the property browser says "2 free": two degrees of freedom are left, the
    width and the height.

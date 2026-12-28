@@ -178,6 +178,7 @@ func (l *textRow) boxes(cols int) []rowBox {
 // paintBoxes draws the boxes of row r, whose characters start at y, under
 // its text. The one under the pointer is lit.
 func (tw *textWindow) paintBoxes(uiCanvas *render.UICanvas, r, y, cols int) {
+	p := tw.ss.palette()
 	for _, b := range tw.lines[r].boxes(cols) {
 		fill, edge := byte('e'), byte('h')
 		if b.button {
@@ -192,8 +193,8 @@ func (tw *textWindow) paintBoxes(uiCanvas *render.UICanvas, r, y, cols int) {
 			x0, x1 = x0+charWidth/2-1, x1-charWidth/2+1
 		}
 		uiCanvas.DrawRect(x0, x1, y+1, y+lineHeight-1,
-			colorFromTable(&bgColorTable, fill), core.RGBA{}, 0)
-		tw.paintFrame(uiCanvas, x0, x1, y+1, y+lineHeight-1, colorFromTable(&fgColorTable, edge))
+			p.field.of(fill), core.RGBA{}, 0)
+		tw.paintFrame(uiCanvas, x0, x1, y+1, y+lineHeight-1, p.text.of(edge))
 	}
 }
 

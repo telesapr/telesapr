@@ -399,7 +399,7 @@ func (t *tooltip) show(c *canvas) {
 			Width: 1, Height: 1, BorderWidth: 1, OverrideRedirect: true,
 			EventMask: int64(tkplatform.ExposureMask),
 		})
-		if bg, err := app.ColorCache().Get("#ffffe0"); err == nil {
+		if bg, err := app.ColorCache().Get(tooltipColors(app).ground); err == nil {
 			t.win.SetBackgroundPixel(bg.Pixel)
 		}
 		app.Dispatcher().Bind(t.win.PlatformID, event.ExposureMask, func(ev *event.Event) {
@@ -435,7 +435,7 @@ func (t *tooltip) draw(c *canvas) {
 		return
 	}
 	app := c.w.p.app
-	fg, err := app.ColorCache().Get("#000000")
+	fg, err := app.ColorCache().Get(tooltipColors(app).ink)
 	if err != nil {
 		return
 	}

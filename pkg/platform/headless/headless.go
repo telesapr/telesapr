@@ -42,6 +42,8 @@ type Platform struct {
 	Fonts               []string
 	OpenedURLs          []string
 	ExitRequests        int
+	// Theme is the look of the platform's own parts (theme.go).
+	Theme Theme
 
 	// PopUpHook, when set, picks the item a context menu without its own
 	// PopUpChoice triggers; nil triggers none.
