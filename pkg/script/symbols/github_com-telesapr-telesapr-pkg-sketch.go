@@ -184,6 +184,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "NewGroup", V: sketch.NewGroup},
 	{Name: "NewRuntime", V: sketch.NewRuntime},
 	{Name: "NewSketch", V: sketch.NewSketch},
+	{Name: "NumReferenceRequests", V: sketch.NumReferenceRequests},
 	{Name: "ParseExprText", V: sketch.ParseExprText},
 	{Name: "ParseMeshQuality", V: sketch.ParseMeshQuality},
 	{Name: "PartFixed", V: sketch.PartFixed},

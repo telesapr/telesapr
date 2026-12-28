@@ -21,6 +21,7 @@ shot bill-of-materials-2-bill tw
 click-tw home
 click-tw g003-bracket
 cursor on
+click-tw [+] @ looks
 move-tw [change] @ density not set
 mark 495 340 258 22 tw
 shot bill-of-materials-3-link tw

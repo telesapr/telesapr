@@ -815,6 +815,9 @@ func (gw *graphicsWindow) MouseLeftDown(mx, my float64, shiftDown, ctrlDown bool
 	if gw.sheetShown {
 		return
 	}
+	if gw.closeStartHint(mx, my) {
+		return
+	}
 
 	// The suggestion made while dragging is read before MouseMoved
 	// below replaces it, and handed to the click that applies it.

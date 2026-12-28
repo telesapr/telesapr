@@ -255,13 +255,20 @@ type cellMeta struct {
 // textRow is a row of the text window: its top in half-rows, and its
 // characters.
 type textRow struct {
-	top  int
+	top int
+	// runsOn marks a row that goes on with the line of the row before
+	// it. start is the line's cell the row starts with, shown in column
+	// indent (layOut).
+	runsOn        bool
+	start, indent int
+
 	text [maxCols]rune
 	meta [maxCols]cellMeta
 }
 
 // clear resets the row.
 func (row *textRow) clear() {
+	row.runsOn, row.start, row.indent = false, 0, 0
 	for j := range maxCols {
 		row.text[j] = ' '
 		row.meta[j].fg = 'd'
@@ -286,6 +293,11 @@ type textWindow struct {
 	rows                   int
 	hoveredRow, hoveredCol int
 
+	// line is the line Printf is writing, kept for its room, and
+	// shownCols the width Show last laid the rows out to (textwrap.go).
+	line      []textCell
+	shownCols int
+
 	hoveredButton textButton
 
 	shown shownState
@@ -294,6 +306,9 @@ type textWindow struct {
 	// by one, by their helix groups; the others are folded into a row
 	// each. It is how the list is looked at, not part of the model.
 	threadOpen map[core.HGroup]bool
+	// foldOpen holds which folds of the groups' screens are open
+	// (groupfolds.go).
+	foldOpen [numGroupFolds]bool
 
 	edit struct {
 		showAgain bool
@@ -461,7 +476,8 @@ func (tw *textWindow) ClearSuper() {
 	}
 	// The threads open in the group list stay so: it is how the list is
 	// looked at, as the window's own size.
-	*tw = textWindow{ss: tw.ss, window: tw.window, canvas: tw.canvas, buttons: tw.buttons, threadOpen: tw.threadOpen}
+	*tw = textWindow{ss: tw.ss, window: tw.window, canvas: tw.canvas, buttons: tw.buttons, threadOpen: tw.threadOpen, foldOpen: tw.foldOpen,
+		shownCols: tw.shownCols}
 
 	tw.HideEditControl()
 
@@ -486,8 +502,11 @@ func (tw *textWindow) ShowEditControl(col int, str string, halfRow ...int) {
 		hr = halfRow[0]
 	}
 	if hr < 0 {
-		hr = tw.lineTop(tw.hoveredRow)
+		var row int
+		row, col = tw.cellShown(tw.hoveredRow, col)
+		hr = tw.lineTop(row)
 	}
+	col = max(min(col, tw.cols()-minEditCols), 0)
 	tw.editControl.halfRow = hr
 	tw.editControl.col = col
 
@@ -501,6 +520,9 @@ func (tw *textWindow) ShowEditControl(col int, str string, halfRow ...int) {
 	tw.window.ShowEditor(float64(x), float64(y+lineHeight-2), lineHeight-4,
 		width-float64(x), true, str)
 }
+
+// minEditCols is the least room an edit box is given, in characters.
+const minEditCols = 12
 
 // ShowEditControlWithColorPicker shows the edit box with a colour
 // picker under it.
@@ -646,10 +668,8 @@ func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 	}
 	tw.rows++
 
-	for c := range maxCols {
-		row.text[c] = ' '
-		row.meta[c].link = notALink
-	}
+	line := tw.line[:0]
+	defer func() { tw.line = line }()
 
 	var fg, bg byte = 'd', 'd'
 	bgRgb := rgbi(0, 0, 0)
@@ -658,7 +678,6 @@ func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 	var f, h linkFunction
 
 	font := tw.ss.GW.bitmapFont()
-	c := 0
 	i := 0
 	for i < len(format) {
 		var buf string
@@ -759,44 +778,47 @@ func (tw *textWindow) Printf(halfLine bool, format string, args ...any) {
 		fid := funcID(f)
 		for _, ch := range buf {
 			for k := range font.Width(ch) {
-				if c >= maxCols {
-					return
+				if k > 0 {
+					ch = ' '
 				}
-				if k == 0 {
-					row.text[c] = ch
-				} else {
-					row.text[c] = ' '
-				}
-				row.meta[c] = cellMeta{fg: fg, bg: bg, bgRgb: bgRgb, link: link, data: data,
-					f: f, h: h, fID: fid}
-				c++
+				line = append(line, textCell{ch, cellMeta{fg: fg, bg: bg, bgRgb: bgRgb, link: link, data: data,
+					f: f, h: h, fID: fid}})
 			}
 		}
 
 		_, size := utf8.DecodeRuneInString(format[i:])
 		i += size
 	}
-	for c < maxCols {
-		row.meta[c].fg = fg
-		row.meta[c].bg = bg
-		row.meta[c].bgRgb = bgRgb
-		c++
+	tw.layOut(row, line, cellMeta{fg: fg, bg: bg, bgRgb: bgRgb, link: notALink})
+}
+
+// selectionShown reports whether the selection's screen takes the place
+// of the one the window is on. The drawing's screen stays while edges and
+// faces are picked for its dimensions, the datums' while what they name
+// is picked or selected from them, and a feature's while what it is built
+// from is picked.
+func (tw *textWindow) selectionShown() bool {
+	gs := &tw.ss.GW.gs
+	if gs.n == 0 && gs.constraints == 0 && len(gs.solidEdge) == 0 && len(gs.solidFace) == 0 {
+		return false
 	}
+	switch tw.shown.screen {
+	case screenPasteTransformed, screenDrawing, screenDatums:
+		return false
+	}
+	return !tw.awaitingInputs() && !tw.awaitingMend()
 }
 
 // Show fills the window with the screen for the state of things.
 func (tw *textWindow) Show() {
 	ss := tw.ss
+	tw.shownCols = tw.cols()
 	gw := ss.GW
 	if gw.pending.operation == pendingNone {
 		gw.ClearPending(false)
 	}
 
 	gw.GroupSelection()
-	gs := &gw.gs
-
-	// Make sure these tests agree with test used to draw indicator line
-	// on main list of groups screen.
 	switch {
 	case gw.pending.description != "":
 		// A pending operation (that must be completed with the mouse in
@@ -807,18 +829,11 @@ func (tw *textWindow) Show() {
 		tw.Printf(false, "%s", gw.pending.description)
 		tw.Printf(true, "%Fl%f%Ll(cancel operation)%E", linkFunction(tw.ScreenUnselectAll))
 
-	case (gs.n > 0 || gs.constraints > 0 || len(gs.solidEdge) > 0) && tw.shown.screen != screenPasteTransformed &&
-		tw.shown.screen != screenDrawing && tw.shown.screen != screenDatums && !tw.awaitingInputs() &&
-		!tw.awaitingMend():
-
-		// The drawing's screen stays while edges and faces are picked
-		// for its dimensions (roadmap 29.2), the datums' while what
-		// they name is picked or selected from them, and a feature's
-		// while what it is built from is picked (ROADMAP F7).
+	case tw.selectionShown():
 		if tw.edit.meaning != editTTFText {
 			tw.HideEditControl()
 		}
-		tw.ShowHeader(false)
+		tw.showHeader(true, " › selection")
 		tw.DescribeSelection()
 
 	default:
@@ -1270,6 +1285,10 @@ func (tw *textWindow) Paint() {
 	if tw.halfRows != int(height)/(lineHeight/2) {
 		tw.Resize()
 	}
+	if tw.shownCols != tw.cols() {
+		// The rows are laid out to a width the window no longer has.
+		ss.ScheduleShowTW()
+	}
 
 	var camera render.Camera
 	camera.Width = width
@@ -1373,11 +1392,7 @@ func (tw *textWindow) Paint() {
 	// The line to indicate the column of radio buttons that indicates
 	// the active group.
 	ss.GW.GroupSelection()
-	gs := &ss.GW.gs
-	// Make sure this test agrees with test to determine which screen is
-	// drawn
-	if ss.GW.pending.description == "" && gs.n == 0 && gs.constraints == 0 &&
-		tw.shown.screen == screenListOfGroups {
+	if ss.GW.pending.description == "" && tw.shown.screen == screenListOfGroups && !tw.selectionShown() {
 		x, y := 29, 70+lineHeight
 		y -= tw.scrollPos * (lineHeight / 2)
 

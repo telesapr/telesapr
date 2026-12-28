@@ -56,11 +56,11 @@ func TestDescribeFaceNormalOutward(t *testing.T) {
 				run("key esc", "move "+xy, "down L "+xy, "up L "+xy)
 				var b strings.Builder
 				r.ss.TW.dumpRows(&b)
-				if rows = b.String(); strings.Contains(rows, "PLANE FACE") {
+				if rows = b.String(); strings.Contains(rows, "FACE  ") {
 					break
 				}
 			}
-			if !strings.Contains(rows, "PLANE FACE") {
+			if !strings.Contains(rows, "FACE  ") {
 				t.Fatalf("no face selected:\n%s", rows)
 			}
 			flat := strings.NewReplacer(" ", "", "-0.000", "0.000").Replace(rows)

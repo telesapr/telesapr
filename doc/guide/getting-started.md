@@ -21,7 +21,9 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    browser. It lists the groups of the model, which are the steps of its history. A new model
    has two. `g001-#references` holds the three planes and the origin. `g002-sketch-in-plane` is
    a sketch in the XY plane. The dot in the "active" column marks the group you are drawing in. The top line says "in
-   plane": what you draw now lies in that plane.
+   plane": what you draw now lies in that plane. The lines at the top of the graphics window name
+   the first keys to press. They go once something is drawn; a click on "[hide these lines]" hides
+   them for good.
 
    ![A new model](images/getting-started-1-window.png)
 
@@ -57,7 +59,7 @@ The video shows steps 2 to 5, from the rectangle to the plate:
    view: drag with the middle mouse button.
 
    The depth starts at 20 mm, near the sketch's shorter side. Set it on the group's screen (the
-   marked row): tick "held", then click "[change]" beside the depth, type 10 and press Enter.
+   marked row): click "[change]" beside the depth, type 10 and press Enter.
    View > Zoom To Fit (F) fits the solid in the window.
 
    ![The plate extruded 10 mm](images/getting-started-5-extruded.png)
@@ -87,11 +89,10 @@ The video shows steps 2 to 5, from the rectangle to the plate:
 
    ![The hole's circle, held](images/getting-started-8-hole-sketch.png)
 
-9. Press Shift+X to extrude the circle. On the group's screen, click "difference" under "solid
-   model as". The extrusion now takes material away, and its depth turns into the plate: it
-   reads -10.00, so the hole goes through. (A negative depth goes against the face's normal,
-   into the plate.) To keep it there, tick "held", click "[change]" beside the depth and type
-   -10.
+9. Press Shift+X to extrude the circle. On the group's screen, click "cut into the solid". The
+   extrusion now takes material away, and its depth turns into the plate: it reads -10.00, so
+   the hole goes through. (A negative depth goes against the face's normal, into the plate.) To
+   keep it there, click "[change]" beside the depth and type -10.
 
    ![The hole cut through the plate](images/getting-started-9-cut.png)
 

@@ -30,11 +30,5 @@ func (tw *textWindow) showPartFreedom(g *sketch.Group) {
 	default:
 		text = f.Text(func(v float64) string { return ss.MmToString(v, false) })
 	}
-	for i, line := range wrapWords("freedom: "+text, maxCols-6) {
-		if i == 0 {
-			tw.Printf(false, "   %Ftfreedom:%E%s", line[len("freedom:"):])
-			continue
-		}
-		tw.Printf(false, "     %s", line)
-	}
+	tw.Printf(false, "   %Ftfreedom:%E %s", text)
 }

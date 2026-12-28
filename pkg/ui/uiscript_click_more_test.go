@@ -41,8 +41,8 @@ func TestClickByName(t *testing.T) {
 	// Every link the text window shows is found where it is drawn.
 	tw := r.ss.TW
 	seen := map[string]int{}
-	for row := range tw.rows {
-		line, meta := tw.lines[row].text[:], tw.lines[row].meta[:]
+	for _, l := range unwrappedLines(tw) {
+		line, meta := l.text, l.meta
 		for c0 := 0; c0 < len(line); {
 			c1 := c0 + 1
 			for c1 < len(line) && meta[c1].link == meta[c0].link && meta[c1].data == meta[c0].data {
@@ -53,9 +53,9 @@ func TestClickByName(t *testing.T) {
 				x, y, ok := r.twLinkPoint(text, seen[text], "")
 				if !ok {
 					t.Errorf("link %q #%d not found", text, seen[text])
-				} else if hr, hc := twCellAt(tw, x, y); hr != row || hc < c0 || hc >= c1 {
-					t.Errorf("link %q #%d at row %d cols %d-%d; found at row %d col %d", text, seen[text],
-						row, c0, c1-1, hr, hc)
+				} else if hr, hc := twCellAt(tw, x, y); hr != l.row[c0] || hc < l.col[c0] {
+					t.Errorf("link %q #%d at row %d col %d; found at row %d col %d", text, seen[text],
+						l.row[c0], l.col[c0], hr, hc)
 				}
 			}
 			c0 = c1
@@ -167,6 +167,8 @@ func TestClickAfterLabel(t *testing.T) {
 		r.step(line)
 		r.settle()
 	}
+	r.step("click-tw [+] @ looks")
+	r.settle()
 	tw := r.ss.TW
 	last := -1
 	for _, label := range []string{"extrude plane sketch", "draft", "color", "opacity"} {

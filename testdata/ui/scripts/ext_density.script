@@ -11,6 +11,7 @@ down L 380 330
 up L 380 330
 key esc
 key x shift
+click-tw [+] @ looks
 click-tw [change] @ density not set
 edit 7.85
 tw

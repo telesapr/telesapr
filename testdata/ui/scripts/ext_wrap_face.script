@@ -10,7 +10,7 @@ menu View|Zoom To Fit
 click-tw g006-label
 tw
 answer ok
-click-tw [change]
+click-tw [change] @ on face
 tw
 menu View|Show|Selectable Faces
 click-face side face of g004-body from r007-line-segment

@@ -227,48 +227,20 @@ func (ss *Application) editModel(what string, edit func() error) {
 func (gw *graphicsWindow) addModelItems(menu platform.Menu, gs *groupedSelection, after bool) {
 	ss := gw.ss
 	sk := gw.sk()
-	edges := len(gs.solidEdge) > 0 || gw.selectionIsSolidEdges(gs)
-	faces := gs.faces > 0 || len(gs.solidFace) > 0
+	edges, faces := gw.modelSelected(gs)
 	if (edges || faces) && after {
 		menu.AddSeparator()
 	}
-	if edges {
-		// Left out where they would refuse what is selected, as a line
-		// that runs on past the end of the solid's edge.
-		if sk.CheckFilletEdges(gs.entity, gs.solidEdge) == nil {
-			menu.AddItem("Fillet Edges", func() { ss.MenuFeatures(cmdGroupFillet, "") }, true)
-		}
-		if sk.CheckChamferEdges(gs.entity, gs.solidEdge) == nil {
-			menu.AddItem("Chamfer Edges", func() { ss.MenuFeatures(cmdGroupChamfer, "") }, true)
-		}
-		menu.AddItem("Sweep Along Edges", func() { ss.MenuFeatures(cmdGroupSweep, "") }, true)
+	for _, a := range gw.selectionActions(gs) {
+		menu.AddItem(a.label, a.run, true)
 	}
-	if faces {
-		menu.AddItem("Shell Solid Open Here", func() { ss.MenuFeatures(cmdGroupShell, "") }, true)
-		if g := sk.Group(gw.activeGroupH()); g != nil && g.Type == sketch.GroupExtrude && (g.ValC != 0 || g.ExprC != "") {
-			menu.AddItem("Draft Selected Sides", func() { ss.draftSelectedSides() }, true)
-		}
-		if gs.n == 1 && gs.faces == 1 && len(gs.solidFace) == 0 {
-			menu.AddItem("Mirror in This Plane", func() { ss.MenuFeatures(cmdGroupMirror, "") }, true)
-		}
-		// One face of the solid, whether it was picked by its identity or
-		// is the entity that drew it, may be sketched on and given an
-		// appearance of its own, as a whole group's is on the group's
-		// screen.
-		face, oneFace := gs.onlyFace()
-		menu.AddItem("Select Face Edges", func() { ss.SelectFaceEdges() }, true)
-		if oneFace {
-			menu.AddItem("Sketch On Face", func() { ss.MenuFeatures(cmdGroupSketchOnFace, "") }, true)
-			if gw.LockedInWorkplane() {
-				menu.AddItem("Wrap Sketch Onto This Face", func() { ss.MenuFeatures(cmdGroupWrap, "") }, true)
-			}
-		}
-		if oneFace {
-			appearance := menu.AddSubMenu("Appearance")
-			appearance.AddItem("The group's own", func() { ss.SetFaceAppearance(face, "") }, true)
-			for i, name := range render.MaterialNames {
-				appearance.AddItem(name, func() { ss.SetFaceAppearance(face, render.MaterialNames[i]) }, true)
-			}
+	// One face may have an appearance of its own, as a whole group's is
+	// on the group's screen.
+	if face, ok := gs.onlyFace(); ok {
+		appearance := menu.AddSubMenu("Appearance")
+		appearance.AddItem("The group's own", func() { ss.SetFaceAppearance(face, "") }, true)
+		for i, name := range render.MaterialNames {
+			appearance.AddItem(name, func() { ss.SetFaceAppearance(face, render.MaterialNames[i]) }, true)
 		}
 	}
 	if ss.threadSelected() {

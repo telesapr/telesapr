@@ -7,7 +7,7 @@ view iso
 menu View|Zoom To Fit
 click-tw g006-label
 answer ok
-click-tw [change]
+click-tw [change] @ on face
 menu View|Show|Selectable Faces
 click-face face 4 of g004-body
 click-tw [take the selection]

@@ -113,7 +113,7 @@ It is made of flat triangles, each a face of its own, and the screen says which 
 faces, as "read as a solid, 216 of 265 faces exact".
 
 Such a part can be measured, mated and weighed. A cut or a join through its triangles may fail, and
-the group that makes it then says so; tick **force NURBS surfaces to triangle mesh** on that group.
+the group that makes it then says so; tick **force NURBS surfaces to triangle mesh** on that group, under "advanced".
 A drawing that links a model with such a part in it says so on the link's screen, as "440 flat
 triangles in it for parts of a linked STEP file that could not be read exactly", and checks its own
 cuts the same way.

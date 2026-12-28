@@ -37,9 +37,7 @@ click-tw ↑ @ groups)
 answer ok
 click-tw ↓ @ groups)
 # The box hides all four groups; undo shows them again.
-twmove 62 180
-twdown L 62 180
-twup L 62 180
+click-box #2 g007-M6-thread
 dump
 key z ctrl
 dump

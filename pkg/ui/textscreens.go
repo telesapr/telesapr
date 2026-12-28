@@ -4,6 +4,7 @@ package ui
 // arcs, and the edit control's dispatch.
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -25,12 +26,21 @@ func lf(f func(link int, v uint32)) linkFunction { return f }
 
 // ScreenHome goes back to the list of groups.
 func (tw *textWindow) ScreenHome(link int, v uint32) {
+	// The selection's screen would stay while there is a selection.
+	if tw.ss.GW.GroupSelection(); tw.selectionShown() {
+		tw.ss.GW.ClearSelection()
+	}
 	tw.GoToScreen(screenListOfGroups)
 }
 
 // ShowHeader starts a screen with the navigation bar that always
 // appears at the top of the window.
 func (tw *textWindow) ShowHeader(withNav bool) {
+	tw.showHeader(withNav, tw.breadcrumb())
+}
+
+// showHeader is ShowHeader with the screen's place given, crumb.
+func (tw *textWindow) showHeader(withNav bool, crumb string) {
 	ss := tw.ss
 	tw.ClearScreen()
 
@@ -45,7 +55,7 @@ func (tw *textWindow) ShowHeader(withNav bool) {
 
 	// Navigation buttons, and where the screen is from home.
 	if withNav {
-		tw.Printf(false, " %Fl%Lh%fhome%E%s   %Ft%s%E%s", lf(tw.ScreenHome), tw.breadcrumb(), header, desc)
+		tw.Printf(false, " %Fl%Lh%fhome%E%s   %Ft%s%E%s", lf(tw.ScreenHome), crumb, header, desc)
 	} else {
 		tw.Printf(false, "        %Ft%s%E%s", header, desc)
 	}
@@ -718,13 +728,17 @@ func (tw *textWindow) ScreenChangeGroupDraft(link int, v uint32) {
 	tw.edit.group = core.HGroup{V: v}
 }
 
-// ScreenChangeGroupExtent edits an extrusion's held depth, in the
-// document's unit, or a revolve's or helix's held angle, in degrees.
+// ScreenChangeGroupExtent edits an extrusion's depth, in the document's
+// unit, or a revolve's or helix's angle, in degrees, and holds it there.
 func (tw *textWindow) ScreenChangeGroupExtent(link int, v uint32) {
 	g := tw.ss.SK.Group(tw.shown.group)
 	text := g.ExprExtent
 	if text == "" {
 		x := g.Extent
+		if x == 0 {
+			// Not held yet: a value typed holds it.
+			x = g.MeasuredExtent(tw.ss.SK)
+		}
 		if g.IsLength(sketch.GroupExtent) {
 			x /= tw.ss.MmPerUnit()
 		}
@@ -751,27 +765,20 @@ func (tw *textWindow) ScreenChangeExtentHeld(link int, v uint32) {
 	ss.GW.ClearSuper()
 }
 
-// extentFormat is the end of the line of an extrusion's sides, or a
-// revolve's or helix's, that shows its depth or angle and whether it is
-// held, and its arguments; on that line, so that what follows stays
-// where it was.
-func (tw *textWindow) extentFormat(g *sketch.Group) (string, []any) {
+// showExtent shows an extrusion's depth, or a revolve's or helix's angle,
+// to change, and whether it is held.
+func (tw *textWindow) showExtent(g *sketch.Group) {
 	if !g.HasExtent() {
-		return "", nil
+		return
 	}
 	ss := tw.ss
 	what, val := "angle", ss.DegreeToString(g.MeasuredExtent(ss.SK))+" deg"
 	if g.Type == sketch.GroupExtrude {
 		what, val = "depth", ss.MmToString(g.MeasuredExtent(ss.SK), false)
 	}
-	format, args := "   %Ft%s%E %s", []any{what, val}
-	if g.Extent != 0 {
-		format += "%s %Fl%Ll%f%D[change]%E"
-		args = append(args, exprNote(g.ExprExtent), lf(tw.ScreenChangeGroupExtent), g.H.V)
-	}
-	format += "  %f%D%Lh%Fd%s held%E"
-	args = append(args, lf(tw.ScreenChangeExtentHeld), g.H.V, checkMark(g.Extent != 0))
-	return format, args
+	tw.Printf(false, "%Bd   %Ft%s%E %s%s %Fl%Ll%f%D[change]%E  %f%D%Lh%Fd%s held%E",
+		what, val, exprNote(g.ExprExtent), lf(tw.ScreenChangeGroupExtent), g.H.V,
+		lf(tw.ScreenChangeExtentHeld), g.H.V, checkMark(g.Extent != 0))
 }
 
 // ScreenChangeChamferDistance2 edits a chamfer's second distance, on
@@ -1066,6 +1073,7 @@ func (tw *textWindow) ShowGroupInfo() {
 	switch g.Type {
 	case sketch.GroupLathe:
 		tw.showSourceTitle(g, "lathe plane sketch")
+		tw.showCombine(g)
 	case sketch.GroupHelix:
 		if !inThread {
 			tw.showExtrusionInfo(g)
@@ -1128,96 +1136,42 @@ func (tw *textWindow) ShowGroupInfo() {
 	// Which of the solid's options a kind of group has is the sketch's
 	// to say (HasCombine and the others), so scripts refuse the same.
 	if g.HasAppearance() {
-		// A wrap's raised or sunk is its combine, on its own lines.
-		if g.HasCombine() && g.Type != sketch.GroupWrap {
-			un := g.MeshCombine == sketch.CombineUnion
-			diff := g.MeshCombine == sketch.CombineDifference
-			intr := g.MeshCombine == sketch.CombineIntersection
-			asy := g.MeshCombine == sketch.CombineAssemble
-
-			tw.Printf(false, " %Ftsolid model as")
-			tw.Printf(false, "%Ba   %f%D%Lc%Fd%s union%E  "+
-				"%f%D%Lc%Fd%s assemble%E  ",
-				lf(tw.ScreenChangeGroupOption), sketch.CombineUnion, radioMark(un),
-				lf(tw.ScreenChangeGroupOption), sketch.CombineAssemble, radioMark(asy))
-			tw.Printf(false, "%Ba   %f%D%Lc%Fd%s difference%E  "+
-				"%f%D%Lc%Fd%s intersection%E  ",
-				lf(tw.ScreenChangeGroupOption), sketch.CombineDifference, radioMark(diff),
-				lf(tw.ScreenChangeGroupOption), sketch.CombineIntersection, radioMark(intr))
+		if !combineFirst(g) || inThread {
+			tw.showCombine(g)
 		}
-		// The appearance when the window shades (roadmap 19.2).
-		app := g.Appearance
-		if app == "" {
-			app = "plastic"
-		}
-		var line strings.Builder
-		line.WriteString("%Bd   %Ftappearance%E")
-		var args []any
-		for _, name := range render.MaterialNames {
-			line.WriteString("  %f%Lp%D%Fd%s " + name + "%E")
-			args = append(args, lf(tw.ScreenChangeAppearance), 'a', appearanceIndex(name), radioMark(app == name))
-		}
-		// The density, for the part's mass, goes on the same row: a row
-		// of its own would move every row below it on the screen. A link
-		// whose file gives a density has more to say, and takes the row.
-		fromFile := g.Type == sketch.GroupLinked && g.LinkMaterial.IsSet()
-		if g.HasDensity() && !fromFile {
-			density := "not set"
-			if g.Density > 0 {
-				density = strconv.FormatFloat(g.Density, 'g', -1, 64) + " g/cm³"
-			}
-			line.WriteString("   %Ftdensity%E %s %f%Lf%Fl[change]%E")
-			args = append(args, density, lf(tw.ScreenDensity))
-		}
-		tw.Printf(false, line.String(), args...)
-		if fromFile {
-			tw.linkDensityRow(g)
-		}
-
-		if g.HasColor() {
-			tw.Printf(false,
-				"%Bd   %Ftcolor   %E%Bz  %Bd (%@, %@, %@) %f%D%Lf%Fl[change]%E",
-				&g.Color,
-				float64(g.Color.RedF()), float64(g.Color.GreenF()), float64(g.Color.BlueF()),
-				lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2)
-			tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
-				float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
-		}
-		if g.HasPartColor() {
-			tw.showPartColor(g)
-		}
-
-		if g.HasSolidSuppress() {
-			tw.Printf(false, "   %Fd%f%LP%s  suppress this group's solid model",
-				lf(tw.ScreenChangeGroupOption), checkMark(g.Suppress))
-		}
-
+		tw.showLooks(g)
 		tw.Printf(false, "")
 	}
 
 	tw.Printf(false, " %f%Lv%Fd%s  show entities from this group",
 		lf(tw.ScreenChangeGroupOption), checkMark(g.Visible))
+	if g.HasAppearance() && g.HasSolidSuppress() {
+		tw.Printf(false, " %f%LP%Fd%s  suppress this group's solid model",
+			lf(tw.ScreenChangeGroupOption), checkMark(g.Suppress))
+	}
 	tw.Printf(false, " %f%LA%Fd%s  suppress this group and the groups that use it",
 		lf(tw.ScreenChangeGroupOption), checkMark(g.SuppressAll))
 
-	if !g.IsForcedToMeshBySource(sk) && !g.IsTriangleMeshAssembly() {
-		tw.Printf(false, " %f%Lf%Fd%s  force NURBS surfaces to triangle mesh",
-			lf(tw.ScreenChangeGroupOption), checkMark(g.ForceToMesh))
-	} else {
-		tw.Printf(false, " (model already forced to triangle mesh)")
+	if tw.showFold(foldAdvanced, "advanced", advancedSet(g)) {
+		if !g.IsForcedToMeshBySource(sk) && !g.IsTriangleMeshAssembly() {
+			tw.Printf(false, " %f%Lf%Fd%s  force NURBS surfaces to triangle mesh",
+				lf(tw.ScreenChangeGroupOption), checkMark(g.ForceToMesh))
+		} else {
+			tw.Printf(false, " (model already forced to triangle mesh)")
+		}
+
+		tw.Printf(false, " %f%Lr%Fd%s  relax constraints and dimensions",
+			lf(tw.ScreenChangeGroupOption), checkMark(g.RelaxConstraints))
+
+		tw.Printf(false, " %f%Le%Fd%s  allow redundant constraints",
+			lf(tw.ScreenChangeGroupOption), checkMark(g.AllowRedundant))
+
+		tw.Printf(false, " %f%LD%Fd%s  suppress dof calculation (improves solver performance)",
+			lf(tw.ScreenChangeGroupOption), checkMark(g.SuppressDofCalculation))
+
+		tw.Printf(false, " %f%Ld%Fd%s  treat all dimensions as reference",
+			lf(tw.ScreenChangeGroupOption), checkMark(g.AllDimsReference))
 	}
-
-	tw.Printf(true, " %f%Lr%Fd%s  relax constraints and dimensions",
-		lf(tw.ScreenChangeGroupOption), checkMark(g.RelaxConstraints))
-
-	tw.Printf(false, " %f%Le%Fd%s  allow redundant constraints",
-		lf(tw.ScreenChangeGroupOption), checkMark(g.AllowRedundant))
-
-	tw.Printf(false, " %f%LD%Fd%s  suppress dof calculation (improves solver performance)",
-		lf(tw.ScreenChangeGroupOption), checkMark(g.SuppressDofCalculation))
-
-	tw.Printf(false, " %f%Ld%Fd%s  treat all dimensions as reference",
-		lf(tw.ScreenChangeGroupOption), checkMark(g.AllDimsReference))
 
 	// What a group after the active one says is from before the last
 	// change, until it is made again.
@@ -1272,6 +1226,61 @@ func (tw *textWindow) ShowGroupInfo() {
 	tw.showGroupItems(g)
 }
 
+// showLooks shows how a group's solid looks, and its density, folded
+// into a row that names them.
+func (tw *textWindow) showLooks(g *sketch.Group) {
+	set := []string{cmp.Or(g.Appearance, "plastic")}
+	if g.HasColor() && g.Color.AlphaF() < 1 {
+		set = append(set, fmt.Sprintf("opacity %.2f", g.Color.AlphaF()))
+	}
+	if g.HasDensity() && g.Density > 0 {
+		set = append(set, strconv.FormatFloat(g.Density, 'g', -1, 64)+" g/cm³")
+	}
+	if !tw.showFold(foldLooks, "looks", set) {
+		return
+	}
+	// The appearance when the window shades (roadmap 19.2).
+	app := g.Appearance
+	if app == "" {
+		app = "plastic"
+	}
+	var line strings.Builder
+	line.WriteString("%Bd   %Ftappearance%E")
+	var args []any
+	for _, name := range render.MaterialNames {
+		line.WriteString("  %f%Lp%D%Fd%s " + name + "%E")
+		args = append(args, lf(tw.ScreenChangeAppearance), 'a', appearanceIndex(name), radioMark(app == name))
+	}
+	// The density, for the part's mass. A link whose file gives one has
+	// more to say.
+	fromFile := g.Type == sketch.GroupLinked && g.LinkMaterial.IsSet()
+	if g.HasDensity() && !fromFile {
+		density := "not set"
+		if g.Density > 0 {
+			density = strconv.FormatFloat(g.Density, 'g', -1, 64) + " g/cm³"
+		}
+		line.WriteString("   %Ftdensity%E %s %f%Lf%Fl[change]%E")
+		args = append(args, density, lf(tw.ScreenDensity))
+	}
+	tw.Printf(false, line.String(), args...)
+	if fromFile {
+		tw.linkDensityRow(g)
+	}
+
+	if g.HasColor() {
+		tw.Printf(false,
+			"%Bd   %Ftcolor   %E%Bz  %Bd (%@, %@, %@) %f%D%Lf%Fl[change]%E",
+			&g.Color,
+			float64(g.Color.RedF()), float64(g.Color.GreenF()), float64(g.Color.BlueF()),
+			lf(tw.ScreenColor), tw.lineTop(tw.rows-1)+2)
+		tw.Printf(false, "%Bd   %Ftopacity%E %@ %f%Lf%Fl[change]%E",
+			float64(g.Color.AlphaF()), lf(tw.ScreenOpacity))
+	}
+	if g.HasPartColor() {
+		tw.showPartColor(g)
+	}
+}
+
 // groupActions are the group list's actions for the group whose screen
 // this is, to follow its name: make it active, show or hide it, move it
 // earlier or later in the history. They share the name's line, so the
@@ -1310,20 +1319,22 @@ func (tw *textWindow) showExtrusionInfo(g *sketch.Group) {
 		s = "revolve original sketch"
 	}
 	tw.showSourceTitle(g, s)
+	tw.showCombine(g)
+
+	tw.showExtent(g)
 
 	one := g.Subtype == sketch.GroupOneSided || g.Subtype == sketch.GroupOneSkewed
 	two := g.Subtype == sketch.GroupTwoSided || g.Subtype == sketch.GroupTwoSkewed
 	skew := g.Subtype == sketch.GroupOneSkewed || g.Subtype == sketch.GroupTwoSkewed
 
 	if g.Type == sketch.GroupExtrude {
-		extent, args := tw.extentFormat(g)
 		tw.Printf(false,
 			"%Ba   %f%Ls%Fd%s one-sided%E  "+
 				"%f%LS%Fd%s two-sided%E  "+
-				"%f%Lw%Fd%s skewed%E"+extent,
-			append([]any{lf(tw.ScreenChangeGroupOption), radioMark(one),
-				lf(tw.ScreenChangeGroupOption), radioMark(two),
-				lf(tw.ScreenChangeGroupOption), checkMark(skew)}, args...)...)
+				"%f%Lw%Fd%s skewed%E",
+			lf(tw.ScreenChangeGroupOption), radioMark(one),
+			lf(tw.ScreenChangeGroupOption), radioMark(two),
+			lf(tw.ScreenChangeGroupOption), checkMark(skew))
 		tw.Printf(false, "%Bd   %Ftdraft%E %s deg%s %Fl%Ll%f%D[change]%E",
 			fmt.Sprintf("%g", g.ValC), exprNote(g.ExprC), lf(tw.ScreenChangeGroupDraft), g.H.V)
 		if g.ValC != 0 || g.ExprC != "" {
@@ -1339,12 +1350,11 @@ func (tw *textWindow) showExtrusionInfo(g *sketch.Group) {
 			}
 		}
 	} else {
-		extent, args := tw.extentFormat(g)
 		tw.Printf(false,
 			"%Ba   %f%Ls%Fd%s one-sided%E  "+
-				"%f%LS%Fd%s two-sided%E"+extent,
-			append([]any{lf(tw.ScreenChangeGroupOption), radioMark(one),
-				lf(tw.ScreenChangeGroupOption), radioMark(two)}, args...)...)
+				"%f%LS%Fd%s two-sided%E",
+			lf(tw.ScreenChangeGroupOption), radioMark(one),
+			lf(tw.ScreenChangeGroupOption), radioMark(two))
 	}
 
 	if g.Type == sketch.GroupRotate || g.Type == sketch.GroupTranslate {
@@ -1669,13 +1679,7 @@ func (tw *textWindow) showLinkedInfo(g *sketch.Group) {
 		tw.Printf(false, "   %Fd%s%E", line)
 	}
 	if g.LinkProblem != "" {
-		for i, line := range wrapWords("Not all is well with the file: "+g.LinkProblem+".", maxCols-6) {
-			indent := "   "
-			if i > 0 {
-				indent = "     "
-			}
-			tw.Printf(false, "%s%Fx%s%E", indent, line)
-		}
+		tw.Printf(false, "   %FxNot all is well with the file: %s.%E", g.LinkProblem)
 	}
 }
 
@@ -1699,23 +1703,11 @@ func (tw *textWindow) showGroupEdges(g *sketch.Group, what string) {
 		if (len(g.Edges)+i)%2 == 1 {
 			bg = 'a'
 		}
-		// Each line of the name hovers and selects the edge, on the
-		// solid before the group (solidrows.go).
-		lines := wrapWords(sk.SolidEdgeName(n), maxCols-17)
-		for k, line := range lines {
-			indent := "     "
-			if k > 0 {
-				indent = "       "
-			}
-			if k == len(lines)-1 {
-				tw.Printf(false, "%Bp%s%Fl%Ll%D%f%h%s%E %Fl%Ll%f%D[remove]%E", bg, indent, uint32(i),
-					lf(tw.ScreenSelectSolidEdge), lf(tw.ScreenHoverSolidEdge), line,
-					lf(tw.ScreenRemoveInput), uint32(len(g.Edges)+i))
-				continue
-			}
-			tw.Printf(false, "%Bp%s%Fl%Ll%D%f%h%s%E", bg, indent, uint32(i),
-				lf(tw.ScreenSelectSolidEdge), lf(tw.ScreenHoverSolidEdge), line)
-		}
+		// The name hovers and selects the edge, on the solid before the
+		// group (solidrows.go).
+		tw.Printf(false, "%Bp     %Fl%Ll%D%f%h%s%E %Fl%Ll%f%D[remove]%E", bg, uint32(i),
+			lf(tw.ScreenSelectSolidEdge), lf(tw.ScreenHoverSolidEdge), sk.SolidEdgeName(n),
+			lf(tw.ScreenRemoveInput), uint32(len(g.Edges)+i))
 		tw.showEdgeRadius(g, len(g.Edges)+i, bg)
 	}
 	if len(g.Edges) == 0 && len(g.SolidEdges) == 0 {
@@ -1738,13 +1730,7 @@ func (tw *textWindow) showLeftOutEdges(g *sketch.Group) {
 		msg = fmt.Sprintf("The file names an edge it doesn't hold, left out here and kept in the file: %s. "+
 			"Editing the edges lets it go.", names[0])
 	}
-	for i, line := range wrapWords(msg, maxCols-6) {
-		indent := "   "
-		if i > 0 {
-			indent = "     "
-		}
-		tw.Printf(false, "%s%Fx%s%E", indent, line)
-	}
+	tw.Printf(false, "   %Fx%s%E", msg)
 }
 
 // showEdgeRadius shows, under a fillet's edge i, the radius of its own

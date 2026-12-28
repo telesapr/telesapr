@@ -24,8 +24,8 @@ Count the parts of the [`bom`](../../examples/scripts/bom/bom.go) example's mode
 
 3. The bill gives a part's mass where the part's own file sets a [density](mass.md). This
    bracket's doesn't, so set one on the link: open a link group's screen from the home screen, here
-   g003-bracket. Click [change] at the end of its appearance row and set the density, here
-   2.7 g/cm³.
+   g003-bracket. Click [+] beside "looks", then [change] beside the density, and set it, here
+   to 2.7 g/cm³.
 
    ![The density row of a link group](images/bill-of-materials-3-link.png)
 
@@ -194,7 +194,7 @@ Example: [`examples/scripts/partcolors`](../../examples/scripts/partcolors/partc
 plate in its own blue and a pin given red by its link.
 
 A linked part keeps the colours its file gives it. To tell parts apart, give a link a colour of
-its own: on the link's screen the **color** row says `the part's own`; click `[set color]`. Every
+its own: on the link's screen, among its looks (`[+]`), the **color** row says `the part's own`; click `[set color]`. Every
 face of the part is then drawn in that colour, and exported in it to glTF and STEP. An
 **opacity** row appears under it. `[part's own]` gives the part its own colours back. The colour
 is saved with the model, and each change is one step of undo. Two links of one file can have two

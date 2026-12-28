@@ -21,6 +21,7 @@ import (
 //	move-entity NAME                   the pointer over it, no click
 //	click-tw [#N] TEXT [@ LABEL]       the text window's link showing TEXT
 //	move-tw [#N] TEXT [@ LABEL]        the pointer over that link, no click
+//	click-box [#N] LABEL               the box or button with no text of its own, the Nth before LABEL on its line
 //
 // With a LABEL the links are counted from the first place the window
 // shows it, so "[change] @ radius" stays the radius's when a row with a
@@ -64,6 +65,22 @@ func (r *uiScriptRunner) clickStep(t []string, rest string) bool {
 		if t[0] == "move-tw" {
 			return true
 		}
+		r.replay(true, []string{"twdown", "L", xs, ys})
+		r.replay(true, []string{"twup", "L", xs, ys})
+	case "click-box":
+		nth, label := 1, strings.TrimSpace(rest)
+		if n, after, ok := strings.Cut(label, " "); ok && strings.HasPrefix(n, "#") {
+			if v, err := strconv.Atoi(n[1:]); err == nil && v > 0 {
+				nth, label = v, strings.TrimSpace(after)
+			}
+		}
+		x, y, ok := r.twBoxPoint(label, nth)
+		if !ok {
+			fmt.Fprintf(&r.b, "click-tw missing box %s\n", rest)
+			return true
+		}
+		xs, ys := fmtXY(x, y)
+		r.replay(true, []string{"twmove", xs, ys})
 		r.replay(true, []string{"twdown", "L", xs, ys})
 		r.replay(true, []string{"twup", "L", xs, ys})
 	default:
@@ -249,36 +266,109 @@ func (r *uiScriptRunner) twLinkPoint(text string, nth int, label string) (x, y f
 	return x, y, true
 }
 
-// twLink is the row and the cells, c0 up to c1, of the link twLinkPoint
-// names.
-func (r *uiScriptRunner) twLink(text string, nth int, label string) (row, c0, c1 int, ok bool) {
+// twBoxPoint is the middle of the nth link without text, as a box or a
+// button of the list of groups, that stands before label on the first
+// line that shows both.
+func (r *uiScriptRunner) twBoxPoint(label string, nth int) (x, y float64, ok bool) {
 	tw := r.ss.TW
-	found, from := 0, []rune(label)
-	for row := range tw.rows {
-		line, meta := tw.lines[row].text[:], tw.lines[row].meta[:]
-		c0 := 0
-		if len(from) > 0 {
-			at := runesIndex(line, from)
-			if at < 0 {
-				continue
+	for _, line := range unwrappedLines(tw) {
+		end, found := runesIndex(line.text, []rune(label)), 0
+		for i := 0; i < end; {
+			j := i + 1
+			for j < end && line.meta[j].link == line.meta[i].link && line.meta[j].data == line.meta[i].data &&
+				line.meta[j].fID == line.meta[i].fID {
+				j++
 			}
-			c0, from = at+len(from), nil
-		}
-		for c0 < len(line) {
-			c1 := c0 + 1
-			for c1 < len(line) && meta[c1].link == meta[c0].link && meta[c1].data == meta[c0].data {
-				c1++
-			}
-			if meta[c0].link != 0 && linkText(line[c0:c1]) == text {
-				found++
-				if found == nth {
-					return row, c0, c1, true
+			if line.meta[i].link != 0 && linkText(line.text[i:j]) == "" {
+				if found++; found == nth {
+					hh := float64(lineHeight / 2)
+					return leftMargin + float64(line.col[i]+line.col[j-1]+1)/2*charWidth,
+						(float64(tw.lineTop(line.row[i]))+1)*hh - float64(tw.scrollPos)*hh, true
 				}
 			}
-			c0 = c1
+			i = j
+		}
+	}
+	return 0, 0, false
+}
+
+// twLink is the row and the cells, c0 up to c1, of the link twLinkPoint
+// names: of its first row, for a link that runs on into the next. The
+// names and the labels are read as if no line were wrapped, so that a
+// script does not depend on the window's width.
+func (r *uiScriptRunner) twLink(text string, nth int, label string) (row, c0, c1 int, ok bool) {
+	found, from := 0, []rune(label)
+	for _, line := range unwrappedLines(r.ss.TW) {
+		i := 0
+		if len(from) > 0 {
+			if i = runesIndex(line.text, from); i < 0 {
+				continue
+			}
+			i, from = i+len(from), nil
+		}
+		for i < len(line.text) {
+			j := i + 1
+			for j < len(line.text) && line.meta[j].link == line.meta[i].link && line.meta[j].data == line.meta[i].data {
+				j++
+			}
+			if line.meta[i].link != 0 && linkText(line.text[i:j]) == text {
+				found++
+				if found == nth {
+					end := i + 1
+					for end < j && line.row[end] == line.row[i] {
+						end++
+					}
+					return line.row[i], line.col[i], line.col[end-1] + 1, true
+				}
+			}
+			i = j
 		}
 	}
 	return 0, 0, 0, false
+}
+
+// unwrappedLine is a line of the text window as it was printed: its
+// characters, and the row and the column each is shown at.
+type unwrappedLine struct {
+	text     []rune
+	meta     []cellMeta
+	row, col []int
+}
+
+// unwrappedLines are the text window's lines, the rows a line runs on
+// into joined to it with a space.
+func unwrappedLines(tw *textWindow) []unwrappedLine {
+	var out []unwrappedLine
+	for row := range tw.rows {
+		l := &tw.lines[row]
+		from := 0
+		if l.runsOn {
+			from = l.indent
+			last := &out[len(out)-1]
+			n := len(last.text)
+			for n > 0 && last.text[n-1] == ' ' && last.meta[n-1].link == notALink {
+				n--
+			}
+			last.text, last.meta = last.text[:n], last.meta[:n]
+			last.row, last.col = last.row[:n], last.col[:n]
+			if n > 0 {
+				gap := cellMeta{link: notALink}
+				if a, b := last.meta[n-1], l.meta[from]; a.link == b.link && a.data == b.data {
+					gap = a
+				}
+				last.text, last.meta = append(last.text, ' '), append(last.meta, gap)
+				last.row, last.col = append(last.row, last.row[n-1]), append(last.col, last.col[n-1])
+			}
+		} else {
+			out = append(out, unwrappedLine{})
+		}
+		last := &out[len(out)-1]
+		for c := from; c < maxCols; c++ {
+			last.text, last.meta = append(last.text, l.text[c]), append(last.meta, l.meta[c])
+			last.row, last.col = append(last.row, row), append(last.col, c)
+		}
+	}
+	return out
 }
 
 // runesIndex is where sub first stands in line, or -1.

@@ -12,24 +12,17 @@ key x shift
 key esc
 click-tw home
 tw
-twmove 64 162
-twdown L 64 162
-twup L 64 162
+click-box #2 g003-extrude
 dump
-twdown L 64 162
-twup L 64 162
-twmove 64 142
-twdown L 64 142
-twup L 64 142
+click-box #2 g003-extrude
+click-box #2 g002-sketch-in-plane
 dump
 click-tw hide all
 dump
 click-tw show all
 click-tw only unconstrained
 dump
-twmove 28 142
-twdown L 28 142
-twup L 28 142
+click-box g002-sketch-in-plane
 dump
 tw
 save

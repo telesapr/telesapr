@@ -33,19 +33,19 @@ tw
 answer ok
 menu Analyze|Check Solid
 click-tw counterbore
-click-tw #1 [change]
+click-tw [change] @ for screw
 edit M4 fine
 tw
-click-tw #3 [change]
+click-tw [change] @ depth
 edit 4*2
 tw
 answer ok
 menu Analyze|Check Solid
 click-tw countersink
-click-tw #4 [change]
+click-tw [change] @ drill's point
 edit 0
 tw
-click-tw #1 [change]
+click-tw [change] @ for screw
 answer ok
 edit M7 fine
 click-tw plain

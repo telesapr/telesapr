@@ -140,6 +140,15 @@ type describer struct {
 	ss *Application
 	sk *sketch.Sketch
 	gs *groupedSelection
+	// titled is set when the screen has said already what is selected.
+	titled bool
+}
+
+// title heads the description, unless the screen has a title.
+func (d *describer) title(s string) {
+	if !d.titled {
+		d.tw.Printf(false, "%Ft%s%E", s)
+	}
 }
 
 // mm is a length in the sketch's units.
@@ -219,6 +228,7 @@ func (tw *textWindow) DescribeSelection() {
 	tw.Printf(false, "")
 	gs := &ss.GW.gs
 	d := &describer{tw: tw, ss: ss, sk: sk, gs: gs}
+	d.titled = d.describeModelSelection()
 	d.describe()
 
 	if tw.shown.screen == screenStyleInfo && tw.shown.style.V >= core.StyleFirstCustom && gs.stylables > 0 {
@@ -317,7 +327,9 @@ func (d *describer) describe() {
 		if n == 1 {
 			plural = ""
 		}
-		tw.Printf(false, "%FtSELECTED:%E %d item%s", n, plural)
+		if !d.titled {
+			tw.Printf(false, "%FtSELECTED:%E %d item%s", n, plural)
+		}
 	}
 }
 
@@ -362,7 +374,7 @@ func (d *describer) describeOne() {
 	case core.EntityLineSegment:
 		p0 := d.ent(e.Point[0]).PointGetNum(sk)
 		p = p0
-		tw.Printf(false, "%FtLINE SEGMENT%E")
+		d.title("LINE SEGMENT")
 		tw.Printf(true, "   thru "+ptAsStr, d.costr(d.ent(e.Point[0]), p)...)
 		p1 := d.ent(e.Point[1]).PointGetNum(sk)
 		p = p1
@@ -388,7 +400,7 @@ func (d *describer) describeOne() {
 		}
 
 	case core.EntityArcOfCircle:
-		tw.Printf(false, "%FtARC OF A CIRCLE%E")
+		d.title("ARC OF A CIRCLE")
 		p = d.ent(e.Point[0]).PointGetNum(sk)
 		tw.Printf(true, "     center = "+ptAsStr, d.costr(d.ent(e.Point[0]), p)...)
 		p = d.ent(e.Point[1]).PointGetNum(sk)
@@ -402,7 +414,7 @@ func (d *describer) describeOne() {
 		tw.Printf(false, "    arc len =  %Fi%s", d.mm(dtheta*r))
 
 	case core.EntityCircle:
-		tw.Printf(false, "%FtCIRCLE%E")
+		d.title("CIRCLE")
 		p = d.ent(e.Point[0]).PointGetNum(sk)
 		tw.Printf(true, "        center = "+ptAsStr, d.costr(d.ent(e.Point[0]), p)...)
 		r := e.CircleGetRadiusNum(sk)
@@ -413,7 +425,7 @@ func (d *describer) describeOne() {
 	case core.EntityFaceNormalPt, core.EntityFaceXProd, core.EntityFaceNRotTrans,
 		core.EntityFaceNRotAA, core.EntityFaceNTrans, core.EntityFaceRotNormalPt,
 		core.EntityFaceNRotAxisTrans:
-		tw.Printf(false, "%FtPLANE FACE%E")
+		d.title("PLANE FACE")
 		p = d.faceNormal(e.H)
 		tw.Printf(true, "   normal = "+ptAsNum, co(p)...)
 		p = e.FaceGetPointNum(sk)
@@ -468,9 +480,12 @@ func (d *describer) describeOne() {
 	g := sk.Group(e.Group)
 	tw.Printf(false, "%FtIN GROUP%E      %Fl%Ll%D%f%s%E",
 		g.H.V, lf(tw.ScreenSelectGroup), groupDescription(g))
-	if core.IsFreeIn3D(e.Workplane) {
+	switch {
+	case e.IsFace():
+		// A face is in no workplane, which goes without saying.
+	case core.IsFreeIn3D(e.Workplane):
 		tw.Printf(false, "%FtNOT LOCKED IN WORKPLANE%E")
-	} else {
+	default:
 		w := d.ent(e.Workplane)
 		if w.H.IsFromRequest() {
 			tw.Printf(false, "%FtIN WORKPLANE%E  %Fl%Ll%D%f%h%s%E",
@@ -482,7 +497,7 @@ func (d *describer) describeOne() {
 				ss.entityDescription(w))
 		}
 	}
-	if e.IsStylable() {
+	if e.IsStylable() && !e.IsFace() {
 		if e.Style.V != 0 {
 			s := sk.StyleGet(e.Style)
 			tw.Printf(false, "%FtIN STYLE%E      %Fl%Ll%D%f%s%E",
@@ -644,7 +659,7 @@ func (d *describer) describePointAndLine() {
 // describeTwoVectors describes two selected directions and their angle.
 func (d *describer) describeTwoVectors() {
 	tw, sk, gs := d.tw, d.sk, d.gs
-	tw.Printf(false, "%FtTWO VECTORS")
+	d.title("TWO VECTORS")
 
 	v0 := d.ent(gs.entity[0]).VectorGetNum(sk)
 	v1 := d.ent(gs.entity[1]).VectorGetNum(sk)
@@ -668,7 +683,7 @@ func (d *describer) describeTwoVectors() {
 // describeTwoFaces describes two selected faces.
 func (d *describer) describeTwoFaces() {
 	tw, sk, gs := d.tw, d.sk, d.gs
-	tw.Printf(false, "%FtTWO PLANE FACES")
+	d.title("TWO PLANE FACES")
 
 	d.listFaces()
 
@@ -696,24 +711,14 @@ func (d *describer) describeTwoFaces() {
 
 // describeThreeFaces describes three selected faces.
 func (d *describer) describeThreeFaces() {
-	tw := d.tw
-	tw.Printf(false, "%FtTHREE PLANE FACES")
-
+	d.title("THREE PLANE FACES")
 	d.listFaces()
 }
 
 // describeSolidEdge describes a selected edge of the solid.
 func (d *describer) describeSolidEdge() {
-	tw, ss, sk, gs := d.tw, d.ss, d.sk, d.gs
+	tw, ss, gs := d.tw, d.ss, d.gs
 	n := gs.solidEdge[0]
-	tw.Printf(false, "%FtSOLID EDGE%E  %s", n.String())
-	for k, line := range wrapWords(sk.SolidEdgeName(n), maxCols-4) {
-		if k == 0 {
-			tw.Printf(true, "  %s", line)
-		} else {
-			tw.Printf(false, "    %s", line)
-		}
-	}
 	if tp := ss.GW.activeTopology(); tp != nil {
 		if e, err := tp.Resolve(n); err == nil {
 			ed := &tp.Edges[e]
@@ -725,6 +730,7 @@ func (d *describer) describeSolidEdge() {
 			}
 		}
 	}
+	tw.Printf(true, "  %Fh%s%E", n.String())
 }
 
 // describeConstraint describes one selected constraint.

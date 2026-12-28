@@ -12,6 +12,7 @@ move-tw g006-plate
 mark 128 210 100 22 tw
 shot mass-1-groups
 click-tw g006-plate
+click-tw [+] @ looks
 move-tw [change] @ density not set
 mark 495 240 258 22 tw
 shot mass-2-density tw

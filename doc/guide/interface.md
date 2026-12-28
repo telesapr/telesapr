@@ -96,8 +96,19 @@ Edit > Preferences.
 
 ![The screen of an extrude group](images/interface-4-group.png)
 
-A group's screen holds its settings: here an extrusion's sides and depth, whether it adds or
-takes away material, its appearance. The first line reads "home › g003-block". The links on the
+A group's screen holds its settings. An extrusion's begins with what it does to the solid
+before it:
+
+- **add material** joins it on;
+- **cut into the solid** takes it away;
+- **intersect** keeps only what both have;
+- **assemble** sets it beside the solid as a part of its own, not joined to it.
+
+Its depth and sides follow. Two rows are folded, and `[+]` opens them: **looks** (appearance,
+density, colour, opacity) and **advanced** (switches few drawings need). Folded, a row names what
+is set in it.
+
+The first line reads "home › g003-block". The links on the
 "GROUP" line rename or delete the group, and make it active, hide it, or move it earlier (↑)
 or later (↓).
 
@@ -118,9 +129,11 @@ the curves through that place, so that you can pick one a click can't reach
 ([Constraints](constraints.md#what-lies-at-a-point)).
 
 **Click** selects what is hovered. Selected things are drawn in red, and the property browser
-describes them: here a flat face, its normal and a point on it, and its group. Each further click
-adds to the selection. Ctrl+click takes a thing out of it. A click on empty space, or Esc (Edit >
-Unselect All), clears it.
+describes them: here a flat face, by the name a script knows it by, its normal and a point on it,
+and its group. Above that it lists what can be made of an edge or a face, with the keys, as the
+[context menu](#the-context-menu) does: Shell Solid Open Here, Sketch On Face, Fillet Edges. Click
+an entry to do it. Each further click adds to the selection. Ctrl+click takes a thing out of it. A click on empty space, or Esc (Edit >
+Unselect All), clears it, and so does "home".
 
 ![The top face selected](images/interface-6-selected.png)
 

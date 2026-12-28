@@ -29,9 +29,7 @@ click-tw flip the direction: run against the circle's normal
 click-tw make the thread now
 # Home: the thread's row, its box hides its four groups.
 click-tw home
-twmove 62 180
-twdown L 62 180
-twup L 62 180
+click-box #2 g007-M6-thread
 # Its name opens its screen: suppress the thread.
 click-tw g007-M6-thread (screw thread, 4 groups)
 click-tw [suppress the thread] @ show them in the group list

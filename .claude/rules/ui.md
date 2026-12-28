@@ -24,7 +24,7 @@ paths:
   `TELESAPR_UI_SCRIPT=name` prints what one script shows. A script clicks a link of the property
   browser by name, `click-tw [change] @ radius` (the first `[change]` after the word "radius";
   `pkg/ui/uiscript_click_test.go`), not at a pixel, so that a row added above breaks no script.
-  Coordinates stay only for a box with no text of its own.
+  A box with no text of its own is `click-box #2 g003-block`, the second on that row.
 - The platforms: `pkg/platform/tkgui` is the X11 window, `pkg/platform/web` the browser
   (`cmd/telesapr-web`, `doc/dev-notes/browser.md`), `pkg/platform/headless` the tests'. Tests
   that open a window run only with `TELESAPR_GUI_TESTS=1` and `DISPLAY` (`make test-gui`).

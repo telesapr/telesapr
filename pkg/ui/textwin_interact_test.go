@@ -14,13 +14,13 @@ import (
 func clickText(t *testing.T, ss *Application, s string) {
 	t.Helper()
 	tw := ss.TW
-	for r := range tw.rows {
-		row := string(tw.lines[r].text[:])
-		before, _, ok := strings.Cut(row, s)
+	for _, line := range unwrappedLines(tw) {
+		before, _, ok := strings.Cut(string(line.text), s)
 		if !ok {
 			continue
 		}
-		col := len([]rune(before))
+		at := len([]rune(before))
+		r, col := line.row[at], line.col[at]
 		x := float64(leftMargin + col*charWidth + charWidth/2)
 		y := float64((tw.lines[r].top-tw.scrollPos)*(lineHeight/2) + lineHeight/2)
 		w := tw.window.(*headless.Window)

@@ -15,9 +15,7 @@ click-tw home
 tw
 # The shank can't be made active.
 answer ok
-twmove 28 200
-twdown L 28 200
-twup L 28 200
+click-box g005-shank
 key z ctrl
 tw
 dump

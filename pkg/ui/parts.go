@@ -74,7 +74,7 @@ func (tw *textWindow) ShowParts() {
 			args = append(args, lf(tw.ScreenChangeLinkRegenerate), p.Group.V)
 		}
 		tw.Printf(false, row, args...)
-		for _, line := range wrapPath("'"+p.File+"'", bomTextCols) {
+		for _, line := range wrapPath("'"+p.File+"'", tw.cols()-10) {
 			tw.Printf(false, "%Bp       %Fd%s%E", bg, line)
 		}
 		format, actions := tw.partActions(g, p, isIsolated && isolated == p.Group, len(parts) > 1)

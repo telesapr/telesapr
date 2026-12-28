@@ -14,7 +14,8 @@ a plate with a bore and a pin in it. The plate and the pin are assembled, so eac
 
    ![The groups of the model](images/mass-1-groups.png)
 
-2. At the end of the appearance row, click [change] beside "density not set".
+2. Click [+] beside "looks", which opens the rows folded into it, and click [change] beside
+   "density not set".
 
    ![The density on the group's screen](images/mass-2-density.png)
 
@@ -79,8 +80,8 @@ changes on disk and is read again, so does its density.
 
 ## In the window
 
-A group's screen sets the density at the end of its appearance row: `density not set
-[change]`. The unit is g/cm³: steel is about 7.85, aluminium 2.7, PLA 1.24. An empty field
+A group's screen sets the density among its looks, which `[+]` opens: `density not set
+[change]`. Folded, the row of looks names a density that is set. The unit is g/cm³: steel is about 7.85, aluminium 2.7, PLA 1.24. An empty field
 clears it.
 
 Only a group that adds a solid of its own has a density: an extrusion, lathe, revolve, helix,

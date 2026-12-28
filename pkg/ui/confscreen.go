@@ -126,6 +126,13 @@ func (tw *textWindow) ScreenChangeKeepDrawingTool(link int, v uint32) {
 	tw.ss.KeepDrawingTool = !tw.ss.KeepDrawingTool
 }
 
+// ScreenChangeStartHint shows or hides the lines an empty drawing says how
+// to begin with.
+func (tw *textWindow) ScreenChangeStartHint(link int, v uint32) {
+	tw.ss.HideStartHint = !tw.ss.HideStartHint
+	tw.ss.GW.Invalidate(false)
+}
+
 // ScreenChangeLabelScale edits the size every label is drawn at.
 func (tw *textWindow) ScreenChangeLabelScale(link int, v uint32) {
 	tw.ShowEditControl(3, strconv.Itoa(tw.ss.LabelScale))
@@ -480,6 +487,8 @@ func (tw *textWindow) ShowConfiguration() {
 		lf(tw.ScreenChangeZoomAboutMiddle), checkMark(ss.ZoomAboutMiddle))
 	tw.Printf(false, "  %Fd%f%Ll%s  keep the drawing tool after a shape, until Esc%E",
 		lf(tw.ScreenChangeKeepDrawingTool), checkMark(ss.KeepDrawingTool))
+	tw.Printf(false, "  %Fd%f%Ll%s  say how to begin on an empty drawing%E",
+		lf(tw.ScreenChangeStartHint), checkMark(!ss.HideStartHint))
 	tw.Printf(false, "")
 	tw.Printf(false, "%Ft size of all labels (in %% of their style's)%E")
 	tw.Printf(false, "%Ba   %d %Fl%Ll%f[change]%E",

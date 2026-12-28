@@ -12,7 +12,8 @@ file $tmp/steel.tlspr
 menu File|Open...
 click-tw home
 click-tw g003-block
-click-tw #2 [change]
+click-tw [+] @ looks
+click-tw [change] @ density
 edit 7.85
 menu File|Save
 file $tmp/host.tlspr

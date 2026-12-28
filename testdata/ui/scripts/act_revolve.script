@@ -32,7 +32,7 @@ save
 # screen.
 click-tw two-sided
 tw
-click-tw difference
+click-tw cut into the solid
 tw
 twmove 172 250
 twdown L 172 250
@@ -40,6 +40,7 @@ twup L 172 250
 dump
 edit 0.5
 tw
+click-tw [+] @ looks
 click-tw glossy
 dump
 edit 1, 0, 0

@@ -5,9 +5,7 @@
 load thread/bolt_m8x30.tlspr
 tw
 # Activate the head with its radio button.
-twmove 24 160
-twdown L 24 160
-twup L 24 160
+click-box g003-head
 menu Features|Move Group to End
 tw
 key z ctrl

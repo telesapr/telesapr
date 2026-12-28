@@ -113,13 +113,18 @@ func TestGroupScreenOptionsByKind(t *testing.T) {
 		tw.Show()
 	}
 	show(ex.H)
-	for _, want := range []string{"solid model as", "appearance", "opacity", "density", "suppress this group's solid model"} {
+	if !shows(ss, "looks") || shows(ss, "appearance") {
+		t.Error("the extrusion's looks are not folded to begin with")
+	}
+	tw.ScreenToggleGroupFold(0, uint32(foldLooks))
+	tw.Show()
+	for _, want := range []string{"cut into the solid", "appearance", "opacity", "density", "suppress this group's solid model"} {
 		if !shows(ss, want) {
 			t.Errorf("the extrusion's screen doesn't show %q", want)
 		}
 	}
 	show(rot.H)
-	for _, no := range []string{"solid model as", "opacity", "density"} {
+	for _, no := range []string{"cut into the solid", "opacity", "density"} {
 		if shows(ss, no) {
 			t.Errorf("the rotate's screen shows %q", no)
 		}

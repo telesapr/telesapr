@@ -20,6 +20,7 @@ cursor on
 move-tw metal
 mark 405 240 75 22 tw
 shot appearance-2-metal tw
+click-tw [+] @ looks
 click-tw metal
 # A bronze colour, so that the metal's highlight shows.
 click-tw [change] @ color

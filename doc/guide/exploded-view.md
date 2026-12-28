@@ -6,7 +6,7 @@ two posts and a pin assembled on it.
 The exploded view draws the parts of an assembly apart, so that you can see each one and how
 they go together. View > Explode Parts (Ctrl+Shift+B) turns it on and off. The parts are those
 of the active group's solid: linked parts, linked triangle meshes (an STL file, or a link
-forced to a mesh) among them, and groups made with **solid model as assemble**
+forced to a mesh) among them, and groups set to **assemble** on their screen
 ([Assemblies](bill-of-materials.md)). A link unioned with the parts assembled before it is
 a part of its own too: what is left of it, outside the parts it is joined to, moves away. A
 link cut from them leaves no part: the faces of the hole it cuts move with the part they are

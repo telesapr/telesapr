@@ -13,7 +13,7 @@ key esc
 key x shift
 click-entity 80030005
 menu Features|Fillet Edges
-click-tw [change]
+click-tw [change] @ radius
 edit 3
 key esc
 click-face top face of g003-extrude

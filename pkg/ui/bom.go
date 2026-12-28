@@ -11,10 +11,6 @@ import (
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
-// bomTextCols is the width of a part's file and groups on the bill of
-// materials, the text window's less their indent.
-const bomTextCols = maxCols - 10
-
 // wrapPath breaks a file's name into lines of at most width characters,
 // after a folder separator where it can, so that each line but the last
 // ends with a whole folder's name.
@@ -44,6 +40,7 @@ func wrapPath(path string, width int) []string {
 // next.
 func (tw *textWindow) ShowBillOfMaterials() {
 	items := tw.ss.SK.BillOfMaterials(tw.ss.SaveFile)
+	cols := tw.cols() - 10 // a part's file and groups are indented
 	tw.Printf(true, "%FtBILL OF MATERIALS%E")
 	if len(items) == 0 {
 		tw.Printf(false, "%Ba   (none: no group links a part)")
@@ -57,14 +54,14 @@ func (tw *textWindow) ShowBillOfMaterials() {
 		}
 		tw.Printf(false, "%Bp   %s  %s", bg, fmt.Sprintf("%5d", it.Count), it.Part)
 		if v := it.Variant(); v != "" {
-			for _, line := range wrapWords(v, bomTextCols) {
+			for _, line := range wrapWords(v, cols) {
 				tw.Printf(false, "%Bp          %s", bg, line)
 			}
 		}
-		for _, line := range wrapPath(it.File, bomTextCols) {
+		for _, line := range wrapPath(it.File, cols) {
 			tw.Printf(false, "%Bp          %Fd%s%E", bg, line)
 		}
-		for _, line := range wrapWords("by "+strings.Join(it.Groups, ", "), bomTextCols) {
+		for _, line := range wrapWords("by "+strings.Join(it.Groups, ", "), cols) {
 			tw.Printf(false, "%Bp          %Fd%s%E", bg, line)
 		}
 		if it.Mass > 0 {

@@ -26,7 +26,7 @@ up L 320 280
 key esc
 menu Features|Hole
 click-tw counterbore
-click-tw #1 [change]
+click-tw [change] @ for screw
 edit M4 fine
-click-tw #3 [change]
+click-tw [change] @ depth
 edit 8

@@ -140,12 +140,17 @@ func scanUI(t *testing.T) windowItems {
 
 	// The context menu's entries: string literals given to AddItem and
 	// AddSubMenu, and the labels addGroupMenu picks between.
-	path := filepath.Join(uiDir, "contextmenu.go")
-	f, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
-	if err != nil {
-		t.Fatal(err)
+	// And those selectionActions gives to add, which it shares with the
+	// selection's screen.
+	var decls []ast.Decl
+	for _, name := range []string{"contextmenu.go", "selectionactions.go"} {
+		f, err := parser.ParseFile(token.NewFileSet(), filepath.Join(uiDir, name), nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decls = append(decls, f.Decls...)
 	}
-	for _, decl := range f.Decls {
+	for _, decl := range decls {
 		fd, ok := decl.(*ast.FuncDecl)
 		if !ok || fd.Body == nil {
 			continue
@@ -154,6 +159,11 @@ func scanUI(t *testing.T) windowItems {
 			switch n := n.(type) {
 			case *ast.CallExpr:
 				if sel, ok := n.Fun.(*ast.SelectorExpr); ok && (sel.Sel.Name == "AddItem" || sel.Sel.Name == "AddSubMenu") {
+					if s, ok := stringArg(n); ok {
+						w.context[s] = true
+					}
+				}
+				if id, ok := n.Fun.(*ast.Ident); ok && id.Name == "add" && fd.Name.Name == "selectionActions" {
 					if s, ok := stringArg(n); ok {
 						w.context[s] = true
 					}
@@ -197,6 +207,8 @@ var windowActions = map[string]string{
 	"ScreenActivateGroup":       "Doc.Activate",
 	"ScreenHowGroupSolved":      "Group.Conflicts Group.Redundancies Group.Solved",
 	"ScreenGroupState":          "- navigation: shows what is wrong with a group; Group.Solved and Group.Problem say it",
+	"ScreenSelectionAction":     "- the context menu's entries for a face or an edge, below",
+	"ScreenToggleGroupFold":     "- how a group's screen is looked at, not part of the model",
 	"ScreenMakeGroupNow":        "- a script's read of a group makes it first (Sketch.MakeThrough)",
 	"ScreenShowConfiguration":   "- navigation",
 	"ScreenShowEditView":        "- navigation",
@@ -493,6 +505,7 @@ var windowActions = map[string]string{
 	"ScreenChangeUseOpenGL":                "- the window's renderer; File.Render takes its own",
 	"ScreenChangeTurntableY":               "- how the mouse turns the view",
 	"ScreenChangeZoomAboutMiddle":          "- how the wheel zooms the view",
+	"ScreenChangeStartHint":                "- a note on the empty canvas; an application setting",
 	"ScreenChangeKeepDrawingTool":          "- how the mouse draws; an application setting",
 	"ScreenChangeLabelScale":               "- how the window draws; an application setting",
 	"ScreenChangeDragSolidsLate":           "- how the window draws during a drag; an application setting",

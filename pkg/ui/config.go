@@ -65,6 +65,9 @@ type config struct {
 	// KeepDrawingTool begins another of the same shape when one is done,
 	// until Esc.
 	KeepDrawingTool bool
+	// HideStartHint leaves out the lines an empty drawing says how to
+	// begin with (starthint.go).
+	HideStartHint bool
 	// LabelScale is what the text of every label is drawn at, in percent of
 	// its style's height.
 	LabelScale            int
@@ -155,6 +158,7 @@ func (c *config) Thaw(s core.Settings) {
 	c.TurntableY = core.ThawBool(s, "TurntableY", false)
 	c.ZoomAboutMiddle = core.ThawBool(s, "ZoomAboutMiddle", false)
 	c.KeepDrawingTool = core.ThawBool(s, "KeepDrawingTool", false)
+	c.HideStartHint = core.ThawBool(s, "HideStartHint", false)
 	c.LabelScale = clampLabelScale(int(s.ThawInt("LabelScale", 100)))
 	c.ShowContourAreas = core.ThawBool(s, "ShowContourAreas", false)
 	c.ExportShadedTriangles = core.ThawBool(s, "ExportShadedTriangles", true)
@@ -246,6 +250,7 @@ func (c *config) Freeze(s core.Settings) {
 	core.FreezeBool(s, "TurntableY", c.TurntableY)
 	core.FreezeBool(s, "ZoomAboutMiddle", c.ZoomAboutMiddle)
 	core.FreezeBool(s, "KeepDrawingTool", c.KeepDrawingTool)
+	core.FreezeBool(s, "HideStartHint", c.HideStartHint)
 	s.FreezeInt("LabelScale", uint32(c.LabelScale))
 	core.FreezeBool(s, "ExportShadedTriangles", c.ExportShadedTriangles)
 	core.FreezeBool(s, "ExportPwlCurves", c.ExportPwlCurves)

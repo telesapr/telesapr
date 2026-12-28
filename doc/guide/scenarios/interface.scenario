@@ -42,9 +42,7 @@ key esc
 # The sketch made active from the home screen, seen from above, with
 # room round it.
 click-tw home
-twmove 24 144
-twdown L 24 144
-twup L 24 144
+click-box g002-sketch-in-plane
 view default
 move 300 300
 menu View|Zoom To Fit

@@ -32,7 +32,7 @@ func (tw *textWindow) showLinkOutOfDate(g *sketch.Group) {
 	}
 	tw.Printf(false, "   %Fxits parts changed since it was saved:%E")
 	for _, f := range g.LinkOutOfDate {
-		for _, line := range wrapPath("'"+sketch.RelativePath(tw.ss.SaveFile, f)+"'", maxCols-7) {
+		for _, line := range wrapPath("'"+sketch.RelativePath(tw.ss.SaveFile, f)+"'", tw.cols()-7) {
 			tw.Printf(false, "     %Fd%s%E", line)
 		}
 	}

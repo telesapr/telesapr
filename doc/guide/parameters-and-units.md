@@ -33,13 +33,14 @@ Size a rectangle and its extrusion from two parameters:
 
    ![The rectangle at 90 mm wide](images/parameters-and-units-5-width-90.png)
 
-5. Press Esc, then Shift+X to extrude. The depth starts at 50 mm, about half the width. On the
-   extrusion's screen, click "held" beside the depth.
+5. Press Esc, then Shift+X to extrude. The depth starts at 50 mm, about half the width. The
+   extrusion's screen shows it with "[change]" and a "held" box beside it, clear so far: the
+   depth is free, and can be dragged.
 
    ![The held box beside the depth](images/parameters-and-units-6-held-box.png)
 
-6. Click "[change]" beside the depth and type `thick`. The depth is 15 mm, and the screen shows
-   "(= thick)".
+6. Click "[change]" beside the depth and type `thick`. The depth is 15 mm, the screen shows
+   "(= thick)", and "held" is now ticked.
 
    ![The block, its depth held at thick](images/parameters-and-units-7-depth-thick.png)
 
@@ -91,12 +92,11 @@ its bounding box, or half the longer side if that is more, rounded to 1, 2 or 5 
 of ten. A 40 by 25 rectangle starts 20 mm deep, a 90 by 10 one 50 mm, a circle 10 mm across
 10 mm. It goes along the workplane's normal, towards you.
 
-The group's screen shows the depth or angle on the row of its sides, with a **held** box beside
-it:
+The group's screen shows the depth or angle near its top, with `[change]` and a **held** box
+beside it. `[change]` takes a number or an expression, such as `thick`, and holds the depth
+there. The box alone holds it where it is:
 
-- Ticked, the value is held where it is, and dragging no longer moves the far end. `[change]`
-  takes a number or an expression, such as `thick`. A dimension that also held it is now
-  redundant.
+- Ticked, dragging no longer moves the far end. A dimension that also held it is now redundant.
 - Cleared, the value is free again. You can drag it or dimension it.
 
 A revolve turns by 360 degrees at most. A positive angle turns against the right-hand rule

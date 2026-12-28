@@ -16,6 +16,10 @@ import (
 // sketch makes them.
 var referenceRequests = [...]core.HRequest{HRequestReferenceXY, HRequestReferenceYZ, HRequestReferenceZX}
 
+// NumReferenceRequests is how many requests a drawing holds before
+// anything is drawn: the three reference planes.
+const NumReferenceRequests = len(referenceRequests)
+
 // mendReferences puts back the references group and its workplanes
 // where a loaded sketch lacks them or has something else under their
 // handles, and records each in Mended. They are the same in every

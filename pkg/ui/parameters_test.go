@@ -2,6 +2,7 @@ package ui
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,13 +14,9 @@ import (
 
 // shows reports whether the text window shows s.
 func shows(ss *Application, s string) bool {
-	tw := ss.TW
-	for r := range tw.rows {
-		if strings.Contains(string(tw.lines[r].text[:]), s) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(unwrappedLines(ss.TW), func(l unwrappedLine) bool {
+		return strings.Contains(string(l.text), s)
+	})
 }
 
 // The parameters screen is reached from the group list, and shows what

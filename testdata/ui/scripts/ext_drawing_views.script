@@ -15,12 +15,8 @@ menu View|Drawing Sheet...
 tw
 click-tw [choose and place them] @ the standard ones, placed automatically
 tw
-twmove 34 367
-twdown L 34 367
-twup L 34 367
-twmove 34 263
-twdown L 34 263
-twup L 34 263
+click-box iso
+click-box back
 tw
 click-tw [move] @ front
 edit 50 100

@@ -7,5 +7,6 @@ file $testdata/linkparams/host.tlspr
 menu File|Open...
 file $testdata/solid/materials.tlspr
 menu Assembly|Link / Assemble...
+click-tw [+] @ looks
 click-tw [set its own]
 edit 2.7

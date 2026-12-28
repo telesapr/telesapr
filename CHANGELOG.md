@@ -15,6 +15,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Buttons for Sketch On Face and Hole on the toolbar.
 - Edit > Find Command finds a command by other words for it: "round" finds Fillet Edges, "pocket" finds Extrude and Hole, "array" the step and repeat groups.
 - A line under the list of groups counts the groups that need attention, with a link to the first.
+- An empty drawing says how to begin, with the keys. A click on "[hide these lines]" takes the lines away for good; a box in the preferences brings them back.
+- The screen of a selected face or edge lists what can be made of it (Sketch On Face, Shell, Fillet Edges...), with the keys, and names it: "top face of g003-extrude". Only a right click showed the list.
 
 ### Changed
 
@@ -22,9 +24,14 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Find Command lists a single match before it runs it: press Enter once more. It ran at once, and could open an error for a command not looked for.
 - At the first start the property browser is wider, 480 by 600 pixels, and opens beside the graphics window, not in the same corner. A place and size you have set are kept.
 - The newer toolbar buttons have no black box behind them.
+- The property browser wraps its rows to its width, and again when it is resized. What was past the edge could not be read or clicked.
+- A group's screen starts with what it does to the solid, in words: "add material", "cut into the solid", "intersect", "assemble". They were "union", "difference", "intersection" and "assemble", lower down.
+- A depth or an angle can be typed at once, which holds it. "held" had to be ticked first.
+- A group's appearance, density, colour and opacity are folded into a row, "looks", and the switches few drawings need into "advanced"; `[+]` opens them.
 
 ### Fixed
 
+- Edges of a solid selected are called edges, not "TWO VECTORS".
 - The guide's page of the toolbar shows the icons' white lines, which were white on a white page.
 
 ## [0.8.1] - 2026-12-26

@@ -35,7 +35,7 @@ dump
 tw
 answer ok
 menu Analyze|Check Solid
-click-tw [change]
+click-tw [change] @ radius
 edit 3
 tw
 answer ok

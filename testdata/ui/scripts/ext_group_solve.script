@@ -8,6 +8,7 @@ up L 380 330
 key esc
 key x shift
 tw
+click-tw [+] @ advanced
 click-tw force NURBS surfaces to triangle mesh
 click-tw relax constraints and dimensions
 click-tw allow redundant constraints
