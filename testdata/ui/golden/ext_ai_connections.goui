@@ -1364,7 +1364,7 @@ Sc&ript ind=0 en=1 act=0
   &Run File... [Ctrl+Shift+R] ind=0 en=1 act=0
   &Stop ind=0 en=0 act=0
   ---
-  Allow &AI Connections ind=1 en=1 act=1
+  Allow &AI Connections ind=1 en=1 act=0
 &Help ind=0 en=1 act=0
   &User's Guide ind=0 en=1 act=0
   Go to &GitHub ind=0 en=1 act=0

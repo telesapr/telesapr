@@ -11,33 +11,33 @@ row 4
  0-99 64 64 0
 row 7  active
  0-99 74 64 0
-row 9     shown dof group-name
- 0-23 74 64 0
- 24-99 64 64 0
-row 11          ok  g001-#references
+row 9     shown state        group-name
+ 0-32 74 64 0
+ 33-99 64 64 0
+row 11          held         g001-#references
  0-0 64 61 0
  1-3 74 61 0
  4-4 64 61 0
  5-7 62 61 108 1 1 0
  8-9 64 61 0
- 10-12 73 61 0
- 13-13 64 61 0
- 14-29 6c 61 108 1 1 1
- 30-99 64 61 0
-row 13         5   g002-sketch-in-plane  ↑ ↓
+ 10-13 73 61 108 1 1 0
+ 14-22 64 61 0
+ 23-38 6c 61 108 1 1 1
+ 39-99 64 61 0
+row 13         5 free       g002-sketch-in-plane  ↑ ↓
  0-0 64 64 0
  1-3 62 64 108 2 1 0
  4-4 64 64 0
  5-7 62 64 108 2 1 0
  8-9 64 64 0
- 10-12 69 64 0
- 13-13 64 64 0
- 14-33 6c 64 108 2 1 1
- 34-35 64 64 0
- 36-36 6c 64 117 2 1 0
- 37-37 64 64 0
- 38-38 6c 64 100 2 1 0
- 39-99 64 64 0
+ 10-15 69 64 108 2 1 0
+ 16-22 64 64 0
+ 23-42 6c 64 108 2 1 1
+ 43-44 64 64 0
+ 45-45 6c 64 117 2 1 0
+ 46-46 64 64 0
+ 47-47 6c 64 100 2 1 0
+ 48-99 64 64 0
 row 16   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
@@ -4991,34 +4991,40 @@ row 4
  0-99 64 64 0
 row 7  active
  0-99 74 64 0
-row 9     shown dof group-name
- 0-23 74 64 0
- 24-99 64 64 0
-row 11          ok  g001-#references
+row 9     shown state        group-name
+ 0-32 74 64 0
+ 33-99 64 64 0
+row 11          held         g001-#references
  0-0 64 61 0
  1-3 74 61 0
  4-4 64 61 0
  5-7 62 61 108 1 1 0
  8-9 64 61 0
- 10-12 73 61 0
- 13-13 64 61 0
- 14-29 6c 61 108 1 1 1
- 30-99 64 61 0
-row 13         ERR g002-sketch-in-plane  ↑ ↓
+ 10-13 73 61 108 1 1 0
+ 14-22 64 61 0
+ 23-38 6c 61 108 1 1 1
+ 39-99 64 61 0
+row 13         redundant    g002-sketch-in-plane  ↑ ↓
  0-0 64 64 0
  1-3 62 64 108 2 1 0
  4-4 64 64 0
  5-7 62 64 108 2 1 0
  8-9 64 64 0
- 10-12 78 64 108 2 1 0
- 13-13 64 64 0
- 14-33 6c 64 108 2 1 1
- 34-35 64 64 0
- 36-36 6c 64 117 2 1 0
- 37-37 64 64 0
- 38-38 6c 64 100 2 1 0
- 39-99 64 64 0
-row 16   show all / only unconstrained / hide all
+ 10-18 78 64 108 2 1 0
+ 19-22 64 64 0
+ 23-42 6c 64 108 2 1 1
+ 43-44 64 64 0
+ 45-45 6c 64 117 2 1 0
+ 46-46 64 64 0
+ 47-47 6c 64 100 2 1 0
+ 48-99 64 64 0
+row 16   1 group needs attention: show it
+ 0-1 64 64 0
+ 2-25 78 64 0
+ 26-26 64 64 0
+ 27-33 6c 64 108 2 1 0
+ 34-99 64 64 0
+row 19   show all / only unconstrained / hide all
  0-1 64 64 0
  2-9 6c 64 115 0 1 0
  10-12 64 64 0
@@ -5026,7 +5032,7 @@ row 16   show all / only unconstrained / hide all
  31-33 64 64 0
  34-41 6c 64 104 0 1 0
  42-99 64 64 0
-row 19   line styles / view / configuration
+row 22   line styles / view / configuration
  0-1 64 64 0
  2-12 6c 64 115 0 1 0
  13-15 64 64 0
@@ -5034,11 +5040,11 @@ row 19   line styles / view / configuration
  20-22 64 64 0
  23-35 6c 64 115 0 1 0
  36-99 64 64 0
-row 21   parameters
+row 24   parameters
  0-1 64 64 0
  2-11 6c 64 114 0 1 0
  12-99 64 64 0
-row 23 
+row 26 
  0-99 64 64 0
 screen failed solve
 row 0  home › g002-sketch-in-plane › solve   in plane: g002-sketch-in-plane

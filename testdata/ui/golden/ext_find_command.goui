@@ -80,6 +80,34 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 3 12 0 21
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
+row 0  home › find command   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-22 64 64 0
+ 23-32 74 64 0
+ 33-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 6  FIND A COMMAND  [type]
+ 0-14 74 64 0
+ 15-16 64 64 0
+ 17-22 6c 64 101 0 1 0
+ 23-99 64 64 0
+row 8 
+ 0-99 64 64 0
+row 10    Sketch > Rectangle  R  (Enter)
+ 0-2 64 61 0
+ 3-20 6c 61 114 0 1 0
+ 21-23 68 61 0
+ 24-99 64 61 0
+row 13 (back to the groups)
+ 0-0 64 64 0
+ 1-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 15 
+ 0-99 64 64 0
 pending 1 159 "click one corner of rectangle" 0 0 0 0
 hover 0 0 0
 selection 0
@@ -88,3 +116,38 @@ camera 5 0 0 0 1 0 0 0 1 0
 counts 2 3 12 0 21
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
+row 0  home › find command   in plane: g002-sketch-in-plane
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-22 64 64 0
+ 23-32 74 64 0
+ 33-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 6  FIND A COMMAND  [type]
+ 0-14 74 64 0
+ 15-16 64 64 0
+ 17-22 6c 64 101 0 1 0
+ 23-99 64 64 0
+row 8 
+ 0-99 64 64 0
+row 10    Sketch > Tangent Arc at Point  Shift+A  (Enter)
+ 0-2 64 61 0
+ 3-31 6c 61 114 0 1 0
+ 32-40 68 61 0
+ 41-99 64 61 0
+row 12    Features > Fillet Edges  Shift+F
+ 0-2 64 64 0
+ 3-25 6c 64 114 1 1 0
+ 26-34 68 64 0
+ 35-99 64 64 0
+row 15    'round' is another word for these.
+ 0-99 64 64 0
+row 18 (back to the groups)
+ 0-0 64 64 0
+ 1-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 20 
+ 0-99 64 64 0
