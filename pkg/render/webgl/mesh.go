@@ -38,6 +38,10 @@ func (r *Renderer) DrawMesh(m *srf.SMesh, hcfFront, hcfBack render.HFill) {
 		r.drawMeshShaded(m, front.Color, p)
 		return
 	}
+	if k := r.keptMesh(m); k != nil {
+		r.drawKeptMesh(k, []vertexRun{{0, 3 * len(m.Triangles)}}, front.Color, p)
+		return
+	}
 	r.setPipe(p)
 	for i := range m.Triangles {
 		r.meshTriangle(&m.Triangles[i], front.Color)
@@ -52,17 +56,23 @@ func (r *Renderer) meshTriangle(tr *srf.STriangle, color core.RGBA) {
 		color = tr.Meta.RGBA
 	}
 	r.batch.color = colorF32(color)
-	if tr.NA.EqualsExactly(geom.Vector{}) {
-		r.batch.setNormal(tr.Normal().WithMagnitude(1))
-		r.batch.tri(tr.A, tr.B, tr.C)
-		return
-	}
-	r.batch.setNormal(tr.NA)
+	na, nb, nc := triangleNormals(tr)
+	r.batch.setNormal(na)
 	r.batch.vertex(tr.A)
-	r.batch.setNormal(tr.NB)
+	r.batch.setNormal(nb)
 	r.batch.vertex(tr.B)
-	r.batch.setNormal(tr.NC)
+	r.batch.setNormal(nc)
 	r.batch.vertex(tr.C)
+}
+
+// triangleNormals are the normals at tr's corners, its own where it has
+// none there.
+func triangleNormals(tr *srf.STriangle) (a, b, c geom.Vector) {
+	if tr.NA.EqualsExactly(geom.Vector{}) {
+		n := tr.Normal().WithMagnitude(1)
+		return n, n, n
+	}
+	return tr.NA, tr.NB, tr.NC
 }
 
 // drawMeshShaded draws the mesh with render.Shade's lighting, a run for
@@ -70,30 +80,36 @@ func (r *Renderer) meshTriangle(tr *srf.STriangle, color core.RGBA) {
 // in their order within each.
 func (r *Renderer) drawMeshShaded(m *srf.SMesh, color core.RGBA, p pipe) {
 	p.mode = modeShaded
-	runs := map[render.Material][]int{}
+	k := r.keptMesh(m)
+	var faces []faceRun
+	if k != nil {
+		faces = k.about
+	} else {
+		faces = facesOf(m)
+	}
+	runs := map[render.Material][]vertexRun{}
 	var order []render.Material
-	var lastFace uint32
-	var lastMat render.Material
-	haveLast := false
-	for i := range m.Triangles {
+	for _, f := range faces {
 		mat := render.Materials["plastic"]
 		if r.materials != nil {
-			face := uint32(m.Triangles[i].Meta.Face)
-			if !haveLast || face != lastFace {
-				lastFace, lastMat, haveLast = face, r.materials(face), true
-			}
-			mat = lastMat
+			mat = r.materials(f.face)
 		}
 		if _, ok := runs[mat]; !ok {
 			order = append(order, mat)
 		}
-		runs[mat] = append(runs[mat], i)
+		runs[mat] = addVertexRun(runs[mat], f.vertexRun)
 	}
 	for _, mat := range order {
 		p.mat = mat
+		if k != nil {
+			r.drawKeptMesh(k, runs[mat], color, p)
+			continue
+		}
 		r.setPipe(p)
-		for _, i := range runs[mat] {
-			r.meshTriangle(&m.Triangles[i], color)
+		for _, v := range runs[mat] {
+			for i := v.first / 3; i < (v.first+v.n)/3; i++ {
+				r.meshTriangle(&m.Triangles[i], color)
+			}
 		}
 	}
 }

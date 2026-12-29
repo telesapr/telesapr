@@ -118,3 +118,66 @@ void main() {
 	outColor = vec4(clamp(c, 0.0, 1.0), base.a);
 }
 `
+
+// The kept edges (kept.go) are drawn by a program of their own, six vertices
+// for each: the vertex shader reads the edge from the texture, asks whether
+// it shows, as srf.SOutline.IsVisible does, and makes its line a quad across
+// the screen, as Renderer.lineQuad does; one that doesn't show is put out of
+// the view. uDrawAs is render.DrawOutlinesAs, and uProjDir points toward the
+// viewer.
+const edgeVertexSource = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform sampler2D uEdges;
+uniform mat4 uMVP;
+uniform vec3 uProjDir;
+uniform vec3 uOffset;
+uniform float uPerspective;
+uniform float uHalf;
+uniform int uDrawAs;
+out vec3 vPos;
+void main() {
+	const float eps = 1e-6; // geom.LengthEps
+	int edge = gl_VertexID / 6, i = gl_VertexID % 6;
+	ivec2 at = ivec2(edge % 512 * 4, edge / 512); // edgesPerRow
+	vec4 a = texelFetch(uEdges, at, 0);
+	vec3 b = texelFetch(uEdges, at + ivec2(1, 0), 0).xyz;
+	float l = dot(texelFetch(uEdges, at + ivec2(2, 0), 0).xyz, uProjDir);
+	float r = dot(texelFetch(uEdges, at + ivec2(3, 0), 0).xyz, uProjDir);
+	bool contour = (l > -eps) == (r < eps) || (r > -eps) == (l < eps);
+	bool tagged = a.w != 0.0;
+	bool drawn = contour;
+	if (uDrawAs == 0) drawn = contour || tagged;
+	if (uDrawAs == 1) drawn = !contour && tagged;
+
+	vec3 across = cross(b - a.xyz, uProjDir - uPerspective * (a.xyz + uOffset));
+	across -= uProjDir * dot(uProjDir, across);
+	float size = length(across);
+	if (!drawn || size == 0.0) {
+		vPos = a.xyz;
+		gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+		return;
+	}
+	across *= uHalf / size;
+	bool atB = i == 1 || i == 2 || i == 4;
+	bool below = i == 2 || i == 4 || i == 5;
+	vPos = (atB ? b : a.xyz) + (below ? -across : across);
+	gl_Position = uMVP * vec4(vPos, 1.0);
+}
+`
+
+const edgeFragmentSource = `#version 300 es
+precision highp float;
+in vec3 vPos;
+out vec4 outColor;
+uniform vec4 uColor;
+uniform bool uClipOn;
+uniform vec4 uClip;
+void main() {
+	if (uClipOn && dot(uClip.xyz, vPos) + uClip.w < 0.0) {
+		discard;
+	}
+	outColor = uColor;
+}
+`

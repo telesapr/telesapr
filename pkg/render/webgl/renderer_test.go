@@ -2,6 +2,7 @@ package webgl
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/telesapr/telesapr/pkg/core"
@@ -13,8 +14,14 @@ import (
 
 // fakeDevice records what the renderer asks of it.
 type fakeDevice struct {
-	w, h     int
-	draws    []drawCall
+	w, h  int
+	draws []drawCall
+	// What is kept on the card, and drawn from there, by calls; full says
+	// there is no room.
+	keeps    []keepCall
+	meshes   []meshCall
+	edges    []edgeCall
+	full     bool
 	clears   []bool
 	flushes  int
 	finishes int
@@ -32,6 +39,27 @@ func (f *fakeDevice) draw(c *drawCall) {
 	cp.verts = append([]float32(nil), c.verts...)
 	f.draws = append(f.draws, cp)
 }
+
+// keepCall is an upload to a kept buffer: the id asked for, and given.
+type keepCall struct {
+	asked, given int
+	data         []byte
+	l            layout
+}
+
+func (f *fakeDevice) keep(id int, data []byte, l layout) int {
+	k := keepCall{asked: id, given: id, data: slices.Clone(data), l: l}
+	if id == 0 {
+		k.given = len(f.keeps) + 1
+	}
+	if f.full {
+		k.given = 0
+	}
+	f.keeps = append(f.keeps, k)
+	return k.given
+}
+func (f *fakeDevice) drawMesh(c *meshCall)      { f.meshes = append(f.meshes, *c) }
+func (f *fakeDevice) drawEdges(c *edgeCall)     { f.edges = append(f.edges, *c) }
 func (f *fakeDevice) invalidate(pm *res.Pixmap) { f.invalid = append(f.invalid, pm) }
 func (f *fakeDevice) read() ([]byte, int, int)  { return f.frame, f.frameW, f.frameH }
 func (f *fakeDevice) ident() (string, string, string) {

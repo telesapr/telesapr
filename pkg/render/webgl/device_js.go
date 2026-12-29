@@ -18,6 +18,11 @@ const (
 	glTriangles      = 0x0004
 	glArrayBuffer    = 0x8892
 	glDynamicDraw    = 0x88E8
+	glStaticDraw     = 0x88E4
+	glNoError        = 0
+	glTexture1       = 0x84C1
+	glRGBA32F        = 0x8814
+	glMaxTexSize     = 0x0D33
 	glFloat          = 0x1406
 	glUnsignedByte   = 0x1401
 	glDepthTest      = 0x0B71
@@ -79,6 +84,24 @@ var uniformNames = []string{
 	"uSpec", "uShin", "uMetal", "uTwoSide", "uUseBack", "uBackCol",
 }
 
+// edgeUniforms are those of the program of the kept edges.
+var edgeUniforms = []string{"uEdges", "uMVP", "uProjDir", "uOffset", "uPerspective", "uHalf", "uDrawAs", "uColor", "uClipOn", "uClip"}
+
+// The sizes of what the kept buffers hold (kept.go).
+const (
+	meshVertexBytes = int(unsafe.Sizeof(meshVertex{}))
+	edgeLineBytes   = int(unsafe.Sizeof(edgeLine{}))
+)
+
+// jsBuffer is what stays on the card: a mesh's vertices and the vertex array
+// that reads them, or the texture of edges.
+type jsBuffer struct {
+	vbo, vao, tex js.Value
+	// ownColors says the vertex array gives a mesh's vertices their own
+	// colours, and not the one set for all.
+	ownColors bool
+}
+
 // jsDevice is the device on a WebGL 2 context.
 type jsDevice struct {
 	canvas, gl js.Value
@@ -86,6 +109,18 @@ type jsDevice struct {
 
 	prog, vao, vbo js.Value
 	loc            map[string]js.Value
+
+	// edgeProg draws the kept edges.
+	edgeProg js.Value
+	edgeLoc  map[string]js.Value
+
+	// kept are the buffers that stay on the card, by their ids, and lastID
+	// the last id given.
+	kept map[int]*jsBuffer
+	// noAttribs is a vertex array that reads nothing, for the edges.
+	noAttribs js.Value
+	maxTex    int
+	lastID    int
 
 	// scratch is a Uint8Array that vertices are copied through, grown
 	// as the runs are.
@@ -119,7 +154,7 @@ func newJSDevice(canvas js.Value, w, h int) (*jsDevice, error) {
 	if gl.IsNull() || gl.IsUndefined() {
 		return nil, ErrUnavailable
 	}
-	d := &jsDevice{canvas: canvas, gl: gl, w: w, h: h, textures: map[*res.Pixmap]js.Value{}}
+	d := &jsDevice{canvas: canvas, gl: gl, w: w, h: h, textures: map[*res.Pixmap]js.Value{}, kept: map[int]*jsBuffer{}}
 	if err := d.setup(); err != nil {
 		return nil, err
 	}
@@ -138,42 +173,55 @@ func (d *jsDevice) compile(kind int, src string) (js.Value, error) {
 	return sh, nil
 }
 
-// setup makes the program, the vertex array and the fixed state.
-func (d *jsDevice) setup() error {
+// program compiles and links a program, and finds its uniforms.
+func (d *jsDevice) program(vertex, fragment string, uniforms []string) (prog js.Value, loc map[string]js.Value, err error) {
 	gl := d.gl
-	vs, err := d.compile(glVertexShader, vertexSource)
+	vs, err := d.compile(glVertexShader, vertex)
 	if err != nil {
-		return err
+		return prog, nil, err
 	}
-	fs, err := d.compile(glFragmentShader, fragmentSource)
+	fs, err := d.compile(glFragmentShader, fragment)
 	if err != nil {
-		return err
+		return prog, nil, err
 	}
-	d.prog = gl.Call("createProgram")
-	gl.Call("attachShader", d.prog, vs)
-	gl.Call("attachShader", d.prog, fs)
-	gl.Call("linkProgram", d.prog)
-	if !gl.Call("getProgramParameter", d.prog, glLinkStatus).Bool() {
-		return fmt.Errorf("webgl: the program doesn't link: %s", gl.Call("getProgramInfoLog", d.prog).String())
+	prog = gl.Call("createProgram")
+	gl.Call("attachShader", prog, vs)
+	gl.Call("attachShader", prog, fs)
+	gl.Call("linkProgram", prog)
+	if !gl.Call("getProgramParameter", prog, glLinkStatus).Bool() {
+		return prog, nil, fmt.Errorf("webgl: the program doesn't link: %s", gl.Call("getProgramInfoLog", prog).String())
 	}
 	gl.Call("deleteShader", vs)
 	gl.Call("deleteShader", fs)
-	gl.Call("useProgram", d.prog)
-	d.loc = make(map[string]js.Value, len(uniformNames))
-	for _, name := range uniformNames {
-		d.loc[name] = gl.Call("getUniformLocation", d.prog, name)
+	loc = make(map[string]js.Value, len(uniforms))
+	for _, name := range uniforms {
+		loc[name] = gl.Call("getUniformLocation", prog, name)
 	}
+	return prog, loc, nil
+}
+
+// setup makes the programs, the vertex array and the fixed state.
+func (d *jsDevice) setup() error {
+	gl := d.gl
+	var err error
+	if d.prog, d.loc, err = d.program(vertexSource, fragmentSource, uniformNames); err != nil {
+		return err
+	}
+	if d.edgeProg, d.edgeLoc, err = d.program(edgeVertexSource, edgeFragmentSource, edgeUniforms); err != nil {
+		return err
+	}
+	d.noAttribs = gl.Call("createVertexArray")
+	d.maxTex = gl.Call("getParameter", glMaxTexSize).Int()
+	gl.Call("useProgram", d.edgeProg)
+	gl.Call("uniform1i", d.edgeLoc["uEdges"], 1)
+	gl.Call("useProgram", d.prog)
 	gl.Call("uniform1i", d.loc["uTex"], 0)
 
 	d.vao = gl.Call("createVertexArray")
 	gl.Call("bindVertexArray", d.vao)
 	d.vbo = gl.Call("createBuffer")
 	gl.Call("bindBuffer", glArrayBuffer, d.vbo)
-	stride := vertexFloats * 4
-	for i, a := range []struct{ size, offset int }{{3, 0}, {3, 12}, {4, 24}, {2, 40}} {
-		gl.Call("enableVertexAttribArray", i)
-		gl.Call("vertexAttribPointer", i, a.size, glFloat, false, stride, a.offset)
-	}
+	d.floatAttribs(vertexFloats*4, 3, 3, 4, 2)
 
 	gl.Call("enable", glDepthTest)
 	gl.Call("enable", glBlend)
@@ -181,6 +229,17 @@ func (d *jsDevice) setup() error {
 	gl.Call("pixelStorei", glPackAlignment, 1)
 	gl.Call("viewport", 0, 0, d.w, d.h)
 	return nil
+}
+
+// floatAttribs has the vertex array in use read floats from the buffer in
+// use, an attribute of each of the sizes, one after another.
+func (d *jsDevice) floatAttribs(stride int, sizes ...int) {
+	offset := 0
+	for i, size := range sizes {
+		d.gl.Call("enableVertexAttribArray", i)
+		d.gl.Call("vertexAttribPointer", i, size, glFloat, false, stride, offset)
+		offset += 4 * size
+	}
 }
 
 func (d *jsDevice) resize(w, h int) {
@@ -208,18 +267,19 @@ func (d *jsDevice) clear(color [4]float32, colorToo bool) {
 	d.have = false
 }
 
-// upload copies b to the vertex buffer through the scratch array.
-func (d *jsDevice) upload(b []byte) {
+// toScratch copies b to the scratch array.
+func (d *jsDevice) toScratch(b []byte) {
 	if len(b) > d.scrLen {
 		d.scrLen = max(len(b), 2*d.scrLen)
 		d.scratch = js.Global().Get("Uint8Array").New(d.scrLen)
 	}
 	js.CopyBytesToJS(d.scratch, b)
-	d.gl.Call("bufferData", glArrayBuffer, d.scratch, glDynamicDraw, 0, len(b))
 }
 
-func floats(v []float32) []byte {
-	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(v))), len(v)*4)
+// upload copies b to the buffer in use through the scratch array.
+func (d *jsDevice) upload(b []byte, usage int) {
+	d.toScratch(b)
+	d.gl.Call("bufferData", glArrayBuffer, d.scratch, usage, 0, len(b))
 }
 
 func (d *jsDevice) draw(c *drawCall) {
@@ -227,8 +287,139 @@ func (d *jsDevice) draw(c *drawCall) {
 	if !d.applyPipe(&c.pipe) {
 		return
 	}
-	d.upload(floats(c.verts))
+	d.upload(bytesOf(c.verts), glDynamicDraw)
 	d.gl.Call("drawArrays", glTriangles, 0, len(c.verts)/vertexFloats)
+}
+
+func (d *jsDevice) keep(id int, data []byte, l layout) int {
+	b := d.kept[id]
+	fresh := b == nil
+	if fresh {
+		d.lastID++
+		id = d.lastID
+		b = &jsBuffer{}
+		d.kept[id] = b
+	}
+	ok := true
+	switch l {
+	case layoutMesh:
+		d.keepMesh(b, data, fresh)
+	case layoutEdges:
+		ok = d.keepEdges(b, data, fresh)
+	}
+	// Asked of a new one only: the answer has the page wait for the card,
+	// and a drag fills one again each frame.
+	if !ok || fresh && d.gl.Call("getError").Int() != glNoError {
+		d.drop(id)
+		return 0
+	}
+	return id
+}
+
+func (d *jsDevice) keepMesh(b *jsBuffer, data []byte, fresh bool) {
+	gl := d.gl
+	if fresh {
+		b.vbo, b.vao = gl.Call("createBuffer"), gl.Call("createVertexArray")
+	}
+	gl.Call("bindBuffer", glArrayBuffer, b.vbo)
+	d.upload(data, glStaticDraw)
+	if fresh {
+		gl.Call("bindVertexArray", b.vao)
+		d.floatAttribs(meshVertexBytes, 3, 3)
+		gl.Call("vertexAttribPointer", 2, 4, glUnsignedByte, true, meshVertexBytes, 24)
+		gl.Call("bindVertexArray", d.vao)
+	}
+	gl.Call("bindBuffer", glArrayBuffer, d.vbo)
+}
+
+func (d *jsDevice) keepEdges(b *jsBuffer, data []byte, fresh bool) bool {
+	gl := d.gl
+	rows := len(data) / (edgesPerRow * edgeLineBytes)
+	if rows > d.maxTex {
+		return false
+	}
+	gl.Call("activeTexture", glTexture1)
+	if fresh {
+		b.tex = gl.Call("createTexture")
+	}
+	gl.Call("bindTexture", glTexture2D, b.tex)
+	if fresh {
+		gl.Call("texParameteri", glTexture2D, glTexMag, glNearest)
+		gl.Call("texParameteri", glTexture2D, glTexMin, glNearest)
+	}
+	d.toScratch(data)
+	view := js.Global().Get("Float32Array").New(d.scratch.Get("buffer"), 0, len(data)/4)
+	gl.Call("texImage2D", glTexture2D, 0, glRGBA32F, edgesPerRow*edgeLineBytes/16, rows, 0, glRGBA, glFloat, view)
+	gl.Call("activeTexture", glTexture0)
+	return true
+}
+
+// drop frees a buffer kept.
+func (d *jsDevice) drop(id int) {
+	b := d.kept[id]
+	delete(d.kept, id)
+	// What was not made is undefined, and deleting that does nothing.
+	d.gl.Call("deleteBuffer", b.vbo)
+	d.gl.Call("deleteVertexArray", b.vao)
+	d.gl.Call("deleteTexture", b.tex)
+}
+
+func (d *jsDevice) drawMesh(c *meshCall) {
+	d.applyScene(&c.scene)
+	if !d.applyPipe(&c.pipe) {
+		return
+	}
+	gl, b := d.gl, d.kept[c.buffer]
+	gl.Call("bindVertexArray", b.vao)
+	if c.own != b.ownColors {
+		b.ownColors = c.own
+		if c.own {
+			gl.Call("enableVertexAttribArray", 2)
+		} else {
+			gl.Call("disableVertexAttribArray", 2)
+		}
+	}
+	if !c.own {
+		gl.Call("vertexAttrib4f", 2, c.color[0], c.color[1], c.color[2], c.color[3])
+	}
+	for _, v := range c.runs {
+		gl.Call("drawArrays", glTriangles, v.first, v.n)
+	}
+	gl.Call("bindVertexArray", d.vao)
+}
+
+func (d *jsDevice) drawEdges(c *edgeCall) {
+	// Its uniforms are the other program's; what it sets besides holds for
+	// this one too.
+	if !d.applyPipe(&c.pipe) {
+		return
+	}
+	gl, loc, s := d.gl, d.edgeLoc, &c.scene
+	gl.Call("useProgram", d.edgeProg)
+	gl.Call("uniformMatrix4fv", loc["uMVP"], false, matrixValue(&s.mvp))
+	gl.Call("uniform3f", loc["uProjDir"], c.projDir[0], c.projDir[1], c.projDir[2])
+	gl.Call("uniform3f", loc["uOffset"], c.offset[0], c.offset[1], c.offset[2])
+	gl.Call("uniform1f", loc["uPerspective"], c.perspective)
+	gl.Call("uniform1f", loc["uHalf"], c.halfWidth)
+	gl.Call("uniform1i", loc["uDrawAs"], int(c.drawAs))
+	gl.Call("uniform4f", loc["uColor"], c.color[0], c.color[1], c.color[2], c.color[3])
+	gl.Call("uniform1i", loc["uClipOn"], s.clipOn)
+	gl.Call("uniform4f", loc["uClip"], s.clip[0], s.clip[1], s.clip[2], s.clip[3])
+	gl.Call("activeTexture", glTexture1)
+	gl.Call("bindTexture", glTexture2D, d.kept[c.buffer].tex)
+	gl.Call("activeTexture", glTexture0)
+	gl.Call("bindVertexArray", d.noAttribs)
+	gl.Call("drawArrays", glTriangles, 0, 6*c.n)
+	gl.Call("bindVertexArray", d.vao)
+	gl.Call("useProgram", d.prog)
+}
+
+func matrixValue(m *[16]float32) js.Value {
+	v := make([]any, len(m))
+	for i, x := range m {
+		v[i] = float64(x)
+	}
+	return js.ValueOf(v)
 }
 
 func (d *jsDevice) applyScene(s *scene) {
@@ -240,11 +431,7 @@ func (d *jsDevice) applyScene(s *scene) {
 	all := !d.haveSc
 	d.scene, d.haveSc = *s, true
 	if all || old.mvp != s.mvp {
-		m := make([]any, 16)
-		for i, v := range s.mvp {
-			m[i] = float64(v)
-		}
-		gl.Call("uniformMatrix4fv", loc["uMVP"], false, js.ValueOf(m))
+		gl.Call("uniformMatrix4fv", loc["uMVP"], false, matrixValue(&s.mvp))
 	}
 	if all || old.lightDir[0] != s.lightDir[0] {
 		v := s.lightDir[0]
@@ -406,9 +593,14 @@ func (d *jsDevice) close() {
 		gl.Call("deleteTexture", t)
 		delete(d.textures, pm)
 	}
+	for id := range d.kept {
+		d.drop(id)
+	}
+	gl.Call("deleteVertexArray", d.noAttribs)
 	gl.Call("deleteBuffer", d.vbo)
 	gl.Call("deleteVertexArray", d.vao)
 	gl.Call("deleteProgram", d.prog)
+	gl.Call("deleteProgram", d.edgeProg)
 	if d.lose.Truthy() {
 		d.lose.Call("loseContext")
 	}

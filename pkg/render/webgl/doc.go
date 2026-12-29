@@ -12,6 +12,9 @@
 // only the device that turns runs into WebGL calls through syscall/js
 // is built for js/wasm, and New is there too.
 //
+// A finished mesh and its edges stay on the graphics card from frame to
+// frame (kept.go); all else is sent with each frame.
+//
 // The renderer draws straight into the canvas, so a frame is visible
 // once FinishFrame returns and nothing has to present it. WebGL has no
 // wide or smooth lines, so a stroke of any width is a quad, which the

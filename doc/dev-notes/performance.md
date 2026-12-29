@@ -8,7 +8,7 @@ Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
 grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
-what a cut did on one core, the edges kept on the card, and what a third study found open (P21).
+what a cut did on one core, the edges kept on the card, and the solid on the card in the browser too.
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -256,6 +256,11 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   each of the rover and the cap the edges picked are the same, and up to 19 pixels of 2 million
   differ, as up to 17 do between two runs of one build. Of the 7.5 ms, the processor's part is about
   half: the entities, a call for each run of a colour, and the toolbar's icons.
+- In the browser too (2026-12-29; P21; `pkg/render/webgl/kept.go`; `browser.md` says how), where
+  every vertex was made in wasm and copied to JavaScript each frame. The solid with its edges at
+  1080p in Chrome with the same card, a frame before and after: the rover 117 ms and 1.2, the pen cap
+  13 and 0.8; made anew each frame, as in a drag, the rover 52. Lit Shaded with a material for each
+  64 faces, a call for each run of one, the rover 123 and 35. With no graphics card, 71 and 74.
 - What a cut did on one core is shared out, or less work (2026-12-29; P15), the same bytes. The
   mesh's check for edges with no mate and edges that cross (`edgeFinder`) marks the triangles a
   search has seen in a list of its own, not in the triangles, so that the searches run at once;
@@ -285,7 +290,6 @@ and the goldens go in a commit of their own.
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
-| P21 | Meshes kept on the card by the browser's renderer | Open. `pkg/render/webgl` still sends every triangle each frame |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it

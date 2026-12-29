@@ -31,6 +31,13 @@ type Renderer struct {
 	pipe  pipe
 	scene scene
 
+	// The finished meshes and edges kept on the card (kept.go), and where
+	// one's are put together.
+	meshes    keptList[[]faceRun]
+	edges     keptList[int] // about each, how many edges it has
+	meshVerts []meshVertex
+	edgeLines []edgeLine
+
 	// lightOn is which lights have been set: as GL's, a light keeps
 	// what it was last given when a frame gives it intensity 0.
 	lightOn [2]bool
@@ -225,15 +232,23 @@ func (r *Renderer) selectFill(hcf render.HFill) {
 
 // lineBasis is a line's half width across the screen (abn) and along it
 // (ab), each of length width/2, in the plane of the screen so that the
-// line keeps its thickness as the view is turned. A line along the
-// view direction has no width to draw.
+// line keeps its thickness as the view is turned. A line seen end on has
+// no width to draw.
 func (r *Renderer) lineBasis(a, b geom.Vector, width float64) (ab, abn geom.Vector) {
 	hw := width / 2
 	gn := r.camera.ProjRight.Cross(r.camera.ProjUp)
-	abn = b.Minus(a).Cross(gn).WithMagnitude(1)
+	abn = b.Minus(a).Cross(r.sight(a, gn)).WithMagnitude(1)
 	abn = abn.Minus(gn.ScaledBy(gn.Dot(abn))).WithMagnitude(hw)
 	ab = gn.Cross(abn).WithMagnitude(hw)
 	return ab, abn
+}
+
+// sight is toward the viewer from p, not a unit vector: projDir, which
+// points out of the screen, but in a perspective view, where a line along
+// projDir has a direction on the screen as any other.
+func (r *Renderer) sight(p, projDir geom.Vector) geom.Vector {
+	c := &r.camera
+	return projDir.Minus(p.Plus(c.Offset).ScaledBy(c.Tangent * c.Scale))
 }
 
 // lineQuad adds a line of width mm as a quad.
@@ -364,6 +379,9 @@ func (r *Renderer) DrawBeziers(*srf.SBezierList, render.HStroke) bool { return f
 // DrawOutlines draws the outlines drawAs picks.
 func (r *Renderer) DrawOutlines(ol *srf.SOutlineList, hcs render.HStroke, drawAs render.DrawOutlinesAs) {
 	projDir := r.camera.ProjRight.Cross(r.camera.ProjUp)
+	if r.drawKeptEdges(ol, r.Stroke(hcs), drawAs, projDir) {
+		return
+	}
 	phase := 0.0
 	for i := range ol.Outlines {
 		o := &ol.Outlines[i]
@@ -442,7 +460,20 @@ func triangulate(p *srf.SPolygon) *srf.SMesh {
 
 // DrawFaces fills the triangles of the given faces, unlit.
 func (r *Renderer) DrawFaces(m *srf.SMesh, faces []uint32, hcf render.HFill) {
+	if len(faces) == 0 {
+		return
+	}
 	r.selectFill(hcf)
+	if k := r.keptMesh(m); k != nil {
+		var runs []vertexRun
+		for _, f := range k.about {
+			if slices.Contains(faces, f.face) {
+				runs = addVertexRun(runs, f.vertexRun)
+			}
+		}
+		r.drawKeptMesh(k, runs, r.Fill(hcf).Color, r.pipe)
+		return
+	}
 	for i := range m.Triangles {
 		tr := &m.Triangles[i]
 		if slices.Contains(faces, uint32(tr.Meta.Face)) {

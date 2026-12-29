@@ -29,6 +29,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A sketch drawn in an assembly of meshes, or in any model made of triangle meshes, no longer makes the mesh again: on the same assembly 0.2 seconds instead of 4 to 7. The parts are saved and exported as they are, not split where they touch.
 - Models with fillets, wrapped shapes and many cuts are made again faster at a fine chord tolerance: a pen cap of 17 groups at 0.05% in 3.5 seconds instead of 8.5, others in a quarter to a third less time.
 - Turning and moving the view of a large model is smoother with the OpenGL renderer: an assembly of 219,000 triangles takes 7.5 ms a frame instead of 29, and 8 instead of 71 with the Shaded lighting.
+- So it is in the browser, with a graphics card: the solid of the same assembly takes 1.2 ms a frame instead of 117, and a pen cap's of 34,000 triangles 0.8 instead of 13.
 - A value in the property browser is a field: click the value itself and type. Tab goes on to the next field and Shift+Tab back. Each had a "[change]" link beside it. The links in square brackets are drawn as buttons.
 - The menus, the dialogs, the script console and the guide's window are dark, as the drawing and the property browser are. They were light grey. View > Theme > Light makes everything light.
 - The list of groups says how each group came out in words: "held", "4 free", "open outline", "no solid", "can't solve". They were "ok", a number, "err" and "ERR".
@@ -44,6 +45,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- In the browser, a line of the drawing that runs straight away from you in a perspective view is drawn as wide as the others. It could come out thinner or not at all.
 - Section View with the OpenGL renderer cuts the solid where the plane is after Use Perspective Projection was on. On Linux it went on cutting beside it once the perspective was turned off again: by about a pixel at the usual perspective factor, by more at a greater one.
 - A drawing opens in about half the time where the chord tolerance in the preferences is not the default. Every solid was made twice, at the default tolerance and then at yours. The same goes for changing the tolerance, and for the first regeneration after an export.
 - Edges of a solid selected are called edges, not "TWO VECTORS".

@@ -1,6 +1,6 @@
 # Running in the browser
 
-Refreshed 2026-12-25: autosave of a drawing without a file, files shared by tabs, and copy and paste between them. Refreshed 2026-12-14: the module's size measured again ("Size"). Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
+Refreshed 2026-12-29: the solid kept on the graphics card. Refreshed 2026-12-25: autosave of a drawing without a file, files shared by tabs, and copy and paste between them. Refreshed 2026-12-14: the module's size measured again ("Size"). Refreshed 2026-11-03 at c4e18d1a; regeneration progress, keys, save and Exit 2026-11-04. This note took in `browser-wasm-spike.md`, the spike's results
 and plan (2026-10-21 to 10-29); the old text is `git show c4e18d1a:doc/dev-notes/browser-wasm-spike.md`.
 
 The editor builds for `GOOS=js GOARCH=wasm` (`cmd/telesapr-web`, landed 7907a288) on its own
@@ -34,6 +34,19 @@ software there with the same results.
   rest is `js && wasm`.
 - Drawing: WebGL 2 where the page has it, else the software renderer (also when `UseOpenGL` is
   off). Without GPU access WebGL runs in the browser's software rasteriser and is slow.
+- The solid drawn stays on the card (`pkg/render/webgl/kept.go`, 2026-12-29), by the marks the
+  desktop's renderer keeps it by (`opengl-backends.md`, "Meshes and edges kept on the card"): the
+  mesh in a vertex buffer, 28 bytes a corner; the edges in a texture, four texels each, from which a
+  program of their own picks those that show and makes each a line of the stroke's width, since
+  WebGL has no wide lines. An instance for each edge did the same, but took Chrome with no graphics
+  card 372 ms a frame of a pen cap, where sending everything took 76; from the texture it is 74.
+  Both are uploaded in the first frame that draws them, as that is less than sending them once.
+  Dashed and waved lines, and those over 3 pixels wide, are sent.
+- Compared in headless Chrome with a Radeon (`--use-angle=gl --enable-gpu`) and in SwiftShader: the
+  same solid drawn finished and not finished, straight and turned, Shaded, cut, with hidden edges and
+  contours and in perspective, on a pen cap and the rover. With the card at most 9 pixels of 2
+  million differ, in Firefox on the pen cap at most 4; the editor's own page, a bolt opened, turned, hovered and selected, shows the same
+  pixels before and after.
 - Files: `memfs.js` is the file system Go's `os` sees (Go's js port calls `globalThis.fs` in the
   shape of node's callback API), so loading, links, exports and autosave need no browser code.
   What is under `/home/` is kept in IndexedDB. Each tab has the files in a memory of its own; what
