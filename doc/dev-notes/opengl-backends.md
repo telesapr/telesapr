@@ -24,6 +24,10 @@ Open work is in ROADMAP "OpenGL leftovers". Neither window backend runs in CI: b
 
 A mesh that is finished (`srf.SMesh.Finish`: a group's display, that with parts hidden or moved apart, the light theme's copy) is uploaded once to a vertex buffer (`buffers.go`), and drawn from it by runs of one colour, material or face. Whoever writes into such a mesh's triangles in place must finish it again, or the window goes on showing the old ones; emptying it, adding to it and the methods that sort or clean it take the mark away by themselves. Everything else goes through client-side arrays (`arrays.go`). Three meshes are kept, the last drawn; they go with the context.
 
+## The section view's clip plane
+
+`SetClipPlane` is GL's `CLIP_PLANE0`, in the model's space. A shader program that draws what it cuts writes `gl_ClipVertex`, without which GL leaves open what is cut. Mesa (26.3, on a Radeon and in llvmpipe) puts the plane into the screen's space by the inverse of the projection, and seems to keep the last row of a perspective view's inverse for the parallel views after it, which were then cut in the wrong place until the program ended; `updateProjection` loads the identity before the matrix, which resets it (`TestClipPlaneAfterPerspective`, 2026-12-29).
+
 ## Offscreen contexts, and the GL tests
 
 The renderer tests (`pkg/render/gl/renderer_test.go`) make their context through `offscreen`, which each system has in a file of its own (`offscreen_linux_test.go`, `offscreen_darwin_test.go`, `offscreen_other_test.go`) and which skips the test where no context can be made.

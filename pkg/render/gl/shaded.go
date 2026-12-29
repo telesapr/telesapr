@@ -26,6 +26,7 @@ varying vec4 col;
 void main() {
 	n = gl_Normal;
 	col = gl_Color;
+	gl_ClipVertex = gl_ModelViewMatrix * gl_Vertex;
 	gl_Position = ftransform();
 }
 `

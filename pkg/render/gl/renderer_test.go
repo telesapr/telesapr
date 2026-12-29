@@ -362,3 +362,35 @@ func TestShadedMatchesSoftware(t *testing.T) {
 		t.Error("shaded and fixed-function lighting are the same")
 	}
 }
+
+// A view is cut by the plane in the same place whatever view was drawn
+// before it, a perspective one too, whose projection Mesa kept a part of.
+func TestClipPlaneAfterPerspective(t *testing.T) {
+	g := newGL(t)
+	m := box(geom.Vector{X: -8, Y: -8, Z: -8}, geom.Vector{X: 8, Y: 8, Z: 8}, blue)
+	draw := func(r render.ViewportCanvas, cam render.Camera, shaded bool) *image.RGBA {
+		l := lighting()
+		l.Shaded = shaded
+		r.SetLighting(l)
+		r.SetCamera(cam)
+		r.StartFrame()
+		keep := srf.HalfSpace{N: geom.Vector{X: 1, Y: 2, Z: 3}.WithMagnitude(1), D: 3}
+		r.SetClipPlane(&keep)
+		r.DrawMesh(m, r.InternFill(render.Fill{}), 0)
+		r.SetClipPlane(nil)
+		r.FinishFrame()
+		return r.ReadFrame()
+	}
+	parallel, perspective := isoCamera(), isoCamera()
+	perspective.Tangent = 0.02
+	for _, shaded := range []bool{false, true} {
+		first := draw(g, parallel, shaded)
+		if n := diff(first, draw(soft.New(), parallel, shaded), 60); n > 60 {
+			t.Errorf("shaded %v: %d pixels differ from the software renderer's", shaded, n)
+		}
+		draw(g, perspective, shaded)
+		if n := diff(draw(g, parallel, shaded), first, 0); n != 0 {
+			t.Errorf("shaded %v: %d pixels differ after a perspective view", shaded, n)
+		}
+	}
+}

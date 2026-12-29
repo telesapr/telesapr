@@ -144,6 +144,10 @@ func (r *Renderer) updateProjection() {
 		}
 	}
 	glapi.MatrixMode(glapi.PROJECTION)
+	// Without the identity first, Mesa (26.3) cuts by the clip plane in the
+	// wrong place once a perspective view was drawn: it seems to keep the
+	// last row of that view's inverse for the parallel ones after it.
+	glapi.LoadIdentity()
 	glapi.LoadMatrixd(&m[0])
 	glapi.MatrixMode(glapi.MODELVIEW)
 	glapi.LoadIdentity()
