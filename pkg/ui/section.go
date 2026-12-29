@@ -134,13 +134,13 @@ func (gw *graphicsWindow) MenuSectionView() {
 		plane = gs.face[0]
 	case gs.n == 1 && gs.workplanes == 1:
 		plane = gs.entity[0]
-	case gs.n == 0 && gw.LockedInWorkplane():
+	case gs.n == 0 && len(gs.solidFace) == 0 && gw.LockedInWorkplane():
 		plane = gw.ActiveWorkplane()
 	default:
-		ss.Error("Bad selection for a section view. Select:\n\n" +
-			"    * a face (cut parallel to it)\n" +
-			"    * a workplane (cut in it)\n" +
-			"    * nothing, with a workplane active (cut in it)\n")
+		ss.Error("Bad selection for a section view. Select:\n\n"+
+			"    * a face (cut parallel to it)\n"+
+			"    * a workplane (cut in it)\n"+
+			"    * nothing, with a workplane active (cut in it)\n%s", gs.solidFaceNote())
 		return
 	}
 	if err := sk.SetSection(plane, "", false); err != nil {

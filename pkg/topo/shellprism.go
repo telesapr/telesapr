@@ -46,9 +46,7 @@ func prismInside(t *Topology, sh *srf.SShell, mode []faceMode, thick float64, or
 		var along geom.Vector
 		if _, flat := t.planarNormal(f); !flat {
 			if !t.Surface(f).IsExtrusion(&of, &along) {
-				return nil, true, shellErr(t.faceAnchor(f), "a face of the solid is curved and not the side of a prism; "+
-					"a shell hollows prisms of lines and arcs, solids of flat faces, "+
-					"and solids of one lathe or revolve of lines and arcs")
+				return nil, true, shellErr(t.faceAnchor(f), "a face of the solid is curved and not the side of a prism; "+shellHollows)
 			}
 			axis = along.WithMagnitude(1)
 			break

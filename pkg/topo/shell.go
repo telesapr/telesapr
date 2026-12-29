@@ -88,6 +88,10 @@ const (
 	probedFace
 )
 
+// shellHollows says what a shell can hollow, for the errors that find a
+// solid is none of it.
+const shellHollows = "a shell hollows solids of flat faces, and extrusions, lathes and revolves of lines and arcs"
+
 // flatInside is the inside of sh, a solid of flat faces of topology t,
 // each face moved as mode says: the faces' planes moved and met again.
 func flatInside(t *Topology, sh *srf.SShell, mode []faceMode, thick float64, origin uint32) (*srf.SShell, error) {
@@ -97,8 +101,7 @@ func flatInside(t *Topology, sh *srf.SShell, mode []faceMode, thick float64, ori
 	for f := range t.Faces {
 		n, ok := t.planarNormal(f)
 		if !ok {
-			return nil, shellErr(t.faceAnchor(f), "a face of the solid is curved; a shell hollows solids of flat faces, prisms of lines and arcs, "+
-				"and solids of one lathe or revolve of lines and arcs")
+			return nil, shellErr(t.faceAnchor(f), "a face of the solid is curved; "+shellHollows)
 		}
 		// A face taken away stays where it is: the inside meets it, and
 		// the Boolean takes it away with the inside, as a cut flush with
@@ -118,8 +121,7 @@ func flatInside(t *Topology, sh *srf.SShell, mode []faceMode, thick float64, ori
 	}
 	for e := range t.Edges {
 		if !t.Straight(e) {
-			return nil, shellErr(t.Edges[e].Points[0], "an edge of the solid is curved; a shell hollows solids of flat faces, prisms of lines and arcs, "+
-				"and solids of one lathe or revolve of lines and arcs")
+			return nil, shellErr(t.Edges[e].Points[0], "an edge of the solid is curved; "+shellHollows)
 		}
 	}
 

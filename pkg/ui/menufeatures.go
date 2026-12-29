@@ -400,8 +400,7 @@ func (ss *Application) groupFillet(g *sketch.Group) bool {
 			"A rounded edge takes with it the edges it meets smoothly, as round a rounded "+
 			"rectangle. "+
 			"Where two rounded edges meet, they are mitred; where three meet, a sphere "+
-			"rounds the corner. The group's screen gives an edge a radius of its own, "+
-			"where it meets no other rounded edge.", capitalize(err.Error()))
+			"rounds the corner. The group's screen gives an edge a radius of its own.", capitalize(err.Error()))
 		return false
 	}
 	*g = fg
@@ -420,8 +419,10 @@ func (ss *Application) groupShell(g *sketch.Group) bool {
 			"Shell Solid hollows the solid so far to walls of one thickness, open where "+
 			"faces are taken away. Select one or more of:\n\n"+
 			"    * faces of the solid, to take away\n\n"+
-			"The solid's faces must be flat, or the solid a prism of lines and arcs open only "+
-			"at its ends, or one lathe or revolve of lines and arcs, and the walls must not meet.", capitalize(err.Error()))
+			"It hollows solids of flat faces, and extrusions, drafts, lathes and revolves of lines "+
+			"and arcs, also joined, cut from or intersected with one another, and with fillets "+
+			"and chamfers made last. An extrusion with round sides opens only at its ends. The "+
+			"walls must not meet.", capitalize(err.Error()))
 		return false
 	}
 	*g = shg

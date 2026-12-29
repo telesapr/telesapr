@@ -53,7 +53,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "ErrBadDensity", V: symtab.Var{P: &sketch.ErrBadDensity}},
 	{Name: "ErrCannotLimit", V: symtab.Var{P: &sketch.ErrCannotLimit}},
 	{Name: "ErrCannotMesh", V: symtab.Var{P: &sketch.ErrCannotMesh}},
-	{Name: "ErrChamferTooFine", V: symtab.Var{P: &sketch.ErrChamferTooFine}},
+	{Name: "ErrChamferTooCoarse", V: symtab.Var{P: &sketch.ErrChamferTooCoarse}},
 	{Name: "ErrConstraintSelection", V: symtab.Var{P: &sketch.ErrConstraintSelection}},
 	{Name: "ErrEqualSelection", V: symtab.Var{P: &sketch.ErrEqualSelection}},
 	{Name: "ErrFittedSweep", V: symtab.Var{P: &sketch.ErrFittedSweep}},

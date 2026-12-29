@@ -207,7 +207,7 @@ func TestThreadChamferSweep(t *testing.T) {
 		}
 		tc.o.Length += p.Float("longer")
 		_, _, res, err := tc.tryBuild(t, p.Float("tol"))
-		if errors.Is(err, sketch.ErrChamferTooFine) {
+		if errors.Is(err, sketch.ErrChamferTooCoarse) {
 			// Refused, saying why: a Tr12x3 screw's cones would reach
 			// its axis.
 			return nil

@@ -129,6 +129,6 @@ func selfTouchAt(mesh *srf.SMesh, crossing *srf.SEdgeList) (geom.Vector, bool) {
 func (r Report) OverlapText() string {
 	c := r.OverlapAt
 	return fmt.Sprintf("its parts, put together with Assemble, run into or lie on one another, as at (%s, %s, %s) mm: "+
-		"move them apart, or combine them as a union to make them one solid",
+		"move them apart, or have them add material in place of assembling them, to make them one solid",
 		cfmt.Sprintf("%.6g", c.X), cfmt.Sprintf("%.6g", c.Y), cfmt.Sprintf("%.6g", c.Z))
 }

@@ -33,7 +33,7 @@ func (k *constraining) add(nc core.Constraint, remember bool) {
 }
 
 // errorf shows why a constraint can't be made.
-func (k *constraining) errorf(msg string) { k.ss.Error("%s", msg) }
+func (k *constraining) errorf(msg string) { k.ss.Error("%s%s", msg, k.gs.solidFaceNote()) }
 
 // MenuConstrain runs a Constrain menu command: it adds the constraint
 // the selection asks for, drops it again if the sketch already has it,

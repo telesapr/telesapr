@@ -411,10 +411,10 @@ func (l *threadLayout) layChamfer(o ThreadOptions, try chamferTry) {
 	l.chamferPast = over + 0.25*pitch
 }
 
-// ErrChamferTooFine is returned for a chamfered screw so small for its
+// ErrChamferTooCoarse is returned for a chamfered screw so small for its
 // pitch that the cones, which run on past the end by a pitch, would
 // reach the axis there (a Tr12x3).
-var ErrChamferTooFine = errors.New("thread is too fine for a chamfer")
+var ErrChamferTooCoarse = errors.New("thread is too coarse for its diameter to have a chamfer")
 
 // chamferReach is how far along the axis from its end a chamfer cuts
 // the part: to where its cone leaves the crest.
@@ -435,7 +435,7 @@ func (l *threadLayout) checkChamfer(o ThreadOptions) error {
 	// chamfer's, which is the cosmetic thread's turning's, and the
 	// modelled thread's turning's, which is outside it.
 	if !o.Internal && l.chamferR+l.blankBottom <= 0 {
-		return ErrChamferTooFine
+		return ErrChamferTooCoarse
 	}
 	free := o.Length
 	if l.runOut {

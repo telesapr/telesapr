@@ -46,7 +46,7 @@ func (ss *Application) ExportSectionTo(filename string) error {
 	gw.GroupSelection()
 	gs := &gw.gs
 	switch {
-	case gs.n == 0 && !core.IsFreeIn3D(g.ActiveWorkplane):
+	case gs.n == 0 && len(gs.solidFace) == 0 && !core.IsFreeIn3D(g.ActiveWorkplane):
 		wrkpl := sk.MustEntity(g.ActiveWorkplane)
 		origin = wrkpl.WorkplaneGetOffset(sk)
 		normal := sk.MustEntity(wrkpl.Normal)
@@ -88,7 +88,7 @@ func (ss *Application) ExportSectionTo(filename string) error {
 			"(workplane is section plane)\n" +
 			"    * a face (section plane through face)\n" +
 			"    * a point and two line segments " +
-			"(plane through point and parallel to lines)")
+			"(plane through point and parallel to lines)" + gs.solidFaceNote())
 	}
 	gw.ClearSelection()
 

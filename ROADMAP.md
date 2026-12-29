@@ -206,8 +206,7 @@ edition 4, where we stand on each, and the exchange check (`scripts/step-exchang
 |---|---|
 | Constraints offered while a line is drawn | Worked out before the point follows the mouse (`dragNewPoint`, `pkg/ui/mouse.go`), so one fast move to a place shows the offer of the place before; an arc's are worked out after |
 | An arc tangent somewhere along it | Tangent at its ends only (`doc/dev-notes/arcs.md`); a circle touches anywhere |
-| Constraints and the section view take only a flat face an entity makes | A chamfer's face is not taken, and the message still asks for "a face" (`MenuSectionView`, `pkg/ui/section.go`) |
-| Messages that no longer say what is so | `ErrChamferTooFine` says a thread is too fine where it is too coarse (Tr12x3); Shell Solid's error lists only prisms and one lathe; Check Solid's overlap says "union" where the screens say "add material"; Fillet's says an edge's own radius works only where it meets no other rounded edge |
+| Constraints, the section view and Export 2d Section take only a flat face an entity makes | A chamfer's face is refused, and the message says to sketch on it and take that sketch's workplane (`solidFaceNote`, `pkg/ui/draw.go`). Taking the face itself needs `sketch.Section` and the constraints to hold a `srf.FaceID` |
 | A theme that follows the desktop while the program runs | "As the desktop" is read at the start and when it is chosen (`doc/dev-notes/themes.md`); takigo has no notice of a change. The browser version follows it |
 | Stopping a long check | Show Interfering Parts, Clearance and Walls and their script calls (`Assembly.InterferencesContext`, `ClearancesContext`, `WallThicknessContext`) can be stopped (`doc/dev-notes/progress-window.md`); the browser, with one thread, runs them to their end |
 

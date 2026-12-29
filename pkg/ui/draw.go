@@ -308,6 +308,18 @@ func (gs *groupedSelection) onlyFace() (srf.FaceID, bool) {
 	return 0, false
 }
 
+// solidFaceNote is what a message about a selection that doesn't fit adds
+// where a face no entity names is selected, as a chamfer's: "a face" it
+// lists is one of an entity. Empty where there is none.
+func (gs *groupedSelection) solidFaceNote() string {
+	if len(gs.solidFace) == 0 {
+		return ""
+	}
+	return "\n\nThe face selected is no part of a sketch's extrusion, lathe or sweep, as a chamfer's " +
+		"or a fillet's is not, and can't be taken here. If it is flat, choose Sketch On Face with it, and " +
+		"select the workplane of that sketch, or its normal, in its place."
+}
+
 // GroupSelection sorts the selection by kind into gw.gs.
 func (gw *graphicsWindow) GroupSelection() {
 	sk := gw.sk()

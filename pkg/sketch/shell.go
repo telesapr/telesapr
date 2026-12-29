@@ -15,8 +15,7 @@ import (
 // A shell hollows the solid so far to walls of its thickness, ValB,
 // open where its faces, SolidFaces, are taken away (topo.ShellSolid):
 // solids of flat faces, and prisms of lines and arcs open at their ends;
-// and when the solid so far is one lathe or revolve, by its profile
-// (topo.ShellRevolved). Fillets and chamfers made last are made again on
+// lathes and revolves by their profile (topo.ShellRevolved). Fillets and chamfers made last are made again on
 // the inside (topo.ShellFilleted). It works on a copy of the solid so
 // far, so its running shell is that solid hollowed, with the Boolean
 // done inside; the cavity's faces are named from the group
