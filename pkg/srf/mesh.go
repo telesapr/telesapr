@@ -35,11 +35,14 @@ type SMesh struct {
 	// mesh it was assembled onto (mesh_run.go).
 	run       *meshRun
 	ran, onto int
+
+	// mark is the finished mesh's (mesh_mark.go).
+	mark *MeshMark
 }
 
 // Clear drops the triangles; it keeps the flags.
 func (m *SMesh) Clear() {
-	m.Stray = MeshStray{}
+	m.Stray, m.mark = MeshStray{}, nil
 	if m.run != nil {
 		// Not its own to write over.
 		m.Triangles, m.run, m.ran, m.onto = nil, nil, 0, 0

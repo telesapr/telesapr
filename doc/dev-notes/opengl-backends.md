@@ -1,6 +1,6 @@
 # OpenGL contexts on each system
 
-Refreshed 2026-11-23: `cgl` has an offscreen context.
+Refreshed 2026-12-29: finished meshes are kept on the card. 2026-11-23: `cgl` has an offscreen context.
 
 `pkg/render/gl` draws with fixed-function GL 2.1 into a context it is given. The context comes
 from `gl.NewWindowContext(id)`, which makes one on the toolkit window with the platform handle
@@ -19,6 +19,10 @@ A window's context is freed when its drawing area is destroyed, before the nativ
 Every backend has a stub for builds without cgo or with `-tags nogl`.
 
 Open work is in ROADMAP "OpenGL leftovers". Neither window backend runs in CI: both were tried by hand on a real machine.
+
+## Meshes kept on the card
+
+A mesh that is finished (`srf.SMesh.Finish`: a group's display, that with parts hidden or moved apart, the light theme's copy) is uploaded once to a vertex buffer (`buffers.go`), and drawn from it by runs of one colour, material or face. Whoever writes into such a mesh's triangles in place must finish it again, or the window goes on showing the old ones; emptying it, adding to it and the methods that sort or clean it take the mark away by themselves. Everything else goes through client-side arrays (`arrays.go`). Three meshes are kept, the last drawn; they go with the context.
 
 ## Offscreen contexts, and the GL tests
 

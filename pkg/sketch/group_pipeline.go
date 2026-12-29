@@ -971,6 +971,7 @@ func (g *Group) GenerateDisplayItems(sk *Sketch) {
 	// and we'll want all transparent triangles last, to make the depth
 	// test work correctly. This also sets the order the mesh exports in.
 	g.DisplayMesh.PrecomputeTransparency()
+	g.DisplayMesh.Finish()
 }
 
 // generateOwnDisplayItems triangulates the running shell and adds the

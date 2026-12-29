@@ -33,6 +33,10 @@ type Renderer struct {
 
 	// The primitive being drawn, sent at its end.
 	batch vertexBatch
+	// GL's error at the end of the last frame, zero for none.
+	lastErr uint32
+	// The finished meshes kept on the card (buffers.go).
+	buffers meshBuffers
 
 	// Cached GL state, to group consecutive draw calls.
 	cur struct {
@@ -207,7 +211,7 @@ func (r *Renderer) FinishFrame() {
 	glapi.Finish()
 	// An error here is the driver's, and drawing goes on, which only
 	// logs it; clear it so the next frame's check is fresh.
-	glapi.GetError()
+	r.lastErr = glapi.GetError()
 }
 
 // ReadFrame reads the frame drawn so far back, top row first and
@@ -524,6 +528,13 @@ func (r *Renderer) doStippledLine(a, b geom.Vector, hcs render.HStroke, phase fl
 	}
 }
 
+// plainStroke reports whether the stroke's lines are drawn each as one of
+// GL's, neither dashed nor waved nor fat.
+func (r *Renderer) plainStroke(hcs render.HStroke) bool {
+	s := r.Stroke(hcs)
+	return s.StipplePattern == core.StippleContinuous && s.WidthPx(&r.camera) <= 3.0
+}
+
 // DrawLine draws a stroked segment.
 func (r *Renderer) DrawLine(a, b geom.Vector, hcs render.HStroke) {
 	r.doStippledLine(a, b, hcs, 0)
@@ -545,6 +556,7 @@ func (r *Renderer) DrawBeziers(*srf.SBezierList, render.HStroke) bool { return f
 func (r *Renderer) DrawOutlines(ol *srf.SOutlineList, hcs render.HStroke, drawAs render.DrawOutlinesAs) {
 	projDir := r.camera.ProjRight.Cross(r.camera.ProjUp)
 	phase := 0.0
+	plain := r.plainStroke(hcs)
 	for i := range ol.Outlines {
 		o := &ol.Outlines[i]
 		var draw bool
@@ -555,6 +567,16 @@ func (r *Renderer) DrawOutlines(ol *srf.SOutlineList, hcs render.HStroke, drawAs
 			draw = !o.IsVisible(projDir) && o.Tag != 0
 		case render.ContourOnly:
 			draw = o.IsVisible(projDir)
+		}
+		if plain {
+			// There can be a hundred thousand of them in a frame.
+			if draw && !o.A.Equals(o.B) {
+				r.selectStroke(hcs)
+				r.selectPrimitive(glapi.LINES)
+				r.vertex(o.A)
+				r.vertex(o.B)
+			}
+			continue
 		}
 		if draw {
 			r.doStippledLine(o.A, o.B, hcs, phase)
@@ -664,8 +686,13 @@ func (r *Renderer) DrawMesh(m *srf.SMesh, hcfFront, hcfBack render.HFill) {
 		return
 	}
 
-	var triangleColor core.RGBA
 	glapi.Enable(glapi.LIGHTING)
+	defer glapi.Disable(glapi.LIGHTING)
+	if k := r.bufferOf(m); k != nil {
+		r.drawBufferLit(k, frontColor.IsEmpty(), backColor.IsEmpty())
+		return
+	}
+	var triangleColor core.RGBA
 	r.selectPrimitive(glapi.TRIANGLES)
 	for i := range m.Triangles {
 		tr := &m.Triangles[i]
@@ -698,12 +725,18 @@ func (r *Renderer) DrawMesh(m *srf.SMesh, hcfFront, hcfBack render.HFill) {
 		}
 	}
 	r.unSelectPrimitive()
-	glapi.Disable(glapi.LIGHTING)
 }
 
 // DrawFaces fills the triangles of the given faces, unlit.
 func (r *Renderer) DrawFaces(m *srf.SMesh, faces []uint32, hcf render.HFill) {
-	r.selectFill(hcf)
+	if len(faces) == 0 {
+		return
+	}
+	f := r.selectFill(hcf)
+	if k := r.bufferOf(m); k != nil {
+		r.drawBufferFaces(k, faces, f.Color)
+		return
+	}
 	r.selectPrimitive(glapi.TRIANGLES)
 	for i := range m.Triangles {
 		tr := &m.Triangles[i]

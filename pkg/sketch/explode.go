@@ -149,6 +149,7 @@ func (sk *Sketch) ExplodedDisplay(g *Group) (m *srf.SMesh, o *srf.SOutlineList, 
 	ed := &explodedDisplay{key: key}
 	g.exploded = ed
 	sk.explode(g, src, ed)
+	ed.mesh.Finish()
 	return &ed.mesh, &ed.outlines, ed.parts, len(ed.parts) > 0
 }
 

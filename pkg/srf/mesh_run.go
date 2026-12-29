@@ -40,6 +40,7 @@ func (m *SMesh) share(run *meshRun, n int) {
 
 // own gives the mesh its triangles in an array of its own, to be written.
 func (m *SMesh) own() {
+	m.mark = nil
 	if m.run != nil {
 		m.Triangles = slices.Clone(m.Triangles)
 		m.run, m.ran, m.onto = nil, 0, 0

@@ -8,7 +8,7 @@ Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
 grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
-and what a third study found open (P15, P16).
+and what a third study found open (P15, P20, P21).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -238,6 +238,14 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   sides together, and without them `TestMeshBooleansStayClosed` left 24 of 36 models open at the next
   Boolean. Over 300 others like them as many fail as before, 27; the operand welded at the Boolean
   instead, 30.
+- The solid drawn is kept on the graphics card (2026-12-29; P16; `pkg/render/gl/buffers.go`). A mesh
+  is given a mark when it is finished (`SMesh.Finish`), which it loses when it is changed, and the
+  renderer keeps a buffer for each of the last three marks it drew: a frame sends no triangles, only
+  which runs of them to draw. A mesh with no mark is sent as before. One finished anew
+  each frame, as in a drag, is uploaded each time: 31 ms a frame for the rover's 29, and 37 for 71 lit
+  Shaded; filling the buffer on all threads won 1 ms of it, and was left out. The rover's 219,000 triangles at 1080p on a Radeon RX
+  6600, a frame before and after: 29 ms and 16; lit Shaded, 71 and 16. A bolt of 5,160: 2.0 and 1.3;
+  a part of 112: 1.1 and 1.1. The pixels are the same (`TestKeptMeshLooksTheSame`).
 
 ## Open
 
@@ -252,7 +260,8 @@ and the goldens go in a commit of their own.
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
 | P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
-| P16 | Meshes kept on the graphics card | Open. An assembly of 219,000 triangles takes 30 ms a frame at 1080p (Radeon RX 6600), most of it building and sending the arrays again. Below 35,000 triangles a frame takes under 7 ms |
+| P20 | An assembly's edges kept on the graphics card | Open. The rover's 212,000 edge lines are half of its 16 ms a frame: which are drawn depends on the view, so they are picked and sent each time |
+| P21 | Meshes kept on the card by the browser's renderer | Open. `pkg/render/webgl` still sends every triangle each frame |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it
@@ -277,9 +286,6 @@ and the goldens go in a commit of their own.
   coarse absolute tolerance (`telesapr-cli regenerate`: 4.9 s of a cap's 18), and there the finer
   tries and the operands' checks made side by side, the first that wins in the same order taken,
   gave the same bytes in 18.1 s for 18.5, and nothing on a second cap.
-- OpenGL vertex buffers kept between frames, for a part: meshes are under a tenth of its GL frame,
-  and a kept buffer needs a generation threaded through `render.Canvas`. For an assembly the meshes
-  are the most of it (P16).
 - `PointAt` and `PointAndTangentsAt` written out by coordinate and degree (2026-12-28): −5% to +1%
   by model.
 - A mesh's own faces left out of the near-face mesher's search for crossings (2026-12-28): 2%.

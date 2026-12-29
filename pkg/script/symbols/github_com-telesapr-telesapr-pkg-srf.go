@@ -145,6 +145,7 @@ var _github_com_telesapr_telesapr_pkg_srf_symbols = [...]symtab.Sym{
 	{Name: "FaceID", V: (*srf.FaceID)(nil)},
 	{Name: "HalfSpace", V: (*srf.HalfSpace)(nil)},
 	{Name: "MeshHit", V: (*srf.MeshHit)(nil)},
+	{Name: "MeshMark", V: (*srf.MeshMark)(nil)},
 	{Name: "MeshMass", V: (*srf.MeshMass)(nil)},
 	{Name: "MeshMeta", V: (*srf.MeshMeta)(nil)},
 	{Name: "MeshNearest", V: (*srf.MeshNearest)(nil)},

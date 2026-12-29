@@ -128,6 +128,14 @@ func (r *Renderer) program() (*shadedProgram, error) {
 // is Shaded.
 func (r *Renderer) SetMaterials(of func(face uint32) render.Material) { r.materials = of }
 
+// materialOf is a face's material.
+func (r *Renderer) materialOf(face uint32) render.Material {
+	if r.materials == nil {
+		return render.Materials["plastic"]
+	}
+	return r.materials(face)
+}
+
 // drawMeshShaded draws a mesh with the shaded program, a batch for
 // each material, and reports false when the program can't be had, for
 // the fixed function to draw it instead.
@@ -164,23 +172,28 @@ func (r *Renderer) drawMeshShaded(m *srf.SMesh, frontColor, backColor core.RGBA,
 		glapi.Uniform1i(p.loc["useBack"], 0)
 	}
 
+	setMaterial := func(mat render.Material) {
+		glapi.Uniform1f(p.loc["spec"], float32(mat.Specular))
+		glapi.Uniform1f(p.loc["shin"], float32(mat.Shininess))
+		glapi.Uniform1f(p.loc["metal"], float32(mat.Metallic))
+	}
+	if k := r.bufferOf(m); k != nil {
+		r.drawBufferShaded(k, frontColor, setMaterial)
+		return true
+	}
+
 	// The triangles by material, in their order within each.
 	batches := map[render.Material][]int{}
 	var order []render.Material
 	for i := range m.Triangles {
-		mat := render.Materials["plastic"]
-		if r.materials != nil {
-			mat = r.materials(uint32(m.Triangles[i].Meta.Face))
-		}
+		mat := r.materialOf(uint32(m.Triangles[i].Meta.Face))
 		if _, ok := batches[mat]; !ok {
 			order = append(order, mat)
 		}
 		batches[mat] = append(batches[mat], i)
 	}
 	for _, mat := range order {
-		glapi.Uniform1f(p.loc["spec"], float32(mat.Specular))
-		glapi.Uniform1f(p.loc["shin"], float32(mat.Shininess))
-		glapi.Uniform1f(p.loc["metal"], float32(mat.Metallic))
+		setMaterial(mat)
 		r.selectPrimitive(glapi.TRIANGLES)
 		for _, i := range batches[mat] {
 			tr := &m.Triangles[i]

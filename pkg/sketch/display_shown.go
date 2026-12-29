@@ -92,6 +92,7 @@ func (sk *Sketch) ShownDisplay(g *Group) (*srf.SMesh, *srf.SOutlineList) {
 		return &g.DisplayMesh, &g.DisplayOutlines
 	}
 	d.mesh.PrecomputeTransparency()
+	d.mesh.Finish()
 	if outlines {
 		var raw srf.SOutlineList
 		if len(g.RunningMesh.Triangles) > 0 {

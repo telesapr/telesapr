@@ -186,6 +186,7 @@ func (gw *graphicsWindow) solidShown(m *srf.SMesh) *srf.SMesh {
 				t.Meta.RGBA = p.solid.WithAlpha(t.Meta.Alpha)
 			}
 		}
+		out.Finish()
 	}
 	gw.solid = shownSolid{of: m, generation: gw.sk().Generation, mesh: &out}
 	return &out
