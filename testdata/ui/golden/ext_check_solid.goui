@@ -8,7 +8,7 @@ counts 5 12 137 0 63
 editor 0 "" 0 ""
 tw 0 unsaved 0 cursor 0 tooltip ""
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 10\nTriangles: 28\nVolume: 18.063 in³\nCenter of mass: (1.211, 1.169, 1.575)\nExtent: 3.150 x 3.150 x 3.150
-dialog 3 The solid is NOT sound.|11 self-intersecting edges\n    its parts, put together with Assemble, run into or lie on one another, as at (10, 0, 5) mm: move them apart, or combine them as a union to make them one solid\n\nThe problem edges are marked.\n\nFaces: 12\nTriangles: 24\nVolume: 3 cm³\nCenter of mass: (7.50, 2.50, 2.50)\nExtent: 25.00 x 15.00 x 15.00
+dialog 3 The solid is NOT sound.|11 self-intersecting edges\n    its parts, put together with Assemble, run into or lie on one another, as at (10, 0, 5) mm: move them apart, or have them add material in place of assembling them, to make them one solid\n\nThe problem edges are marked.\n\nFaces: 12\nTriangles: 24\nVolume: 3 cm³\nCenter of mass: (7.50, 2.50, 2.50)\nExtent: 25.00 x 15.00 x 15.00
 pending 0 0 "" 0 0 0 0
 hover 0 0 0
 selection 0
