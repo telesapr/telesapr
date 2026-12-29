@@ -96,10 +96,11 @@ func (e commandEntry) byLabel(words []string) bool {
 }
 
 // findCommands returns the entries that match every word of query,
-// ignoring case: those found by their label before those found by
-// another word for them (commandWords), and among each those that can run now before those that can't,
-// and among each an entry whose own name starts with the query first,
-// then the others in the menus' order.
+// ignoring case: those that can run now before those that can't, for Enter
+// runs the first; among each those found by their label before those found
+// by another word for them (commandWords); and among each an entry whose
+// own name starts with the query first, then the others in the menus'
+// order.
 func (ss *Application) findCommands(query string) []commandEntry {
 	words := strings.Fields(strings.ToLower(query))
 	if len(words) == 0 {
@@ -116,14 +117,12 @@ func (ss *Application) findCommands(query string) []commandEntry {
 		l := strings.ToLower(e.label)
 		return l[strings.LastIndex(l, " > ")+3:]
 	}
-	// What the label says first, then what can run now, then an entry whose own name starts with
-	// the query, then the menus' order.
 	rank := func(e commandEntry) int {
 		r := 0
-		if !e.byLabel(words) {
+		if ss.GW.commandUnavailable(e.cmd) != "" {
 			r += 4
 		}
-		if ss.GW.commandUnavailable(e.cmd) != "" {
+		if !e.byLabel(words) {
 			r += 2
 		}
 		if !strings.HasPrefix(name(e), q) {
@@ -352,7 +351,8 @@ func (tw *textWindow) ShowCommands() {
 			tw.Printf(false, "%Bp   %Fl%Lr%D%f%s%E%Fh%s%E%s", bg, uint32(i), lf(tw.ScreenRunCommand), e.label, accel, first)
 		}
 	}
-	if words := strings.Fields(strings.ToLower(c.query)); len(c.found) > 0 && !c.found[0].byLabel(words) {
+	words := strings.Fields(strings.ToLower(c.query))
+	if len(c.found) > 0 && !slices.ContainsFunc(c.found, func(e commandEntry) bool { return e.byLabel(words) }) {
 		tw.Printf(true, "   '%s' is another word for these.", strings.TrimSpace(c.query))
 	}
 	tw.Printf(true, "(%Fl%Ll%fback to the groups%E)", lf(tw.ScreenHome))

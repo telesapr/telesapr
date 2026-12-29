@@ -62,8 +62,24 @@ func TestFindCommands(t *testing.T) {
 			t.Errorf("%s: %s", q, got)
 		}
 	}
-	if got := names("cut"); strings.Index(got, "Edit > Cut") > strings.Index(got, "Features > Extrude") {
-		t.Errorf("cut: another word's match before the label's: %s", got)
+	// What can run comes first, for Enter runs the first: with nothing
+	// selected, Edit > Cut can't. Among those that can, the label's matches
+	// come before another word's.
+	if got := names("cut"); strings.HasPrefix(got, "Edit > Cut") || !strings.Contains(got, "Edit > Cut") {
+		t.Errorf("cut, with nothing selected: %s", got)
+	}
+	for _, q := range []string{"cut", "round", "copy", "plane", "selection", "e"} {
+		greyed, other := false, false
+		for _, e := range ss.findCommands(q) {
+			grey, word := ss.GW.commandUnavailable(e.cmd) != "", !e.byLabel([]string{q})
+			if greyed && !grey {
+				t.Errorf("%s: %s can run, and comes after one that can't: %s", q, e.label, names(q))
+			}
+			if grey == greyed && other && !word {
+				t.Errorf("%s: another word's match before %s: %s", q, e.label, names(q))
+			}
+			greyed, other = grey, word
+		}
 	}
 	if got := names("  "); got != "" {
 		t.Errorf("blank: %s", got)
@@ -169,6 +185,19 @@ func TestCommandSearchScreen(t *testing.T) {
 	clickText(t, ss, "View > Dimension Units > Dimensions in Inches")
 	if ss.MmPerUnit() != 25.4 {
 		t.Errorf("a click didn't run it: units %v", ss.MmPerUnit())
+	}
+	// Edit > Cut can't run with nothing selected: Enter runs what is first
+	// of those that can. "cut" is in its name, and no other word for it.
+	ss.MenuFindCommand()
+	w.FinishEditing("cut")
+	tw.Show()
+	if !shows(ss, "Edit > Cut") || !shows(ss, "(Enter)") || shows(ss, "another word for these") {
+		t.Error("cut: no entry to run is first, or it is called another word for them")
+	}
+	w.FinishEditing("round")
+	tw.Show()
+	if !shows(ss, "'round' is another word for these") {
+		t.Error("round is not called another word for them")
 	}
 	ss.MenuFindCommand()
 	tw.Show()

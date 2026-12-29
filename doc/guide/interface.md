@@ -375,7 +375,7 @@ In the light theme:
 Edit > Find Command (Ctrl+K) opens a search in the property browser. Type words of a menu
 entry's name: the entries that match are listed as you type, with their keys. Enter runs the
 first one, marked "(Enter)", or click any of them. An entry that can't run now is grey, with the
-reason, and can't be chosen.
+reason, below those that can, and can't be chosen.
 
 Commands also answer to other words for them: "round" finds Fillet Edges, "pocket" finds Extrude
 and Hole, "array" finds the step and repeat groups.
