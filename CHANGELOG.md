@@ -47,6 +47,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - A drawing opens in about half the time where the chord tolerance in the preferences is not the default. Every solid was made twice, at the default tolerance and then at yours. The same goes for changing the tolerance, and for the first regeneration after an export.
 - Edges of a solid selected are called edges, not "TWO VECTORS".
 - The guide's page of the toolbar shows the icons' white lines, which were white on a white page.
+- Shell Solid refuses an extrusion with a side that is neither flat nor round, as a spline's or a letter's, and says where. It made walls thinner than asked, or of no thickness in places, and Check Solid called the solid sound. A drawing with such a shell shows the problem on the shell's group when it is made again.
+- An S-shaped spline whose middle lies on the line between its ends is refused by a draft and by a shell of a lathe or revolve, as other splines are. It was taken for that line, and the solid came out with a straight side there.
 
 ## [0.8.1] - 2026-12-26
 

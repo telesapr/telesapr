@@ -187,13 +187,31 @@ func (t *Topology) offsetLoop(f, l int, n geom.Vector, dOf func(side int) float6
 		}
 		a, b := pts[0], pts[len(pts)-1]
 		p := profilePiece{a: a, b: b}
+		side := f
+		for _, other := range t.Edges[e].CoEdges {
+			if other == ce {
+				continue
+			}
+			side = t.Loops[t.CoEdges[other].Loop].Face
+			// The side's own curve says what the edge is: the edge's
+			// points are few at a coarse tolerance.
+			var of srf.SBezier
+			var along geom.Vector
+			if s := t.surface(t.CoEdges[other].Surface); s != nil && s.IsExtrusion(&of, &along) {
+				if kind, _ := lineOrArc(&of, n); kind == otherCurve {
+					return nil, shellErr(pts[len(pts)/2], "a curve of the solid's end is neither a line nor an arc; "+
+						"a shell hollows prisms of lines and arcs")
+				}
+			}
+		}
 		if t.Straight(e) {
 			p.into = t.intoFace(f, a, b, n)
 		} else {
 			m := pts[len(pts)/2]
 			c, ok := circleThrough(a, m, b, n)
 			if !ok {
-				return nil, shellErr(m, "an edge of the solid's end is curved and not an arc")
+				return nil, shellErr(m, "a curve of the solid's end is neither a line nor an arc; "+
+					"a shell hollows prisms of lines and arcs")
 			}
 			p.arc, p.centre, p.r = true, c, c.Minus(a).Magnitude()
 			ra, rb := a.Minus(c), b.Minus(c)
@@ -210,12 +228,6 @@ func (t *Topology) offsetLoop(f, l int, n geom.Vector, dOf func(side int) float6
 			}
 		}
 		pieces = append(pieces, p)
-		side := f
-		for _, other := range t.Edges[e].CoEdges {
-			if other != ce {
-				side = t.Loops[t.CoEdges[other].Loop].Face
-			}
-		}
 		ds = append(ds, dOf(side))
 	}
 	d := slices.Max(ds)

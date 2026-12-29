@@ -321,7 +321,8 @@ func meridianPieces(loop []srf.SBezier, n, pt, axis geom.Vector, inside func(geo
 		a, m, b := sb.Start(), sb.PointAt(0.5), sb.Finish()
 		p := profilePiece{a: a, b: b, mid: m}
 		step := 1e-4 * math.Max(b.Minus(a).Magnitude(), geom.LengthEps*1e4)
-		if sb.Degree == 1 || m.DistanceToLine(a, b.Minus(a)) < geom.LengthEps {
+		kind, c := lineOrArc(&sb, n)
+		if kind == lineCurve {
 			p.into = n.Cross(b.Minus(a)).WithMagnitude(1)
 			if !inside(m.Plus(p.into.ScaledBy(step))) {
 				p.into = p.into.ScaledBy(-1)
@@ -330,13 +331,11 @@ func meridianPieces(loop []srf.SBezier, n, pt, axis geom.Vector, inside func(geo
 			axial = append(axial, a.DistanceToLine(pt, axis) < geom.LengthEps && b.DistanceToLine(pt, axis) < geom.LengthEps)
 			continue
 		}
-		c, ok := circleThrough(a, m, b, n)
-		r := c.Minus(a).Magnitude()
-		if !ok || sb.Degree != 2 || math.Abs(sb.PointAt(0.25).Minus(c).Magnitude()-r) > geom.LengthEps {
+		if kind != arcCurve {
 			return nil, nil, shellErr(m, "a curve of the profile is neither a line nor an arc; "+
 				"a shell hollows revolves of lines and arcs")
 		}
-		p.arc, p.centre, p.r = true, c, r
+		p.arc, p.centre, p.r = true, c, c.Minus(a).Magnitude()
 		ra, rb := a.Minus(c), b.Minus(c)
 		p.angle = math.Atan2(ra.Cross(rb).Dot(n), ra.Dot(rb))
 		if rm := m.Minus(c); math.Signbit(ra.Cross(rm).Dot(n)) != math.Signbit(p.angle) {

@@ -160,10 +160,8 @@ Details:
   chamfered by more than the thickness hides.
 - A loft with curved faces is refused. One whose faces are all flat, such as a square lofted to a
   smaller one or to a point, is hollowed as any solid of flat faces.
-- A profile of curves other than lines and arcs can't be hollowed. A lathe or a
-  revolve of one is refused. An extruded one often is not, and its walls come out thinner than asked
-  in places, or with no thickness at all. Check Solid doesn't notice; Analyze > Clearance and
-  Walls measures them.
+- A profile with curves other than lines and arcs, such as splines or text, can't be hollowed,
+  extruded or turned: it is refused, and the message says where the curve is.
 - Where two parts' insides would touch along a line or at a point (a round post sunk just
   beside a block's side), or a prism's inside outline would touch itself, it is refused: move the
   part or change the thickness.

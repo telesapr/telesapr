@@ -57,7 +57,7 @@ func JoinedRevolution(pt, axis geom.Vector, parts []RevolvedPart, tol srf.Tolera
 					for k := 0; k <= sb.Degree; k++ {
 						sb.Ctrl[k] = sb.Ctrl[k].RotatedAbout(pt, axis, a)
 					}
-					if sb.Degree > 2 {
+					if kind, _ := lineOrArc(&sb, n0); kind == otherCurve || sb.Degree > 2 {
 						return Revolution{}, shellErr(sb.PointAt(0.5), "a curve of a lathe's profile is neither a line nor an arc; "+
 							"a shell hollows revolves of lines and arcs")
 					}
