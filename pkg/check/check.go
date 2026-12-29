@@ -149,7 +149,6 @@ func Solid(shell *srf.SShell, mesh *srf.SMesh) Report {
 		if r.NakedEdges == 0 {
 			r.addTouches(tp, mesh)
 		}
-		r.TopologyProblems = len(r.Topology)
 		for _, p := range r.Topology {
 			if p.Edge < 0 || p.Edge >= len(tp.Edges) {
 				continue
@@ -159,6 +158,10 @@ func Solid(shell *srf.SShell, mesh *srf.SMesh) Report {
 				r.TopologyEdges.AddEdge(pts[k-1], pts[k], 0, 0, 0)
 			}
 		}
+		if err == nil && r.NakedEdges == 0 {
+			r.addLies(shell, tp, mesh)
+		}
+		r.TopologyProblems = len(r.Topology)
 	}
 	return r
 }
@@ -203,6 +206,46 @@ func (r *Report) addTouches(tp *topo.Topology, mesh *srf.SMesh) {
 	if len(r.Topology) == n && n == 0 {
 		r.Topology = append(r.Topology, topo.Problem{
 			Msg: fmt.Sprintf("the shell's Euler characteristic is %d, its mesh's %d", r.Euler, me), Edge: -1})
+	}
+}
+
+// addLies adds the lines the solid touches itself along that no edge of
+// its mesh is shared at: where an edge lies on a face, and where a cylinder
+// touches a flat face or another cylinder between the mesh's vertices. A wall there has no
+// thickness. An assembly's parts may stand on one another, and are asked
+// each alone.
+func (r *Report) addLies(shell *srf.SShell, tp *topo.Topology, mesh *srf.SMesh) {
+	lines := topo.MeshLies(mesh, shell.Assembled())
+	parts := []*topo.Topology{tp}
+	if shell.Assembled() {
+		parts = nil
+		for _, p := range shell.Pieces() {
+			if t, err := topo.Build(p); err == nil {
+				parts = append(parts, t)
+			}
+		}
+	}
+	for _, p := range parts {
+		for _, l := range p.RoundTouches() {
+			if !topo.LineAmong(l, lines) {
+				lines = append(lines, l)
+			}
+		}
+	}
+	known := make([][]geom.Vector, 0, len(r.TopologyEdges.Edges))
+	for _, e := range r.TopologyEdges.Edges {
+		known = append(known, []geom.Vector{e.A, e.B})
+	}
+	for _, line := range lines {
+		if topo.LineAmong(line, known) {
+			continue
+		}
+		a, b := line[0], line[len(line)-1]
+		for k := 1; k < len(line); k++ {
+			r.TopologyEdges.AddEdge(line[k-1], line[k], 0, 0, 0)
+		}
+		r.Topology = append(r.Topology, topo.Problem{
+			Msg: "the solid touches itself along a line, " + topo.FromTo(a, b), At: a, Edge: -1})
 	}
 }
 

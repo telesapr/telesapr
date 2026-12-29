@@ -49,6 +49,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - The guide's page of the toolbar shows the icons' white lines, which were white on a white page.
 - Shell Solid refuses an extrusion with a side that is neither flat nor round, as a spline's or a letter's, and says where. It made walls thinner than asked, or of no thickness in places, and Check Solid called the solid sound. A drawing with such a shell shows the problem on the shell's group when it is made again.
 - An S-shaped spline whose middle lies on the line between its ends is refused by a draft and by a shell of a lathe or revolve, as other splines are. It was taken for that line, and the solid came out with a straight side there.
+- Check Solid finds a wall of no thickness wherever a hole, a counterbore or a pocket only just reaches the side of the part or the hole beside it, and marks the line. It called many of them sound: a counterbore 10 mm across and 5 mm deep, or two holes side by side at an angle.
 
 ## [0.8.1] - 2026-12-26
 

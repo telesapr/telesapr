@@ -85,6 +85,6 @@ doc.Features.Hole(4.2, 10, "")            // 4.2 mm wide, 10 mm deep
 ## What it can't do
 
 - The holes of a group are all alike and square to its sketch. Use a sketch for each kind.
-- A hole that only just touches the side of the part leaves a wall of no thickness there, and
-  [Check Solid](check-solid.md) says that the solid is not sound. It doesn't always say so of a head
-  that does. Move the hole or change its size.
+- A hole that only just touches the side of the part, or the hole beside it, leaves a wall of no
+  thickness there. [Check Solid](check-solid.md) says that the solid is not sound and marks the line.
+  Move the hole or change its size.
