@@ -893,28 +893,35 @@ func (g *Group) combineMeshes(prevg *Group, how CombineAs) {
 	if prevg != nil {
 		prevm = meshOfSolid(&prevg.RunningShell, &prevg.RunningMesh)
 	}
+	if g.Suppress {
+		thism = &srf.SMesh{}
+	}
+	if how != CombineAssemble && thism.IsEmpty() {
+		// A group that adds nothing, as a sketch, passes the solid so far
+		// through as it is, whatever its own combine mode, as a solid that
+		// is no mesh is passed: welded again, the parts of an assembly
+		// before it would be split where they touch.
+		g.RunningMesh.MakeFromPassing(prevm)
+		return
+	}
 	if how == CombineAssemble {
-		if g.Suppress {
-			thism = &srf.SMesh{}
-		}
 		g.RunningMesh.MakeFromAssemblyOnto(prevm, thism)
 		return
 	}
 
 	combine := func(outm *srf.SMesh) {
-		switch {
-		case thism.IsEmpty() || g.Suppress:
-			outm.MakeFromCopyOf(prevm)
-		case how == CombineUnion:
+		switch how {
+		case CombineUnion:
 			outm.MakeFromUnionOf(prevm, thism)
-		case how == CombineDifference:
+		case CombineDifference:
 			outm.MakeFromDifferenceOf(prevm, thism)
-		case how == CombineIntersection:
+		case CombineIntersection:
 			outm.MakeFromIntersectionOf(prevm, thism)
 		}
 	}
 	g.RunningMesh.MakeVertexToVertexOf(combine, prevm, thism)
 	g.RunningMesh.StraysAs(prevm, thism)
+	g.RunningMesh.Settle()
 }
 
 // meshOfSolid is the mesh of a group's solid, to be read: its shell

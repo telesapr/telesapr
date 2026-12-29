@@ -23,6 +23,8 @@ type meshRun struct {
 	// tris is the longest of the meshes. A mesh made before the array was
 	// last grown is the start of an earlier one, which holds the same.
 	tris []STriangle
+	// sound is set where none of them is degenerate, nor tagged.
+	sound bool
 }
 
 // sharing reports whether the mesh's triangles are the start of a run: not
@@ -50,8 +52,8 @@ func (m *SMesh) own() {
 // made so too.
 func (m *SMesh) MakeFromAssemblyOnto(prev, part *SMesh) {
 	m.StraysAs(prev, part)
-	if !prev.sharing() {
-		run := &meshRun{tris: make([]STriangle, 0, len(prev.Triangles)+len(part.Triangles))}
+	if !prev.sharing() || !prev.run.sound {
+		run := &meshRun{sound: true, tris: make([]STriangle, 0, len(prev.Triangles)+len(part.Triangles))}
 		run.add(prev.Triangles)
 		run.add(part.Triangles)
 		m.share(run, len(run.tris))
@@ -63,7 +65,7 @@ func (m *SMesh) MakeFromAssemblyOnto(prev, part *SMesh) {
 	defer run.mu.Unlock()
 	m.onto = n
 	if len(run.tris) != n && len(part.Triangles) > 0 {
-		run = &meshRun{tris: make([]STriangle, 0, n+len(part.Triangles))}
+		run = &meshRun{sound: true, tris: make([]STriangle, 0, n+len(part.Triangles))}
 		run.tris = append(run.tris, prev.Triangles...)
 		m.onto = 0
 	}
@@ -78,6 +80,29 @@ func (m *SMesh) MakeFromAssemblyOnto(prev, part *SMesh) {
 		return
 	}
 	m.share(run, len(run.tris))
+}
+
+// Settle has the mesh, made and not to be changed any more, share its
+// triangles with those passed or copied from it.
+func (m *SMesh) Settle() {
+	if !m.sharing() {
+		m.share(&meshRun{tris: m.Triangles}, len(m.Triangles))
+		m.onto = 0
+	}
+}
+
+// MakeFromPassing makes m, an empty mesh, of all of prev as it is, sharing
+// its triangles where prev shares them already, and sharing its own with
+// what is passed or assembled on from it. The degenerate triangles stay: a
+// Boolean's mesh has some that are the mates of its other triangles' sides.
+func (m *SMesh) MakeFromPassing(prev *SMesh) {
+	m.StraysAs(prev)
+	if prev.sharing() {
+		m.Triangles, m.run, m.ran, m.onto = prev.Triangles, prev.run, prev.ran, prev.ran
+		return
+	}
+	m.Triangles = slices.Clone(prev.Triangles)
+	m.Settle()
 }
 
 // add puts the triangles that aren't degenerate at the run's end, their

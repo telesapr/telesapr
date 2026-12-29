@@ -154,3 +154,39 @@ func TestAssemblyOntoAtOnce(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// A mesh passed on is as it was, its degenerate triangles too, which can be
+// the mates of others' sides, and shared from the second time on; a part
+// assembled onto it leaves them out, as onto any mesh.
+func TestPassingKeepsAll(t *testing.T) {
+	t.Parallel()
+	a, b := partMesh(1, 4), partMesh(10, 4)
+	a.Stray = MeshStray{Far: 2}
+	var once, twice, on, passed SMesh
+	once.MakeFromPassing(a)
+	twice.MakeFromPassing(&once)
+	for i, m := range []*SMesh{&once, &twice} {
+		if !slices.Equal(m.Triangles, a.Triangles) || m.Stray.Far != 2 {
+			t.Errorf("passed on %d times, the mesh isn't as it was", i+1)
+		}
+	}
+	if &once.Triangles[0] == &a.Triangles[0] || &twice.Triangles[0] != &once.Triangles[0] {
+		t.Error("a mesh that shares nothing is shared, or one that shares isn't")
+	}
+	if once.OwnTriangles() != 4 || twice.OwnTriangles() != 0 {
+		t.Errorf("%d and %d triangles are the meshes' own, want 4 and 0", once.OwnTriangles(), twice.OwnTriangles())
+	}
+	on.MakeFromAssemblyOnto(&twice, b)
+	if !slices.Equal(on.Triangles, joined(a, b)) {
+		t.Error("a part put onto a mesh passed on isn't after its sound triangles")
+	}
+	if !slices.Equal(twice.Triangles, a.Triangles) {
+		t.Error("a part put onto a mesh passed on changed it")
+	}
+	passed.MakeFromPassing(&on)
+	on2 := SMesh{}
+	on2.MakeFromAssemblyOnto(&passed, a)
+	if !slices.Equal(on2.Triangles, joined(a, b, a)) {
+		t.Error("a part put onto an assembly passed on isn't after it")
+	}
+}

@@ -8,7 +8,7 @@ Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
 grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
-and what a third study found open (P15, P16, P19).
+and what a third study found open (P15, P16).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -228,6 +228,16 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   and 2.2 after three such edits. Same bytes. A mesh that shares its triangles is never written to: what
   clears or sorts it takes an array of its own first, and a part made again while its old mesh is
   still held goes into a new array (`TestAssemblyOntoAgain`, `TestAssemblyMeshEdits`).
+- A group that adds nothing to a solid of triangle meshes, a sketch or a feature left out, passes it on
+  as it is (2026-12-29; P19; `combineMeshes`), as a solid that is no mesh was already. It was welded
+  vertex to vertex again at each (`MakeVertexToVertexOf`), which put the triangles in another order,
+  split those of an assembly's parts where the parts touch, and ended the sharing above there. A
+  sketch added to the assembly of 50 parts, before and after: 4 to 7 s and 0.2; one of its drive
+  modules opened: 2.2 s and 0.46. The mesh a group does make is welded as it was. It
+  is passed on whole, its triangles of no area too (`MakeFromPassing`): they hold their neighbours'
+  sides together, and without them `TestMeshBooleansStayClosed` left 24 of 36 models open at the next
+  Boolean. Over 300 others like them as many fail as before, 27; the operand welded at the Boolean
+  instead, 30.
 
 ## Open
 
@@ -243,7 +253,6 @@ and the goldens go in a commit of their own.
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
 | P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
 | P16 | Meshes kept on the graphics card | Open. An assembly of 219,000 triangles takes 30 ms a frame at 1080p (Radeon RX 6600), most of it building and sending the arrays again. Below 35,000 triangles a frame takes under 7 ms |
-| P19 | A sketch between the parts of a mesh assembly passes the solid so far on as it is | Open, goldens. A group that adds no solid still welds the whole mesh so far vertex to vertex (`combineMeshes`, `MakeVertexToVertexOf`), which takes time, puts the triangles in another order, and ends the sharing of P17 there. A solid that is no mesh is passed on as it is |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it

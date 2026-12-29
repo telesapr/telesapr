@@ -86,3 +86,43 @@ func TestAssemblyMeshEdits(t *testing.T) {
 	}
 	check("made by a job", 3000)
 }
+
+// A group that adds nothing to a solid of triangle meshes, a sketch or a
+// feature left out, passes it through as it is, and shares it, whatever its
+// own combine mode and however the solid was made.
+func TestMeshPassedOn(t *testing.T) {
+	t.Parallel()
+	for _, how := range []sketch.CombineAs{api.Union, api.Difference, api.Intersection, api.Assemble} {
+		d := api.New()
+		block(d, 0, 0, 20, 10, 10).SetForceToMesh(true)
+		d.Features.SketchIn(d.Workplane("XY"), "")
+		second := block(d, 10, 0, 30, 10, 5)
+		second.SetCombine(how)
+		drawn := d.Features.SketchIn(d.Workplane("XY"), "")
+		left := block(d, 0, 0, 5, 5, 20)
+		left.SetCombine(api.Difference)
+		left.SetSuppress(api.SuppressSolid)
+		last := d.Features.SketchIn(d.Workplane("XY"), "")
+		d.Edit.Regen()
+
+		sk := sketchOf(d)
+		want := &sk.Group(second.H).RunningMesh
+		if want.IsEmpty() {
+			t.Fatalf("combine %d: no solid", how)
+		}
+		var first *srf.STriangle
+		for _, g := range []api.Group{drawn, left, last} {
+			m := &sk.Group(g.H).RunningMesh
+			if !slices.Equal(m.Triangles, want.Triangles) {
+				t.Errorf("combine %d: %s has another mesh than the solid before it", how, g.Name())
+				continue
+			}
+			if first == nil {
+				first = &m.Triangles[0]
+			}
+			if first != &m.Triangles[0] {
+				t.Errorf("combine %d: %s has a copy of the solid before it", how, g.Name())
+			}
+		}
+	}
+}
