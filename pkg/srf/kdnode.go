@@ -118,32 +118,18 @@ func skdNodeFromList(tll []*STriangle, pace func()) *SKdNode {
 		pace()
 	}
 
-	var gtc, ltc [3]int
-	allc := 0
-	var badness, split [3]float64
-
-	for i := range 3 {
-		for _, tr := range tll {
-			split[i] += tr.A.Element(i)
-			split[i] += tr.B.Element(i)
-			split[i] += tr.C.Element(i)
+	// Each axis is tallied alone, those of a large node at once.
+	var axes [3]kdSplit
+	if pace == nil && len(tll) >= kdAtOnceAt {
+		par.For(3, func(i int) { axes[i] = kdSplitAt(tll, i) })
+	} else {
+		for i := range axes {
+			axes[i] = kdSplitAt(tll, i)
 		}
-		split[i] /= float64(len(tll) * 3)
-
-		for _, tr := range tll {
-			a, b, c := tr.A.Element(i), tr.B.Element(i), tr.C.Element(i)
-
-			if a < split[i]+kdTreeEps || b < split[i]+kdTreeEps || c < split[i]+kdTreeEps {
-				ltc[i]++
-			}
-			if a > split[i]-kdTreeEps || b > split[i]-kdTreeEps || c > split[i]-kdTreeEps {
-				gtc[i]++
-			}
-			if i == 0 {
-				allc++
-			}
-		}
-		badness[i] = math.Pow(float64(ltc[i]), 4) + math.Pow(float64(gtc[i]), 4)
+	}
+	var badness [3]float64
+	for i, ax := range axes {
+		badness[i] = math.Pow(float64(ax.lt), 4) + math.Pow(float64(ax.gt), 4)
 	}
 	which := 2
 	if badness[0] < badness[1] && badness[0] < badness[2] {
@@ -152,7 +138,8 @@ func skdNodeFromList(tll []*STriangle, pace func()) *SKdNode {
 		which = 1
 	}
 
-	if allc < 3 || allc == gtc[which] || allc == ltc[which] {
+	at := axes[which].at
+	if len(tll) < 3 || len(tll) == axes[which].gt || len(tll) == axes[which].lt {
 		ret.Tris = tll
 		return ret
 	}
@@ -163,16 +150,16 @@ func skdNodeFromList(tll []*STriangle, pace func()) *SKdNode {
 
 		a, b, c := tr.A.Element(which), tr.B.Element(which), tr.C.Element(which)
 
-		if a < split[which]+kdTreeEps || b < split[which]+kdTreeEps || c < split[which]+kdTreeEps {
+		if a < at+kdTreeEps || b < at+kdTreeEps || c < at+kdTreeEps {
 			llt = append(llt, tr)
 		}
-		if a > split[which]-kdTreeEps || b > split[which]-kdTreeEps || c > split[which]-kdTreeEps {
+		if a > at-kdTreeEps || b > at-kdTreeEps || c > at-kdTreeEps {
 			lgt = append(lgt, tr)
 		}
 	}
 
 	ret.Which = which
-	ret.C = split[which]
+	ret.C = at
 	// Each side is built from its own list alone, so the two sides of
 	// a large node are built at once: the same tree. A paced build stays
 	// on its goroutine, which the pace must be called from.
@@ -191,9 +178,36 @@ func skdNodeFromList(tll []*STriangle, pace func()) *SKdNode {
 	return ret
 }
 
+// kdSplit is where a node would be split along one axis: at the mean of
+// its triangles' coordinates, with lt and gt of them on the two sides.
+type kdSplit struct {
+	at     float64
+	lt, gt int
+}
+
+// kdSplitAt is the split of tll along axis i.
+func kdSplitAt(tll []*STriangle, i int) (k kdSplit) {
+	for _, tr := range tll {
+		k.at += tr.A.Element(i)
+		k.at += tr.B.Element(i)
+		k.at += tr.C.Element(i)
+	}
+	k.at /= float64(len(tll) * 3)
+	for _, tr := range tll {
+		a, b, c := tr.A.Element(i), tr.B.Element(i), tr.C.Element(i)
+		if a < k.at+kdTreeEps || b < k.at+kdTreeEps || c < k.at+kdTreeEps {
+			k.lt++
+		}
+		if a > k.at-kdTreeEps || b > k.at-kdTreeEps || c > k.at-kdTreeEps {
+			k.gt++
+		}
+	}
+	return k
+}
+
 // kdAtOnceAt is the fewest triangles a node of the tree holds for its
-// two sides to be built on goroutines of their own: below it, a side
-// takes less than starting one.
+// two sides to be built on goroutines of their own, and its axes to be
+// tallied on theirs: below it, a side takes less than starting one.
 const kdAtOnceAt = 4096
 
 // ClearTags zeroes the tags of every triangle in the tree.

@@ -8,7 +8,7 @@ Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
 grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
-and what a third study found open (P15, P20, P21).
+what a cut did on one core, and what a third study found open (P20, P21).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -179,7 +179,7 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   about 8% less; on 4 cores (`-cpu 4`, three runs each) 2.04 to 2.13 s to 1.89 to 1.90 s, and
   the Add 2.04 to 2.08 s to 1.85 to 1.89 s. The fixtures' hashes are those before.
 - A filleted pen cap with two wrapped patterns took 46 s to export as STL (2026-12-15). 42% of
-  its processor time was the mesh check's `meshCheck.pierced` (`pkg/srf/triangulate_mend.go`),
+  its processor time was the mesh check's `pierced` (`pkg/srf/triangulate_mend.go`),
   which walked every edge of every other face's mesh through the tree of each face the mender
   flagged. A crossing counts only within `LengthEps` of a triangle, so a triangle wholly outside
   the face's box, with 10 `LengthEps` of slack, is passed over (`TestMeshCheckPierced` covers a
@@ -241,11 +241,28 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
 - The solid drawn is kept on the graphics card (2026-12-29; P16; `pkg/render/gl/buffers.go`). A mesh
   is given a mark when it is finished (`SMesh.Finish`), which it loses when it is changed, and the
   renderer keeps a buffer for each of the last three marks it drew: a frame sends no triangles, only
-  which runs of them to draw. A mesh with no mark is sent as before. One finished anew
-  each frame, as in a drag, is uploaded each time: 31 ms a frame for the rover's 29, and 37 for 71 lit
-  Shaded; filling the buffer on all threads won 1 ms of it, and was left out. The rover's 219,000 triangles at 1080p on a Radeon RX
-  6600, a frame before and after: 29 ms and 16; lit Shaded, 71 and 16. A bolt of 5,160: 2.0 and 1.3;
-  a part of 112: 1.1 and 1.1. The pixels are the same (`TestKeptMeshLooksTheSame`).
+  which runs of them to draw. A mesh with no mark is sent as before. One finished anew each frame,
+  as in a drag, is uploaded each time: 31 ms a frame for the rover's 29, and 37 for 71 lit Shaded;
+  filling the buffer on all threads won 1 ms of it, and was left out. The rover's 219,000 triangles
+  at 1080p on a Radeon RX 6600, a frame before and after: 29 ms and 16; lit Shaded, 71 and 16. A
+  bolt of 5,160: 2.0 and 1.3; a part of 112: 1.1 and 1.1. The pixels are the same
+  (`TestKeptMeshLooksTheSame`).
+- What a cut did on one core is shared out, or less work (2026-12-29; P15), the same bytes. The
+  mesh's check for edges with no mate and edges that cross (`edgeFinder`) marks the triangles a
+  search has seen in a list of its own, not in the triangles, so that the searches run at once;
+  `failCrossingTouch` and the topology's check wait less for the k-d tree, whose three axes are
+  tallied at once. `refineGrazingMeets` projected a vertex on its surfaces for each two of the
+  curves that leave it, and again each round: each is projected once, at once, with the
+  closest-point caches off as in the Boolean's other loops. `vertexAt` and the search for grazing
+  curves looked in 27 cells of their grid where a point can mostly be in one; the cuts of the trims
+  in `topo.Build` are found at once; and `FindCurve` and `FindSurface` halve a shell a Boolean
+  dropped curves from, which they scanned for each trim.
+- Five pen models at 0.05% on 32 threads, before and after: 8.5 s and 3.5 (a cap with fillets and a
+  wrapped clip), 4.2 and 2.8, 2.7 and 2.0, 2.6 and 1.8, 2.5 and 1.7; on 4 threads 10.3 and 5.9, 4.6
+  and 3.4, 3.1 and 2.5, 3.0 and 2.3, 4.8 and 4.2. At most two threads still run for 1.1 to 2.2 s of
+  the first, second and fourth, where it was 2.0 to 7.6: the groups come one after another, as do
+  the sections of a rolling ball, each found from the one before, which are a fifth
+  of the first cap's.
 
 ## Open
 
@@ -259,7 +276,6 @@ and the goldens go in a commit of their own.
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
-| P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
 | P20 | An assembly's edges kept on the graphics card | Open. The rover's 212,000 edge lines are half of its 16 ms a frame: which are drawn depends on the view, so they are picked and sent each time |
 | P21 | Meshes kept on the card by the browser's renderer | Open. `pkg/render/webgl` still sends every triangle each frame |
 

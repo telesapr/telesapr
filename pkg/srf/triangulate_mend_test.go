@@ -50,12 +50,12 @@ func TestMeshCheckPierced(t *testing.T) {
 		{"far", []STriangle{far}, false},
 	} {
 		ms := []SMesh{face, {Triangles: c.other}}
-		if got := newMeshCheck(ms, nil).pierced(ms, 0); got != c.want {
+		if got := pierced(ms, 0); got != c.want {
 			t.Errorf("%s: pierced %v, want %v", c.name, got, c.want)
 		}
 	}
 	ms := []SMesh{{}, {Triangles: []STriangle{through(3)}}}
-	if newMeshCheck(ms, nil).pierced(ms, 0) {
+	if pierced(ms, 0) {
 		t.Error("an empty face is pierced")
 	}
 }

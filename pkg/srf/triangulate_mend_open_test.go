@@ -24,9 +24,7 @@ func TestRunsAlongOpen(t *testing.T) {
 	}}
 	var all SMesh
 	all.Triangles = append(append(all.Triangles, long.Triangles...), beyond.Triangles...)
-	kd := SKdNodeFrom(&all)
-	cnt := 0
-	open := unmatedEdges(&all, kd, &cnt)
+	open := newEdgeFinder(SKdNodeFrom(&all)).unmated(all.Triangles)
 	if len(open) == 0 {
 		t.Fatal("no open edges found at the T-junction")
 	}
@@ -46,8 +44,7 @@ func TestRunsAlongOpen(t *testing.T) {
 		{A: v(0, 0), B: v(1, 0), C: v(1, 1)},
 		{A: v(0, 0), B: v(1, 1), C: v(0, 1)},
 	}}
-	kd = SKdNodeFrom(&square)
-	open = unmatedEdges(&square, kd, &cnt)
+	open = newEdgeFinder(SKdNodeFrom(&square)).unmated(square.Triangles)
 	if len(open) != 4 {
 		t.Errorf("a square of two triangles has %d open edges, want its 4 sides", len(open))
 	}

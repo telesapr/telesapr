@@ -153,11 +153,26 @@ const vertexEps = geom.LengthEps
 // vertexAt is the vertex at p, made if there is none within
 // LengthEps.
 func (t *Topology) vertexAt(p geom.Vector, index map[vertexKey][]int) int {
-	q := func(x float64) int64 { return int64(math.Floor(x / (4 * vertexEps))) }
-	k := vertexKey{q(p.X), q(p.Y), q(p.Z)}
-	for dx := int64(-1); dx <= 1; dx++ {
-		for dy := int64(-1); dy <= 1; dy++ {
-			for dz := int64(-1); dz <= 1; dz++ {
+	// A vertex within LengthEps of p is in p's cell, or beside a side of
+	// it that p is as near to: mostly the one cell is to be looked at.
+	const cell = 4 * vertexEps
+	q := func(x float64) (k, lo, hi int64) {
+		k = int64(math.Floor(x / cell))
+		if math.Floor((x-1.01*vertexEps)/cell) < float64(k) {
+			lo = -1
+		}
+		if math.Floor((x+1.01*vertexEps)/cell) > float64(k) {
+			hi = 1
+		}
+		return k, lo, hi
+	}
+	kx, xlo, xhi := q(p.X)
+	ky, ylo, yhi := q(p.Y)
+	kz, zlo, zhi := q(p.Z)
+	k := vertexKey{kx, ky, kz}
+	for dx := xlo; dx <= xhi; dx++ {
+		for dy := ylo; dy <= yhi; dy++ {
+			for dz := zlo; dz <= zhi; dz++ {
 				for _, v := range index[vertexKey{k[0] + dx, k[1] + dy, k[2] + dz}] {
 					if t.Vertices[v].P.EqualsTol(p, vertexEps) {
 						return v
@@ -242,6 +257,10 @@ func distanceToPolyline(p geom.Vector, pts []geom.Vector) float64 {
 	return best
 }
 
+// cutsChunk is how many trims one iteration of Build's search for the
+// vertices inside them looks at.
+const cutsChunk = 32
+
 // Build derives the topology of a shell. A shell whose trims don't
 // chain into loops gives an error, with what topology could be made.
 func Build(sh *srf.SShell) (*Topology, error) {
@@ -290,19 +309,26 @@ func Build(sh *srf.SShell) (*Topology, error) {
 	for range sh.Surface {
 		ces = append(ces, nil)
 	}
+	// The cuts are found at once: they read the vertices, and what is cut
+	// ends at vertices there are.
 	runs := make([][][]geom.Vector, len(pieces))
+	eachPaced(sh, (len(pieces)+cutsChunk-1)/cutsChunk, func(c int) {
+		for i := c * cutsChunk; i < min(len(pieces), (c+1)*cutsChunk); i++ {
+			runs[i] = cuts(pieces[i].pts, pieces[i].curve)
+		}
+	})
+	ends := make([][][2]int, len(pieces))
 	uses := map[curveRun]int{}
 	for i, pc := range pieces {
-		runs[i] = cuts(pc.pts, pc.curve)
 		for _, sub := range runs[i] {
 			a, b := t.vertexAt(sub[0], index), t.vertexAt(sub[len(sub)-1], index)
+			ends[i] = append(ends[i], [2]int{a, b})
 			uses[curveRun{pc.curve, edgeKey{min(a, b), max(a, b)}}]++
 		}
 	}
 	for i, pc := range pieces {
-		for _, sub := range runs[i] {
-			a := t.vertexAt(sub[0], index)
-			b := t.vertexAt(sub[len(sub)-1], index)
+		for k, sub := range runs[i] {
+			a, b := ends[i][k][0], ends[i][k][1]
 			e := t.edgeFor(edges, a, b, sub, pc.curve, uses)
 			ce := len(t.CoEdges)
 			t.CoEdges = append(t.CoEdges, CoEdge{Edge: e, Loop: -1, Reversed: t.Edges[e].V[0] != a,

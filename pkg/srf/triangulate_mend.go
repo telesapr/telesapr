@@ -3,8 +3,10 @@ package srf
 import (
 	"math"
 	"slices"
+	"sync/atomic"
 
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/internal/par"
 )
 
 // mendCrossings meshes again by the ear clipper each face the
@@ -55,13 +57,16 @@ func (s *SShell) mendCrossings(ms []SMesh, strays []bool, surfs []*SSurface, ask
 	openEdges := func() [][2]geom.Vector {
 		if !openDone {
 			openDone = true
-			open = unmatedEdges(&mc.all, mc.kd, &mc.cnt)
+			open = mc.find.unmated(mc.all.Triangles)
 		}
 		return open
 	}
+	// A mesh is checked against those the shell had, whichever are made
+	// again before it.
+	unsound := mc.find.unsound(s, ms, func(i int) bool { return strays[i] && !stacked[i] })
 	for i := range ms {
 		s.paced()
-		bad := stacked[i] || strays[i] && (mc.unsound(&ms[i]) || mc.pierced(ms, i))
+		bad := stacked[i] || strays[i] && (unsound[i] || pierced(ms, i))
 		// A face whose edge runs along another's open edge is the one to
 		// mesh again, flagged or not: the long edge's own triangles are
 		// whole, and only the face beyond, left open, was flagged.
@@ -160,9 +165,8 @@ func (s *SShell) mendByEars(ms []SMesh, surfs []*SSurface) (byEars []int, off bo
 	for range 3 {
 		mc := newMeshCheck(ms, s)
 		var bad []int
-		for i := range ms {
-			s.paced()
-			if byCDT[i] && mc.unsound(&ms[i]) {
+		for i, unsound := range mc.find.unsound(s, ms, func(i int) bool { return byCDT[i] }) {
+			if unsound {
 				bad = append(bad, i)
 			}
 		}
@@ -229,27 +233,17 @@ func partsBy(m, n *SMesh) float64 {
 	return math.Abs(m.CalculateVolume()-n.CalculateVolume()) / area
 }
 
-// meshCheck is a shell's meshes joined and their k-d tree, to tell
-// whether one face's mesh crosses the rest.
+// meshCheck is a shell's meshes joined and what finds edges in them, to
+// tell whether one face's mesh crosses the rest.
 type meshCheck struct {
-	all SMesh
-	kd  *SKdNode
-	// cnt tags the triangles seen, as FindEdgeOn wants.
-	cnt int
-	// of, when not nil, is the shell whose meshes they are, paced every
-	// meshCheckPaceEvery triangles checked (SShell.PaceBy, StopBy): one
-	// face may hold most of a shell's triangles.
-	of *SShell
+	all  SMesh
+	find *edgeFinder
 }
-
-// meshCheckPaceEvery is how many triangles a meshCheck checks between
-// paces.
-const meshCheckPaceEvery = 1024
 
 // newMeshCheck joins ms, the meshes of shell of, which is paced now and
 // then (nil for never).
 func newMeshCheck(ms []SMesh, of *SShell) *meshCheck {
-	mc := &meshCheck{of: of}
+	mc := &meshCheck{}
 	for i := range ms {
 		mc.all.Triangles = append(mc.all.Triangles, ms[i].Triangles...)
 	}
@@ -257,38 +251,8 @@ func newMeshCheck(ms []SMesh, of *SShell) *meshCheck {
 	if of != nil {
 		pace = of.pace
 	}
-	mc.kd = SKdNodeFromPaced(&mc.all, pace)
+	mc.find = newEdgeFinder(SKdNodeFromPaced(&mc.all, pace))
 	return mc
-}
-
-// unsound reports whether an edge of m's triangles crosses the joined
-// mesh, or has no mate in it.
-func (mc *meshCheck) unsound(m *SMesh) bool {
-	for i := range m.Triangles {
-		if i%meshCheckPaceEvery == meshCheckPaceEvery-1 {
-			mc.of.Paced()
-		}
-		tr := &m.Triangles[i]
-		for j := range 3 {
-			a, b := tr.vertex(j), tr.vertex((j+1)%3)
-			mc.cnt++
-			var info EdgeOnInfo
-			mc.kd.FindEdgeOn(a, b, mc.cnt, true, &info)
-			if info.IntersectsMesh {
-				return true
-			}
-			if info.Count != 1 {
-				// Coincident edges run both ways in equal numbers.
-				mc.cnt++
-				var par EdgeOnInfo
-				mc.kd.FindEdgeOn(b, a, mc.cnt, true, &par)
-				if info.Count != par.Count {
-					return true
-				}
-			}
-		}
-	}
-	return false
 }
 
 // pierced tells whether an edge of another surface's mesh passes
@@ -303,35 +267,35 @@ func (mc *meshCheck) unsound(m *SMesh) bool {
 // mesh is small beside the shell's, and without the box each face
 // checked walked every other face's edges through its tree, the most
 // of a filleted and wrapped pen cap's regeneration and export.
-func (mc *meshCheck) pierced(ms []SMesh, i int) bool {
+func pierced(ms []SMesh, i int) bool {
 	if ms[i].IsEmpty() {
 		return false
 	}
-	own := SMesh{Triangles: slices.Clone(ms[i].Triangles)}
-	ki := SKdNodeFrom(&own)
-	hi, lo := own.Bounding()
+	find := newEdgeFinder(SKdNodeFrom(&ms[i]))
+	hi, lo := ms[i].Bounding()
 	slack := geom.Vector{X: piercedBoxSlack, Y: piercedBoxSlack, Z: piercedBoxSlack}
 	hi, lo = hi.Plus(slack), lo.Minus(slack)
-	for j := range ms {
-		if j == i {
-			continue
+	var found atomic.Bool
+	par.For(len(ms), func(j int) {
+		if j == i || found.Load() {
+			return
 		}
+		e := find.searches.Get().(*edgeSearch)
+		defer find.searches.Put(e)
 		for k := range ms[j].Triangles {
 			tr := &ms[j].Triangles[k]
 			if tr.outsideBox(hi, lo) {
 				continue
 			}
-			for e := range 3 {
-				mc.cnt++
-				var info EdgeOnInfo
-				ki.FindEdgeOn(tr.vertex(e), tr.vertex((e+1)%3), mc.cnt, true, &info)
-				if info.IntersectsMesh {
-					return true
+			for v := range 3 {
+				if e.find(tr.vertex(v), tr.vertex((v+1)%3), true).IntersectsMesh {
+					found.Store(true)
+					return
 				}
 			}
 		}
-	}
-	return false
+	})
+	return found.Load()
 }
 
 // piercedBoxSlack is how far past a face's box pierced still checks
@@ -375,32 +339,6 @@ func stackedFaces(ms []SMesh) []bool {
 				out[i], out[f] = true, true
 			} else {
 				first[key] = i
-			}
-		}
-	}
-	return out
-}
-
-// unmatedEdges are the edges of m (its k-d tree kd) that have no mate:
-// as many edges run b -> a there as a -> b on coincident ones. cnt tags
-// triangles seen, as FindEdgeOn wants.
-func unmatedEdges(m *SMesh, kd *SKdNode, cnt *int) [][2]geom.Vector {
-	var out [][2]geom.Vector
-	for i := range m.Triangles {
-		tr := &m.Triangles[i]
-		for j := range 3 {
-			a, b := tr.vertex(j), tr.vertex((j+1)%3)
-			*cnt++
-			var info EdgeOnInfo
-			kd.FindEdgeOn(a, b, *cnt, false, &info)
-			if info.Count == 1 {
-				continue
-			}
-			*cnt++
-			var par EdgeOnInfo
-			kd.FindEdgeOn(b, a, *cnt, false, &par)
-			if info.Count != par.Count {
-				out = append(out, [2]geom.Vector{a, b})
 			}
 		}
 	}

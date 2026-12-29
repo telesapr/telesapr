@@ -27,6 +27,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - The window no longer stops for a moment when a large solid made after an edit is put in.
 - An assembly of meshes takes about a third of the memory, and an edit of it that is taken back is done at once: on one of 50 parts, 0.15 seconds instead of 3.
 - A sketch drawn in an assembly of meshes, or in any model made of triangle meshes, no longer makes the mesh again: on the same assembly 0.2 seconds instead of 4 to 7. The parts are saved and exported as they are, not split where they touch.
+- Models with fillets, wrapped shapes and many cuts are made again faster at a fine chord tolerance: a pen cap of 17 groups at 0.05% in 3.5 seconds instead of 8.5, others in a quarter to a third less time.
 - Turning and moving the view of a large model is smoother with the OpenGL renderer: an assembly of 219,000 triangles takes 16 ms a frame instead of 29, and 16 instead of 71 with the Shaded lighting.
 - A value in the property browser is a field: click the value itself and type. Tab goes on to the next field and Shift+Tab back. Each had a "[change]" link beside it. The links in square brackets are drawn as buttons.
 - The menus, the dialogs, the script console and the guide's window are dark, as the drawing and the property browser are. They were light grey. View > Theme > Light makes everything light.

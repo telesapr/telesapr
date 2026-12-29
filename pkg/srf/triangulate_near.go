@@ -85,6 +85,9 @@ type crossing struct {
 	at, a, b geom.Vector
 }
 
+// meshCheckPaceEvery is how many triangles are looked at between paces.
+const meshCheckPaceEvery = 1024
+
 // crossings are where an edge of one surface's mesh passes through a
 // triangle of another's, as a check of the whole mesh finds it
 // (STriangle.edgeOn).
@@ -216,12 +219,7 @@ func (n *nearMesh) refine() bool {
 // may, would part where one curve got points and the other none.
 func (n *nearMesh) closed() bool {
 	mc := newMeshCheck(n.ms, n.of)
-	for i := range n.surfs {
-		if n.again[i] && mc.unsound(&n.ms[i]) {
-			return false
-		}
-	}
-	return true
+	return !slices.Contains(mc.find.unsound(n.of, n.ms, func(i int) bool { return n.again[i] }), true)
 }
 
 // finer is a round of refine: it meshes the faces that cross at at, and
