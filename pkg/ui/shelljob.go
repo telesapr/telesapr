@@ -97,8 +97,7 @@ func (ss *Application) pollShellJob() {
 				return
 			}
 			if ss.SK.Apply(job) {
-				ss.afterGenerate()
-				ss.ScheduleShowTW()
+				ss.solidsPutIn()
 			} else if !job.Cancelled && ss.SK.AnyShellsStale() {
 				if late && ss.SK.ApplyLate(job) {
 					ss.afterGenerate()
@@ -123,18 +122,7 @@ func (ss *Application) pollShellJob() {
 // the job runs. It waits for the job, and makes on the thread what a
 // stopped job left out of date.
 func (ss *Application) settleShells() {
-	sj := &ss.shellJobs
-	for sj.job != nil {
-		job := <-sj.done
-		if job != sj.job {
-			continue // a job stopped for a later one
-		}
-		sj.job, sj.late = nil, false
-		if ss.SK.Apply(job) {
-			ss.afterGenerate()
-			ss.ScheduleShowTW()
-		}
-	}
+	ss.waitShellJob(0)
 	if ss.SK.AnyShellsStale() {
 		ss.SK.MakeStaleShells()
 		ss.afterGenerate()

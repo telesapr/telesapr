@@ -155,7 +155,8 @@ func dimsSolid(g *sketch.Group) bool {
 // not the group is hidden.
 func (gw *graphicsWindow) drawGroup(g *sketch.Group, canvas render.Canvas) {
 	ss := gw.ss
-	regenerated := g.DisplayDirty
+	regenerated := g.DisplayDirty || gw.solidsNew
+	gw.solidsNew = false
 	g.GenerateDisplayItems(gw.sk())
 	if regenerated {
 		gw.solid = shownSolid{}

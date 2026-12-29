@@ -21,6 +21,8 @@ type ShellJob struct {
 	cancel atomic.Bool
 	// Cancelled is set when Run stopped before the end.
 	Cancelled bool
+	// show is what is shown of the sketch, as the display was made for.
+	show Visibility
 }
 
 // AnyShellsStale reports whether a group's solid is out of date.
@@ -60,6 +62,9 @@ func (sk *Sketch) NewShellJob() *ShellJob {
 		Units: st.Units, Active: st.Active,
 		ChordTolPct: sk.ChordTolPct, CheckClosedContour: sk.CheckClosedContour,
 		MaxSegments: sk.MaxSegments, Mesher: sk.Mesher,
+		// The size gives the tolerance at once, so that the copy is
+		// regenerated in the passes the sketch would be.
+		size:   sk.size,
 		Images: sk.Images, Fonts: sk.Fonts, Settings: sk.Settings,
 		// The copy takes the solids the sketch made before, and keeps
 		// those it makes, in the sketch's cache, which locks.
@@ -90,7 +95,9 @@ func (sk *Sketch) NewShellJob() *ShellJob {
 			c.Groups[i].LinkSources, c.Groups[i].LinkOutOfDate = g.LinkSources, g.LinkOutOfDate
 		}
 	}
-	return &ShellJob{state: st, clone: c}
+	job := &ShellJob{state: st, clone: c, show: sk.visibility()}
+	c.Show = &job.show
+	return job
 }
 
 // cloneState is a second copy of st, so that the job's sketch owns its
@@ -121,12 +128,19 @@ type cancelledBy struct {
 
 func (c cancelledBy) Cancel() bool { return c.cancel() }
 
-// Run regenerates the copy in full; it may run on any goroutine.
+// Run regenerates the copy in full, and makes the display of its active
+// group, which on a model of many triangles would hold the interface up
+// when the solids go in; it may run on any goroutine.
 func (j *ShellJob) Run() {
 	c := j.clone
 	c.Hooks = cancelledBy{Hooks: c.hooks(), cancel: j.cancel.Load}
 	c.GenerateAllTyped(GenerateAll)
-	j.Cancelled = j.cancel.Load()
+	if j.Cancelled = j.cancel.Load(); j.Cancelled {
+		return
+	}
+	if g := c.Group(c.ActiveGroup()); g != nil {
+		g.GenerateDisplayItems(c)
+	}
 }
 
 // Apply moves the job's groups, with their solids, into the sketch if
@@ -146,17 +160,22 @@ func (sk *Sketch) Apply(j *ShellJob) bool {
 	// the new ones moved its face, the entities and the solve placed
 	// from them are the copy's.
 	moved := false
+	shown := j.show == sk.visibility()
 	for i := range sk.Groups {
 		g := &sk.Groups[i]
 		c := j.clone.Group(g.H)
 		moved = moved || c.facePlaneMoved(g.Predef.Q, g.Predef.At)
 		*g = *c
 		g.ShellsStale = false
-		g.DisplayDirty = true
+		g.DisplayDirty = g.DisplayDirty || !shown
 	}
-	if moved {
+	// Those of a file just opened were made with no solid to follow.
+	if moved || sk.saved != nil {
 		sk.Entities, sk.Params = j.clone.Entities, j.clone.Params
+		sk.Constraints = j.clone.Constraints
 	}
+	sk.saved = nil
+	sk.Generation++
 	return true
 }
 
@@ -190,6 +209,9 @@ func (sk *Sketch) ApplyLate(j *ShellJob) bool {
 		g.forgetTopology()
 		g.DisplayDirty = true
 		applied = true
+	}
+	if applied {
+		sk.saved = nil
 	}
 	return applied
 }

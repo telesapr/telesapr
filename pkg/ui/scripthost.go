@@ -147,6 +147,9 @@ func (h *ScriptHost) Run(fn func()) {
 // counted runs fn, on the loop, counting what it changes (RunChanges)
 // unless it is called inside another Run.
 func (h *ScriptHost) counted(fn func()) {
+	// A change may be made from a solid as a read is, so either waits for
+	// those of a file just opened.
+	h.ss.settleOpened()
 	if h.depth > 0 {
 		h.batchRuns()
 		fn()

@@ -184,6 +184,9 @@ type Sketch struct {
 	// solid as it was, marked ShellsStale (shelljob.go); Hooks.Cancel
 	// stops one between groups.
 	DeferShells bool
+	// saved is the solid of the file the sketch was read from, drawn
+	// until the sketch's own is made (saved_solid.go).
+	saved *savedSolid
 
 	// NoSolidCache has every solid made again at each regeneration, as
 	// before solids were kept by what they were made from

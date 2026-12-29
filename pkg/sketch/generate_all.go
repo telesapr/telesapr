@@ -49,6 +49,7 @@ const (
 // run.
 func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass) {
 	defer func() { sk.Generation++ }()
+	defer sk.forgetSaved()
 	// What a pull asked to keep holds for the regeneration after it; the
 	// build pass is the last.
 	if pass == passBuild {
@@ -83,7 +84,10 @@ func (sk *Sketch) generateAll(typ GenerateType, andFindFree bool, pass regenPass
 		active := sk.ActiveGroup()
 		for i, hg := range sk.GroupOrder {
 			g := sk.Group(hg)
-			if !g.Clean || !g.IsSolvedOkay() {
+			// While a file's saved solid is shown the groups have none of
+			// their own, and one made on the thread needs those before it.
+			unmade := sk.saved != nil && !sk.DeferShells && g.ShellsStale
+			if !g.Clean || !g.IsSolvedOkay() || unmade {
 				first = min(first, i)
 			}
 			if g.H == active || g.H == sk.makeThrough {

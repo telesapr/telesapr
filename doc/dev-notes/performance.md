@@ -7,7 +7,7 @@ and checking the result 2026-11-18, a fillet made once where it was made twice 2
 Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections at once and kept.
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
-grids, points far from a patch, and what a third study found open (P13 to P18).
+grids, points far from a patch, a file's own solid shown first, and what a third study found open (P14 to P17).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -203,6 +203,21 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   box changed two models. The fixtures' hashes and four pen models regenerate to the same bytes.
   Opening five pen models at 0.05%, the three together: 11.9 s to 4.2, 7.9 to 2.6, 18.0 to 8.5, 4.9
   to 2.9 and 4.3 to 2.5 s.
+- A file opened in the window shows the solid it holds at once, and a `ShellJob` makes the model's own
+  behind it (2026-12-28; P18; `sketch.Sketch.ShowSaved`, `pkg/ui/opened.go`). The groups are solved on
+  the thread with their solids left out (`DeferShells`); the saved solid is only drawn, and no group
+  holds it, so what reads a solid or changes the model waits for the job (`settleOpened`), and a
+  regeneration on the thread meanwhile starts at the first group with no solid. Until the solid is
+  on the screen, before and after, on a machine busy with other work: 17.0 s to 2.7 (a pen cap of
+  17 groups), 5.5 to 1.5, 4.1 to 0.5, 7.1 to 1.2, and 15.4 to 7.3 for an assembly of 50 parts,
+  which has the parts to read and 210,000 triangles to find the edges of. The model's own solids are in 4 to 35% later
+  than they were, the drawing having been made twice. The files saved after are the same to the byte
+  (`TestShowSavedThenOwn`, every fixture that holds a solid). It is not done where the active group
+  comes before the last solid, which the file doesn't hold, nor for a damaged file.
+- The job makes the display of its active group too (`ShellJob.Run`), which the thread made when the
+  solids went in, after an edit as after opening: 0.05 to 2.4 s of a window that didn't answer, now
+  0.02 to 0.17 s. Its copy is given the model's size, and so makes one pass over the groups where it
+  made two.
 
 ## Open
 
@@ -216,12 +231,10 @@ and the goldens go in a commit of their own.
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
-| P13 | The Boolean's retries (`retryStrips`, `retryFused`, `retryOpen`, `retryFiner`) remembered, by what the group is made from | Open. Each runs in turn after the one before failed: on one pen cap 1.9 of a cut's 3.8 s went on attempts that failed. `retryStrips` won none of 32 times on four pen caps |
 | P14 | A face's mesh kept while the face is unchanged | Open, same bytes. 14 to 72% of the faces meshed over a regeneration were meshed before, 3 to 15% of the processor time |
 | P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
 | P16 | Meshes kept on the graphics card | Open. An assembly of 219,000 triangles takes 30 ms a frame at 1080p (Radeon RX 6600), most of it building and sending the arrays again. Below 35,000 triangles a frame takes under 7 ms |
 | P17 | An assembly's running mesh shared, not copied for each group (`combineMeshes`) | Open. 35% of what the same assembly's regeneration allocates (4.9 GB at its peak) |
-| P18 | The solid a file holds shown at once when it is opened, and made again behind it | Open. The reader parses the saved mesh and shell and drops them. Unmeasured |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it
@@ -233,6 +246,14 @@ and the goldens go in a commit of their own.
 
 ## Decided against, and why
 
+- The Boolean's retries (`retryStrips`, `retryFused`, `retryOpen`, `retryFiner`) remembered (P13,
+  2026-12-28): a retry tried first because it won before makes a solid that depends on what was drawn
+  before it, not only on the drawing, and what is made from the same inputs is in the solid cache
+  already. There is little to win at the window's tolerance: of six pen models at 0.05%, four spent
+  nothing on retries, or under 0.1 s, one 0.2 s of 2.4 and one 0.6 s of 1.8. They cost most at a
+  coarse absolute tolerance (`telesapr-cli regenerate`: 4.9 s of a cap's 18), and there the finer
+  tries and the operands' checks made side by side, the first that wins in the same order taken,
+  gave the same bytes in 18.1 s for 18.5, and nothing on a second cap.
 - OpenGL vertex buffers kept between frames, for a part: meshes are under a tenth of its GL frame,
   and a kept buffer needs a generation threaded through `render.Canvas`. For an assembly the meshes
   are the most of it (P16).

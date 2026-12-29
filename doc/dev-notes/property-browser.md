@@ -47,7 +47,7 @@ The screens themselves are described in `doc/guide/interface.md`.
   - Keys go to the half last clicked, and both hand them to the same handler. A key it takes is
     marked handled, or takigo's Tab would move on to the other half.
   - A docked property browser has no title, so "(making the solid; Esc stops)" is in the main
-    window's.
+    window's, without "Esc stops" for a file just opened.
   - The browser's page has one place for it, a side column, so `pkg/platform/web` is no `Docker` and
     the menu has no such entry there.
 - **Folds** (`pkg/ui/groupfolds.go`) are how the window is looked at, not part of the model or the

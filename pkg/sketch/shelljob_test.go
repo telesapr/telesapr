@@ -7,6 +7,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/script/api"
 	"github.com/telesapr/telesapr/pkg/sketch"
+	"github.com/telesapr/telesapr/pkg/srf"
 )
 
 // jobModel is a block with a hole cut through it, regenerated.
@@ -22,6 +23,13 @@ func jobModel(t *testing.T) (*api.Doc, *sketch.Sketch, api.Group) {
 	return d, d.Host().Sketch(), cut
 }
 
+// shownShell is g's solid once its display is made, as a job makes it
+// too: that leaves in the shell where its projections start next.
+func shownShell(sk *sketch.Sketch, g api.Group) srf.SShell {
+	sk.Group(g.H).GenerateDisplayItems(sk)
+	return sk.Group(g.H).RunningShell
+}
+
 // Solids off the thread (roadmap 17.3): a regeneration that defers
 // them leaves the solids as they were, marked; a job on a copy, run on
 // another goroutine while the sketch is regenerated again on this one,
@@ -30,7 +38,7 @@ func jobModel(t *testing.T) (*api.Doc, *sketch.Sketch, api.Group) {
 func TestShellJob(t *testing.T) {
 	t.Parallel()
 	d, sk, cut := jobModel(t)
-	want := sk.Group(cut.H).RunningShell
+	want := shownShell(sk, cut)
 
 	// The hole moved: the entities follow, the solid waits.
 	for i := range sk.Groups {
@@ -57,6 +65,9 @@ func TestShellJob(t *testing.T) {
 	}
 	if sk.AnyShellsStale() {
 		t.Error("stale after the job")
+	}
+	if g := sk.Group(cut.H); g.DisplayDirty || g.DisplayMesh.IsEmpty() {
+		t.Error("the job left the display to be made on this goroutine")
 	}
 	if got := sk.Group(cut.H).RunningShell; !reflect.DeepEqual(got, want) {
 		t.Error("the job's solid differs from a regeneration in full")
@@ -90,7 +101,7 @@ func TestShellJobSettings(t *testing.T) {
 	sk.MaxSegments = 60
 	sk.Mesher = 1
 	sk.GenerateAllTyped(sketch.GenerateAll)
-	want := sk.Group(cut.H).RunningShell
+	want := shownShell(sk, cut)
 	job := sk.NewShellJob()
 	job.Run()
 	if !sk.Apply(job) {

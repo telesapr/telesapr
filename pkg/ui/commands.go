@@ -237,7 +237,7 @@ func (ss *Application) runEntry(e commandEntry) error {
 	if why := ss.GW.commandUnavailable(e.cmd); why != "" {
 		return fmt.Errorf("%s: %s", e.label, why)
 	}
-	e.fn(ss, e.cmd)
+	ss.runCommand(e.cmd, e.fn)
 	return nil
 }
 
@@ -283,7 +283,7 @@ func (tw *textWindow) runFound(e commandEntry) {
 	tw.edit.meaning = editNothing
 	tw.GoToScreen(screenListOfGroups)
 	tw.ss.ScheduleShowTW()
-	e.fn(tw.ss, e.cmd)
+	tw.ss.runCommand(e.cmd, e.fn)
 }
 
 // EditControlTyped lists what the text typed so far finds, for the

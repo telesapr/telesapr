@@ -446,6 +446,9 @@ type graphicsWindow struct {
 	plain bool
 	// solid is the active group's solid as last recoloured (solidShown).
 	solid shownSolid
+	// solidsNew is set when a job put in solids with their display made
+	// (Application.solidsPutIn), until they are drawn.
+	solidsNew bool
 	// sectionCap is the section view's cap, as last computed.
 	sectionCap              sectionCap
 	perspectiveProjMenuItem platform.MenuItem

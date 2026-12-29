@@ -936,7 +936,9 @@ func (g *Group) GenerateDisplayItems(sk *Sketch) {
 	defer func() { g.DisplayDirty = false }()
 	g.displayStamp++
 	pg := g.RunningMeshGroup(sk)
-	if pg != nil && len(g.ThisMesh.Triangles) == 0 && len(g.ThisShell.Surface) == 0 {
+	if s := sk.savedFor(g); s != nil {
+		g.generateDisplayItemsOf(sk, &s.shell, &s.mesh)
+	} else if pg != nil && len(g.ThisMesh.Triangles) == 0 && len(g.ThisShell.Surface) == 0 {
 		// We don't contribute any new solid model in this group, so our
 		// display items are identical to the previous group's.
 		pg.GenerateDisplayItems(sk)
@@ -966,16 +968,22 @@ func (g *Group) generateOwnDisplayItems(sk *Sketch) {
 	if sk.dragging() && g.generateMovedDisplayItems(sk) {
 		return
 	}
+	g.generateDisplayItemsOf(sk, &g.RunningShell, &g.RunningMesh)
+}
+
+// generateDisplayItemsOf makes the group's display of a solid, its shell
+// triangulated and its mesh.
+func (g *Group) generateDisplayItemsOf(sk *Sketch, shell *srf.SShell, mesh *srf.SMesh) {
 	// We do contribute new solid model, so we have to triangulate the
 	// shell, and edge-find the mesh.
 	g.DisplayMesh.Clear()
 	// Triangulated per face with the sketch's pace (srf.SShell.PaceBy),
 	// as the group's solid was made.
-	giveBack := sk.lendPace(&g.RunningShell)
-	g.RunningShell.TriangulateInto(&g.DisplayMesh)
+	giveBack := sk.lendPace(shell)
+	shell.TriangulateInto(&g.DisplayMesh)
 	giveBack()
-	g.DisplayMesh.StraysAs(&g.RunningMesh)
-	for _, t := range g.RunningMesh.Triangles {
+	g.DisplayMesh.StraysAs(mesh)
+	for _, t := range mesh.Triangles {
 		trn := t
 		n := trn.Normal()
 		trn.NA, trn.NB, trn.NC = n, n, n
@@ -987,9 +995,9 @@ func (g *Group) generateOwnDisplayItems(sk *Sketch) {
 		return
 	}
 	var rawOutlines srf.SOutlineList
-	if len(g.RunningMesh.Triangles) > 0 {
+	if len(mesh.Triangles) > 0 {
 		// Triangle mesh only; no shell or emphasized edges.
-		g.RunningMesh.MakeOutlinesInto(&rawOutlines, srf.EdgeEmphasized)
+		mesh.MakeOutlinesInto(&rawOutlines, srf.EdgeEmphasized)
 	} else {
 		// The edges between faces too where they meet smoothly, as
 		// about a fillet; not the seams within a face, whose patches

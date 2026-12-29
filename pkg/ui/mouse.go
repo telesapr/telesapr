@@ -1515,6 +1515,7 @@ func (gw *graphicsWindow) MouseLeftDoubleClick(mx, my float64) {
 // EditControlDone applies the edited constraint value.
 func (gw *graphicsWindow) EditControlDone(s string) {
 	ss := gw.ss
+	ss.settleOpened()
 	gw.window.HideEditor()
 	gw.window.Invalidate()
 	if gw.handleTyped(s) {

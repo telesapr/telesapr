@@ -130,6 +130,9 @@ func (sk *Sketch) skipGroup(g *Group, prev []core.Param, inRange, makeSolid bool
 	g.BooleanFailed = false
 	if makeSolid && inRange {
 		sk.makeSolid(g, key)
+		if !sk.DeferShells {
+			g.ShellsStale = false
+		}
 		g.Clean = true
 	}
 }

@@ -85,7 +85,8 @@ func (ss *Application) autosaveWanted(filename string) bool {
 // loadAutosave loads filename's autosave file; loaded says whether it
 // did.
 func (ss *Application) loadAutosave(filename string) (loaded bool, err error) {
-	if err := ss.LoadFromFile(withExtension(filename, backupExt)); err != nil {
+	backup := withExtension(filename, backupExt)
+	if err := ss.loadCopy(backup, backup, true); err != nil {
 		return false, err
 	}
 	ss.SK.Unsaved = true
@@ -118,7 +119,7 @@ func (ss *Application) load(filename string, useAutosave bool) error {
 	}
 	if !autosaveLoaded {
 		ss.Report(err)
-		err = ss.LoadFromFile(filename)
+		err = ss.loadCopy(filename, filename, true)
 	}
 	if err == nil {
 		ss.SaveFile = filename
@@ -143,6 +144,12 @@ func (ss *Application) LoadFromFile(filename string) error {
 // links are read relative to as, as if the copy were there. A try of a
 // script on a copy of the drawing (telesapr-cli run --as) reads it so.
 func (ss *Application) LoadCopy(filename, as string) error {
+	return ss.loadCopy(filename, as, false)
+}
+
+// loadCopy is LoadCopy; saved has the solid the file holds shown until
+// the model's own is made (opened.go).
+func (ss *Application) loadCopy(filename, as string, saved bool) error {
 	ss.AllConsistent = false
 
 	if _, err := os.Stat(filename); err != nil {
@@ -182,6 +189,9 @@ func (ss *Application) LoadCopy(filename, as string) error {
 			"Features > Broken References lists it.\n\n%s", filename, warningList(damage))
 	}
 	ss.setSketch(doc.Sketch)
+	if saved {
+		ss.showSaved(doc)
+	}
 	return nil
 }
 

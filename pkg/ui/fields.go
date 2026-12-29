@@ -70,6 +70,9 @@ func (tw *textWindow) clickLink(r, c int) {
 	if m.link == notALink || m.f == nil {
 		return
 	}
+	if !linksBeforeSolids[m.fID] {
+		tw.ss.settleOpened()
+	}
 	tw.edit.field = nil
 	if m.field {
 		for _, s := range tw.fields() {

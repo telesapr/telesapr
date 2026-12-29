@@ -2259,6 +2259,7 @@ func (ss *Application) setGroupCopies(hg core.HGroup, s string) bool {
 // EditControlDone handles the text entered in the edit control.
 func (tw *textWindow) EditControlDone(s string) {
 	ss := tw.ss
+	ss.settleOpened()
 	sk := ss.SK
 	tw.edit.showAgain = false
 

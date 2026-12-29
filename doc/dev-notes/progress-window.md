@@ -1,6 +1,6 @@
 # The progress window
 
-Refreshed 2026-12-15: the stop reaches the interference check's surface witness.
+Refreshed 2026-12-28: a file opened shows its own solid while the model's are made.
 
 Opening a file, saving one and exporting one show a window with a line of text and a bar, from
 when the dialogs that chose the file have closed until the work ends. `pkg/ui/progress.go` starts
@@ -78,4 +78,6 @@ The browser has one thread, which can't take a click meanwhile: the check there 
 - The autosave shows no window: it comes from a timer while the user works, and a window that
   took their input every few minutes would be worse than the pause. A script's `File.Save` shows
   none either.
+- A file whose own solid can be shown (`pkg/ui/opened.go`) has the window up only while it is read and
+  its groups solved; it comes back, with no fraction, for a command that has to wait for the solids.
 - Linking a part and the bill of materials and trace CSVs show no window.

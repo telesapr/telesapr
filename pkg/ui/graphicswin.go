@@ -30,7 +30,7 @@ func (gw *graphicsWindow) ActivateCommand(cmd Command) {
 	for _, m := range gw.ss.menu {
 		if cmd == m.cmd {
 			if m.fn != nil {
-				m.fn(gw.ss, m.cmd)
+				gw.ss.runCommand(m.cmd, m.fn)
 			}
 			break
 		}
@@ -149,7 +149,7 @@ func (gw *graphicsWindow) PopulateMainMenu() {
 			currentSubMenu = currentSubMenu.AddSubMenu(m.label)
 		default:
 			cmd, fn := m.cmd, m.fn
-			item := currentSubMenu.AddItem(m.label, func() { fn(gw.ss, cmd) }, true)
+			item := currentSubMenu.AddItem(m.label, func() { gw.ss.runCommand(cmd, fn) }, true)
 			item.SetIndicator(m.kind)
 			if m.accel != 0 {
 				item.SetAccelerator(gw.AcceleratorForCommand(m.cmd))
@@ -250,6 +250,7 @@ func (gw *graphicsWindow) PopulateRecentFiles() {
 		gw.ss.Report(gw.ss.Load(path))
 	})
 	gw.populateMenuWithPathnames(gw.linkRecentMenu, gw.ss.RecentFiles, func(path string) {
+		gw.ss.settleOpened()
 		gw.ss.MenuFeatures(cmdGroupLink, path)
 	})
 }
@@ -849,8 +850,9 @@ func (gw *graphicsWindow) unselectAll() {
 	if gw.cancelHandleDrag() {
 		return
 	}
-	// Esc stops the solid being made off the thread first.
-	if ss.stopShellJob() {
+	// Esc stops the solid being made off the thread first; but not those
+	// of a file just opened, which has no other.
+	if !sk.ShowsSaved() && ss.stopShellJob() {
 		return
 	}
 	if gw.stopWaiting() {

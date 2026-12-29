@@ -124,6 +124,10 @@ func (h appHooks) KernelPace() func() {
 func (ss *Application) setSketch(sk *sketch.Sketch) {
 	if ss.SK != nil && ss.SK != sk {
 		sk.Follow(ss.SK)
+		if sj := &ss.shellJobs; sj.job != nil {
+			sj.job.Cancel()
+			sj.job = nil
+		}
 	}
 	ss.SK = sk
 	sk.Fonts = ss.fonts
@@ -173,7 +177,15 @@ func (ss *Application) AfterNewFile() {
 	ss.GW.view.ProjRight = geom.Vector{X: 1}
 	ss.GW.view.ProjUp = geom.Vector{Y: 1}
 
+	// Where the file's own solid is shown, the model's are made behind it.
+	later := ss.SK.ShowsSaved()
+	if later {
+		ss.SK.DeferShells = true
+	}
 	ss.GenerateAll(sketch.GenerateAll)
+	if later {
+		ss.SK.DeferShells = false
+	}
 
 	ss.GW.Init()
 	ss.TW.Init()
@@ -187,6 +199,9 @@ func (ss *Application) AfterNewFile() {
 	// anyways, but can't hurt to do it now.
 	ss.SK.CreateAllDefaultStyles()
 
+	if later {
+		ss.startShellJob()
+	}
 	ss.UpdateWindowTitles()
 }
 
@@ -198,6 +213,9 @@ func (ss *Application) UpdateWindowTitles() {
 	making := ""
 	if ss.SK != nil && ss.SK.AnyShellsStale() {
 		making = " (making the solid; Esc stops)"
+		if ss.SK.ShowsSaved() {
+			making = " (making the solid)"
+		}
 	}
 	ss.TW.window.SetTitle("Property Browser" + making)
 	if !ss.textWindowDocked() {

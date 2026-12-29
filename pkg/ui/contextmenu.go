@@ -19,6 +19,7 @@ import (
 // selecting what is hovered first.
 func (gw *graphicsWindow) showContextMenu(x, y float64) {
 	ss := gw.ss
+	ss.settleOpened()
 	sk := gw.sk()
 
 	// The current mouse location

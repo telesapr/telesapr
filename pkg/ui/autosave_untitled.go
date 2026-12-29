@@ -106,7 +106,7 @@ func (ss *Application) openLeftover(s *leftover.Slot) error {
 	}
 	ss.SaveFile = as
 	var err error
-	ss.withProgress("Opening an unsaved drawing", func() { err = ss.LoadCopy(s.Model, as) })
+	ss.withProgress("Opening an unsaved drawing", func() { err = ss.loadCopy(s.Model, as, true) })
 	if err == nil {
 		// A link that can't be named from here, on another Windows volume,
 		// leaves all of them as they are.

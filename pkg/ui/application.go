@@ -274,7 +274,7 @@ func (ss *Application) Refresh() {
 	if ss.scheduledGenerateAll {
 		ss.scheduledGenerateAll = false
 		dragging := ss.GW.draggingGeometry()
-		if ss.BackgroundShells && (!dragging || ss.DragSolidsLate) {
+		if ss.BackgroundShells && (!dragging || ss.DragSolidsLate || ss.SK.ShowsSaved()) {
 			ss.SK.DeferShells = true
 			ss.SK.Refresh()
 			ss.SK.DeferShells = false

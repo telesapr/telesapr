@@ -43,7 +43,8 @@ var ErrCancelled = link.ErrCancelled
 // LoadFile opens a document: it decodes the file, loads what the
 // sketch links, a missing file counting as declined, and regenerates
 // the sketch without solving. The saved entities are regenerated, not
-// loaded. The sketch's ReloadAllLinked reloads its links relative to
+// loaded; the saved solid stays in the document's Mesh and Shell, to be
+// shown until the model's own is made (sketch.Sketch.ShowSaved). The sketch's ReloadAllLinked reloads its links relative to
 // path.
 func LoadFile(path string) (*Document, error) {
 	return LoadFileWith(path, link.Options{CanCancel: true})
@@ -93,8 +94,7 @@ func load(data []byte, path string, o link.Options) (doc *Document, err error) {
 	}
 	sk := doc.Sketch
 	sk.Entities = sk.Entities[:0]
-	doc.Mesh, doc.Shell, doc.Mass = srf.SMesh{}, srf.SShell{}, sketch.FileMaterial{}
-	doc.FlatTriangles = 0
+	doc.Mass, doc.FlatTriangles = sketch.FileMaterial{}, 0
 	if !link.ReloadAll(sk, path, o) {
 		return nil, ErrCancelled
 	}

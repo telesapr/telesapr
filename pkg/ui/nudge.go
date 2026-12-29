@@ -48,6 +48,7 @@ func (gw *graphicsWindow) nudgeSelection(arrow int, shift bool) bool {
 	default:
 		return false
 	}
+	ss.settleOpened()
 	ss.UndoRemember()
 	sk.MovePointsBy(points, d)
 	gw.pending.points = points
