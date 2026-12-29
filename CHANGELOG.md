@@ -25,6 +25,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 - A drawing shows its solid as soon as it is opened: the one saved in the file, while the features are made again behind it. It can be turned and zoomed, and its groups looked through, at once; a command that needs the features waits for them. A pen cap that took 17 seconds to show takes under 3. The title says "making the solid" until they are done.
 - The window no longer stops for a moment when a large solid made after an edit is put in.
+- An assembly of meshes takes about a third of the memory, and an edit of it that is taken back is done at once: on one of 50 parts, 0.15 seconds instead of 3.
 - A value in the property browser is a field: click the value itself and type. Tab goes on to the next field and Shift+Tab back. Each had a "[change]" link beside it. The links in square brackets are drawn as buttons.
 - The menus, the dialogs, the script console and the guide's window are dark, as the drawing and the property browser are. They were light grey. View > Theme > Light makes everything light.
 - The list of groups says how each group came out in words: "held", "4 free", "open outline", "no solid", "can't solve". They were "ok", a number, "err" and "ERR".

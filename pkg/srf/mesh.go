@@ -29,11 +29,21 @@ type SMesh struct {
 	// Stray is how far the mesh lies off the surfaces it was made of,
 	// where a shell could not be meshed closer to them.
 	Stray MeshStray
+
+	// run is the array the triangles are the start of, ran long, where
+	// other meshes share it, and onto how many of them were those of the
+	// mesh it was assembled onto (mesh_run.go).
+	run       *meshRun
+	ran, onto int
 }
 
 // Clear drops the triangles; it keeps the flags.
 func (m *SMesh) Clear() {
 	m.Stray = MeshStray{}
+	if m.run != nil {
+		// Not its own to write over.
+		m.Triangles, m.run, m.ran, m.onto = nil, nil, 0, 0
+	}
 	m.Triangles = m.Triangles[:0]
 }
 
@@ -489,6 +499,7 @@ func (m *SMesh) CenterOfMass() geom.Vector {
 // transparent ones, for drawing, in std::sort's order; and notes
 // whether the comparisons met a transparent triangle.
 func (m *SMesh) PrecomputeTransparency() {
+	m.own()
 	CxxSort(m.Triangles, func(sta, stb *STriangle) bool {
 		colora, colorb := sta.Meta.RGBA, stb.Meta.RGBA
 		opaquea := colora.IsEmpty() || colora.Alpha == 255
@@ -503,6 +514,7 @@ func (m *SMesh) PrecomputeTransparency() {
 
 // RemoveDegenerateTriangles drops the degenerate triangles.
 func (m *SMesh) RemoveDegenerateTriangles() {
+	m.own()
 	out := m.Triangles[:0]
 	for _, tr := range m.Triangles {
 		if tr.IsDegenerate() {

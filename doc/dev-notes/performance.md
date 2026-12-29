@@ -7,7 +7,8 @@ and checking the result 2026-11-18, a fillet made once where it was made twice 2
 Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections at once and kept.
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
-grids, points far from a patch, a file's own solid shown first, and what a third study found open (P14 to P17).
+grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
+and what a third study found open (P15, P16, P19).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -218,6 +219,15 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   solids went in, after an edit as after opening: 0.05 to 2.4 s of a window that didn't answer, now
   0.02 to 0.17 s. Its copy is given the model's size, and so makes one pass over the groups where it
   made two.
+- The solid so far of an assembly of meshes is one array, of which each part's group has the start
+  (2026-12-29; P17; `srf.SMesh.MakeFromAssemblyOnto`, `pkg/srf/mesh_run.go`), where each group held a
+  copy, made through three more and a fifth in the solid cache. The cache counts a group's own
+  triangles alone (`OwnTriangles`), so it has room for every group of the assembly and an edit taken
+  back finds them all. An assembly of 50 linked parts and 219,000 triangles, before and after: opened
+  in 8.5 s and 7.6, at a peak of 4.9 GB and 1.7; a part left out and put back, 3.0 s and 0.15; 9.0 GB
+  and 2.2 after three such edits. Same bytes. A mesh that shares its triangles is never written to: what
+  clears or sorts it takes an array of its own first, and a part made again while its old mesh is
+  still held goes into a new array (`TestAssemblyOntoAgain`, `TestAssemblyMeshEdits`).
 
 ## Open
 
@@ -231,10 +241,9 @@ and the goldens go in a commit of their own.
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
-| P14 | A face's mesh kept while the face is unchanged | Open, same bytes. 14 to 72% of the faces meshed over a regeneration were meshed before, 3 to 15% of the processor time |
 | P15 | What is left on one core of a cut: `refineGrazingMeets`, the whole mesh's soundness check and mending, `cutBack` | Open. A pen cap of 22 cuts regenerates no faster on 32 threads than on 16, and 10% faster than on 4 |
 | P16 | Meshes kept on the graphics card | Open. An assembly of 219,000 triangles takes 30 ms a frame at 1080p (Radeon RX 6600), most of it building and sending the arrays again. Below 35,000 triangles a frame takes under 7 ms |
-| P17 | An assembly's running mesh shared, not copied for each group (`combineMeshes`) | Open. 35% of what the same assembly's regeneration allocates (4.9 GB at its peak) |
+| P19 | A sketch between the parts of a mesh assembly passes the solid so far on as it is | Open, goldens. A group that adds no solid still welds the whole mesh so far vertex to vertex (`combineMeshes`, `MakeVertexToVertexOf`), which takes time, puts the triangles in another order, and ends the sharing of P17 there. A solid that is no mesh is passed on as it is |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to
   0.00085 mm took 7 to 18 times as long and `make ci` timed out; a budget gives the faces it
@@ -246,6 +255,11 @@ and the goldens go in a commit of their own.
 
 ## Decided against, and why
 
+- A face's mesh kept while the face is unchanged (P14, 2026-12-29). The 14 to 72% of faces meshed
+  twice were mostly the solids made twice on opening, mended since. A prototype kept each mesh on its
+  surface, by a hash of what it is made from: opening five pen models at the window's settings it
+  used a kept mesh for no face of four and for 6% of the fifth's, and was no faster on any. Meshing
+  every face takes 0.04 to 0.13 s of the 2.5 to 8.5 s, on 32 threads.
 - The Boolean's retries (`retryStrips`, `retryFused`, `retryOpen`, `retryFiner`) remembered (P13,
   2026-12-28): a retry tried first because it won before makes a solid that depends on what was drawn
   before it, not only on the drawing, and what is made from the same inputs is in the solid cache

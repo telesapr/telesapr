@@ -285,7 +285,7 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 		switch {
 		case g.Suppress || srcg.Suppress:
 			g.RunningShell.MakeFromCopyOf(&srcg.RunningShell)
-			g.RunningMesh.MakeFromCopyOf(&srcg.RunningMesh)
+			g.RunningMesh = srcg.RunningMesh.ExactCopy()
 		case !g.IsForcedToMesh(sk):
 			g.RunningShell.MakeFromCopyOf(&g.ThisShell)
 			g.RunningShell.MergeCoincidentSurfaces()
@@ -340,7 +340,7 @@ func (g *Group) GenerateShellAndMesh(sk *Sketch) {
 func (g *Group) passSolid(sk *Sketch) {
 	if prevg := g.PreviousGroup(sk); prevg != nil {
 		g.RunningShell.MakeFromCopyOf(&prevg.RunningShell)
-		g.RunningMesh.MakeFromCopyOf(&prevg.RunningMesh)
+		g.RunningMesh = prevg.RunningMesh.ExactCopy()
 	}
 }
 
@@ -889,38 +889,44 @@ func (g *Group) generateForBooleanShell(prevs, thiss, outs *srf.SShell, how Comb
 // result vertex to vertex.
 func (g *Group) combineMeshes(prevg *Group, how CombineAs) {
 	defer trace.StartRegion(context.Background(), "mesh boolean").End()
-	var prevm, thism srf.SMesh
+	prevm, thism := &srf.SMesh{}, meshOfSolid(&g.ThisShell, &g.ThisMesh)
 	if prevg != nil {
-		prevm.MakeFromCopyOf(&prevg.RunningMesh)
-		prevg.RunningShell.TriangulateInto(&prevm)
+		prevm = meshOfSolid(&prevg.RunningShell, &prevg.RunningMesh)
 	}
-
-	thism.MakeFromCopyOf(&g.ThisMesh)
-	g.ThisShell.TriangulateInto(&thism)
+	if how == CombineAssemble {
+		if g.Suppress {
+			thism = &srf.SMesh{}
+		}
+		g.RunningMesh.MakeFromAssemblyOnto(prevm, thism)
+		return
+	}
 
 	combine := func(outm *srf.SMesh) {
 		switch {
 		case thism.IsEmpty() || g.Suppress:
-			outm.MakeFromCopyOf(&prevm)
+			outm.MakeFromCopyOf(prevm)
 		case how == CombineUnion:
-			outm.MakeFromUnionOf(&prevm, &thism)
+			outm.MakeFromUnionOf(prevm, thism)
 		case how == CombineDifference:
-			outm.MakeFromDifferenceOf(&prevm, &thism)
+			outm.MakeFromDifferenceOf(prevm, thism)
 		case how == CombineIntersection:
-			outm.MakeFromIntersectionOf(&prevm, &thism)
-		case how == CombineAssemble:
-			outm.MakeFromAssemblyOf(&prevm, &thism)
+			outm.MakeFromIntersectionOf(prevm, thism)
 		}
 	}
-	if how == CombineAssemble {
-		var outm srf.SMesh
-		combine(&outm)
-		outm.RemoveDegenerateTriangles()
-		g.RunningMesh.MakeFromCopyOf(&outm)
-		return
+	g.RunningMesh.MakeVertexToVertexOf(combine, prevm, thism)
+	g.RunningMesh.StraysAs(prevm, thism)
+}
+
+// meshOfSolid is the mesh of a group's solid, to be read: its shell
+// triangulated after its mesh, or the mesh itself where it has no shell.
+func meshOfSolid(shell *srf.SShell, mesh *srf.SMesh) *srf.SMesh {
+	if len(shell.Surface) == 0 {
+		return mesh
 	}
-	g.RunningMesh.MakeVertexToVertexOf(combine, &prevm, &thism)
-	g.RunningMesh.StraysAs(&prevm, &thism)
+	var m srf.SMesh
+	m.MakeFromCopyOf(mesh)
+	shell.TriangulateInto(&m)
+	return &m
 }
 
 // GenerateDisplayItems builds the mesh and outlines to display: the

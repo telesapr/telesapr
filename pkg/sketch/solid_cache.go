@@ -76,7 +76,7 @@ func (g *Group) result() *solidResult {
 		sweepFrom:     g.sweepFrom,
 	}
 	r.size = shellSize(&r.thisShell) + shellSize(&r.runningShell) +
-		int64(len(r.thisMesh.Triangles)+len(r.runningMesh.Triangles))*int64(unsafe.Sizeof(srf.STriangle{}))
+		int64(len(r.thisMesh.Triangles)+r.runningMesh.OwnTriangles())*int64(unsafe.Sizeof(srf.STriangle{}))
 	return r
 }
 

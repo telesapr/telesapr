@@ -27,9 +27,15 @@ func (s *SShell) ExactCopy() SShell {
 	return c
 }
 
-// ExactCopy is a copy of the mesh that shares no triangles with it.
+// ExactCopy is a copy of the mesh that shares no triangles a later
+// operation on either could change: those of an assembly's solid so far
+// (MakeFromAssemblyOnto), which none does, are shared.
 func (m *SMesh) ExactCopy() SMesh {
 	c := *m
+	if m.sharing() {
+		return c
+	}
+	c.run, c.ran, c.onto = nil, 0, 0
 	c.Triangles = slices.Clone(m.Triangles)
 	return c
 }
