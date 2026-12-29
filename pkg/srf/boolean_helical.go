@@ -122,6 +122,7 @@ func markHelixMates(a, b, into *SShell, op SurfaceCombineAs) (unmark func()) {
 	fit := func(sh *SShell) []helicalPatch {
 		hs := make([]helicalPatch, len(sh.Surface))
 		for i := range sh.Surface {
+			into.checkStop()
 			if h, ok := fitHelical(&sh.Surface[i]); ok {
 				hs[i] = h
 			}

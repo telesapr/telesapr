@@ -119,9 +119,10 @@ func TestInterferencesStoppedKeepsFound(t *testing.T) {
 }
 
 // TestInterferencesStopSoon checks that a check whose time is up in the
-// middle ends soon after by the clock.
+// middle ends soon after by the clock. It isn't parallel: beside the
+// package's other tests under the race detector the clock measured how
+// long they kept the processors, once more than 5 s.
 func TestInterferencesStopSoon(t *testing.T) {
-	t.Parallel()
 	d := linkedScrew(t)
 	d.Groups()
 	sk := d.Host().Sketch()

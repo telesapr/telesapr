@@ -50,10 +50,12 @@ func (s *SShell) retryFinerBy(snap func(a, b *SShell, op SurfaceCombineAs) *SShe
 		if !ok {
 			break
 		}
+		s.paced()
 		fb, ok := b.followedAt(fine)
 		if !ok {
 			break
 		}
+		s.paced()
 		var w SShell
 		w.Tol, w.pace, w.stop = fine, s.pace, s.stop
 		w.Touch = s.Touch
@@ -110,6 +112,7 @@ func (s *SShell) followedAt(t Tolerance) (*SShell, bool) {
 	out.parts = slices.Clone(s.parts)
 	out.SetTolerance(t)
 	for i := range out.Curve {
+		s.checkStop()
 		c := &out.Curve[i]
 		pts, ok := c.followed(out.FindSurface(c.SurfA), out.FindSurface(c.SurfB), t.ChordTolMm(), finerSagSteps)
 		if !ok {
