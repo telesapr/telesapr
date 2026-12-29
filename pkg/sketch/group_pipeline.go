@@ -972,6 +972,7 @@ func (g *Group) GenerateDisplayItems(sk *Sketch) {
 	// test work correctly. This also sets the order the mesh exports in.
 	g.DisplayMesh.PrecomputeTransparency()
 	g.DisplayMesh.Finish()
+	g.DisplayOutlines.Finish()
 }
 
 // generateOwnDisplayItems triangulates the running shell and adds the

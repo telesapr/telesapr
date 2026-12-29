@@ -8,7 +8,7 @@ Refreshed 2026-11-23 (branch `wrapped-cutback-speed`): a mitred group's sections
 Refreshed 2026-12-15: the mesh check's pierced test and a lone rolling-ball fillet's grids (a pen cap's export).
 Refreshed 2026-12-28 (branch `open-speed`): a drawing's solids made once when it is opened, the near-face mesher's
 grids, points far from a patch, a file's own solid shown first, an assembly's meshes shared,
-what a cut did on one core, and what a third study found open (P20, P21).
+what a cut did on one core, the edges kept on the card, and what a third study found open (P21).
 
 Two studies came before this note: the command line against solvespace-cli (branch `perf-study`,
 2026-10-10, items P1 to P9) and the solver, the kernel's Booleans and the drawing of frames
@@ -247,6 +247,15 @@ bin/telesapr-cli regenerate --cpuprofile cpu.out /tmp/m.tlspr
   at 1080p on a Radeon RX 6600, a frame before and after: 29 ms and 16; lit Shaded, 71 and 16. A
   bolt of 5,160: 2.0 and 1.3; a part of 112: 1.1 and 1.1. The pixels are the same
   (`TestKeptMeshLooksTheSame`).
+- So are the solid's edges (2026-12-29; P20; `pkg/render/gl/outlines.go`), which were picked by the
+  view and sent each frame, half of what a frame then took. The card picks them, by a program that
+  reads the normals of the faces on either side. The rover's 212,000 at 1080p, a frame before and
+  after: 15.2 ms and 7.5; lit Shaded, 16.7 and 8.1; a pen cap of 34,000 triangles, 2.0 and 0.95.
+  Edges made anew each frame, as in a drag, are sent as before, 32 ms a frame: kept at once, they
+  made it 38. The pixels are the same (`TestKeptOutlinesLookTheSame`); in 12 views
+  each of the rover and the cap the edges picked are the same, and up to 19 pixels of 2 million
+  differ, as up to 17 do between two runs of one build. Of the 7.5 ms, the processor's part is about
+  half: the entities, a call for each run of a colour, and the toolbar's icons.
 - What a cut did on one core is shared out, or less work (2026-12-29; P15), the same bytes. The
   mesh's check for edges with no mate and edges that cross (`edgeFinder`) marks the triangles a
   search has seen in a list of its own, not in the triangles, so that the searches run at once;
@@ -276,7 +285,6 @@ and the goldens go in a commit of their own.
 | P6 | Sketch bookkeeping (sorts, map rebuilds, linear lookups) | In part: a regeneration sorts only what each group adds, by keys; the curve-id scan is gone. The rest is unmeasured |
 | P10 | A closest-point restart only where the first refinement did not settle | Open, goldens. A point off the surface settles where `p - S(u, v)` is square to both tangents; a stall at a fold's edge does not. Most of the remaining steps |
 | P12 | A text-window benchmark | Worth adding before any work on the text window, which paints a rectangle and a pixmap per character cell |
-| P20 | An assembly's edges kept on the graphics card | Open. The rover's 212,000 edge lines are half of its 16 ms a frame: which are drawn depends on the view, so they are picked and sent each time |
 | P21 | Meshes kept on the card by the browser's renderer | Open. `pkg/render/webgl` still sends every triangle each frame |
 
 - **The CDT at fine chord tolerances** (2026-11-04): with it the default, tests at 1e-4 to

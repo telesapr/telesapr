@@ -3,6 +3,7 @@
 package gl
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -64,9 +65,8 @@ void main() {
 }
 `
 
-// shadedProgram is the renderer's compiled program, made the first
-// time it is wanted.
-type shadedProgram struct {
+// shaderProgram is a compiled program, made the first time it is wanted.
+type shaderProgram struct {
 	id   uint32
 	err  error
 	made bool
@@ -92,37 +92,46 @@ func compileShader(kind uint32, src string) (uint32, error) {
 }
 
 // program is the shaded program, compiled and linked once.
-func (r *Renderer) program() (*shadedProgram, error) {
+func (r *Renderer) program() (*shaderProgram, error) {
 	p := &r.shaded
-	if p.made {
-		return p, p.err
+	if !p.made {
+		p.make(shadedVertex, shadedFragment, nil,
+			"lightDir", "lightI", "ambient", "viewDir", "upDir", "spec", "shin", "metal", "useBack", "backCol")
 	}
+	return p, p.err
+}
+
+// make compiles and links the program, its attributes at the places given,
+// and finds its uniforms. Where that fails err says why.
+func (p *shaderProgram) make(vertex, fragment string, attribs map[string]uint32, uniforms ...string) {
 	p.made = true
-	vs, err := compileShader(glapi.VERTEX_SHADER, shadedVertex)
+	vs, err := compileShader(glapi.VERTEX_SHADER, vertex)
 	if err != nil {
 		p.err = err
-		return p, err
+		return
 	}
-	fs, err := compileShader(glapi.FRAGMENT_SHADER, shadedFragment)
+	fs, err := compileShader(glapi.FRAGMENT_SHADER, fragment)
 	if err != nil {
 		p.err = err
-		return p, err
+		return
 	}
 	p.id = glapi.CreateProgram()
 	glapi.AttachShader(p.id, vs)
 	glapi.AttachShader(p.id, fs)
+	for name, at := range attribs {
+		glapi.BindAttribLocation(p.id, at, glapi.Str(name+"\x00"))
+	}
 	glapi.LinkProgram(p.id)
 	var ok int32
 	glapi.GetProgramiv(p.id, glapi.LINK_STATUS, &ok)
 	if ok == glapi.FALSE {
-		p.err = fmt.Errorf("gl: the shaded program doesn't link")
-		return p, p.err
+		p.err = errors.New("gl: a shader program doesn't link")
+		return
 	}
 	p.loc = map[string]int32{}
-	for _, name := range []string{"lightDir", "lightI", "ambient", "viewDir", "upDir", "spec", "shin", "metal", "useBack", "backCol"} {
+	for _, name := range uniforms {
 		p.loc[name] = glapi.GetUniformLocation(p.id, glapi.Str(name+"\x00"))
 	}
-	return p, nil
 }
 
 // SetMaterials sets what gives each face's material when the lighting

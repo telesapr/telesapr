@@ -17,12 +17,59 @@ import (
 // A finished mesh (srf.SMesh.Finish) is kept in a buffer on the graphics
 // card while it is drawn frame after frame, as the view turns: a frame then
 // sends no triangles, only which runs of them to draw. A mesh without a
-// mark goes through the batch (arrays.go), and looks the same.
+// mark goes through the batch (arrays.go), and looks the same. The solid's
+// edges are kept likewise (outlines.go).
 
-// keptMeshes is how many meshes are kept: the solid's, and those before it
-// that a change of the active group, a hidden part or an undo comes back to.
-// A drag, which finishes a mesh a frame, goes round them.
-const keptMeshes = 3
+// keptBuffers is how many meshes are kept, and how many lists of edges: the
+// solid's, and those before it that a change of the active group, a hidden
+// part or an undo comes back to. A drag, which finishes a mesh a frame, goes
+// round them.
+const keptBuffers = 3
+
+// cardBuffer is what was made from the finished list of a mark, kept on the
+// card, and about it what drawing it takes.
+type cardBuffer[T any] struct {
+	of    *srf.Mark
+	id    uint32
+	about T
+}
+
+// cardBuffers are the buffers kept of one kind, the last drawn first.
+type cardBuffers[T any] []*cardBuffer[T]
+
+// find is the buffer of mark, now the last drawn, or nil.
+func (bs *cardBuffers[T]) find(mark *srf.Mark) *cardBuffer[T] {
+	i := slices.IndexFunc(*bs, func(k *cardBuffer[T]) bool { return k.of == mark })
+	if i < 0 {
+		return nil
+	}
+	k := (*bs)[i]
+	*bs = slices.Insert(slices.Delete(*bs, i, i+1), 0, k)
+	return k
+}
+
+// addBuffer uploads verts as mark's buffer, in the place of the one drawn longest
+// ago when keptBuffers are kept, or gives nil where the card has no room.
+func addBuffer[V, T any](bs *cardBuffers[T], mark *srf.Mark, verts []V, about T) *cardBuffer[T] {
+	k := &cardBuffer[T]{of: mark, about: about}
+	if n := len(*bs); n == keptBuffers {
+		k.id = (*bs)[n-1].id
+		*bs = (*bs)[:n-1]
+	} else {
+		glapi.GenBuffers(1, &k.id)
+	}
+	// An error of before is not this buffer's.
+	glapi.GetError()
+	glapi.BindBuffer(glapi.ARRAY_BUFFER, k.id)
+	glapi.BufferData(glapi.ARRAY_BUFFER, len(verts)*int(unsafe.Sizeof(verts[0])), unsafe.Pointer(&verts[0]), glapi.STATIC_DRAW)
+	glapi.BindBuffer(glapi.ARRAY_BUFFER, 0)
+	if glapi.GetError() != glapi.NO_ERROR {
+		glapi.DeleteBuffers(1, &k.id)
+		return nil
+	}
+	*bs = slices.Insert(*bs, 0, k)
+	return k
+}
 
 // meshVertex is a vertex as the buffer holds it: GL's C4F_N3F_V3F.
 type meshVertex struct {
@@ -45,17 +92,18 @@ func addRun[K comparable](runs []meshRun[K], i int, key K) []meshRun[K] {
 	return append(runs, meshRun[K]{first: int32(3 * i), n: 3, key: key})
 }
 
-// meshBuffer is a mesh kept on the card.
-type meshBuffer struct {
-	of     *srf.MeshMark
-	id     uint32
+// meshRuns are the runs of a kept mesh.
+type meshRuns struct {
 	colors []meshRun[core.RGBA]
 	faces  []meshRun[uint32]
 }
 
-// meshBuffers are the meshes kept, the last drawn first.
+// meshBuffer is a mesh kept on the card.
+type meshBuffer = cardBuffer[meshRuns]
+
+// meshBuffers are the meshes kept.
 type meshBuffers struct {
-	kept []*meshBuffer
+	kept cardBuffers[meshRuns]
 	// verts is where a mesh's vertices are put together.
 	verts []meshVertex
 	// first and count are the runs of one call.
@@ -70,24 +118,15 @@ func (r *Renderer) bufferOf(m *srf.SMesh) *meshBuffer {
 		return nil
 	}
 	b := &r.buffers
-	if i := slices.IndexFunc(b.kept, func(k *meshBuffer) bool { return k.of == mark }); i >= 0 {
-		k := b.kept[i]
-		b.kept = slices.Insert(slices.Delete(b.kept, i, i+1), 0, k)
+	if k := b.kept.find(mark); k != nil {
 		return k
 	}
-	k := &meshBuffer{}
-	if n := len(b.kept); n == keptMeshes {
-		k.id = b.kept[n-1].id
-		b.kept = b.kept[:n-1]
-	} else {
-		glapi.GenBuffers(1, &k.id)
-	}
-	k.of = mark
+	var runs meshRuns
 	b.verts = slices.Grow(b.verts[:0], 3*len(m.Triangles))
 	for i := range m.Triangles {
 		tr := &m.Triangles[i]
-		k.colors = addRun(k.colors, i, tr.Meta.RGBA)
-		k.faces = addRun(k.faces, i, uint32(tr.Meta.Face))
+		runs.colors = addRun(runs.colors, i, tr.Meta.RGBA)
+		runs.faces = addRun(runs.faces, i, uint32(tr.Meta.Face))
 		na, nb, nc := tr.NA, tr.NB, tr.NC
 		if na.EqualsExactly(geom.Vector{}) {
 			na = tr.Normal()
@@ -100,17 +139,7 @@ func (r *Renderer) bufferOf(m *srf.SMesh) *meshBuffer {
 			meshVertex{color, float32s(nb), float32s(tr.B)},
 			meshVertex{color, float32s(nc), float32s(tr.C)})
 	}
-	// An error of before is not this buffer's.
-	glapi.GetError()
-	glapi.BindBuffer(glapi.ARRAY_BUFFER, k.id)
-	glapi.BufferData(glapi.ARRAY_BUFFER, len(b.verts)*int(unsafe.Sizeof(meshVertex{})), unsafe.Pointer(&b.verts[0]), glapi.STATIC_DRAW)
-	glapi.BindBuffer(glapi.ARRAY_BUFFER, 0)
-	if glapi.GetError() != glapi.NO_ERROR {
-		glapi.DeleteBuffers(1, &k.id)
-		return nil
-	}
-	b.kept = slices.Insert(b.kept, 0, k)
-	return k
+	return addBuffer(&b.kept, mark, b.verts, runs)
 }
 
 func float32s(v geom.Vector) [3]float32 {
@@ -160,11 +189,11 @@ func (r *Renderer) drawBufferLit(k *meshBuffer, front, back bool) {
 	r.useBuffer(k, false, core.RGBA{})
 	defer r.doneBuffer()
 	if !front && !back {
-		last := k.colors[len(k.colors)-1]
+		last := k.about.colors[len(k.about.colors)-1]
 		glapi.DrawArrays(glapi.TRIANGLES, 0, last.first+last.n)
 		return
 	}
-	for _, c := range k.colors {
+	for _, c := range k.about.colors {
 		if front {
 			materialRGBA(glapi.FRONT, c.key)
 		}
@@ -182,8 +211,8 @@ func (r *Renderer) drawBufferShaded(k *meshBuffer, color core.RGBA, setMaterial 
 	defer r.doneBuffer()
 	runs := map[render.Material][]int{}
 	var order []render.Material
-	for i := range k.faces {
-		mat := r.materialOf(k.faces[i].key)
+	for i := range k.about.faces {
+		mat := r.materialOf(k.about.faces[i].key)
 		if _, ok := runs[mat]; !ok {
 			order = append(order, mat)
 		}
@@ -192,7 +221,7 @@ func (r *Renderer) drawBufferShaded(k *meshBuffer, color core.RGBA, setMaterial 
 	for _, mat := range order {
 		setMaterial(mat)
 		for _, i := range runs[mat] {
-			r.buffers.addFaces(&k.faces[i])
+			r.buffers.addFaces(&k.about.faces[i])
 		}
 		r.buffers.drawRuns()
 	}
@@ -202,9 +231,9 @@ func (r *Renderer) drawBufferShaded(k *meshBuffer, color core.RGBA, setMaterial 
 func (r *Renderer) drawBufferFaces(k *meshBuffer, faces []uint32, color core.RGBA) {
 	r.useBuffer(k, false, color)
 	defer r.doneBuffer()
-	for i := range k.faces {
-		if slices.Contains(faces, k.faces[i].key) {
-			r.buffers.addFaces(&k.faces[i])
+	for i := range k.about.faces {
+		if slices.Contains(faces, k.about.faces[i].key) {
+			r.buffers.addFaces(&k.about.faces[i])
 		}
 	}
 	r.buffers.drawRuns()

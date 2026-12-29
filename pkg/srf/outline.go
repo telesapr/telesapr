@@ -13,10 +13,14 @@ type SOutline struct {
 // SOutlineList is a list of outline edges.
 type SOutlineList struct {
 	Outlines []SOutline
+
+	// mark is the finished list's (mark.go).
+	mark *Mark
 }
 
+// Clear drops the outlines.
 func (l *SOutlineList) Clear() {
-	l.Outlines = l.Outlines[:0]
+	l.Outlines, l.mark = l.Outlines[:0], nil
 }
 
 // IsVisible reports whether the edge is an outline when looking along

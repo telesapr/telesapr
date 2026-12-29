@@ -1,6 +1,6 @@
 # OpenGL contexts on each system
 
-Refreshed 2026-12-29: finished meshes are kept on the card. 2026-11-23: `cgl` has an offscreen context.
+Refreshed 2026-12-29: finished meshes and their edges are kept on the card; the clip plane after a perspective view. 2026-11-23: `cgl` has an offscreen context.
 
 `pkg/render/gl` draws with fixed-function GL 2.1 into a context it is given. The context comes
 from `gl.NewWindowContext(id)`, which makes one on the toolkit window with the platform handle
@@ -20,9 +20,11 @@ Every backend has a stub for builds without cgo or with `-tags nogl`.
 
 Open work is in ROADMAP "OpenGL leftovers". Neither window backend runs in CI: both were tried by hand on a real machine.
 
-## Meshes kept on the card
+## Meshes and edges kept on the card
 
 A mesh that is finished (`srf.SMesh.Finish`: a group's display, that with parts hidden or moved apart, the light theme's copy) is uploaded once to a vertex buffer (`buffers.go`), and drawn from it by runs of one colour, material or face. Whoever writes into such a mesh's triangles in place must finish it again, or the window goes on showing the old ones; emptying it, adding to it and the methods that sort or clean it take the mark away by themselves. Everything else goes through client-side arrays (`arrays.go`). Three meshes are kept, the last drawn; they go with the context.
+
+The solid's edges (`srf.SOutlineList.Finish`, under the same rule) are kept likewise (`outlines.go`), from the second frame that draws them: a drag makes them anew each frame, and filling a buffer for one frame took longer than sending them. Which edges show depends on the view, so each has its two normals and its tag in the buffer, and a small program puts those that do not show out of the view, as `srf.SOutline.IsVisible` picks them. They keep their order, which the blending of smooth lines shows. Dashed and waved lines, and those over 3 pixels wide, are still picked and sent each frame, as are all of them where the program does not compile.
 
 ## The section view's clip plane
 

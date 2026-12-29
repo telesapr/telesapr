@@ -103,11 +103,11 @@ func TestKeptMeshLooksTheSame(t *testing.T) {
 }
 
 // A mesh made again in the same place is drawn as it is now, and no more
-// than keptMeshes are kept however many are drawn.
+// than keptBuffers are kept however many are drawn.
 func TestKeptMeshChanges(t *testing.T) {
 	g := newGL(t)
 	m := &srf.SMesh{}
-	for i := range 2 * keptMeshes {
+	for i := range 2 * keptBuffers {
 		b := box(geom.Vector{X: float64(-8 + i), Y: -8, Z: -8}, geom.Vector{X: 8, Y: 8, Z: 8}, []core.RGBA{red, green, blue}[i%3])
 		m.Clear()
 		m.Triangles = append(m.Triangles, b.Triangles...)
@@ -116,7 +116,7 @@ func TestKeptMeshChanges(t *testing.T) {
 		if want := drawKept(g, b, false, core.RGBA{}, nil, nil); !bytes.Equal(got.Pix, want.Pix) {
 			t.Errorf("made again %d times, %d pixels are of another mesh", i, diff(got, want, 0))
 		}
-		if n := len(g.buffers.kept); n != min(i+1, keptMeshes) {
+		if n := len(g.buffers.kept); n != min(i+1, keptBuffers) {
 			t.Errorf("%d meshes kept after %d", n, i+1)
 		}
 	}

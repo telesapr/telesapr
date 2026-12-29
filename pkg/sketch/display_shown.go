@@ -103,6 +103,7 @@ func (sk *Sketch) ShownDisplay(g *Group) (*srf.SMesh, *srf.SOutlineList) {
 		var builder srf.PolylineBuilder
 		builder.MakeFromOutlines(&raw)
 		builder.GenerateOutlines(&d.lines)
+		d.lines.Finish()
 	}
 	g.shown = d
 	return &d.mesh, &d.lines

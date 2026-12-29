@@ -36,8 +36,8 @@ type SMesh struct {
 	run       *meshRun
 	ran, onto int
 
-	// mark is the finished mesh's (mesh_mark.go).
-	mark *MeshMark
+	// mark is the finished mesh's (mark.go).
+	mark *Mark
 }
 
 // Clear drops the triangles; it keeps the flags.

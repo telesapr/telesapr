@@ -25,18 +25,21 @@ type Renderer struct {
 	camera   render.Camera
 	lighting render.Lighting
 	viewport [2]int // pixels, as last set with glViewport
+	frame    uint64 // how many were started
 
 	// The Shaded lighting's program, and what gives each face's
 	// material (shaded.go).
-	shaded    shadedProgram
+	shaded    shaderProgram
 	materials func(face uint32) render.Material
 
 	// The primitive being drawn, sent at its end.
 	batch vertexBatch
 	// GL's error at the end of the last frame, zero for none.
 	lastErr uint32
-	// The finished meshes kept on the card (buffers.go).
-	buffers meshBuffers
+	// The finished meshes kept on the card (buffers.go), and the solids'
+	// edges (outlines.go).
+	buffers  meshBuffers
+	outlines outlineBuffers
 
 	// Cached GL state, to group consecutive draw calls.
 	cur struct {
@@ -159,6 +162,7 @@ func (r *Renderer) updateProjection() {
 // StartFrame sets up the state, the lights, and clears the frame.
 func (r *Renderer) StartFrame() {
 	r.makeCurrent()
+	r.frame++
 	// The drawable's scale changes when its window moves to another
 	// screen, with no new camera.
 	if w, h := r.pixelSize(); r.camera.Width > 0 && [2]int{w, h} != r.viewport {
@@ -561,6 +565,9 @@ func (r *Renderer) DrawOutlines(ol *srf.SOutlineList, hcs render.HStroke, drawAs
 	projDir := r.camera.ProjRight.Cross(r.camera.ProjUp)
 	phase := 0.0
 	plain := r.plainStroke(hcs)
+	if plain && r.drawKeptOutlines(ol, hcs, drawAs, projDir) {
+		return
+	}
 	for i := range ol.Outlines {
 		o := &ol.Outlines[i]
 		var draw bool
