@@ -126,5 +126,6 @@ Any other solid group is refused, and the message names the group.
 
 ## Not yet
 
-- The ray-cast check refuses fillets, chamfers, lofts, shells, wraps and STEP links.
+- The ray-cast check refuses fillets, chamfers, holes made with Features > Hole, lofts, shells,
+  wraps and linked files.
 - It also refuses a corner beside an arc or a cubic in a sweep's path.

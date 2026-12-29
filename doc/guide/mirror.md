@@ -42,7 +42,7 @@ replays the same clicks on the program (`scripts/regen-doc-images.sh`).
 ## In the window
 
 1. Make the group to reflect active.
-2. Select the plane: a workplane, or a flat face of the solid.
+2. Select the plane: a workplane, or a flat face that an entity makes, such as an extrusion's.
 3. Choose Features > Mirror (Shift+Y). Right-clicking a flat face offers the same as **Mirror in
    This Plane**.
 
@@ -77,5 +77,8 @@ m.SetSource(doc.Group("rib"))       // reflect another group
 
 ## Not yet
 
+- A flat face that no entity makes, such as a chamfer's, can't be the plane. Name it as a
+  [datum](datums.md#naming-things) and reflect in the datum's workplane, with **the whole solid so
+  far** checked.
 - A part that partly coincides with its own reflection (a face here and there on the plane) can
   fail as a Boolean. A part wholly symmetric about the plane is kept as it is.

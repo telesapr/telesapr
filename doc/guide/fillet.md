@@ -81,7 +81,8 @@ lists the edges picked, or says why one can't be rounded. Esc cancels:
 
 The group's screen:
 
-- The radius starts at 1 mm. Click it to type a number or an expression.
+- The radius starts at 1 mm. Click it to type a number or an expression, or drag
+  [the arrow](interface.md#the-arrow-at-a-groups-size) on the model.
 - Under each edge, **own radius** gives that edge a radius of its own; **the fillet's** takes
   it off again. **remove** takes the edge out of the fillet.
 - **change** beside the list takes the current selection as the edges instead. With nothing
@@ -177,6 +178,9 @@ These are refused with a message:
 
 - The ball can't touch both faces, as a radius too large for the room beside a hole.
 - A fillet between curved faces whose edge ends at a curved face that the side faces go on past.
+- The rim of an arc that ends at a side it doesn't meet square, as the top of a box with a bowed
+  front. Rounding the box's upright edges first doesn't help. Round those corners in the sketch
+  instead (Sketch > Tangent Arc at Point): the rim of the extrusion can then be rounded all round.
 - A fillet whose end runs off both its faces at once where the faces past them meet across its
   end and one of them is curved; one whose two ends' cuts pass each other.
 - A circle's fillet whose foot runs into a side leaning more than about 53° off square, or a side

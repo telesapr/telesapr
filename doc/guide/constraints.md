@@ -168,3 +168,5 @@ fails or turns the sketch over. One changed by Analyze > Step Dimension is solve
   an edit the side of an angle between lines that share no point too. A sketch in 3d, and the
   turn of a curve, are not checked.
 - A drag that fails is not made again in shorter steps.
+- A constraint takes a flat face of an extrusion, or another that an entity makes. It doesn't take a
+  face that no entity makes, such as a chamfer's.

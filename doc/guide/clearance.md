@@ -50,8 +50,8 @@ on the model: a red line between the two nearest points, a tick across each end 
 its size. Where a solid hides the gap, the line and leader are dashed. A gap that is the same
 along a length, as round a pin in its bore, is marked at one place.
 
-Parts that touch or overlap have a gap of 0, and so does a part wholly inside another, however deep
-it is. Show Interfering Parts tells which of them overlap.
+Parts that touch or overlap have a gap of 0, listed as "touch", and so does a part wholly inside
+another, however deep it is. Show Interfering Parts tells which of them overlap.
 
 With **solids within parts** ticked, a part made of several solids, such as a linked assembly,
 is taken solid by solid. The gaps between its own solids are listed too, as
@@ -75,8 +75,9 @@ into the solid, to where it leaves again. The screen says:
 - how exact the measure is, and how far apart the points were.
 
 The points are no further apart than half the thickness asked about, and closer around the
-thinnest spots. A sharp edge, as where a thread's ridge runs out of an end face, has a
-thickness of nothing there, and is listed so. Each solid of a part is measured on its own.
+thinnest spots. On a large part, where that would take more than about 50,000 points, they are
+further apart, so a small thin spot can be missed. A sharp edge, as where a thread's ridge runs
+out of an end face, has a thickness of nothing there, and is listed so. Each solid of a part is measured on its own.
 
 When the last hundredths matter, set the chord tolerance smaller in Edit > Preferences.
 

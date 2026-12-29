@@ -96,7 +96,9 @@ The group's screen shows the depth or angle near its top, a field with a **held*
 beside it. The field takes a number or an expression, such as `thick`, and holds the depth
 there. The box alone holds it where it is:
 
-- Ticked, dragging no longer moves the far end. A dimension that also held it is now redundant.
+- Ticked, dragging the solid no longer moves the far end. A dimension that also held it is now
+  redundant. [The arrow](interface.md#the-arrow-at-a-groups-size) on the model still changes a
+  number, and it stays held at the new one. It doesn't change an expression.
 - Cleared, the value is free again. You can drag it or dimension it.
 
 A revolve turns by 360 degrees at most. A positive angle turns against the right-hand rule

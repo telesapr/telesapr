@@ -2,8 +2,13 @@
 
 TeleSAPR draws the way SolveSpace does. You sketch in a workplane, hold the sketch with
 constraints, and turn it into a solid with groups. Each group is one step of the model's
-history. SolveSpace's own [tutorials](https://solvespace.com/tutorial.pl) teach that part, and
-everything in them holds for TeleSAPR.
+history. SolveSpace's own [tutorials](https://solvespace.com/tutorial.pl) teach that part. The way
+of working is the same here, but the window looks different:
+
+- The property browser is a part of the main window, not a window of its own.
+- To change a value there, click the value itself. There is no [change] link beside it.
+- The groups are made from the Features menu, not New Group. Find Command (Ctrl+K) finds an entry
+  that has moved.
 
 These pages cover what TeleSAPR adds. Each page says how to use a feature from the window and
 from a script, and ends with what the feature does not do yet. Each page is built on an example
@@ -33,7 +38,7 @@ Go, one line at a time. `help()` there lists what a script can call.
 - **Edit > Find Command** (Ctrl+K) finds any entry by words of its name, or by another
   word for it.
 - **A right click** offers what applies to what is under the pointer: Fillet Edges on an edge,
-  Sketch On Face on a face, Edit Value on a dimension, and a Group submenu everywhere.
+  Sketch On Face on a face, Edit Value on a dimension, and a Group submenu on anything of a group.
 - **The toolbar** down the left has a button for each common entry.
 - **The property browser** on the right shows the groups, and the screen of the group or
   selection you click.

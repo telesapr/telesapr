@@ -42,7 +42,7 @@ Hollow a block, open at the top:
    says what to pick, and the extrusion becomes active, so its faces can be picked. Pick the top
    and a side. The button now reads "take the selection".
 
-   ![The top and a side picked, the link ready to take them](images/shell-5-two-faces.png)
+   ![The top and a side picked, the button ready to take them](images/shell-5-two-faces.png)
 
 5. Click **take the selection**. The extrusion is still active, so click "activate" on the
    shell's screen to see the shell again. It is open at the top and at the side.
@@ -58,11 +58,13 @@ replays the same clicks on the program (`scripts/regen-doc-images.sh`). Its last
 ## In the window
 
 Select one or more faces of the solid to take away, then choose Features > Shell Solid
-(Shift+G). A right click on a face offers the same as Shell Solid Open Here.
+(Shift+G). A right click on a face offers the same as Shell Solid Open Here. Or choose Shell Solid
+first, click the faces and press Enter.
 
 The group's screen:
 
-- The thickness starts at 1 mm. Click it to type a number or an expression.
+- The thickness starts at 1 mm. Click it to type a number or an expression, or drag
+  [the arrow](interface.md#the-arrow-at-a-groups-size) on the model.
 - Each face taken away has a row. **remove** keeps that face as a wall again.
 - **change** beside the faces takes the current selection as the faces to take away instead.
   With nothing suitable selected, it activates the group before the shell, says what to pick,
@@ -139,8 +141,9 @@ Details:
 ## Not yet
 
 - A solid with curved faces must be one of the kinds above. A solid with a helix, or with a
-  feature after those parts other than fillets and chamfers, is refused: make the shell before the
-  hole.
+  feature after those parts other than fillets and chamfers, is refused: make the shell first.
+- Of the holes made with [Hole](hole.md), only plain ones that go right through can be there before
+  the shell. Make the others, with a counterbore, a countersink or a depth, after it.
 - Where chamfers of two distances meet at a corner, above all one beside an inside corner, the
   wall can't always be kept to the thickness, and the shell is refused: give the edges that meet
   there one distance, or make the shell first.
@@ -155,8 +158,12 @@ Details:
   sizes: inside, it ends on a face at a slant to it.
 - A curved face can't be taken away where its edge is rounded by more than the thickness, or
   chamfered by more than the thickness hides.
-- Lofted solids can't be shelled yet.
-- A profile of curves other than lines and arcs is refused.
+- A loft with curved faces is refused. One whose faces are all flat, such as a square lofted to a
+  smaller one or to a point, is hollowed as any solid of flat faces.
+- A profile of curves other than lines and arcs can't be hollowed. A lathe or a
+  revolve of one is refused. An extruded one often is not, and its walls come out thinner than asked
+  in places, or with no thickness at all. Check Solid doesn't notice; Analyze > Clearance and
+  Walls measures them.
 - Where two parts' insides would touch along a line or at a point (a round post sunk just
   beside a block's side), or a prism's inside outline would touch itself, it is refused: move the
   part or change the thickness.

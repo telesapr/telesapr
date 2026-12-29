@@ -132,8 +132,7 @@ err := doc.File.ExportSelection("outline.dxf")
 
 The scale, page size and margins of the 2d exports are set on the preferences screen: Edit >
 Preferences, or **preferences** on the home screen of the property browser, under "export". From a
-script
-they are `ExportOptions`'s `Scale`, `Canvas` and `Margin`.
+script they are `ExportOptions`'s `Scale`, `Canvas` and `Margin`.
 
 ![The export settings of the preferences screen](images/export-import-1-preferences.png)
 
@@ -141,8 +140,8 @@ The upper box holds the mesh's chord tolerance and segments, as the Triangle Mes
 them. The lower one holds the 2d exports' settings: the scale factor, the cutter radius offset,
 whether shaded triangles are written, whether curves are written as straight pieces, whether
 white lines are written black, whether the background is written, and the canvas, fixed or sized
-by margins round what is exported. Each value is a field. Below them are the depth,
-passes and feeds of G-code (`ExportOptions`'s `GCode` in a script).
+by margins round what is exported. Each value is a field. The depth, passes and feeds of G-code
+(`ExportOptions`'s `GCode` in a script) are in a section of their own below, "g-code".
 
 This picture is made by [`scenarios/export-import.scenario`](scenarios/export-import.scenario).
 
@@ -174,6 +173,13 @@ work is done. Meanwhile the program takes no clicks or keys. A question the work
 such as where a missing linked file is, comes up in its place. In the browser the same shows in
 a box over the page.
 
+A file you open shows the solid saved in it as soon as it is read and its sketches are solved. The
+small window then closes, and the model's own solids are made behind the drawing. The title says
+"(making the solid)" until they are in. Meanwhile you can turn and zoom the model and look through
+its groups. A command, a value typed or a script that needs the solids waits for them, with the
+small window up again. The window stays up until the solids are made when the group you saved with
+active comes before the model's last solid, when the file is damaged, and always in the browser.
+
 The window shows for File > Open and Open Recent, a file named on the command line, File > Save
 and Save As (also when closing asks whether to save), File > Import and every entry of
 File > Export but Image. The autosave shows none, nor do a script's `File.Load`, `File.Save`
@@ -186,7 +192,7 @@ and `File.Export`.
 
 | Command | Writes | As |
 |---|---|---|
-| `thumbnail --size 800x600` | `.png` | Image |
+| `thumbnail` | `.png` | Image |
 | `export-view` | a 2d format | 2d View |
 | `export-section` | a 2d format | 2d Section |
 | `export-wireframe` | `.step`, `.dxf` | 3d Wireframe |
@@ -198,8 +204,9 @@ and `File.Export`.
 
 Some flags:
 
-- `--view` (`-v`) picks the direction for `thumbnail` and `export-view`: top, bottom, left,
-  right, front, back or isometric;
+- `--view` (`-v`) picks the direction for `thumbnail` and `export-view`, and both need it: top,
+  bottom, left, right, front, back or isometric;
+- `--size 800x600` is the picture's size in pixels, which `thumbnail` needs too;
 - `--group` exports the model up to a group (every export command but `export-drawing`);
 - `--chord-tol` sets the chord tolerance in mm;
 - `export-mesh` takes `--quality draft|standard|fine`, `--angle-tol`, `--max-segments` and
@@ -216,6 +223,5 @@ Some flags:
 
 - DXF is the only 2d format imported; DWG is not read.
 - A STEP file comes in as a linked part, not as sketches and features you can edit.
-- A STEP file's own volume and area, where it has them, are not compared with what was read.
 - Dimensions and tolerances (PMI) are neither read nor written.
 - IGES is neither read nor written.

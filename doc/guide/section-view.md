@@ -61,5 +61,8 @@ there. `doc.File.Render` draws the view, cut, to a PNG file.
 
 ## Not yet
 
+- The plane can be the flat face of an extrusion, or another that an entity makes. A flat face that
+  no entity makes, such as a chamfer's, is refused. Put a workplane there with Features > Sketch On
+  Face, and cut by that.
 - The section is part of the view, not of the model: it is not saved in the file, and undo does
   not change it.

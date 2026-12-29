@@ -261,7 +261,7 @@ group <handle> <type> <name> {
   datum-at <u> [<v>]        # datum: where its face or edge was picked, as fractions of the face's outer loop's bounds in its surface's parameters, or one of the edge's length from its start; left out for the middle
   edge-radius <n> = <expression>  # fillet: edge n's own radius, a length, counting edges and then solid-edge lines from 1; one line each
   edge-distance <n> = <expression>  # chamfer: edge n's own distance, counted as edge-radius counts; one line each
-  edge-second-distance <n> = <expression>  # chamfer: edge n's own second distance; one line each
+  edge-second-distance <n> = <expression>  # chamfer: edge n's own second distance; one line each (both added within version 2 on 2026-10-29)
   predef { ... }
   visible
   suppress                  # the solid is left out
@@ -273,7 +273,7 @@ group <handle> <type> <name> {
   scale <real>              # left out when 1, or 0, which is no scale; "scale = <expression>" for an expression
   link <string>             # linked file, relative to this file, with / separators
   link-as-solid             # a linked STEP file read as a solid, not a reference mesh
-  link-moves                # the linked part moves in a mechanism: solved with the flagged links beside it in the group order
+  link-moves                # the linked part moves in a mechanism: solved with the flagged links beside it in the group order (added within version 2 on 2026-11-06)
   part-colored              # link: every face of the part drawn and exported in the group's color, opacity and all; left out for the part's own colours (added within version 2 on 2026-12-01)
   link-configuration <string>    # a linked model regenerated in its configuration of this name; left out for the one it was saved in
   link-param <name> = <expression>  # a value passed to the linked model's parameter name, an expression in this file's parameters; one line each
@@ -493,6 +493,8 @@ constraint <handle> <type> {
   other
   other2
   reference
+  phase-a <real>            # gear, rack: where the parts are at turn 0, see below; left out when 0
+  phase-b <real>
   limit min|max             # a bound: the least or the most the dimension may be
   comment <string>
   label-offset <x> <y> <z>  # left out when all three are 0
@@ -591,8 +593,9 @@ handle with bit 30 set is free.
 
 A file that is linked into another needs its entities, mesh and shell, since the linking file
 does not regenerate it, unless the link passes it a configuration or parameter values. The writer therefore saves them. A reader that opens the file as a
-document ignores them and regenerates them from the hand-made records. This may change in a
-later version, behind the version number.
+document regenerates them from the hand-made records and keeps nothing of the saved ones. The
+window draws the saved mesh and shell until the model's own solids are made
+(`Sketch.ShowSaved`). This may change in a later version, behind the version number.
 
 ### Entity
 

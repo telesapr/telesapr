@@ -78,5 +78,6 @@ fmt.Println(pegs.AsRepeat().Copies(), pegs.Edges())
 
 - The solid is repeated, not the sketch's entities, so the copies cannot be constrained or
   dimensioned one by one.
-- A group forced to a triangle mesh cannot be patterned.
+- A pattern is not made in a model of triangle meshes, as where the solid before it is forced to
+  one. A linked mesh, such as an STL file, cannot be repeated either.
 - The path cannot have cubics or sharp corners, as a sweep's can.

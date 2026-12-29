@@ -27,6 +27,15 @@ underlined letter opens it; F10 opens the first.
 
 ![The File menu](images/interface-7-file-menu.png)
 
+## Opening a file
+
+File > Open (Ctrl+O) shows the solid saved in the file at once, and makes the features again behind
+it. Until that is done the title says "(making the solid)". Meanwhile you can turn and zoom the
+view and look through the groups. Most other commands, a value you type, the context menu and
+scripts first wait for the solid. If that takes long, a window shows how far it is. In the browser
+version the drawing shows once its solid is made
+([Export and import](export-import.md#while-a-file-opens-or-is-written) says more).
+
 ## The toolbar
 
 The toolbar runs down the left side of the graphics window. Hover a button to see what it does
@@ -85,9 +94,11 @@ The **state** column says:
 | Value | Means |
 |---|---|
 | held | nothing in the group can move |
-| 4 free | the degrees of freedom left |
+| 4 free | the degrees of freedom left ("999+ free" for more than 999) |
 | open outline, bad outline | the sketch a solid is made from is not closed, or crosses itself. A sketch no solid is made from, as a sweep's path, may be open. The message is written in the top left of the graphics window, with a cross on the model where the problem is |
 | no solid | the group's solid could not be made; its screen says why |
+| broken solid | a group of a [thread](threads.md) could not be joined to the solid or cut from it |
+| problem | something else is wrong with a sketch; its screen says what |
 | edges lost, link problem | an edge the group works on, or something of a linked file, could not be found or read |
 | redundant | two constraints say the same thing |
 | can't solve | the constraints contradict each other |
@@ -155,6 +166,8 @@ Unselect All), clears it, and so does "home".
 and Helix can be chosen before anything is selected. The graphics window then says what to click,
 and the property browser lists what is picked, or why it won't do. Enter makes the feature. Those
 that take one thing, such as Sketch On Face, are made by the click itself. Esc cancels.
+
+![Fillet Edges waiting, with one edge picked](images/fillet-7-waiting.png)
 
 **A box (marquee).** Drag from empty space to draw a box. It selects only in the active group.
 
@@ -361,8 +374,8 @@ In the light theme:
 
 Edit > Find Command (Ctrl+K) opens a search in the property browser. Type words of a menu
 entry's name: the entries that match are listed as you type, with their keys. Enter runs the
-first one, marked "(Enter)", or click any of them. Entries that can't run now are listed last,
-with the reason.
+first one, marked "(Enter)", or click any of them. An entry that can't run now is grey, with the
+reason, and can't be chosen.
 
 Commands also answer to other words for them: "round" finds Fillet Edges, "pocket" finds Extrude
 and Hole, "array" finds the step and repeat groups.

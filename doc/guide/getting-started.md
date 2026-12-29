@@ -16,9 +16,9 @@ The video shows steps 2 to 5, from the rectangle to the plate:
 
 ([getting-started-plate.webm](videos/getting-started-plate.webm), [getting-started-plate.mp4](videos/getting-started-plate.mp4), where the page shows no video.)
 
-1. Start TeleSAPR, or choose File > New (Ctrl+N). The left-hand window is the graphics window,
-   where you draw. The toolbar runs down its left side. The right-hand window is the property
-   browser. It lists the groups of the model, which are the steps of its history. A new model
+1. Start TeleSAPR, or choose File > New (Ctrl+N). The left part of the window is the
+   graphics window, where you draw. The toolbar runs down its left side. The right part is the
+   property browser. It lists the groups of the model, which are the steps of its history. A new model
    has two. `g001-#references` holds the three planes and the origin. `g002-sketch-in-plane` is
    a sketch in the XY plane. The dot in the "active" column marks the group you are drawing in. The top line says "in
    plane": what you draw now lies in that plane. The lines at the top of the graphics window name

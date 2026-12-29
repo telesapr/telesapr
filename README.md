@@ -60,8 +60,8 @@ Each [release](https://github.com/telesapr/telesapr/releases) carries `telesapr`
 
 - **In a browser**: [telesapr.sourceforge.io](https://telesapr.sourceforge.io) has a "Try in
   browser" page that runs the window as WebAssembly, with nothing to install. Files are kept in the
-  browser's storage; it has no AI agent connection, and a large model holds the page while it
-  regenerates.
+  browser's storage. An MCP client can't connect to it, only a program in the browser
+  ([AI](doc/guide/ai.md#in-a-browser)), and a large model holds the page while it regenerates.
 
 `SHA256SUMS` lists the checksums. The release workflow runs the quick tests on Windows and macOS
 before it packages them, but TeleSAPR is developed and used on Linux. `doc/releasing.md` says how a
@@ -160,9 +160,10 @@ pictures of it. Each script shows in the script console and is one step of undo.
 ```
 cmd/telesapr/          The application
 cmd/telesapr-cli/      The command-line tool
-dist/freedesktop/      Desktop entry, icons and MIME type
-doc/                   The user's guide, the .tlspr format, the AI guide, the audit,
-                       and working notes (notes/)
+cmd/telesapr-web/      The application built for a browser
+dist/                  What the packages are made with: desktop entry, icons, installers
+doc/                   The user's guide (guide/), the .tlspr format, the release, and how
+                       things are made (dev-notes/)
 examples/scripts/      Example scripts, one or more per feature
 pkg/
 ├── check/             Invariants of a sound solid: the test oracle, Analyze > Check Solid
@@ -170,9 +171,9 @@ pkg/
 ├── dxf/               DXF writing, and reading (dxfread)
 ├── export/            File > Export: vector, mesh and STEP files
 ├── geom/              Geometric primitives and algorithms
-├── internal/          The constrained Delaunay triangulator, C's printf, UTF-8 as the
-│                      fonts read it, goldens, test fixtures, parallel loops and
-│                      robustness sweeps
+├── internal/          The constrained Delaunay triangulator, the guide's Markdown,
+│                      goldens, test fixtures, parallel loops, robustness sweeps and
+│                      other private helpers
 ├── libm/              Bit-exact libm functions, as glibc computes them
 ├── mcpserver/         The drawing as tools for an MCP client (telesapr-cli mcp)
 ├── persist/
@@ -182,8 +183,9 @@ pkg/
 │   ├── dxf/           DXF drawings imported into a sketch
 │   ├── link/          Loading what link groups link: models, STL and STEP files
 │   └── step/          STEP (ISO 10303-21) reading and tessellation
-├── platform/          Windows, menus and dialogs (takigo, headless)
-├── render/            Canvas, the software renderer (soft) and the OpenGL one (gl)
+├── platform/          Windows, menus and dialogs (takigo, browser, headless)
+├── render/            Canvas, the software renderer (soft), the OpenGL one (gl) and the
+│                      browser's (webgl)
 ├── res/               Bundled icons and fonts
 ├── script/            Go scripts on a sketch: the interpreter, the api they use, and
 │                      agent, for programs that draw by writing scripts

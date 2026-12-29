@@ -248,10 +248,11 @@ A second TeleSAPR window opens on the part's file. Change the part there and sav
 few seconds the assembly reads the part again by itself, with no **reload** to click: you opened
 the part from here to change it. A part saved by any other window is only reported, as above.
 
-Only a TeleSAPR model opens this way; for a STEP or mesh part the entry is greyed. When the
-part's file is missing, the link's screen says `(file missing)` in place of **open part**, and the
-menu entry says so instead of opening a window. In the browser no second window can be opened,
-and the entry is greyed.
+Only a TeleSAPR model opens this way. For a STEP or mesh part, Group > Open Part is greyed, and
+Assembly > Open Part says why instead of opening a window. When the part's file is missing they do
+the same, and the link's screen says `(file missing)` in place of **open part**. In the browser no
+second window can be opened: Assembly > Open Part is greyed, and the right-click menu has no such
+entry.
 
 A script can't open a window. `g.AsLink().Path()` gives the part's file as an absolute path,
 which `g.AsLink().File()` gives relative to the model's file.
@@ -317,13 +318,13 @@ the part it links). Then choose from the Assembly menu:
 
 | Mate | Select | What it does | The part can still |
 |---|---|---|---|
-| Mate Concentric | two circles or arcs | puts the second circle's centre on the first's axis, axes parallel; in a workplane, centre on centre | turn about the axis and slide along it |
-| Mate Flush | two faces | makes the faces parallel and puts a point of the first on the second | slide and turn on the face |
+| Mate Concentric | two circles, arcs or datum axes | puts the second circle's centre on the first's axis, axes parallel; in a workplane, centre on centre | turn about the axis and slide along it |
+| Mate Flush | two faces or datum planes | makes the faces parallel and puts a point of the first on the second | slide and turn on the face |
 | Mate Hinge | two line segments | puts the starts together and the second's end on the first's line | turn about the line |
 | Mate Screw | two circles or arcs | as Concentric, and ties the turn to the travel along the axis, like a nut on a screw | turn, by the parameter `turn` |
 | Mate Ball | two points, or circles or arcs for their centres | puts the second point on the first | turn every way about the point |
 | Mate Cylindrical | two line segments, circles, arcs or datum axes | makes the axes parallel and puts a point of one on the other | turn about the axis and slide along it |
-| Mate Planar | two faces | as Flush | slide and turn on the face |
+| Mate Planar | two faces or datum planes | as Flush | slide and turn on the face |
 | Mate Slot | a line segment and a point, or a circle or arc for its centre | puts the point on the line | slide along the line, turn every way |
 | Mate Gear | two circles or arcs, one of each part | ties the turns by a ratio, whole turns counted | turn, and the other with it |
 | Mate Rack | a circle or arc of the pinion, a line of the rack | ties the rack's travel to the pinion's turn | turn or slide, and the other with it |

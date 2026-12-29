@@ -39,9 +39,10 @@ These pictures are made by [`scenarios/sketch-on-face.scenario`](scenarios/sketc
 ## In the window
 
 Select one flat face on the model, then choose Features > Sketch On Face (Shift+B). A new
-sketch starts with its workplane in that face. The face may be one an extrusion made, or one
-that no entity stands for, such as a chamfer's face or a shell's. A right click on a face offers
-the same entry, and Sketch In New Workplane with a face selected does the same thing.
+sketch starts with its workplane in that face. Or choose Sketch On Face first and click the face:
+the sketch starts at the click. The face may be one an extrusion made, or one that no entity stands
+for, such as a chamfer's face or a shell's. A right click on a face offers the same entry, and
+Sketch In New Workplane with a face selected does the same thing.
 
 Where the workplane goes:
 

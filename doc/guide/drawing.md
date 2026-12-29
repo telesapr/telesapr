@@ -55,7 +55,8 @@ that fits:
 
 ## Three ways to draw an arc
 
-All are in the Sketch menu, and need a workplane. The text window says what each click does.
+All are in the Sketch menu, and need a workplane. The top left corner of the graphics window says
+what each click does.
 
 - **Arc of a Circle** (A): click its start, then its end. Started at the end of one line or arc,
   it goes on along that curve and is made tangent to it. Hold Ctrl for a half circle instead.

@@ -128,7 +128,7 @@ Save washer.tlspr unticked, the console shows
 
 ```
 run …/examples/scripts/form/form.go
-g003-washer: 6 slots, volume 3179 mm³
+g003-washer: 6 slots, volume 3180 mm³
 form.go done.
 ```
 
@@ -163,10 +163,10 @@ gears.Blank(doc, 24, 2, 8, 6, "gear")
 
 Where the folder is:
 
-- In the window, it is **script library folder** on the preferences screen. Left empty, it is
-  `telesapr/library` in your configuration folder (`~/.config` on Linux, `%AppData%` on
-  Windows, `~/Library/Application Support` on macOS). The console, Run File and AI connections
-  all use it. A change takes effect at the next statement that uses a package.
+- In the window, it is **script library folder** on the preferences screen, under "scripts and
+  AI programs". Left empty, it is `telesapr/library` in your configuration folder (`~/.config` on
+  Linux, `%AppData%` on Windows, `~/Library/Application Support` on macOS). The console, Run File
+  and AI connections all use it. A change takes effect at the next statement that uses a package.
 - On the command line, `--lib <dir>` comes before the model and the script:
   `telesapr-cli run --lib ~/parts examples/scripts/library/library.go`. `repl`, `eval` and
   `mcp --headless` take it too. Without it, the default folder is used.
@@ -272,8 +272,8 @@ Run from Script > Run File, it prints the drawing, then the sketch group `g002`:
 sketch: unit mm, unsaved changes
 groups, in the order the model is built:
     g002-sketch-in-plane, sketch-in-plane: solved, 2 DOF
-    g003-plate, extrude: solved, 1 DOF, volume 3087.632 mm³, bounds (0, 0, 0) to (40, 20, 4); active
-active group g003-plate, extrude: solved, 1 DOF, volume 3087.632 mm³, bounds (0, 0, 0) to (40, 20, 4)
+    g003-plate, extrude: solved, 1 DOF, volume 3087.355 mm³, bounds (0, 0, 0) to (40, 20, 4); active
+active group g003-plate, extrude: solved, 1 DOF, volume 3087.355 mm³, bounds (0, 0, 0) to (40, 20, 4)
 g002-sketch-in-plane, sketch-in-plane: solved, 2 DOF
   requests:
     r004-line-segment: line (40, 0, 0) to (40, 20, 0)

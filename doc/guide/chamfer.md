@@ -67,7 +67,8 @@ To take every edge round a face at once, right-click the face and choose Select 
 
 The group's screen:
 
-- The distance starts at 1 mm. Click it to type a number or an expression.
+- The distance starts at 1 mm. Click it to type a number or an expression, or drag
+  [the arrow](interface.md#the-arrow-at-a-groups-size) on the model.
 - Each edge has a row. Hovering it shows the edge on the model; clicking it selects the edge.
   **remove** takes the edge out of the chamfer.
 - **change** beside the edges takes the current selection as the edges instead. With nothing
@@ -175,7 +176,9 @@ In a script, `Solid` gives a group's faces, edges and vertices. `Edge(name)`, `E
 ## Not yet
 
 - A chamfer by a distance and an angle.
-- A chamfer of two distances on circular edges that meet other chamfered edges at a corner.
+- A chamfer of two distances at a corner where a circular edge and both the other edges are
+  chamfered. With one of the three left sharp, it is made.
+- A circular edge that ends at a side it doesn't meet square, as in [Fillet](fillet.md#not-yet).
 - Pieces of one smooth edge between curved faces picked together with different distances.
 - Where the wedge fallback can't cut an edge either (a concave edge, or one on a curved face),
   the group gives the reason the normal cut failed.

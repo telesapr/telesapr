@@ -12,9 +12,9 @@ part out and sweeps the ridge inside.
 Thread the end of a 10 mm rod:
 
 1. Draw a circle 10 mm across and extrude it (Shift+X). The rod starts 10 mm long, as long as
-   the circle is wide: too short for the 12 mm thread below. On the extrusion's screen, tick
-   "held", click the depth and type 20. In the view from above, click the
-   circle at the rod's top end. It is drawn in red when selected.
+   the circle is wide: too short for the 12 mm thread below. On the extrusion's screen,
+   click the depth and type 20. In the view from above, click the circle at the rod's top end.
+   It is drawn in red when selected.
 
    ![The rod's top rim selected](images/threads-1-rim.png)
 
@@ -138,15 +138,15 @@ default.
 | Form | Screw | Nut |
 |---|---|---|
 | ISO metric (ISO 965-1) | 6g, 4h, 6e, 6f, 6h, 8g | 6H, 4H, 5H, 6G, 7H |
-| Unified (ASME B1.1) | 1A, 2A, 3A | 1B, 2B, 3B |
+| Unified (ASME B1.1) | 2A, 1A, 3A | 2B, 1B, 3B |
 | Trapezoidal (ISO 2903) | 7e, 8e | 7H, 8H |
 | ACME (ASME B1.5) | 2G, 3G, 4G, 5G | 2G, 3G, 4G, 5G |
 | Buttress inch (ASME B1.9) | 2A, 3A | 2B, 3B |
 | Metric buttress (DIN 513-3) | 7e, 8e, 8c, 9c | 7H, 8H, 9H |
-| Whitworth | none | none |
+| Whitworth, pipe | none | none |
 
 A class sets the clearance to the middle of its tolerance zone. So a 6g screw fits a 6H nut as
-real parts do on average (M10: 0.049 and 0.044 mm). Typing a clearance sets the class to none.
+real parts do on average (M10: 0.049 and 0.045 mm). Typing a clearance sets the class to none.
 Made internal, a screw's class becomes the nut's default.
 
 - A DIN 513 nut (7H, 8H, 9H) is made larger than the basic size by the standard's axial play on
