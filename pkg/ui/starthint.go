@@ -40,7 +40,7 @@ func (gw *graphicsWindow) startHint() []string {
 func (gw *graphicsWindow) startHintLines(camera *render.Camera) []statusLine {
 	var out []statusLine
 	for _, text := range gw.startHint() {
-		out = append(out, statusLines(text, gw.ss.defaultTextHeight(), len(out), gw.freeArea(camera))...)
+		out = append(out, statusLines(text, gw.ss.canvasTextHeight(), len(out), gw.freeArea(camera))...)
 	}
 	return out
 }
@@ -52,13 +52,10 @@ func (gw *graphicsWindow) drawStartHint(canvas render.Canvas) {
 	if len(lines) == 0 {
 		return
 	}
-	stroke := gw.ss.styleStroke(hstyle(core.StyleActiveGrp))
-	stroke.Unit = render.UnitPX
-	stroke.Width = 1
-	stroke.Layer = render.LayerFront
+	stroke := gw.ss.canvasTextStroke(gw.ss.styleStroke(hstyle(core.StyleActiveGrp)))
 	link := stroke
 	link.Color = gw.canvasColors().link
-	h := gw.ss.defaultTextHeight()
+	h := gw.ss.canvasTextHeight()
 	for i, l := range lines {
 		hcs := canvas.InternStroke(stroke)
 		if i == len(lines)-1 {
@@ -77,7 +74,7 @@ func (gw *graphicsWindow) closeStartHint(mx, my float64) bool {
 		return false
 	}
 	const slack = 4
-	h := gw.ss.defaultTextHeight()
+	h := gw.ss.canvasTextHeight()
 	at := lines[len(lines)-1].At
 	if mx < at.U-slack || mx > at.U+res.BuiltinVectorFont().Width(h, startHintClose)+slack ||
 		my < at.V-slack || my > at.V+h+slack {

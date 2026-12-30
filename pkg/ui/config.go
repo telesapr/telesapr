@@ -72,7 +72,8 @@ type config struct {
 	// begin with (starthint.go).
 	HideStartHint bool
 	// LabelScale is what the text of every label is drawn at, in percent of
-	// its style's height.
+	// its style's height, and what the window itself writes over the
+	// drawing, in percent of canvasCapHeight.
 	LabelScale  int
 	ShowToolbar bool
 	// DockTextWindow has the property browser in a panel of the main

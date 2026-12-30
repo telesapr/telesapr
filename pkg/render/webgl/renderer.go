@@ -403,7 +403,7 @@ func (r *Renderer) DrawOutlines(ol *srf.SOutlineList, hcs render.HStroke, drawAs
 
 // DrawVectorText draws text in the builtin vector font, grid-fitted.
 func (r *Renderer) DrawVectorText(text string, height float64, o, u, v geom.Vector, hcs render.HStroke) {
-	res.BuiltinVectorFont().TraceAligned(height, o, u, v, text, func(a, b geom.Vector) {
+	res.BuiltinVectorFont().TraceAligned(height, o, u, v, text, r.Stroke(hcs).WidthMm(&r.camera), func(a, b geom.Vector) {
 		r.doStippledLine(a, b, hcs, 0)
 	}, &r.camera)
 }

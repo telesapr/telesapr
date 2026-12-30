@@ -251,7 +251,7 @@ func (gw *graphicsWindow) drawPolyError(g *sketch.Group, canvas render.Canvas) {
 			msg = "zero-length edge!"
 			cross(g.PolyError.ErrorPoint)
 		}
-		gw.drawStatusMessage(msg, hcsError, canvas)
+		gw.drawStatusMessage(msg, strokeError, canvas)
 		return
 	}
 	// Otherwise the contours will get filled in DrawFilledPaths.
@@ -260,7 +260,7 @@ func (gw *graphicsWindow) drawPolyError(g *sketch.Group, canvas render.Canvas) {
 	// cut, is marked where it is.
 	if p := g.Problem; p.Msg != "" && p.HasPoint {
 		cross(p.At)
-		gw.drawStatusMessage(p.Msg, hcsError, canvas)
+		gw.drawStatusMessage(p.Msg, strokeError, canvas)
 	}
 }
 

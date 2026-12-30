@@ -829,6 +829,7 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 	strokeDatum.Layer = render.LayerFront
 	strokeDatum.Width = 1
 	hcsDatum := canvas.InternStroke(strokeDatum)
+	hcsText := canvas.InternStroke(ss.canvasTextStroke(strokeDatum))
 
 	gw.drawPrompt(canvas)
 	gw.drawStartHint(canvas)
@@ -841,10 +842,10 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 
 	scale := gw.view.Scale
 	if label, at, ok := ss.measureLabel(); ok {
-		h := ss.defaultTextHeight() / camera.Scale
+		h := ss.canvasTextHeight() / camera.Scale
 		canvas.DrawVectorText(label, h,
 			at.Plus(camera.ProjRight.ScaledBy(10/scale)).Plus(camera.ProjUp.ScaledBy(10/scale)),
-			camera.ProjRight, camera.ProjUp, hcsDatum)
+			camera.ProjRight, camera.ProjUp, hcsText)
 	}
 
 	if ss.GW.centerOfMass.Draw && !ss.GW.centerOfMass.Dirty {
@@ -854,11 +855,11 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 
 		const size = 10.0
 		const subdiv = 16
-		h := ss.defaultTextHeight() / camera.Scale
+		h := ss.canvasTextHeight() / camera.Scale
 		s := ss.MmToStringSI(p.X, 0) + ", " + ss.MmToStringSI(p.Y, 0) + ", " + ss.MmToStringSI(p.Z, 0)
 		canvas.DrawVectorText(s, h,
 			p.Plus(u.ScaledBy((size+5.0)/scale)).Minus(v.ScaledBy(h/2.0)),
-			u, v, hcsDatum)
+			u, v, hcsText)
 		u = u.WithMagnitude(size / scale)
 		v = v.WithMagnitude(size / scale)
 
@@ -886,8 +887,8 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 			v = camera.ProjUp
 		}
 		canvas.DrawVectorText("previewing exported geometry; press Esc to return",
-			ss.defaultTextHeight()/camera.Scale,
-			p.Plus(u.ScaledBy(10/scale)).Plus(v.ScaledBy(10/scale)), u, v, hcsDatum)
+			ss.canvasTextHeight()/camera.Scale,
+			p.Plus(u.ScaledBy(10/scale)).Plus(v.ScaledBy(10/scale)), u, v, hcsText)
 
 		if ss.GW.justExported.ShowOrigin {
 			um := p.Plus(u.WithMagnitude(-15 / scale))
@@ -897,9 +898,9 @@ func (gw *graphicsWindow) Draw(canvas render.Canvas) {
 			canvas.DrawLine(um, up, hcsDatum)
 			canvas.DrawLine(vm, vp, hcsDatum)
 			canvas.DrawVectorText("(x, y) = (0, 0) for file just exported",
-				ss.defaultTextHeight()/camera.Scale,
-				p.Plus(u.ScaledBy(40/scale)).Plus(v.ScaledBy(-ss.defaultTextHeight()/scale)), u, v,
-				hcsDatum)
+				ss.canvasTextHeight()/camera.Scale,
+				p.Plus(u.ScaledBy(40/scale)).Plus(v.ScaledBy(-ss.canvasTextHeight()/scale)), u, v,
+				hcsText)
 		}
 	}
 }

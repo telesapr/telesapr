@@ -272,7 +272,7 @@ func (c *getEdgesCanvas) DrawEdges(el *srf.SEdgeList, hcs render.HStroke) {
 
 func (c *getEdgesCanvas) DrawVectorText(text string, height float64, o, u, v geom.Vector, hcs render.HStroke) {
 	traceEdge := func(a, b geom.Vector) { c.edges.AddEdge(a, b, core.StyleConstraint, 0, 0) }
-	res.BuiltinVectorFont().TraceAligned(height, o, u, v, text, traceEdge, &c.camera)
+	res.BuiltinVectorFont().TraceAligned(height, o, u, v, text, 0, traceEdge, &c.camera)
 }
 
 func (c *getEdgesCanvas) DrawQuad(a, b, cc, d geom.Vector, hcf render.HFill) {

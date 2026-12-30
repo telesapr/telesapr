@@ -307,7 +307,9 @@ many of one kind: when a line, a rectangle, a circle, an arc, a spline or a poin
 click begins another.
 
 "Size of all labels", under "colours and display", makes the dimensions and other labels larger or
-smaller together, from 25% to 1000% of the height their styles give. A text whose style gives its
+smaller together, from 25% to 1000% of the height their styles give. So it does what the window
+writes over the drawing: what a tool waits for, messages, the value at the arrow, measurements. A
+text whose style gives its
 height in mm is part of the drawing and keeps its size. Exported files are not changed.
 
 Zoom To Fit fits the solid, the visible sketches and their dimensions, or only what is selected. It

@@ -6,6 +6,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
+	"github.com/telesapr/telesapr/pkg/render"
 	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
@@ -73,6 +74,45 @@ func TestLabelScale(t *testing.T) {
 	s.TextHeightAs, s.TextHeight = core.UnitsMM, 5
 	if h, want := ss.defaultTextHeight(), 5*ss.GW.view.Scale; h != want {
 		t.Errorf("a text of 5 mm is %g px high at 200%%, not %g", h, want)
+	}
+}
+
+// TestCanvasTextWeight checks that what the window writes over the drawing
+// is larger than a dimension and as heavy as text, at any label scale and
+// whatever the constraint style's height; that a dimension's text is
+// heavier than its lines; and that a text sized in mm keeps the width its
+// style gives it.
+func TestCanvasTextWeight(t *testing.T) {
+	t.Parallel()
+	ss, _ := newTestApp(t)
+	hs := hstyle(core.StyleConstraint)
+	line := ss.styleStroke(hs)
+	for _, scale := range []int{100, 200} {
+		ss.LabelScale = scale
+		h := ss.canvasTextHeight()
+		if want := canvasCapHeight * float64(scale) / 100; h != want || h <= ss.defaultTextHeight() {
+			t.Errorf("at %d%% the window writes %g px high, want %g, more than a dimension's %g", scale, h, want, ss.defaultTextHeight())
+		}
+		if s := ss.canvasTextStroke(line); s.Width != h*canvasTextWeight || !s.Color.Equals(line.Color) || s.Layer != render.LayerFront {
+			t.Errorf("at %d%% the window writes in %+v", scale, s)
+		}
+		if s := ss.labelStroke(line, hs); s.Width <= line.Width || s.Width != ss.defaultTextHeight()*canvasTextWeight {
+			t.Errorf("at %d%% a dimension's text is %g px wide, its lines %g", scale, s.Width, line.Width)
+		}
+	}
+	// A style's own wide stroke is kept.
+	wide := line
+	wide.Width = 10
+	if s := ss.labelStroke(wide, hs); s.Width != 10 {
+		t.Errorf("a stroke of 10 px is made %g", s.Width)
+	}
+	st := ss.SK.StyleGet(hs)
+	st.TextHeightAs, st.TextHeight = core.UnitsMM, 5
+	if s := ss.labelStroke(line, hs); s.Width != line.Width {
+		t.Errorf("a text sized in mm is drawn %g px wide, its style's is %g", s.Width, line.Width)
+	}
+	if h := ss.canvasTextHeight(); h != 2*canvasCapHeight {
+		t.Errorf("a constraint style in mm makes what the window writes %g px high", h)
 	}
 }
 

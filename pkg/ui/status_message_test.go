@@ -133,7 +133,7 @@ func TestPolyErrorPlacement(t *testing.T) {
 
 	r.step("key x shift")
 	r.settle()
-	corner("is not closed")
+	corner("the sketch g002-sketch-in-plane is not")
 
 	sketchH := r.ss.SK.Group(r.ss.GW.activeGroupH()).OpA
 	r.ss.TW.ScreenActivateGroup(0, sketchH.V)

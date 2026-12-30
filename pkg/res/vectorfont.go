@@ -300,38 +300,65 @@ func (f *VectorFont) Extents(forCapHeight float64, str string) geom.Vector {
 	return geom.Vector{X: f.Width(forCapHeight, str), Y: f.Height(forCapHeight)}
 }
 
+// dotLength is the length of the stub the font draws a dot as.
+const dotLength = 0.5
+
+// isDot reports whether the contour is a dot: a point's, a colon's, an i's.
+func (c *VectorContour) isDot() bool {
+	return len(c.Points) == 2 && c.Points[0].DistanceTo(c.Points[1]) <= dotLength+geom.LengthEps
+}
+
+// trace calls traceEdge for the glyph's strokes, each point where at puts
+// it. The font's dot is a stub shorter than a bold stroke is wide, which
+// would be a smear across the line of the text: it is drawn dot long, about
+// its middle.
+func (g *VectorGlyph) trace(at func(geom.Point2d) geom.Vector, dot float64, traceEdge func(a, b geom.Vector)) {
+	for i := range g.Contours {
+		c := &g.Contours[i]
+		if c.isDot() {
+			a, b := at(c.Points[0]), at(c.Points[1])
+			if along := b.Minus(a); along.Magnitude() < dot {
+				mid, half := a.Plus(b).ScaledBy(0.5), along.WithMagnitude(dot/2)
+				a, b = mid.Minus(half), mid.Plus(half)
+			}
+			traceEdge(a, b)
+			continue
+		}
+		for k := 1; k < len(c.Points); k++ {
+			traceEdge(at(c.Points[k-1]), at(c.Points[k]))
+		}
+	}
+}
+
 // Trace calls traceEdge for every stroke of str, laid out from o along
 // u, with v up.
 func (f *VectorFont) Trace(forCapHeight float64, o, u, v geom.Vector, str string, traceEdge func(a, b geom.Vector)) {
+	f.trace(forCapHeight, o, u, v, str, 0, traceEdge)
+}
+
+func (f *VectorFont) trace(forCapHeight float64, o, u, v geom.Vector, str string, dot float64, traceEdge func(a, b geom.Vector)) {
 	scale := forCapHeight / f.CapHeight
 	u = u.ScaledBy(scale)
 	v = v.ScaledBy(scale)
 
 	for _, cp := range cxxutf8.Decode(str) {
 		g := f.Glyph(rune(cp))
-		for _, c := range g.Contours {
-			var prevp geom.Vector
-			penUp := true
-			for _, pt := range c.Points {
-				p := o.Plus(u.ScaledBy(pt.U)).Plus(v.ScaledBy(pt.V))
-				if !penUp {
-					traceEdge(prevp, p)
-				}
-				prevp = p
-				penUp = false
-			}
-		}
+		g.trace(func(pt geom.Point2d) geom.Vector {
+			return o.Plus(u.ScaledBy(pt.U)).Plus(v.ScaledBy(pt.V))
+		}, dot, traceEdge)
 		o = o.Plus(u.ScaledBy(g.AdvanceWidth))
 	}
 }
 
 // TraceAligned is Trace with each glyph grid-fitted to the camera's
-// pixels when the text is parallel to the screen.
-func (f *VectorFont) TraceAligned(forCapHeight float64, o, u, v geom.Vector, str string, traceEdge func(a, b geom.Vector), camera TraceCamera) {
+// pixels when the text is parallel to the screen. A dot, as that of a
+// decimal point, is traced at least dot long, the width of the stroke the
+// text is drawn in; 0 leaves it as the font has it.
+func (f *VectorFont) TraceAligned(forCapHeight float64, o, u, v geom.Vector, str string, dot float64, traceEdge func(a, b geom.Vector), camera TraceCamera) {
 	right, up := camera.ProjVectors()
 	// Perform grid-fitting only when the text is parallel to the view plane.
 	if camera.IsGridFit() && !(u.WithMagnitude(1).Equals(right) && v.WithMagnitude(1).Equals(up)) {
-		f.Trace(forCapHeight, o, u, v, str, traceEdge)
+		f.trace(forCapHeight, o, u, v, str, dot, traceEdge)
 		return
 	}
 
@@ -355,18 +382,9 @@ func (f *VectorFont) TraceAligned(forCapHeight float64, o, u, v geom.Vector, str
 		au = au.Minus(ao).ScaledBy(1.0 / actualWidth)
 		av = av.Minus(ao).ScaledBy(1.0 / f.CapHeight)
 
-		for _, c := range g.Contours {
-			var prevp geom.Vector
-			penUp := true
-			for _, pt := range c.Points {
-				p := ao.Plus(au.ScaledBy(pt.U - g.LeftSideBearing)).Plus(av.ScaledBy(pt.V))
-				if !penUp {
-					traceEdge(prevp, p)
-				}
-				prevp = p
-				penUp = false
-			}
-		}
+		g.trace(func(pt geom.Point2d) geom.Vector {
+			return ao.Plus(au.ScaledBy(pt.U - g.LeftSideBearing)).Plus(av.ScaledBy(pt.V))
+		}, dot, traceEdge)
 		o = o.Plus(u.ScaledBy(g.AdvanceWidth))
 	}
 }

@@ -87,7 +87,7 @@ func (gw *graphicsWindow) drawHandle(canvas render.Canvas) {
 	for i, c := range corners {
 		canvas.DrawLine(c, corners[(i+1)%len(corners)], line(handleBoxLine, 1))
 	}
-	canvas.DrawVectorText(h.label, h.labelCapSize, at(h.labelAt), geom.Vector{X: 1}, geom.Vector{Y: 1}, line(handleText, 1))
+	canvas.DrawVectorText(h.label, h.labelCapSize, at(h.labelAt), geom.Vector{X: 1}, geom.Vector{Y: 1}, canvas.InternStroke(gw.ss.canvasTextStroke(render.Stroke{Color: colors[handleText]})))
 
 	says := gw.handle.still
 	if dragging {
@@ -95,7 +95,6 @@ func (gw *graphicsWindow) drawHandle(canvas render.Canvas) {
 	}
 	if says != "" {
 		stroke := gw.ss.styleStroke(hstyle(core.StyleDrawError))
-		stroke.Unit, stroke.Width, stroke.Layer = render.UnitPX, 1, render.LayerFront
-		gw.drawStatusBelow(says, 0, canvas.InternStroke(stroke), canvas)
+		gw.drawStatusBelow(says, 0, stroke, canvas)
 	}
 }

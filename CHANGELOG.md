@@ -25,6 +25,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Changed
 
+- What the window writes over the drawing is larger and bolder: what a tool waits for, messages, the value at the arrow, measurements. It was in hairlines, hard to see. The text of dimensions is bolder too, at the size its style gives, and decimal points are drawn as heavy as the digits. "Size of all labels" in the preferences makes all of it larger or smaller.
 - A drawing shows its solid as soon as it is opened: the one saved in the file, while the features are made again behind it. It can be turned and zoomed, and its groups looked through, at once; a command that needs the features waits for them. A pen cap that took 17 seconds to show takes under 3. The title says "making the solid" until they are done.
 - The window no longer stops for a moment when a large solid made after an edit is put in.
 - An assembly of meshes takes about a third of the memory, and an edit of it that is taken back is done at once: on one of 50 parts, 0.15 seconds instead of 3.

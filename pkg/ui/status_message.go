@@ -25,8 +25,8 @@ type statusLine struct {
 // Drawn beside what it is about, a message lay across the model, which
 // may be anywhere in the window; the corner is clear of it unless the
 // model is zoomed to fill the window, and is where the eye looks for it.
-func (gw *graphicsWindow) drawStatusMessage(msg string, hcs render.HStroke, canvas render.Canvas) {
-	gw.drawStatusBelow(msg, len(gw.promptLines(canvas.Camera())), hcs, canvas)
+func (gw *graphicsWindow) drawStatusMessage(msg string, stroke render.Stroke, canvas render.Canvas) {
+	gw.drawStatusBelow(msg, len(gw.promptLines(canvas.Camera())), stroke, canvas)
 }
 
 // drawPrompt writes what the pending tool waits for, "click center of
@@ -38,10 +38,7 @@ func (gw *graphicsWindow) drawPrompt(canvas render.Canvas) {
 		return
 	}
 	stroke := gw.ss.styleStroke(hstyle(core.StyleActiveGrp))
-	stroke.Unit = render.UnitPX
-	stroke.Width = 1
-	stroke.Layer = render.LayerFront
-	gw.drawStatusBelow(gw.prompt(), 0, canvas.InternStroke(stroke), canvas)
+	gw.drawStatusBelow(gw.prompt(), 0, stroke, canvas)
 }
 
 // prompt is what the canvas says of the pending tool; "" with none.
@@ -61,13 +58,15 @@ func (gw *graphicsWindow) promptLines(camera *render.Camera) []statusLine {
 	if gw.prompt() == "" {
 		return nil
 	}
-	return statusLines(gw.prompt(), gw.ss.defaultTextHeight(), 0, gw.freeArea(camera))
+	return statusLines(gw.prompt(), gw.ss.canvasTextHeight(), 0, gw.freeArea(camera))
 }
 
-// drawStatusBelow writes msg in the corner, skip lines down.
-func (gw *graphicsWindow) drawStatusBelow(msg string, skip int, hcs render.HStroke, canvas render.Canvas) {
+// drawStatusBelow writes msg in the corner, skip lines down, in the
+// colour of stroke.
+func (gw *graphicsWindow) drawStatusBelow(msg string, skip int, stroke render.Stroke, canvas render.Canvas) {
 	camera := canvas.Camera()
-	h := gw.ss.defaultTextHeight()
+	h := gw.ss.canvasTextHeight()
+	hcs := canvas.InternStroke(gw.ss.canvasTextStroke(stroke))
 	for _, l := range statusLines(msg, h, skip, gw.freeArea(camera)) {
 		canvas.DrawVectorText(l.Text, h/camera.Scale, camera.UnProjectPoint(l.At),
 			camera.ProjRight, camera.ProjUp, hcs)

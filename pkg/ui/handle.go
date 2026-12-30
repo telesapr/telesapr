@@ -267,7 +267,7 @@ func (gw *graphicsWindow) measureLabel(g *sketch.Group, f sketch.GroupValue, v f
 // placeLabel puts the value's box beside the arrow's tip, on the side the
 // arrow points to, and on the other where the window ends.
 func (gw *graphicsWindow) placeLabel(h *measureHandle) {
-	h.labelCapSize = gw.ss.defaultTextHeight()
+	h.labelCapSize = gw.ss.canvasTextHeight()
 	w := res.BuiltinVectorFont().Width(h.labelCapSize, h.label) + 2*handleLabelPadU
 	high := h.labelCapSize + 2*handleLabelPadV
 	camera := gw.Camera()

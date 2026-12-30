@@ -87,11 +87,8 @@ func (gw *graphicsWindow) drawGapMarks(canvas render.Canvas) {
 	hidden.Width = 2
 	hidden.StipplePattern = core.StippleDash
 	hidden.StippleScale = 4
-	label := seen
-	label.Layer = render.LayerFront
-	label.Width = 1
 	hcs := []render.HStroke{canvas.InternStroke(seen), canvas.InternStroke(hidden)}
-	hcsLabel := canvas.InternStroke(label)
+	hcsLabel := canvas.InternStroke(ss.canvasTextStroke(seen))
 	line := func(a, b geom.Vector) {
 		for _, h := range hcs {
 			canvas.DrawLine(a, b, h)
@@ -100,7 +97,7 @@ func (gw *graphicsWindow) drawGapMarks(canvas render.Canvas) {
 
 	px := 1 / camera.Scale
 	r, u := camera.ProjRight, camera.ProjUp
-	h := ss.defaultTextHeight() / camera.Scale
+	h := ss.canvasTextHeight() / camera.Scale
 	for _, m := range gw.gapMarks {
 		d := m.B.Minus(m.A)
 		// The tick is across the gap as it is seen.

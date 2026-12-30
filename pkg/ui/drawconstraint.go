@@ -239,6 +239,7 @@ func (d *constraintDrawer) doLabel(hcs render.HStroke, ref geom.Vector, labelPos
 	}
 
 	o := ref.Minus(gr.WithMagnitude(swidth / 2)).Minus(gu.WithMagnitude(sheight / 2))
+	hcs = d.canvas.InternStroke(ss.labelStroke(*d.canvas.Stroke(hcs), constraintStyle(c)))
 	d.canvas.DrawVectorText(s, textHeight, o, gr.WithMagnitude(1), gu.WithMagnitude(1), hcs)
 	if labelPos != nil {
 		*labelPos = o
