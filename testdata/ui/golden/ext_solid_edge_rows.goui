@@ -81,33 +81,29 @@ row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38  advanced  [+]
+row 36  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 40 
+row 38 
  0-99 64 64 0
-row 42  requests in group
+row 40  requests in group
  0-99 74 64 0
-row 44    (none)
+row 42    (none)
  0-99 64 61 0
-row 46 
+row 44 
  0-99 64 64 0
-row 48  constraints in group (0 DOF)
+row 46  constraints in group (0 DOF)
  0-99 74 64 0
-row 50    (none)
+row 48    (none)
  0-99 64 61 0
-row 52 
+row 50 
  0-99 64 64 0
 pending 0 0 "" 0 0 0 0
 hover 0 0 0 edge 80030010 80050019 0 of 1 of g005

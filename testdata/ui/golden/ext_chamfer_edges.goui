@@ -84,33 +84,29 @@ row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 36    suppress this group and the groups that use it
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 38  advanced  [+]
+row 36  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 40 
+row 38 
  0-99 64 64 0
-row 42  requests in group
+row 40  requests in group
  0-99 74 64 0
-row 44    (none)
+row 42    (none)
  0-99 64 61 0
-row 46 
+row 44 
  0-99 64 64 0
-row 48  constraints in group (0 DOF)
+row 46  constraints in group (0 DOF)
  0-99 74 64 0
-row 50    (none)
+row 48    (none)
  0-99 64 61 0
-row 52 
+row 50 
  0-99 64 64 0
 row 0  home › g004-chamfer   drawing / constraining in 3d
  0-0 64 64 0
@@ -186,33 +182,29 @@ row 28    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 30    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 32    suppress this group and the groups that use it
+row 30    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 34  advanced  [+]
+row 32  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 36 
+row 34 
  0-99 64 64 0
-row 38  requests in group
+row 36  requests in group
  0-99 74 64 0
-row 40    (none)
+row 38    (none)
  0-99 64 61 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44  constraints in group (0 DOF)
+row 42  constraints in group (0 DOF)
  0-99 74 64 0
-row 46    (none)
+row 44    (none)
  0-99 64 61 0
-row 48 
+row 46 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 7\nTriangles: 16\nVolume: 18.71 cm³\nCenter of mass: (-2.01, 7.00, 9.99)\nExtent: 36.00 x 26.00 x 20.00
 dialog 3 Select the edges to cut, line segments and circles of the sketch or edges of the solid before the chamfer, then click [take the selection].|
@@ -290,41 +282,37 @@ row 28    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 30    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 32    suppress this group and the groups that use it
+row 30    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 34  advanced  [+]
+row 32  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 36 
+row 34 
  0-99 64 64 0
-row 38 Not made since the last change, as it comes after
+row 36 Not made since the last change, as it comes after
  0-99 64 64 0
-row 40 the active group. [make it now]
+row 38 the active group. [make it now]
  0-18 64 64 0
  19-29 6c 64 109 4 1 0
  30-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 46    (none)
+row 44    (none)
  0-99 64 61 0
-row 48 
+row 46 
  0-99 64 64 0
-row 50  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 52    (none)
+row 50    (none)
  0-99 64 61 0
-row 54 
+row 52 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 7\nTriangles: 16\nVolume: 18.7 cm³\nCenter of mass: (-2.00, 6.99, 9.99)\nExtent: 36.00 x 26.00 x 20.00
 pending 0 0 "" 0 0 0 0

@@ -84,10 +84,122 @@ row 32    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 34    suppress this group's solid model
+row 34    suppress this group and the groups that use it
  0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
+ 1-49 64 64 65 0 1 0
+ 50-99 64 64 0
+row 36  advanced  [+]
+ 0-0 64 64 0
+ 1-8 74 64 0
+ 9-10 64 64 0
+ 11-13 6c 64 108 1 1 0
+ 14-99 64 64 0
+row 38 
+ 0-99 64 64 0
+row 40  requests in group
+ 0-99 74 64 0
+row 42    (none)
+ 0-99 64 61 0
+row 44 
+ 0-99 64 64 0
+row 46  constraints in group (0 DOF)
+ 0-99 74 64 0
+row 48    (none)
+ 0-99 64 61 0
+row 50 
+ 0-99 64 64 0
+row 0  home › g004-chamfer   drawing / constraining in 3d
+ 0-0 64 64 0
+ 1-4 6c 64 104 0 1 0
+ 5-22 64 64 0
+ 23-50 74 64 0
+ 51-99 64 64 0
+row 2 
+ 0-99 64 64 0
+row 4 
+ 0-99 64 64 0
+row 7 GROUP  g004-chamfer  [rename] [delete]  active [hide] [↑] [↓]
+ 0-6 74 64 0
+ 7-18 64 64 108 4 0 1
+ 19-20 64 64 0
+ 21-28 6c 64 108 4 1 0
+ 29-29 64 64 0
+ 30-37 6c 64 108 4 1 0
+ 38-39 64 64 0
+ 40-45 73 64 0
+ 46-46 64 64 0
+ 47-52 6c 64 115 4 1 0
+ 53-53 64 64 0
+ 54-56 6c 64 117 4 1 0
+ 57-57 64 64 0
+ 58-60 6c 64 100 4 1 0
+ 61-99 64 64 0
+row 10  chamfer edges of the solid
+ 0-0 64 64 0
+ 1-26 74 64 0
+ 27-99 64 64 0
+row 12    distance  1.00
+ 0-2 64 61 0
+ 3-10 74 61 0
+ 11-11 64 61 0
+ 12-20 64 65 108 4 1 0
+ 21-99 64 61 0
+row 14    second distance  the same
+ 0-2 64 64 0
+ 3-17 74 64 0
+ 18-18 64 64 0
+ 19-28 64 65 108 4 1 0
+ 29-99 64 64 0
+row 16    edges [change]
+ 0-2 64 61 0
+ 3-7 74 61 0
+ 8-8 64 61 0
+ 9-16 6c 61 108 4 1 0
+ 17-99 64 61 0
+row 18      top edge of g003-extrude from r004-line-segment [remove]
+ 0-4 64 64 0
+ 5-51 6c 64 108 80030004 1 1
+ 52-52 64 64 0
+ 53-60 6c 64 108 0 1 0
+ 61-99 64 64 0
+row 20        [own distance] [own second distance]
+ 0-6 64 64 0
+ 7-20 6c 64 108 0 1 0
+ 21-21 64 64 0
+ 22-42 6c 64 108 0 1 0
+ 43-99 64 64 0
+row 22      top edge of g003-extrude from r007-line-segment [remove]
+ 0-4 64 61 0
+ 5-51 6c 61 108 8003001f 1 1
+ 52-52 64 61 0
+ 53-60 6c 61 108 1 1 0
+ 61-99 64 61 0
+row 24        distance  2.00     [the chamfer's]
+ 0-6 64 61 0
+ 7-14 74 61 0
+ 15-15 64 61 0
+ 16-24 64 65 108 1 1 0
+ 25-25 64 61 0
+ 26-40 6c 61 108 1 1 0
+ 41-99 64 61 0
+row 26        [own second distance]
+ 0-6 64 61 0
+ 7-27 6c 61 108 1 1 0
+ 28-99 64 61 0
+row 28 
+ 0-99 64 64 0
+row 30  looks  plastic [+]
+ 0-0 64 64 0
+ 1-5 74 64 0
+ 6-15 64 64 0
+ 16-18 6c 64 108 0 1 0
+ 19-99 64 64 0
+row 32 
+ 0-99 64 64 0
+row 34    show entities from this group
+ 0-0 64 64 0
+ 1-32 64 64 118 0 1 0
+ 33-99 64 64 0
 row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
@@ -186,126 +298,6 @@ row 24        distance  2.00     [the chamfer's]
  25-25 64 61 0
  26-40 6c 61 108 1 1 0
  41-99 64 61 0
-row 26        [own second distance]
- 0-6 64 61 0
- 7-27 6c 61 108 1 1 0
- 28-99 64 61 0
-row 28 
- 0-99 64 64 0
-row 30  looks  plastic [+]
- 0-0 64 64 0
- 1-5 74 64 0
- 6-15 64 64 0
- 16-18 6c 64 108 0 1 0
- 19-99 64 64 0
-row 32 
- 0-99 64 64 0
-row 34    show entities from this group
- 0-0 64 64 0
- 1-32 64 64 118 0 1 0
- 33-99 64 64 0
-row 36    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 38    suppress this group and the groups that use it
- 0-0 64 64 0
- 1-49 64 64 65 0 1 0
- 50-99 64 64 0
-row 40  advanced  [+]
- 0-0 64 64 0
- 1-8 74 64 0
- 9-10 64 64 0
- 11-13 6c 64 108 1 1 0
- 14-99 64 64 0
-row 42 
- 0-99 64 64 0
-row 44  requests in group
- 0-99 74 64 0
-row 46    (none)
- 0-99 64 61 0
-row 48 
- 0-99 64 64 0
-row 50  constraints in group (0 DOF)
- 0-99 74 64 0
-row 52    (none)
- 0-99 64 61 0
-row 54 
- 0-99 64 64 0
-row 0  home › g004-chamfer   drawing / constraining in 3d
- 0-0 64 64 0
- 1-4 6c 64 104 0 1 0
- 5-22 64 64 0
- 23-50 74 64 0
- 51-99 64 64 0
-row 2 
- 0-99 64 64 0
-row 4 
- 0-99 64 64 0
-row 7 GROUP  g004-chamfer  [rename] [delete]  active [hide] [↑] [↓]
- 0-6 74 64 0
- 7-18 64 64 108 4 0 1
- 19-20 64 64 0
- 21-28 6c 64 108 4 1 0
- 29-29 64 64 0
- 30-37 6c 64 108 4 1 0
- 38-39 64 64 0
- 40-45 73 64 0
- 46-46 64 64 0
- 47-52 6c 64 115 4 1 0
- 53-53 64 64 0
- 54-56 6c 64 117 4 1 0
- 57-57 64 64 0
- 58-60 6c 64 100 4 1 0
- 61-99 64 64 0
-row 10  chamfer edges of the solid
- 0-0 64 64 0
- 1-26 74 64 0
- 27-99 64 64 0
-row 12    distance  1.00
- 0-2 64 61 0
- 3-10 74 61 0
- 11-11 64 61 0
- 12-20 64 65 108 4 1 0
- 21-99 64 61 0
-row 14    second distance  the same
- 0-2 64 64 0
- 3-17 74 64 0
- 18-18 64 64 0
- 19-28 64 65 108 4 1 0
- 29-99 64 64 0
-row 16    edges [change]
- 0-2 64 61 0
- 3-7 74 61 0
- 8-8 64 61 0
- 9-16 6c 61 108 4 1 0
- 17-99 64 61 0
-row 18      top edge of g003-extrude from r004-line-segment [remove]
- 0-4 64 64 0
- 5-51 6c 64 108 80030004 1 1
- 52-52 64 64 0
- 53-60 6c 64 108 0 1 0
- 61-99 64 64 0
-row 20        [own distance] [own second distance]
- 0-6 64 64 0
- 7-20 6c 64 108 0 1 0
- 21-21 64 64 0
- 22-42 6c 64 108 0 1 0
- 43-99 64 64 0
-row 22      top edge of g003-extrude from r007-line-segment [remove]
- 0-4 64 61 0
- 5-51 6c 61 108 8003001f 1 1
- 52-52 64 61 0
- 53-60 6c 61 108 1 1 0
- 61-99 64 61 0
-row 24        distance  2.00     [the chamfer's]
- 0-6 64 61 0
- 7-14 74 61 0
- 15-15 64 61 0
- 16-24 64 65 108 1 1 0
- 25-25 64 61 0
- 26-40 6c 61 108 1 1 0
- 41-99 64 61 0
 row 26        second distance  1.50     [the chamfer's]
  0-6 64 61 0
  7-21 74 61 0
@@ -328,32 +320,28 @@ row 34    show entities from this group
  0-0 64 64 0
  1-32 64 64 118 0 1 0
  33-99 64 64 0
-row 36    suppress this group's solid model
- 0-0 64 64 0
- 1-36 64 64 80 0 1 0
- 37-99 64 64 0
-row 38    suppress this group and the groups that use it
+row 36    suppress this group and the groups that use it
  0-0 64 64 0
  1-49 64 64 65 0 1 0
  50-99 64 64 0
-row 40  advanced  [+]
+row 38  advanced  [+]
  0-0 64 64 0
  1-8 74 64 0
  9-10 64 64 0
  11-13 6c 64 108 1 1 0
  14-99 64 64 0
-row 42 
+row 40 
  0-99 64 64 0
-row 44  requests in group
+row 42  requests in group
  0-99 74 64 0
-row 46    (none)
+row 44    (none)
  0-99 64 61 0
-row 48 
+row 46 
  0-99 64 64 0
-row 50  constraints in group (0 DOF)
+row 48  constraints in group (0 DOF)
  0-99 74 64 0
-row 52    (none)
+row 50    (none)
  0-99 64 61 0
-row 54 
+row 52 
  0-99 64 64 0
 dialog 0 The solid is sound.|It is closed, it does not intersect itself, and its Boolean succeeded.\n\nFaces: 8\nTriangles: 20\nVolume: 18.65 cm³\nCenter of mass: (-2.01, 6.96, 9.97)\nExtent: 36.00 x 26.00 x 20.00
