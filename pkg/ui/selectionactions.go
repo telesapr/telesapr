@@ -88,6 +88,9 @@ func (d *describer) describeModelSelection() bool {
 	switch {
 	case oneFace:
 		tw.Printf(false, "%FtFACE%E  %s", d.sk.FaceName(face))
+	case nFaces == 1 && nEdges == 0:
+		// With a point, as for a constraint, which is described below.
+		tw.Printf(false, "%FtFACE%E  %s", d.sk.FaceName(gs.allFaces()[0]))
 	case nFaces == 0 && nEdges == 1 && len(gs.solidEdge) == 1:
 		tw.Printf(false, "%FtEDGE%E  %s", strings.TrimPrefix(d.sk.SolidEdgeName(gs.solidEdge[0]), "the edge "))
 	case nFaces == 0 && nEdges == 1:

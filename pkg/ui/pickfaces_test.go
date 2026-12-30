@@ -152,7 +152,7 @@ func TestEveryFacePicked(t *testing.T) {
 						if flip {
 							off, n = pl.coordA(p)-0.5, n.ScaledBy(-1)
 						}
-						if err := ss.SK.SetSection(pl.h, fmt.Sprint(off), flip); err != nil {
+						if err := ss.SK.SetSection(sketch.Section{Plane: pl.h, Offset: fmt.Sprint(off), Flip: flip}); err != nil {
 							t.Fatal(err)
 						}
 						gw.view.ProjRight, gw.view.ProjUp = pl.right, n.Cross(pl.right)

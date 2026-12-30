@@ -269,7 +269,8 @@ func (m ConstrainMenu) EqualAngle(es ...Entity) Constraint {
 	})
 }
 
-// Parallel makes two line segments or normals parallel, or two faces.
+// Parallel makes two line segments or normals parallel, or two faces, or
+// a face and a normal.
 func (m ConstrainMenu) Parallel(a, b Entity) Constraint {
 	d := m.d
 	return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
@@ -337,7 +338,7 @@ func (m ConstrainMenu) SameOrientation(a, b Entity) Constraint {
 }
 
 // Perpendicular makes two line segments or normals perpendicular, or
-// two faces.
+// two faces, or a face and a normal.
 func (m ConstrainMenu) Perpendicular(a, b Entity) Constraint {
 	d := m.d
 	return d.constrain(func(sk *sketch.Sketch, c *core.Constraint) {
@@ -424,6 +425,30 @@ func (m ConstrainMenu) On(point, on Entity) Constraint {
 			fail("a point can't be on %s", on.describe(sk))
 		}
 	})
+}
+
+// FacePlane is a workplane in a flat face of a solid, its normal out of the
+// solid, that a constraint takes in the face's place: On, Distance,
+// MinDistance and MaxDistance take the workplane, Parallel, Perpendicular
+// and Angle its Normal. It is for a face no entity stands for
+// (SolidFace.Entity), as a chamfer's, a shell's inner side or a STEP
+// solid's. The workplane is that of a sketch on the face or a datum naming
+// it, if there is one before the active group, and otherwise of a new
+// group, face-plane, put just before the active one, which stays active; it
+// follows the face as Features.SketchOnFace does. The face must be of the
+// solid before the active group. The window does the same when such a face
+// is selected for a constraint.
+func (m ConstrainMenu) FacePlane(face SolidFace) (wp Entity) {
+	d := m.d
+	d.change(func(sk *sketch.Sketch) {
+		sk = d.settled(sk)
+		he, err := sk.FacePlane(face.id)
+		if err != nil {
+			fail("%s: %v", sk.FaceName(face.id), err)
+		}
+		wp = Entity{d: d, H: he}
+	})
+	return wp
 }
 
 // Midpoint puts a point at the middle of a line segment, or half way

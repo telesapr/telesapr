@@ -45,6 +45,7 @@ func (ss *Application) ExportSectionTo(filename string) error {
 
 	gw.GroupSelection()
 	gs := &gw.gs
+	picked, oneFace := gs.onlyFace()
 	switch {
 	case gs.n == 0 && len(gs.solidFace) == 0 && !core.IsFreeIn3D(g.ActiveWorkplane):
 		wrkpl := sk.MustEntity(g.ActiveWorkplane)
@@ -53,10 +54,18 @@ func (ss *Application) ExportSectionTo(filename string) error {
 		n = normal.NormalN(sk)
 		u = normal.NormalU(sk)
 		v = normal.NormalV(sk)
-	case gs.n == 1 && gs.faces == 1:
-		face := sk.MustEntity(gs.entity[0])
-		origin = face.FaceGetPointNum(sk)
-		n = face.FaceGetNormalNum(sk)
+	case oneFace:
+		if gs.faces == 1 {
+			face := sk.MustEntity(gs.face[0])
+			origin = face.FaceGetPointNum(sk)
+			n = face.FaceGetNormalNum(sk)
+		} else {
+			fr, err := sk.SolidFaceFrame(picked)
+			if err != nil {
+				return fmt.Errorf("no section parallel to %s: %w", sk.FaceName(picked), err)
+			}
+			origin, n = fr.Origin, fr.N
+		}
 		if n.Dot(gn) < 0 {
 			n = n.ScaledBy(-1)
 		}
@@ -88,7 +97,7 @@ func (ss *Application) ExportSectionTo(filename string) error {
 			"(workplane is section plane)\n" +
 			"    * a face (section plane through face)\n" +
 			"    * a point and two line segments " +
-			"(plane through point and parallel to lines)" + gs.solidFaceNote())
+			"(plane through point and parallel to lines)")
 	}
 	gw.ClearSelection()
 

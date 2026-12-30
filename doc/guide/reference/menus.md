@@ -83,7 +83,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Darken Inactive Solids *(on/off)* |  | none: what the window shows |
 | Use Perspective Projection *(on/off)* | <kbd>`</kbd> | none: the window's view |
 | Show Exploded View *(on/off)* | <kbd>\</kbd> | none: what the window shows |
-| Section View *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> | `View.SetSection`, `View.ClearSection` |
+| Section View *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> | `View.SetSection`, `View.SetSectionOnFace`, `View.ClearSection` |
 | Explode Parts *(on/off)* | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> | `View.SetExplode`, `View.ClearExplode` |
 | Show Drawing Sheet *(on/off)* |  | `Drawing.Show` |
 | Drawing Sheet... |  | `Drawing.Set`, `Drawing.Get`, `Drawing.AddSection`, `Drawing.AddDetail`, `Drawing.RemoveSection`, `Drawing.RemoveDetail` |
@@ -135,7 +135,7 @@ Every entry of the main menu, its keys, and what a script calls to do the same (
 | Toggle Reference Dim | <kbd>E</kbd> | `Constraint.SetReference` |
 | Horizontal | <kbd>H</kbd> | `Constrain.Horizontal` |
 | Vertical | <kbd>V</kbd> | `Constrain.Vertical` |
-| On Point / Curve / Plane | <kbd>O</kbd> | `Constrain.On`, `Constrain.Coincident` |
+| On Point / Curve / Plane | <kbd>O</kbd> | `Constrain.On`, `Constrain.Coincident`, `Constrain.FacePlane` |
 | On Segment |  | `Constrain.OnSegment` |
 | Equal Length / Radius | <kbd>Q</kbd> | `Constrain.Equal` |
 | Length / Arc Ratio | <kbd>Z</kbd> | `Constrain.Ratio` |

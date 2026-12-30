@@ -8,6 +8,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/core"
 	"github.com/telesapr/telesapr/pkg/geom"
 	"github.com/telesapr/telesapr/pkg/srf"
+	"github.com/telesapr/telesapr/pkg/topo"
 )
 
 // Section is the section view (an extension): the solid is drawn cut
@@ -16,8 +17,13 @@ import (
 // the solid. It is a way of looking at the model, as the
 // view is, so it is neither saved nor undone.
 type Section struct {
-	// Plane is the workplane or planar face the cut is parallel to.
+	// Plane is the workplane or planar face the cut is parallel to; the
+	// zero handle when that is Face.
 	Plane core.HEntity
+	// Face is the flat face of the active group's solid the cut is
+	// parallel to, by its identity, where no entity stands for it, as for
+	// a chamfer's. It is found again in the solid each time.
+	Face srf.FaceID
 	// Offset is how far the cut lies from Plane along its normal, as
 	// typed: a number or an expression in the document's unit.
 	Offset string
@@ -25,23 +31,38 @@ type Section struct {
 	Flip bool
 }
 
-// SetSection turns the section view on, cutting parallel to plane, a
-// workplane or a planar face, offset (typed, in the document's unit;
-// "" is zero) along its normal, away from the side flip picks.
-func (sk *Sketch) SetSection(plane core.HEntity, offset string, flip bool) error {
-	e := sk.Entity(plane)
-	if e == nil {
-		return fmt.Errorf("no entity %08x", plane.V)
+// SetSection turns the section view on, cutting as s says: parallel to
+// its plane, a workplane or a planar face, or to its face, offset (typed,
+// in the document's unit; "" is zero) along its normal, away from the side
+// Flip picks. It is an error, and the view stays as it was, when there is
+// no such plane or face, or the offset can't be read.
+func (sk *Sketch) SetSection(s Section) error {
+	if s.Face != 0 {
+		if _, err := sk.SolidFaceFrame(s.Face); err != nil {
+			return err
+		}
+	} else {
+		e := sk.Entity(s.Plane)
+		if e == nil {
+			return fmt.Errorf("no entity %08x", s.Plane.V)
+		}
+		if !e.IsWorkplane() && !e.IsFace() {
+			return errors.New("a section is cut parallel to a workplane or a planar face")
+		}
 	}
-	if !e.IsWorkplane() && !e.IsFace() {
-		return errors.New("a section is cut parallel to a workplane or a planar face")
-	}
-	s := Section{Plane: plane, Offset: cleanText(offset), Flip: flip}
+	s.Offset = cleanText(s.Offset)
 	if _, err := sk.sectionOffset(s.Offset); err != nil {
 		return err
 	}
 	sk.Section = &s
 	return nil
+}
+
+// SolidFaceFrame is the frame of the flat face face of the active group's
+// solid, its normal out of the solid; an error when that solid has no such
+// face or it is not flat.
+func (sk *Sketch) SolidFaceFrame(face srf.FaceID) (topo.FaceFrame, error) {
+	return sk.faceFrameAt(sk.solidAt(sk.ActiveGroup()), face)
 }
 
 // ClearSection turns the section view off.
@@ -79,6 +100,12 @@ func (sk *Sketch) SectionCut() (keep srf.HalfSpace, origin geom.Vector, ok bool,
 	e := sk.Entity(s.Plane)
 	var n geom.Vector
 	switch {
+	case s.Face != 0:
+		fr, err := sk.SolidFaceFrame(s.Face)
+		if err != nil {
+			return keep, origin, false, err
+		}
+		origin, n = fr.Origin, fr.N
 	case e == nil:
 		return keep, origin, false, errors.New("the section's plane is gone")
 	case e.IsWorkplane():
@@ -136,11 +163,15 @@ func (sk *Sketch) OutwardFaceNormal(e *core.Entity) geom.Vector {
 }
 
 // SectionPlaneName names the section's plane for the user: a
-// workplane by its request or group, a face by its group.
+// workplane by its request or group, a face by its group, or one no
+// entity stands for as FaceName does.
 func (sk *Sketch) SectionPlaneName() string {
 	s := sk.Section
 	if s == nil {
 		return ""
+	}
+	if s.Face != 0 {
+		return sk.FaceName(s.Face)
 	}
 	e := sk.Entity(s.Plane)
 	switch {

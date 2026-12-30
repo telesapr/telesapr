@@ -173,6 +173,13 @@ var pathEquivalences = map[string]pathCheck{
 			t.Errorf("the interface cuts by %v (%v), the script by %v (%v)", keepUI, okUI, keepScript, okScript)
 		}
 	},
+	// Two points constrained to a chamfer's face, which no entity makes: one
+	// workplane stands for it, before the sketch, whichever way.
+	"face_plane": func(t *testing.T, ui, _ *sketch.Sketch) {
+		if g := ui.Group(ui.GroupOrder[4]); len(ui.GroupOrder) != 6 || g.Name != "face-plane" || ui.Active != ui.GroupOrder[5] {
+			t.Errorf("%d groups, the fifth %s", len(ui.GroupOrder), g.Name)
+		}
+	},
 	// A circle swept along a path picked with the mouse, and by a script.
 	"sweep": nil,
 	// An extrusion mirrored in a face picked with the mouse, and by a

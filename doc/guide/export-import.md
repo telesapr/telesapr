@@ -109,7 +109,7 @@ A `.glb` file carries each face's colour, with lengths in metres ([Appearance](a
 what is selected:
 
 - nothing selected: the active workplane;
-- a face: the plane through that face;
+- a flat face, a chamfer's too: the plane through that face;
 - a point and two line segments: the plane through the point, parallel to the lines.
 
 From a script, `File.ExportSection` uses the section view's plane when the section view is on

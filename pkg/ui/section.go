@@ -128,28 +128,40 @@ func (gw *graphicsWindow) MenuSectionView() {
 	}
 	gw.GroupSelection()
 	gs := &gw.gs
-	var plane core.HEntity
+	var s sketch.Section
+	face, oneFace := gs.onlyFace()
 	switch {
-	case gs.n == 1 && gs.faces == 1:
-		plane = gs.face[0]
+	case oneFace && gs.faces == 1:
+		s.Plane = gs.face[0]
+	case oneFace:
+		s.Face = face
 	case gs.n == 1 && gs.workplanes == 1:
-		plane = gs.entity[0]
+		s.Plane = gs.entity[0]
 	case gs.n == 0 && len(gs.solidFace) == 0 && gw.LockedInWorkplane():
-		plane = gw.ActiveWorkplane()
+		s.Plane = gw.ActiveWorkplane()
 	default:
-		ss.Error("Bad selection for a section view. Select:\n\n"+
-			"    * a face (cut parallel to it)\n"+
-			"    * a workplane (cut in it)\n"+
-			"    * nothing, with a workplane active (cut in it)\n%s", gs.solidFaceNote())
+		ss.Error("Bad selection for a section view. Select:\n\n" +
+			"    * a face (cut parallel to it)\n" +
+			"    * a workplane (cut in it)\n" +
+			"    * nothing, with a workplane active (cut in it)\n")
 		return
 	}
-	if err := sk.SetSection(plane, "", false); err != nil {
-		ss.Report(err)
+	if err := sk.SetSection(s); err != nil {
+		ss.reportSection(s, err)
 		return
 	}
 	gw.ClearSelection()
 	gw.sectionChanged()
 	ss.TW.GoToScreen(screenSection)
+}
+
+// reportSection says why the section s can't be cut.
+func (ss *Application) reportSection(s sketch.Section, err error) {
+	if s.Face == 0 {
+		ss.Report(err)
+		return
+	}
+	ss.Error("The section can't be cut parallel to %s: %s.", ss.SK.FaceName(s.Face), err.Error())
 }
 
 // syncSectionMenu checks View > Section View when the view is on, which
@@ -215,7 +227,9 @@ func (tw *textWindow) ScreenChangeSectionOffset(link int, v uint32) {
 func (tw *textWindow) ScreenChangeSectionFlip(link int, v uint32) {
 	sk := tw.ss.SK
 	if s := sk.Section; s != nil {
-		if err := sk.SetSection(s.Plane, s.Offset, !s.Flip); err != nil {
+		to := *s
+		to.Flip = !s.Flip
+		if err := sk.SetSection(to); err != nil {
 			tw.ss.Report(err)
 		}
 	}
@@ -235,7 +249,9 @@ func (tw *textWindow) EditControlDoneForSection(s string) bool {
 	}
 	sk := tw.ss.SK
 	if sec := sk.Section; sec != nil {
-		if err := sk.SetSection(sec.Plane, s, sec.Flip); err != nil {
+		to := *sec
+		to.Offset = s
+		if err := sk.SetSection(to); err != nil {
 			tw.ss.Report(err)
 		}
 	}

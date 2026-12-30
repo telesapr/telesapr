@@ -1,0 +1,36 @@
+# A block chamfered along a top edge, and in a sketch after it one point
+# put on the chamfer's face and another 7 mm from it, the face picked with
+# the mouse; the same as path_face_plane.go makes
+# (TestPathEquivalence/face_plane).
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+click-entity 8003001f
+menu Features|Chamfer Edges
+click-tw <field> @ distance
+edit 5
+menu Features|Sketch In 3d
+menu View|Show|Selectable Faces
+menu Sketch|Datum Point
+move 150 150
+down L 150 150
+up L 150 150
+key esc
+menu Sketch|Datum Point
+move 150 250
+down L 150 250
+up L 150 250
+key esc
+click-entity 00080000
+click-face face 0 of g004-chamfer
+menu Constrain|On Point / Curve / Plane
+click-entity 00090000
+click-face face 0 of g004-chamfer
+menu Constrain|Distance / Diameter
+edit 7

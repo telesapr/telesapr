@@ -21,6 +21,79 @@ type constraining struct {
 	// limit makes the dimensions added bounds (Minimum and Maximum
 	// Dimension).
 	limit core.Limit
+	// planes are the workplanes standing for the faces selected that no
+	// entity names, as a chamfer's (takeSolidFaces).
+	planes []core.HEntity
+	// remembered is set once the undo state is, which a command does once.
+	remembered bool
+}
+
+// remember remembers the undo state, unless the command has.
+func (k *constraining) remember() {
+	if !k.remembered {
+		k.ss.UndoRemember()
+		k.remembered = true
+	}
+}
+
+// takesSolidFaces reports whether command id takes the faces selected that
+// no entity names: where it takes a face of an extrusion, a distance from
+// a point, a point on faces, and two faces parallel or perpendicular.
+func (k *constraining) takesSolidFaces(id Command) bool {
+	gs := k.gs
+	n := len(gs.solidFace)
+	if n == 0 || len(gs.solidEdge) > 0 || gs.constraints > 0 {
+		return false
+	}
+	switch id {
+	case cmdDistanceDia, cmdRefDistance, cmdMinDistance, cmdMaxDistance:
+		return n == 1 && gs.points == 1 && gs.n == 1
+	case cmdOnEntity:
+		return gs.points == 1 && gs.n == 1+gs.faces
+	case cmdParallel, cmdPerpendicular:
+		return n+gs.faces == 2 && gs.n == gs.faces
+	}
+	return false
+}
+
+// takeSolidFaces finds or makes the workplanes that stand for the faces
+// selected that no entity names (Sketch.FacePlane), where command id takes
+// them. It reports false, having said why, for one that can't be taken.
+func (k *constraining) takeSolidFaces(id Command) bool {
+	if !k.takesSolidFaces(id) {
+		return true
+	}
+	for _, face := range k.gs.solidFace {
+		if err := k.sk.CheckFacePlane(face); err != nil {
+			k.ss.Error("The constraint can't be made to %s: %s.", k.sk.FaceName(face), err.Error())
+			return false
+		}
+	}
+	k.remember()
+	for _, face := range k.gs.solidFace {
+		wp, err := k.sk.FacePlane(face)
+		if err != nil {
+			k.ss.Report(err)
+			return false
+		}
+		k.planes = append(k.planes, wp)
+	}
+	return true
+}
+
+// twoFaces are the two faces selected, for a constraint of their
+// directions: a face's entity, or the normal of the workplane that stands
+// for one.
+func (k *constraining) twoFaces() (a, b core.HEntity, ok bool) {
+	gs := k.gs
+	if gs.faces+len(k.planes) != 2 || gs.n != gs.faces {
+		return a, b, false
+	}
+	fs := slices.Clone(gs.face)
+	for _, wp := range k.planes {
+		fs = append(fs, k.sk.MustEntity(wp).Normal)
+	}
+	return fs[0], fs[1], true
 }
 
 // add adds a constraint made from the template and keeps it.
@@ -28,7 +101,10 @@ func (k *constraining) add(nc core.Constraint, remember bool) {
 	if k.limit != core.LimitNone && nc.CanLimit() {
 		nc.Limit = k.limit
 	}
-	k.ss.addConstraint(&nc, remember)
+	if remember {
+		k.remember()
+	}
+	k.ss.addConstraint(&nc, false)
 	k.newcons = append(k.newcons, &nc)
 }
 
@@ -46,6 +122,9 @@ func (ss *Application) MenuConstrain(id Command) {
 	k := &constraining{ss: ss, gw: gw, sk: sk, gs: &gw.gs, c: core.Constraint{
 		Group:     gw.activeGroupH(),
 		Workplane: gw.ActiveWorkplane()}}
+	if !k.takeSolidFaces(id) {
+		return
+	}
 	k.run(id)
 	newcons := k.newcons
 
@@ -164,6 +243,10 @@ func (k *constraining) constrainDistance(id Command) {
 		c.Type = core.ConstraintPtFaceDistance
 		c.PtA = gs.point[0]
 		c.EntityA = gs.face[0]
+	case len(k.planes) == 1 && gs.points == 1 && gs.n == 1:
+		c.Type = core.ConstraintPtPlaneDistance
+		c.PtA = gs.point[0]
+		c.EntityA = k.planes[0]
 	case gs.circlesOrArcs == 1 && gs.n == 1:
 		c.Type = core.ConstraintDiameter
 		c.EntityA = gs.entity[0]
@@ -295,11 +378,16 @@ func (k *constraining) constrainOnEntity() {
 		c.PtA = gs.point[0]
 		c.EntityA = gs.entity[0]
 		pending = append(pending, c)
-	case gs.points == 1 && gs.faces >= 1 && gs.n == gs.points+gs.faces:
+	case gs.points == 1 && gs.faces+len(k.planes) >= 1 && gs.n == gs.points+gs.faces:
 		c.Type = core.ConstraintPtOnFace
 		c.PtA = gs.point[0]
-		for k := range gs.faces {
-			c.EntityA = gs.face[k]
+		for _, he := range gs.face {
+			c.EntityA = he
+			pending = append(pending, c)
+		}
+		c.Type = core.ConstraintPtInPlane
+		for _, he := range k.planes {
+			c.EntityA = he
 			pending = append(pending, c)
 		}
 	default:
@@ -699,9 +787,10 @@ func (k *constraining) constrainParallel() {
 	c := k.c
 
 	var pending []core.Constraint
+	f0, f1, twoFaces := k.twoFaces()
 	switch {
-	case gs.faces == 2 && gs.n == 2:
-		nc, err := sk.ParallelConstraint(c, gs.face[0], gs.face[1])
+	case twoFaces:
+		nc, err := sk.ParallelConstraint(c, f0, f1)
 		if err != nil {
 			ss.Report(err)
 			return
@@ -762,7 +851,7 @@ func (k *constraining) constrainParallel() {
 			"    * a circle and a line segment, an arc or a circle (tangent)\n")
 		return
 	}
-	ss.UndoRemember()
+	k.remember()
 	for _, nc := range pending {
 		k.add(nc, false)
 	}
@@ -773,10 +862,9 @@ func (k *constraining) constrainPerpendicular() {
 	gs := k.gs
 	c := k.c
 
-	var a, b core.HEntity
+	a, b, twoFaces := k.twoFaces()
 	switch {
-	case gs.faces == 2 && gs.n == 2:
-		a, b = gs.face[0], gs.face[1]
+	case twoFaces:
 	case gs.vectors == 2 && gs.n == 2:
 		a, b = gs.vector[0], gs.vector[1]
 	default:

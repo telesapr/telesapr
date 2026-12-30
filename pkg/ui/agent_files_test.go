@@ -14,6 +14,7 @@ import (
 	"github.com/telesapr/telesapr/pkg/platform"
 	"github.com/telesapr/telesapr/pkg/script"
 	"github.com/telesapr/telesapr/pkg/script/agent"
+	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // A program measures the drawing on screen, looks inside it through a
@@ -295,5 +296,41 @@ func TestAgentScriptLoadKeepsUnsaved(t *testing.T) {
 				t.Errorf("loading over a saved drawing gave %+v, %v", res, err)
 			}
 		})
+	}
+}
+
+// A picture cut by a workplane puts the user's section view back, also one
+// parallel to a face that the group drawn doesn't have yet.
+func TestAgentPicturePutsSectionBack(t *testing.T) {
+	t.Parallel()
+	a := newAgentApp(t)
+	ctx := context.Background()
+	res, err := a.r.Run(ctx, `doc.Sketch.Rect(V(0, 0, 0), V(40, 30, 0))
+block := doc.Features.Extrude(10, "block")
+c := doc.Features.ChamferSolid([]SolidEdge{block.Solid().EdgeAt(V(20, 0, 10))}, 3, "")
+doc.View.SetSectionOnFace(c.Solid().FaceAt(V(20, 1.5, 8.5)), "-2", true)`)
+	if err != nil || res.Error != "" {
+		t.Fatalf("the block gave %+v, %v", res, err)
+	}
+	section := func() (s sketch.Section) {
+		a.on(func() {
+			if a.ss.SK.Section != nil {
+				s = *a.ss.SK.Section
+			}
+			if _, _, ok, err := a.ss.SK.SectionCut(); !ok {
+				t.Errorf("the section view doesn't cut: %v", err)
+			}
+		})
+		return s
+	}
+	was := section()
+	if was.Face == 0 {
+		t.Fatalf("the section view is %+v", was)
+	}
+	if _, err := a.r.Render(ctx, agent.Picture{Width: 80, Height: 60, Group: "g003", Section: "YZ", SectionOffset: "5"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := section(); got != was {
+		t.Errorf("after the picture the section view is %+v, was %+v", got, was)
 	}
 }

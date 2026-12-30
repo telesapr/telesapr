@@ -266,6 +266,7 @@ var fileless = map[string]string{
 	"github.com/telesapr/telesapr/pkg/script/api/api Style.SetTextAlign":                     ofDrawing,
 	"github.com/telesapr/telesapr/pkg/script/api/api ViewMenu.SetFaceAppearance":             ofDrawing,
 	"github.com/telesapr/telesapr/pkg/script/api/api ViewMenu.SetSection":                    ofDrawing,
+	"github.com/telesapr/telesapr/pkg/script/api/api ViewMenu.SetSectionOnFace":              ofDrawing,
 	"github.com/telesapr/telesapr/pkg/script/api/api ViewMenu.SetExplode":                    ofDrawing,
 	"os/os Expand":                      "expands with the script's own mapping",
 	"os/os ExpandEnv":                   interpEnv,

@@ -56,6 +56,7 @@ var _github_com_telesapr_telesapr_pkg_sketch_symbols = [...]symtab.Sym{
 	{Name: "ErrChamferTooCoarse", V: symtab.Var{P: &sketch.ErrChamferTooCoarse}},
 	{Name: "ErrConstraintSelection", V: symtab.Var{P: &sketch.ErrConstraintSelection}},
 	{Name: "ErrEqualSelection", V: symtab.Var{P: &sketch.ErrEqualSelection}},
+	{Name: "ErrFaceOfActiveGroup", V: symtab.Var{P: &sketch.ErrFaceOfActiveGroup}},
 	{Name: "ErrFittedSweep", V: symtab.Var{P: &sketch.ErrFittedSweep}},
 	{Name: "ErrGroupNotMissing", V: symtab.Var{P: &sketch.ErrGroupNotMissing}},
 	{Name: "ErrHelixTurnsOverlap", V: symtab.Var{P: &sketch.ErrHelixTurnsOverlap}},

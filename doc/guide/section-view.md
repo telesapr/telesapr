@@ -5,7 +5,8 @@ a stepped bore, cut through the bore's axis.
 
 The section view cuts the model open so that you can look inside. View > Section View
 (Ctrl+Shift+X) cuts the model by a plane parallel to the selected workplane or flat face, and
-draws the cut face closed. With nothing selected while you sketch in a workplane, it cuts in
+draws the cut face closed. Any flat face of the solid will do, a chamfer's or a shell's inner side
+too, and the cut follows it when an edit moves it. With nothing selected while you sketch in a workplane, it cuts in
 that workplane. Otherwise it says what to select.
 
 ## Step by step
@@ -44,13 +45,15 @@ The cut face is filled and hatched at 45 degrees in the colour of the SectionCap
 
 The screen warns when the cut goes wrong:
 
-- "The section can't cut: ..." when the plane is gone, as after its face was deleted;
+- "The section can't cut: ..." when the plane is gone, as after its face was deleted, or while a
+  group before the one that makes the face is active;
 - "The solid is not closed where it is cut, so the cap may be partial."
 
 ## From a script
 
 ```go
-doc.View.SetSection(face, "20", false) // offset, flip
+doc.View.SetSection(face, "20", false) // a workplane or a face entity, offset, flip
+doc.View.SetSectionOnFace(block.Solid().FaceAt(api.V(20, 1, 9)), "-2", false) // any flat face
 s := doc.View.Section()
 fmt.Println(s.On, s.PlaneName, s.Offset, s.Area, s.Closed)
 doc.View.ClearSection()
@@ -61,8 +64,5 @@ there. `doc.File.Render` draws the view, cut, to a PNG file.
 
 ## Not yet
 
-- The plane can be the flat face of an extrusion, or another that an entity makes. A flat face that
-  no entity makes, such as a chamfer's, is refused. Put a workplane there with Features > Sketch On
-  Face, and cut by that.
 - The section is part of the view, not of the model: it is not saved in the file, and undo does
   not change it.

@@ -181,7 +181,9 @@ func (sk *Sketch) directionConstraint(base core.Constraint, typ core.ConstraintT
 	if err != nil {
 		return base, err
 	}
-	if !(ea.IsFace() && eb.IsFace()) && !(ea.HasVector() && eb.HasVector()) {
+	// A face with no entity is its workplane's normal (FacePlane).
+	flat := func(e *core.Entity) bool { return e.IsFace() || e.IsNormal() }
+	if !(flat(ea) && flat(eb)) && !(ea.HasVector() && eb.HasVector()) {
 		return base, selectionError("two line segments or normals, or two faces, are parallel or perpendicular")
 	}
 	c := base

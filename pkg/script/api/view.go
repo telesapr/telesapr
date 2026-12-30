@@ -72,8 +72,22 @@ func (m ViewMenu) SetSection(plane Entity, offset string, flip bool) {
 	d := m.d
 	d.h.Run(func() {
 		sk := d.h.Sketch()
-		if err := sk.SetSection(plane.get(sk).H, offset, flip); err != nil {
+		if err := sk.SetSection(sketch.Section{Plane: plane.get(sk).H, Offset: offset, Flip: flip}); err != nil {
 			fail("%v", err)
+		}
+	})
+}
+
+// SetSectionOnFace turns the section view on, as SetSection does, cut
+// parallel to a flat face of the active group's solid, as Solid.FaceAt or
+// Solid.Face give it: also one no entity stands for, as a chamfer's, a
+// shell's inner side or a STEP solid's. The cut follows the face, and
+// Section().Err says so while it is gone.
+func (m ViewMenu) SetSectionOnFace(face SolidFace, offset string, flip bool) {
+	d := m.d
+	d.read(func(sk *sketch.Sketch) {
+		if err := sk.SetSection(sketch.Section{Face: face.id, Offset: offset, Flip: flip}); err != nil {
+			fail("%s: %v", sk.FaceName(face.id), err)
 		}
 	})
 }
@@ -94,7 +108,11 @@ func (m ViewMenu) Section() (s Section) {
 			return
 		}
 		s.On = true
-		s.Plane = Entity{d: d, H: sec.Plane}
+		if sec.Face != 0 {
+			s.Face = SolidFace{s: Solid{d: d, g: sk.ActiveGroup()}, id: sec.Face}
+		} else {
+			s.Plane = Entity{d: d, H: sec.Plane}
+		}
 		s.PlaneName = sk.SectionPlaneName()
 		s.Offset, s.Flip = sec.Offset, sec.Flip
 		keep, point, ok, err := sk.SectionCut()

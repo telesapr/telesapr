@@ -11,8 +11,11 @@ type Section struct {
 	// Plane is the workplane or face the cut is parallel to, and
 	// PlaneName is how the section screen names it.
 	Plane Entity
+	// Face is the face the cut is parallel to when SetSectionOnFace set
+	// it, or the user picked one no entity stands for; Plane is then zero.
+	Face SolidFace
 	// PlaneName names the plane for the user: a workplane by its
-	// request or group, a face by the group it is of.
+	// request or group, a face by the group it is of, Face by its Name.
 	PlaneName string
 	// Offset is the cut's distance from Plane along its normal, as
 	// typed, in the document's unit.

@@ -1,0 +1,67 @@
+# A chamfer's face, which no entity makes, taken by a constraint and by
+# the section view. A block's top edge is chamfered, and in a sketch
+# after it, with View > Show > Selectable Faces on so that a face can be
+# picked while sketching, a point is put on the chamfer's face: the list
+# of groups shows the group whose workplane lies in the face before the
+# sketch, which stays active. A second point's distance from the face
+# adds no other. View > Section View then cuts parallel to the face, which
+# its screen names. A line and the face can't be made parallel, and the
+# message says what to select.
+key r
+move 200 200
+down L 200 200
+up L 200 200
+move 380 330
+down L 380 330
+up L 380 330
+key esc
+key x shift
+click-entity 8003001f
+menu Features|Chamfer Edges
+click-tw <field> @ distance
+edit 5
+menu Features|Sketch In 3d
+menu View|Show|Selectable Faces
+menu Sketch|Datum Point
+move 150 150
+down L 150 150
+up L 150 150
+key esc
+menu Sketch|Datum Point
+move 150 250
+down L 150 250
+up L 150 250
+key esc
+click-entity 00080000
+click-face face 0 of g004-chamfer
+tw
+menu Constrain|On Point / Curve / Plane
+click-tw home
+tw
+click-tw g005-sketch-in-3d
+tw
+click-entity 00090000
+click-face face 0 of g004-chamfer
+menu Constrain|Distance / Diameter
+edit 7
+click-tw home
+tw
+menu Edit|Undo
+menu Edit|Undo
+menu Edit|Undo
+tw
+menu Edit|Redo
+menu Edit|Redo
+menu Edit|Redo
+key esc
+click-face face 0 of g004-chamfer
+menu View|Section View
+tw
+click-tw <field> @ offset
+edit -3
+tw
+click-tw turn the section view off
+click-entity 8003000d
+click-face face 0 of g004-chamfer
+answer ok
+menu Constrain|Parallel / Tangent

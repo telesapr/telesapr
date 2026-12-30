@@ -11,6 +11,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Added
 
+- A constraint takes any flat face of the solid, a chamfer's, a shell's inner side's or a STEP solid's too, and follows it. The first to such a face puts a workplane in it, in a group before the active one. In a script: `Constrain.FacePlane`.
+- Section View and Export 2d Section cut parallel to such a face too (`View.SetSectionOnFace`).
 - A light theme, and one that follows the desktop: View > Theme, or the preferences under "colours and display". It covers the drawing, the toolbar, the property browser, the menus and the dialogs, and changes nothing in saved or exported files.
 - The graphics window says what a drawing tool waits for, "click center of circle", in its top left corner. Only the property browser said it, which may be hidden.
 - Buttons for Sketch On Face and Hole on the toolbar.
@@ -54,7 +56,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - An S-shaped spline whose middle lies on the line between its ends is refused by a draft and by a shell of a lathe or revolve, as other splines are. It was taken for that line, and the solid came out with a straight side there.
 - Check Solid finds a wall of no thickness wherever a hole, a counterbore or a pocket only just reaches the side of the part or the hole beside it, and marks the line. It called many of them sound: a counterbore 10 mm across and 5 mm deep, or two holes side by side at an angle.
 - Find Command lists the entries that can run now first. With nothing selected "cut" put the grey Edit > Cut on top, and Enter did nothing.
-- Section View and Export 2d Section no longer cut in the active workplane when a chamfer's or another feature's face is selected, one they can't take. They and the constraints say what to select in its place.
+- Section View and Export 2d Section no longer cut in the active workplane when a chamfer's or another feature's face is selected.
+- A point put on several faces, or on several points, is one step of undo. Each was a step of its own.
 - Messages that had become untrue: a chamfered thread too coarse for its diameter was called too fine (`sketch.ErrChamferTooFine` in a script is now `ErrChamferTooCoarse`), Shell Solid listed less than it hollows, and Fillet Edges said an edge has a radius of its own only where it meets no other rounded edge.
 
 ## [0.8.1] - 2026-12-26

@@ -24,6 +24,7 @@ import (
 
 	"github.com/telesapr/telesapr/pkg/script"
 	"github.com/telesapr/telesapr/pkg/script/api"
+	"github.com/telesapr/telesapr/pkg/sketch"
 )
 
 // Result is what came of running a script.
@@ -541,15 +542,13 @@ func (s *Session) Render(ctx context.Context, p Picture) (out Rendered, err erro
 		}
 		if p.Section != "" {
 			// The user's own section view, if any, comes back after.
-			was := doc.View.Section()
+			// It is put back as it was, not set again: its face may not be
+			// in the solid of the group drawn.
+			h := s.engine.Host()
+			var was *sketch.Section
+			h.Run(func() { was = h.Sketch().Section })
 			doc.View.SetSection(doc.Workplane(p.Section), p.SectionOffset, p.SectionFlip)
-			defer func() {
-				if was.On {
-					doc.View.SetSection(was.Plane, was.Offset, was.Flip)
-				} else {
-					doc.View.ClearSection()
-				}
-			}()
+			defer h.Run(func() { h.Sketch().Section = was })
 		}
 		if p.Explode != "" {
 			// The user's own exploded view, if any, comes back after.
