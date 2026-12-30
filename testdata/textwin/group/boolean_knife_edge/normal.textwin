@@ -13621,9 +13621,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r004-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -13687,9 +13687,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r004-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -14101,9 +14101,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r007-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -14167,9 +14167,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r007-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -14581,9 +14581,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00a-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -14647,9 +14647,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00a-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -15061,9 +15061,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00b-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -15127,9 +15127,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00b-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -15384,9 +15384,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  top face of g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17393,9 +17393,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r004-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17426,9 +17426,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r004-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17459,9 +17459,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r004-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17754,9 +17754,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r007-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17787,9 +17787,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r007-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -17820,9 +17820,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r007-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18115,9 +18115,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00a-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18148,9 +18148,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00a-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18181,9 +18181,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00a-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18476,9 +18476,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00b-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18509,9 +18509,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00b-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18542,9 +18542,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  side face of g003-extrude from r00b-line-segment
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
@@ -18712,9 +18712,9 @@ row 4
  0-99 64 64 0
 row 6 
  0-99 64 64 0
-row 8 1 FACES of the solid
- 0-6 74 64 0
- 7-99 64 64 0
+row 8 FACE  top face of g003-extrude
+ 0-3 74 64 0
+ 4-99 64 64 0
 row 11    Shell Solid Open Here  Shift+G
  0-2 64 61 0
  3-23 6c 61 97 0 1 0
