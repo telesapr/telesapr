@@ -264,7 +264,7 @@ group <handle> <type> <name> {
   edge-second-distance <n> = <expression>  # chamfer: edge n's own second distance; one line each (both added within version 2 on 2026-10-29)
   predef { ... }
   visible
-  suppress                  # the solid is left out
+  suppress                  # the solid is left out; not read for a sketch, fillet, chamfer or shell, which have none of their own
   suppress-all              # the whole group is left out, and the groups that use it
   relax-constraints
   allow-redundant

@@ -114,7 +114,8 @@ The file keeps which group is active.
 A group's screen has two boxes that leave it out of the model:
 
 - "suppress this group's solid model" keeps the group's sketch but leaves its solid out, as
-  SolveSpace does.
+  SolveSpace does. A sketch, a fillet, a chamfer and a shell don't have this box: they make no
+  solid of their own.
 - "suppress this group and the groups that use it" leaves out the group and every group that
   uses it. The group list says what is left out and why. A group left out can't be made active.
 

@@ -863,7 +863,9 @@ func (d *decoder) group(n *Node) (sketch.Group, bool) {
 		case "visible":
 			g.Visible = d.flag(c)
 		case "suppress":
-			g.Suppress = d.flag(c)
+			// A chamfer could be given it up to 0.8.1, and mostly made its cut
+			// all the same.
+			g.Suppress = d.flag(c) && g.HasSolidSuppress()
 		case "suppress-all":
 			g.SuppressAll = d.flag(c)
 		case "relax-constraints":

@@ -357,7 +357,8 @@ const (
 // SuppressSolid; the whole group, its sketch, solve and solid, with
 // SuppressWhole, which also leaves out every group that uses it; and
 // puts everything back with Unsuppressed. Nothing is deleted. The
-// references can't be suppressed whole.
+// references can't be suppressed whole. A sketch, a fillet, a chamfer
+// and a shell have no solid of their own and take only SuppressWhole.
 func (g Group) SetSuppress(mode SuppressMode) {
 	if mode < Unsuppressed || mode > SuppressWhole {
 		fail("no suppress mode %d", mode)

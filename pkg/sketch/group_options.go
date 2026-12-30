@@ -52,11 +52,12 @@ func (g *Group) HasAppearance() bool {
 }
 
 // HasSolidSuppress reports whether leaving the group's solid out of the
-// model is something it does. A fillet and a shell return the solid so
-// far edited in place and have no solid of their own to leave out.
+// model is something it does. A fillet, a chamfer and a shell return the
+// solid so far edited in place and have no solid of their own to leave
+// out.
 func (g *Group) HasSolidSuppress() bool {
 	switch g.Type {
-	case GroupDrawing3D, GroupDrawingWorkplane, GroupFillet, GroupShell:
+	case GroupDrawing3D, GroupDrawingWorkplane, GroupFillet, GroupChamfer, GroupShell:
 		return false
 	}
 	return true

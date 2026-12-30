@@ -162,6 +162,37 @@ func TestGroupOptionsNoSolid(t *testing.T) {
 	sketchGroup.SetSuppress(Unsuppressed)
 }
 
+// A chamfer edits the solid so far, whether of a line or of the solid's
+// own edge: its solid alone can't be left out, and the whole of it can.
+func TestChamferSuppress(t *testing.T) {
+	t.Parallel()
+	for name, cut := range map[string]func(*Doc, Group) Group{
+		"line": func(d *Doc, _ Group) Group {
+			return d.Features.Chamfer([]Entity{d.Entity(0x8003001f)}, 3, "")
+		},
+		"solid edge": func(d *Doc, block Group) Group {
+			return d.Features.ChamferSolid([]SolidEdge{block.Solid().EdgeAt(V(20, 0, 10))}, 3, "")
+		},
+	} {
+		d := New()
+		d.Sketch.Rect(V(0, 0, 0), V(40, 30, 0))
+		block := d.Features.Extrude(10, "block")
+		c := cut(d, block)
+		volume := func() float64 { return d.Active().Analyze().Check().Volume }
+		if v := volume(); v >= 12000 {
+			t.Fatalf("%s: the chamfer leaves %g mm³", name, v)
+		}
+		failsWith(t, "no solid of its own", func() { c.SetSuppress(SuppressSolid) })
+		if c.Suppression() != Unsuppressed {
+			t.Errorf("%s: a refused suppression is left on", name)
+		}
+		c.SetSuppress(SuppressWhole)
+		if v := volume(); math.Abs(v-12000) > 1e-6 {
+			t.Errorf("%s: suppressed whole it leaves %g mm³", name, v)
+		}
+	}
+}
+
 // The kinds of group and their options: what the screen offers and
 // what a script may set are the one table.
 func TestGroupOptionKinds(t *testing.T) {
@@ -181,7 +212,7 @@ func TestGroupOptionKinds(t *testing.T) {
 		sketch.GroupRotate:           {false, false, true, true},
 		sketch.GroupMirror:           {false, false, true, true},
 		sketch.GroupPathPattern:      {false, false, true, true},
-		sketch.GroupChamfer:          {false, false, true, true},
+		sketch.GroupChamfer:          {false, false, true, false},
 		sketch.GroupFillet:           {false, false, true, false},
 		sketch.GroupShell:            {false, false, true, false},
 	} {

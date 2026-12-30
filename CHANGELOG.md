@@ -47,6 +47,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ### Fixed
 
+- A chamfer's screen no longer has "suppress this group's solid model", which did nothing. "suppress this group and the groups that use it" leaves the chamfer out. A script's `SetSuppress(api.SuppressSolid)` on a chamfer fails and says why, and the mark is dropped from a drawing that has it.
 - In the browser, a line of the drawing that runs straight away from you in a perspective view is drawn as wide as the others. It could come out thinner or not at all.
 - Section View with the OpenGL renderer cuts the solid where the plane is after Use Perspective Projection was on. On Linux it went on cutting beside it once the perspective was turned off again: by about a pixel at the usual perspective factor, by more at a greater one.
 - A drawing opens in about half the time where the chord tolerance in the preferences is not the default. Every solid was made twice, at the default tolerance and then at yours. The same goes for changing the tolerance, and for the first regeneration after an export.

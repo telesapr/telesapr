@@ -580,6 +580,33 @@ constraint 0x1 pt-pt-distance {
 	}
 }
 
+// The mark of a solid left out is read for a group that makes one, and
+// dropped from one that edits the solid so far, as older files' chamfers
+// may have it: nothing could take it off again.
+func TestSuppressReadByKind(t *testing.T) {
+	t.Parallel()
+	for typ, want := range map[sketch.GroupType]bool{
+		sketch.GroupExtrude: true,
+		sketch.GroupMirror:  true,
+		sketch.GroupChamfer: false,
+		sketch.GroupFillet:  false,
+		sketch.GroupShell:   false,
+	} {
+		sk := sketch.NewSketch()
+		sk.NewFile()
+		sk.Groups[len(sk.Groups)-1].Type = typ
+		sk.Groups[len(sk.Groups)-1].Suppress = true
+		data := Encode(sk, Options{})
+		doc, err := Decode(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := doc.Sketch.Groups[len(sk.Groups)-1].Suppress; got != want || len(doc.Warnings) > 0 {
+			t.Errorf("group type %d reads back suppress %v, want %v; warnings %v", typ, got, want, doc.Warnings)
+		}
+	}
+}
+
 // A scale of 0, which the groups of a new file have, is not written,
 // and reads back as 1.
 func TestZeroScaleNotWritten(t *testing.T) {
