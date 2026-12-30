@@ -57,7 +57,7 @@ line -0x1.399999999999ap+02 0x1.ep+02 0x0p+00 -0x1.2666666666667p+01 0x1.0999999
 line -0x1.399999999999ap+02 0x1.ep+02 0x0p+00 -0x1.2666666666667p+01 0x1.acccccccccccdp+02 0x0p+00 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
 line 0x1.4666666666667p+02 0x1.ep+02 0x0p+00 0x1.4p+01 0x1.acccccccccccdp+02 0x0p+00 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
 line 0x1.4666666666667p+02 0x1.ep+02 0x0p+00 0x1.4p+01 0x1.099999999999ap+03 0x0p+00 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
-text [10.00 REF] 0x1.2666666666666p+01 -0x1.bfbbbbbbbbbbcp+02 0x1.9666666666666p+02 0x0p+00 0x1p+00 0x0p+00 0x0p+00 0x0p+00 0x1p+00 0x0p+00 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
+text [10.00 REF] 0x1.2666666666666p+01 -0x1.bfbbbbbbbbbbcp+02 0x1.9666666666666p+02 0x0p+00 0x1p+00 0x0p+00 0x0p+00 0x0p+00 0x1p+00 0x0p+00 | stroke 4 4 ff19ffff 0x1.9c28f5c28f5c3p+00 1 0 0x1.ep+03
 edges 0 | stroke 4 0 00ffffff 0x1.8p+01 1 0 0x1.ep+03
 edges 0 | stroke 4 0 ff0000ff 0x1.8p+03 1 0 0x1.ep+03
 faces 0 | fill 0 2 ffff00ff 1 0
@@ -121,7 +121,7 @@ line -0x1.465d20e7fcae4p+02 0x1.e89367b122b1fp+02 0x1.2cdf83102c6p-05 -0x1.09d28
 line -0x1.465d20e7fcae4p+02 0x1.e89367b122b1fp+02 0x1.2cdf83102c6p-05 -0x1.1a7b01ffcde29p+00 0x1.932a4acc1e373p+02 0x1.e4d8ad8cfb4p-09 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
 line 0x1.39506cac03426p+02 0x1.e55e65b970e9ep+02 -0x1.4d824614bdep-07 0x1.0577ec5feb45p+00 0x1.874cd70d87ca6p+02 -0x1.d42ca6932f98p-05 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
 line 0x1.39506cac03426p+02 0x1.e55e65b970e9ep+02 -0x1.4d824614bdep-07 0x1.cc90621fd066p-01 0x1.1d63c14f3ab25p+03 0x1.7662cd645a7p-06 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
-text [10.00 REF] 0x1.c4ec4ec4ec4ecp+01 -0x1.2a49804c150acp+03 0x1.7dedd89b4c066p+03 -0x1.c2dc1a48620bcp+01 0x1.a8bc441a3d02dp-01 -0x1.0975aa906621cp-01 0x1.a8bc441a3d02dp-03 0x1.c6fbd45f67ed3p-03 0x1.4b58c9f791404p-01 0x1.7562248b83335p-01 | stroke 4 4 ff19ffff 0x1p+00 1 0 0x1.ep+03
+text [10.00 REF] 0x1.c4ec4ec4ec4ecp+01 -0x1.2a49804c150acp+03 0x1.7dedd89b4c066p+03 -0x1.c2dc1a48620bcp+01 0x1.a8bc441a3d02dp-01 -0x1.0975aa906621cp-01 0x1.a8bc441a3d02dp-03 0x1.c6fbd45f67ed3p-03 0x1.4b58c9f791404p-01 0x1.7562248b83335p-01 | stroke 4 4 ff19ffff 0x1.9c28f5c28f5c3p+00 1 0 0x1.ep+03
 edges 0 | stroke 4 0 00ffffff 0x1.8p+01 1 0 0x1.ep+03
 edges 0 | stroke 4 0 ff0000ff 0x1.8p+03 1 0 0x1.ep+03
 faces 0 | fill 0 2 ffff00ff 1 0
