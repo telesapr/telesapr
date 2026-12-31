@@ -6,6 +6,16 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../web/memfs.js", import.meta.url), "utf8");
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
+// later and cancel are the pages' setTimeout and clearTimeout, and the
+// stand-ins', and pending the timers still to come.
+const pending = new Set();
+const later = (f, ms) => {
+	const t = setTimeout(() => { pending.delete(t); f(); }, ms);
+	pending.add(t);
+	return t;
+};
+const cancel = (t) => { pending.delete(t); clearTimeout(t); };
+
 const stored = new Map(); // what the browser keeps, by path
 let full = false; // whether it refuses to keep more
 const held = new Set(); // the names of the locks
@@ -14,7 +24,7 @@ const channels = new Set();
 // indexedDB is as much of the browser's as memfs.js asks for.
 const request = (result) => {
 	const r = { result };
-	setTimeout(() => r.onsuccess());
+	later(() => r.onsuccess());
 	return r;
 };
 const database = {
@@ -26,7 +36,7 @@ const database = {
 			delete(p) { changes.push(() => stored.delete(p)); },
 			getAll(range) { return request([...stored.values()].filter((r) => !range || (r.path >= range[0] && r.path <= range[1]))); },
 		});
-		setTimeout(() => {
+		later(() => {
 			tx.error = refusal;
 			if (refusal) { tx.onabort?.(); return; }
 			for (const c of changes) c();
@@ -40,7 +50,7 @@ const database = {
 async function tab({ storage = true, locks = true } = {}) {
 	const mine = new Set();
 	const page = {
-		console: { log() {}, warn() {} }, setTimeout, clearTimeout, TextDecoder, Uint8Array,
+		console: { log() {}, warn() {} }, setTimeout: later, clearTimeout: cancel, TextDecoder, Uint8Array,
 		addEventListener() {},
 		indexedDB: { open() { if (!storage) throw new Error("SecurityError"); return request(database); } },
 		IDBKeyRange: { bound: (lo, hi) => [lo, hi] },
@@ -52,7 +62,7 @@ async function tab({ storage = true, locks = true } = {}) {
 		} } } : {},
 		BroadcastChannel: class {
 			constructor() { channels.add(this); }
-			postMessage(data) { for (const c of channels) if (c !== this) setTimeout(() => c.onmessage({ data })); }
+			postMessage(data) { for (const c of channels) if (c !== this) later(() => c.onmessage({ data })); }
 		},
 	};
 	vm.runInContext(source, vm.createContext(page));
@@ -75,7 +85,15 @@ async function tab({ storage = true, locks = true } = {}) {
 function check(what, got, want) {
 	if (got !== want) console.log(`${what}: ${got}, want ${want}`);
 }
-const settle = () => sleep(400); // changes are stored 300 ms after they are made
+// settle waits until the tabs have nothing left to do: changes are stored
+// 300 ms after they are made, and a busy machine takes its time over it.
+async function settle() {
+	for (let i = 0; i < 1000; i++) {
+		await sleep(10);
+		if (pending.size === 0) return;
+	}
+	console.log("the tabs are still busy after 10 s");
+}
 
 const a = await tab(), b = await tab();
 if (a.pid === b.pid) console.log("two tabs have one process number");

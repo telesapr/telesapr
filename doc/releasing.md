@@ -22,6 +22,11 @@ It takes about 22 minutes on 32 threads. CI runs on amd64 only, and the first ar
 otherwise the Release workflow's, after the tag is pushed for good: 0.8.0 was tagged with three
 tests that failed there, and has no packages.
 
+It leaves the OpenGL tests out, which need cgo. When `pkg/render/gl` has changed since the last
+release, push a branch and run the Release workflow on it by hand, which only builds
+(`gh workflow run release.yml --ref <branch>`): 0.8.2 was tagged with an OpenGL test that failed
+on macOS, and has no packages either.
+
 ## The release
 
 ```
