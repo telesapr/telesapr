@@ -9,6 +9,12 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-31
+
+### Fixed
+
+- 0.8.2 has no packages to download: one of its tests failed on macOS, on a few pixels of a picture, and the release stopped there. The program is the same in 0.8.3; what is new since 0.8.1 is under [0.8.2](https://github.com/telesapr/telesapr/releases/tag/v0.8.2).
+
 ## [0.8.2] - 2026-12-31
 
 ### Added
