@@ -70,10 +70,26 @@ which did already. With the angle taken to a line apart from the triangle, which
 the order type, 44 of 112 failed or came out below the base, unnoted; the side of each angle and
 perpendicular is compared too now, and all are right. An edit that nothing satisfies (the fan's 168)
 costs 13 to 33 solves more and is left as it was. Ordinary edits take the path they took, to the bit;
-no golden moved, and the counts below are the same. A drag is not followed again: it is solved anew at
-the next frame, and an impossible one would pay at every frame. A dimension that a parameter gives is
+no golden moved, and the counts below are the same. A drag is not followed so (see "Drags thrown far
+off"). A dimension that a parameter gives is
 still solved in one step, and followed in these where that fails or turns over. No line search was
 needed; it would have changed the solves that work.
+
+**Drags thrown far off** (2026-12-31, `pkg/sketch/continuation_near.go`, `pkg/solver/damped.go`). An arc
+of radius 25 across a line of 50 has its centre on that line at every solution, and there the arc's,
+the radius's and the length's equations lose a freedom. A drag of its end by a few millimetres left
+two of them nearly the same, Newton's step was of any length, and the figure landed mirrored, turned
+half round or unsolved. The order type sees no half turn, since that turns no corner. So a step of a
+drag that fails, turns something over, or moves a param more than three times as far as the point
+(`farRatio`) is solved again with Levenberg-Marquardt steps (`System.Damped`), each kept only if it
+leaves less of the equations. That solution is taken where Newton's failed or turned over, or is
+twice as far away. Where neither will do the step is taken in quarters, since `blockSize` counts the
+origin and cuts a small figure's steps too long. Where nothing solves, the sketch stays at the
+solution before. Every other solve is Newton's as it was, to the bit, and no golden moved. Of the 192
+drags of `TestDragHalfRoundFollows` none goes wrong. The figure has to stand askew for the test to say
+anything: square to the axes the freedom is lost to the bit, the rank test drops an equation, and 2 of
+the 192 failed before. The line search measured earlier and left out was for edits; this one never
+runs outside a drag.
 
 **A free part and one constraint** (2026-12-25, `seenEndOn` in `pkg/sketch/constraint_build.go`,
 `pkg/sketch/link_solve.go`). Two causes made one constraint on a linked part, with its six

@@ -72,6 +72,9 @@ type System struct {
 	// counts as 1, for one it is to change less than the others where
 	// either would do; a param not in it counts as it is.
 	Scale map[core.HParam]float64
+	// Damped has every solve take damped steps (damped.go), which come to
+	// a solution near where they start or to none.
+	Damped bool
 	// SK looks up the sketch's params: those that aren't unknowns are
 	// read as constants, and Solve writes the solution back to it.
 	SK func(core.HParam) *core.Param
@@ -540,28 +543,7 @@ func (s *System) TestRank() (ok bool, dof, rank int) {
 // B.
 func (s *System) SolveLeastSquares() bool {
 	m, n := s.mat.m, s.mat.n
-	// Scale the columns; this scale weights the parameters for the least
-	// squares solve, so that we can encourage the solver to make bigger
-	// changes in some parameters, and smaller in others.
-	scale := make([]float64, n)
-	for c := range n {
-		scale[c] = 1
-		if s.isDragged(s.mat.param[c]) {
-			// It's least squares, so this parameter doesn't need to be all
-			// that big to get a large effect.
-			scale[c] = 1 / 20.0
-		}
-		if w, ok := s.Scale[s.mat.param[c]]; ok {
-			scale[c] *= w
-		}
-	}
-	a := s.sparseJacobian()
-	for c := range n {
-		for k := range a.val[c] {
-			a.val[c][k] *= scale[c]
-		}
-	}
-
+	a, scale := s.scaledJacobian()
 	s.mat.X = make([]float64, n)
 	if m == 0 || n == 0 {
 		return true
@@ -644,8 +626,11 @@ func isReasonable(x float64) bool {
 }
 
 // NewtonSolve iterates Newton steps until every equation is within
-// ConvergeTolerance of zero.
+// ConvergeTolerance of zero, or damped ones where Damped asks for them.
 func (s *System) NewtonSolve() bool {
+	if s.Damped {
+		return s.dampedSolve()
+	}
 	iter := 0
 	converged := false
 

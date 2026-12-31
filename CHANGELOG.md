@@ -61,6 +61,7 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 - Section View and Export 2d Section no longer cut in the active workplane when a chamfer's or another feature's face is selected.
 - A point put on several faces, or on several points, is one step of undo. Each was a step of its own.
 - Messages that had become untrue: a chamfered thread too coarse for its diameter was called too fine (`sketch.ErrChamferTooFine` in a script is now `ErrChamferTooCoarse`), Shell Solid listed less than it hollows, and Fillet Edges said an edge has a radius of its own only where it meets no other rounded edge.
+- Dragging a sketch no longer throws it into a mirror image or half round. A figure with an arc whose radius is exactly half the distance between its ends, as a half circle on a side of a triangle, did so at most drags, or stopped solving. A move that nothing satisfies leaves the sketch where it was.
 
 ## [0.8.1] - 2026-12-26
 

@@ -234,6 +234,9 @@ type Sketch struct {
 	// stiffTurns has writeEqSystem weigh the turns of linked parts against
 	// their moves (link_solve.go).
 	stiffTurns bool
+	// damped has writeEqSystem ask for damped steps, for a drag solved
+	// again after Newton's went astray (continuation_near.go).
+	damped bool
 	// NoFollow has every solve take an edit or a drag in one step and
 	// leave what turned over, as before continuation.go; for a measure
 	// of what following them saves.
@@ -245,6 +248,9 @@ type Sketch struct {
 	// FollowedFiner counts the edits followed again in finer steps
 	// (continuation_finer.go).
 	FollowedFiner int
+	// FollowedNear counts the solves of a drag made again with damped
+	// steps (continuation_near.go), for the tests.
+	FollowedNear int
 	// NoMechanismPlan has every mechanism solved from where its parts
 	// are, as before its plan (mechanism_plan.go); for a measure of what
 	// the plan does. PlanCompiles counts the plans compiled, PlanPlaced

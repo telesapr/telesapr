@@ -689,6 +689,7 @@ func (sk *Sketch) writeEqSystem(hgs []core.HGroup, params []core.HParam) (*solve
 		}
 		sys.Dragged[h] = true
 	}
+	sys.Damped = sk.damped
 	if sk.stiffTurns {
 		sys.Scale = sk.turnScales(hgs)
 	}
@@ -945,6 +946,7 @@ func (sk *Sketch) solveBlock(hgs []core.HGroup, params []core.HParam, andFindFre
 	solveWhole()
 	note := ""
 	if f != nil {
+		f.keepNear(sk, how, solveWhole)
 		f.unflip(sk, solveWhole)
 		if f.needsFiner(sk, m, hgs, how) {
 			if sk.followFiner(f, m, hgs, step) {

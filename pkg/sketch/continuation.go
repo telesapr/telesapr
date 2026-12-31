@@ -20,7 +20,9 @@ import (
 // where it is large the solve follows it there in steps (continuation),
 // each solved from the one before, then checks that no corner turned
 // over (flip.go). An edit that this leaves unsolved or turned over is
-// followed again in finer steps (continuation_finer.go). A regeneration
+// followed again in finer steps (continuation_finer.go), and a drag that
+// fails or that throws the sketch far off is solved again with shorter
+// ones (continuation_near.go). A regeneration
 // with nothing edited or dragged, as of a file read or a group made
 // again, solves as before.
 
@@ -156,6 +158,11 @@ type following struct {
 	// set where something turned over and was reflected back.
 	turned    []string
 	reflected bool
+	// drag is set where points were moved and nothing edited; from are
+	// the params at the last solution then, and guess those the solve
+	// starts from, with the points moved (keepNear).
+	drag        bool
+	from, guess []float64
 }
 
 // followMotion steps the block of groups hgs, solved for params, from
@@ -203,6 +210,7 @@ func (sk *Sketch) followMotion(m *motion, hgs []core.HGroup, params []core.HPara
 	}
 
 	at(0)
+	f.drag = len(m.moves) > 0 && len(m.edits) == 0
 	f.last = f.shape.orientation(sk)
 	f.sides = sk.angleSides(hgs, m)
 	// Steps are taken only for an orientation to keep: a sketch with no
@@ -216,14 +224,17 @@ func (sk *Sketch) followMotion(m *motion, hgs []core.HGroup, params []core.HPara
 	for i := 1; i < k; i++ {
 		saved := sk.paramValues(params)
 		at(float64(i) / float64(k))
-		if !solvedOkay(step()) {
+		f.startFrom(sk, saved)
+		if !solvedOkay(f.keepNear(sk, step(), step)) {
 			sk.setParamValues(params, saved)
 			break
 		}
 		sk.FollowSteps++
 		f.unflip(sk, step)
 	}
+	last := sk.paramValues(params)
 	arrive()
+	f.startFrom(sk, last)
 	return f
 }
 
