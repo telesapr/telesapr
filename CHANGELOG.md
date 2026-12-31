@@ -9,6 +9,8 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-31
+
 ### Added
 
 - A constraint takes any flat face of the solid, a chamfer's, a shell's inner side's or a STEP solid's too, and follows it. The first to such a face puts a workplane in it, in a group before the active one. In a script: `Constrain.FacePlane`.
