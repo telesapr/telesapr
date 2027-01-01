@@ -16,8 +16,8 @@ github.com/reeflective/readline v1.3.0 h1:uh9c2SEmyoy7A/auequfXZjvK0NP5HVEAJFcL9
 github.com/reeflective/readline v1.3.0/go.mod h1:bOpqx2/VqGlIoobyWR1Vgt/p5FiMfIHj4OicPuw6RfU=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
-github.com/takigo/takigo v0.5.2 h1:6ygcD08JmXa3LB2hxVuJ6wL4txt2eulR9irW8ylpIu8=
-github.com/takigo/takigo v0.5.2/go.mod h1:GelXKCsCw/p1GWl1yI57itwMqC6paiUdk9G2Am9bgBQ=
+github.com/takigo/takigo v0.5.3 h1:8Br9dKvxHL6ZEx1QqOt2KVykEFT5um3KK4hQTPvx47g=
+github.com/takigo/takigo v0.5.3/go.mod h1:GelXKCsCw/p1GWl1yI57itwMqC6paiUdk9G2Am9bgBQ=
 github.com/telesapr/yaegi/v2 v2.0.3-0.20261224083828-31a819c332b8 h1:mqu2j6TaFi/oZG6ZwSfXKWHfOMNLDygQB/CXYACYuAA=
 github.com/telesapr/yaegi/v2 v2.0.3-0.20261224083828-31a819c332b8/go.mod h1:4P2U5IpDmOuVYgg9BAqiVxUe3pbOrbMIlL21/Y9mOlU=
 github.com/yosida95/uritemplate/v3 v3.0.2 h1:Ed3Oyj9yrmi9087+NczuL5BwkIc4wvTb5zIM+UJPGz4=

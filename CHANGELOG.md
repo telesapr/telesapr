@@ -9,6 +9,10 @@ to `## [X.Y.Z] - YYYY-MM-DD` and put a new empty `## [Unreleased]` above it.
 
 ## [Unreleased]
 
+### Changed
+
+- In the script console and the guide's window a double click selects a word and a triple click a line, and dragging past the edge scrolls. In the console Up and Down go by the lines on the screen where a long line is wrapped (takigo 0.5.3).
+
 ## [0.8.3] - 2026-12-31
 
 ### Fixed
